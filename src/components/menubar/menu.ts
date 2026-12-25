@@ -4,7 +4,7 @@ import { property } from 'lit/decorators.js';
 import { customElement } from '../../internal/define.js';
 import { OpenContractMixin } from '../../internal/open-contract.js';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
-import { GsMenuItem, submenuLink } from '../menu-button/menu-item.js';
+import { StaMenuItem, submenuLink } from '../menu-button/menu-item.js';
 import { menuStyles } from './menubar.styles.js';
 
 /**
@@ -17,12 +17,12 @@ function setMenuRole(internals: ElementInternals): void {
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<gs-menubar>`: opens or closes the menu as a
+ * Package-internal hook (not public API) for `<sta-menubar>`: opens or closes the menu as a
  * user action (the open contract's events; `cancelable` false when focus is leaving or an item was
  * activated), or closes it quietly (a click outside: focus stays where the click put it). Returns
  * whether the change happened.
  */
-export const menuControl = Symbol('gesso.menuControl');
+export const menuControl = Symbol('staple.menuControl');
 
 /** Whether `node` is inside `container`, through shadow roots. */
 function composedContains(container: Node, node: Node | null): boolean {
@@ -33,40 +33,40 @@ function composedContains(container: Node, node: Node | null): boolean {
 }
 
 /**
- * A menu that opens from the item just before it: from a `<gs-menubar>` item, or from an item
+ * A menu that opens from the item just before it: from a `<sta-menubar>` item, or from an item
  * in another menu (a submenu). The submenu is its parent item's next sibling, as APG describes
  * (menubar.spec.md, decision A). Shared later with Menu Button and context menus, so it has no
  * parent name (decision B). Follows the open contract (CLAUDE.md section 6, decision L).
  *
  * @summary Menu (a menubar's submenu). Spec: src/components/menubar/menubar.spec.md
  *
- * @slot - `gs-menu-item`, `gs-menu-group`, `<hr>`, and nested `gs-menu` elements.
+ * @slot - `sta-menu-item`, `sta-menu-group`, `<hr>`, and nested `sta-menu` elements.
  *
  * @attr {boolean} open - Whether the menu shows. Opening it also opens the menus it sits in; closing it closes its submenus.
  * @attr {string} label - The menu's name when its parent item's text isn't enough (it is named by that item otherwise).
  *
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is opening the menu. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the menu. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is closing the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the menu. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - The user is opening the menu. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The user opened the menu. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - The user is closing the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The user closed the menu. `detail: { open: false }`.
  *
  * @csspart base - The menu panel.
  *
  * Menu Button's menu tokens, shared (decision M):
  *
- * @cssprop --gs-menu-bg - Menu background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-menu-fg - Item text. Falls back to `--gs-color-text`.
- * @cssprop --gs-menu-border-color - Menu edge. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-menu-radius - Menu corners. Falls back to `--gs-radius-popup`.
- * @cssprop --gs-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
- * @cssprop --gs-menu-padding - Space around the items. Falls back to `--gs-space-1`.
- * @cssprop --gs-menu-offset - Gap between the item and the menu. Falls back to `--gs-space-1`.
- * @cssprop --gs-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
- * @cssprop --gs-menu-motion-duration - Fade and scale as the menu opens and closes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
- * @cssprop --gs-menu-separator-color - The `<hr>` line. Falls back to `--gs-color-border-subtle`.
+ * @cssprop --sta-menu-bg - Menu background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-menu-fg - Item text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-menu-border-color - Menu edge. Falls back to `--sta-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-menu-radius - Menu corners. Falls back to `--sta-radius-popup`.
+ * @cssprop --sta-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
+ * @cssprop --sta-menu-padding - Space around the items. Falls back to `--sta-space-1`.
+ * @cssprop --sta-menu-offset - Gap between the item and the menu. Falls back to `--sta-space-1`.
+ * @cssprop --sta-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
+ * @cssprop --sta-menu-motion-duration - Fade and scale as the menu opens and closes. Falls back to `--sta-motion-duration-short` (0s under reduced motion).
+ * @cssprop --sta-menu-separator-color - The `<hr>` line. Falls back to `--sta-color-border-subtle`.
  */
-@customElement('gs-menu')
-export class GsMenu extends OpenContractMixin(LitElement) {
+@customElement('sta-menu')
+export class StaMenu extends OpenContractMixin(LitElement) {
   static override styles = menuStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -75,7 +75,7 @@ export class GsMenu extends OpenContractMixin(LitElement) {
   @property() label?: string;
 
   /** The item this menu opens from: the item just before it (decision A), or `null`. */
-  private parentItem: GsMenuItem | null = null;
+  private parentItem: StaMenuItem | null = null;
 
   constructor() {
     super();
@@ -99,10 +99,10 @@ export class GsMenu extends OpenContractMixin(LitElement) {
     }
   }
 
-  /** The item this menu opens from (its previous sibling, when that is a `gs-menu-item`). */
-  private get trigger(): GsMenuItem | null {
+  /** The item this menu opens from (its previous sibling, when that is a `sta-menu-item`). */
+  private get trigger(): StaMenuItem | null {
     const before = this.previousElementSibling;
-    return before instanceof GsMenuItem ? before : null;
+    return before instanceof StaMenuItem ? before : null;
   }
 
   override connectedCallback(): void {
@@ -159,7 +159,7 @@ export class GsMenu extends OpenContractMixin(LitElement) {
   private syncOpen(): void {
     if (!this.isConnected) return;
     if (this.open) {
-      const outer = this.parentElement?.closest('gs-menu');
+      const outer = this.parentElement?.closest('sta-menu');
       if (outer && !outer.open) {
         outer.open = true;
         // The outer menu shows first, so this one stacks above it in the top layer.
@@ -169,7 +169,7 @@ export class GsMenu extends OpenContractMixin(LitElement) {
       this.showSelf();
     } else {
       // Deepest first, at once: a hidden popover leaves its submenus showing (Stage 1).
-      for (const inner of [...this.querySelectorAll('gs-menu')].reverse()) {
+      for (const inner of [...this.querySelectorAll('sta-menu')].reverse()) {
         inner.open = false;
         if (inner.matches(':popover-open')) inner.hidePopover();
       }
@@ -184,9 +184,9 @@ export class GsMenu extends OpenContractMixin(LitElement) {
   private showSelf(): void {
     if (!this.open || !this.isConnected || this.matches(':popover-open')) return;
     const trigger = this.trigger;
-    const container = trigger?.parentElement?.closest('gs-menu, gs-menubar');
+    const container = trigger?.parentElement?.closest('sta-menu, sta-menubar');
     const side =
-      container?.localName === 'gs-menu' || container?.getAttribute('orientation') === 'vertical';
+      container?.localName === 'sta-menu' || container?.getAttribute('orientation') === 'vertical';
     if (side) this.internals.states.add('side');
     else this.internals.states.delete('side');
     if (trigger) this.showPopover({ source: trigger });
@@ -200,6 +200,6 @@ export class GsMenu extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-menu': GsMenu;
+    'sta-menu': StaMenu;
   }
 }

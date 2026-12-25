@@ -1,32 +1,32 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { GsMeter } from './meter.js';
+import { StaMeter } from './meter.js';
 
 const part = (el: Element, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
 
 const native = (el: Element) => part(el, 'native') as HTMLMeterElement;
 
-async function meter(markup: string): Promise<GsMeter> {
+async function meter(markup: string): Promise<StaMeter> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-meter')!;
+  const el = wrapper.querySelector('sta-meter')!;
   await el.updateComplete;
   return el;
 }
 
 /** The fill's width as a percentage of the track. */
-function fillShare(el: GsMeter): number {
+function fillShare(el: StaMeter): number {
   const track = part(el, 'track')!.getBoundingClientRect().width;
   return track ? Math.round((part(el, 'fill')!.getBoundingClientRect().width / track) * 100) : -1;
 }
 
-describe('gs-meter (scaffold)', () => {
+describe('sta-meter (scaffold)', () => {
   it('registers, renders, and has the native defaults', async () => {
-    const el = await fixture<GsMeter>(html`<gs-meter></gs-meter>`);
-    await expect(customElements.get('gs-meter') === GsMeter).to.equal(true);
-    expect(el).to.be.instanceOf(GsMeter);
+    const el = await fixture<StaMeter>(html`<sta-meter></sta-meter>`);
+    await expect(customElements.get('sta-meter') === StaMeter).to.equal(true);
+    expect(el).to.be.instanceOf(StaMeter);
     await expect(el.shadowRoot !== null).to.equal(true);
     await expect([el.value, el.min, el.max].join()).to.equal('0,0,1');
     await expect(
@@ -37,8 +37,8 @@ describe('gs-meter (scaffold)', () => {
   });
 
   it('reads its attributes as numbers and text; none reflect', async () => {
-    const el = await fixture<GsMeter>(html`
-      <gs-meter
+    const el = await fixture<StaMeter>(html`
+      <sta-meter
         value="72"
         min="0"
         max="100"
@@ -47,7 +47,7 @@ describe('gs-meter (scaffold)', () => {
         optimum="10"
         label="Disk"
         value-text="72 GB used"
-      ></gs-meter>
+      ></sta-meter>
     `);
     await expect([el.value, el.min, el.max, el.low, el.high, el.optimum].join()).to.equal(
       '72,0,100,20,80,10',
@@ -59,10 +59,10 @@ describe('gs-meter (scaffold)', () => {
   });
 });
 
-describe('gs-meter semantics', () => {
+describe('sta-meter semantics', () => {
   it('renders a native meter with the value, range, and regions', async () => {
     const el = await meter(
-      '<gs-meter value="72" max="100" low="20" high="80" optimum="10" label="Disk"></gs-meter>',
+      '<sta-meter value="72" max="100" low="20" high="80" optimum="10" label="Disk"></sta-meter>',
     );
     const m = native(el);
     await expect(m.localName).to.equal('meter');
@@ -72,9 +72,9 @@ describe('gs-meter semantics', () => {
   });
 
   it('clamps the value and raises max to min, as the native meter does', async () => {
-    const over = await meter('<gs-meter value="5" label="X"></gs-meter>');
+    const over = await meter('<sta-meter value="5" label="X"></sta-meter>');
     await expect(native(over).value).to.equal(1);
-    const inverted = await meter('<gs-meter value="3" min="4" max="2" label="X"></gs-meter>');
+    const inverted = await meter('<sta-meter value="3" min="4" max="2" label="X"></sta-meter>');
     await expect(
       [native(inverted).min, native(inverted).max, native(inverted).value].join(),
     ).to.equal('4,4,4');
@@ -82,12 +82,12 @@ describe('gs-meter semantics', () => {
 
   it('is named by its label (aria-labelledby, same tree): the label slot, or the label attribute', async () => {
     const slotted = await meter(
-      '<gs-meter value="0.5"><span slot="label">Battery</span></gs-meter>',
+      '<sta-meter value="0.5"><span slot="label">Battery</span></sta-meter>',
     );
     await expect(native(slotted).getAttribute('aria-labelledby')).to.equal('label');
     await expect(part(slotted, 'label')!.id).to.equal('label');
     await expect(part(slotted, 'label')!.hidden).to.equal(false);
-    const labeled = await meter('<gs-meter value="0.5" label="Battery"></gs-meter>');
+    const labeled = await meter('<sta-meter value="0.5" label="Battery"></sta-meter>');
     await expect(
       [
         native(labeled).getAttribute('aria-labelledby'),
@@ -99,7 +99,7 @@ describe('gs-meter semantics', () => {
   });
 
   it('hide-label hides the label visually; it still names the meter', async () => {
-    const el = await meter('<gs-meter value="0.5" label="Battery" hide-label></gs-meter>');
+    const el = await meter('<sta-meter value="0.5" label="Battery" hide-label></sta-meter>');
     const r = part(el, 'label')!.getBoundingClientRect();
     await expect(
       [r.width <= 1 && r.height <= 1, native(el).getAttribute('aria-labelledby')].join(),
@@ -108,14 +108,14 @@ describe('gs-meter semantics', () => {
 
   it('value-text sets aria-valuetext and is shown, hidden from screen readers', async () => {
     const el = await meter(
-      '<gs-meter value="0.25" label="Battery" value-text="25%, about 2 hours left"></gs-meter>',
+      '<sta-meter value="0.25" label="Battery" value-text="25%, about 2 hours left"></sta-meter>',
     );
     await expect(native(el).getAttribute('aria-valuetext')).to.equal('25%, about 2 hours left');
     const shown = part(el, 'value')!;
     await expect([shown.textContent.trim(), shown.getAttribute('aria-hidden')].join('|')).to.equal(
       '25%, about 2 hours left|true',
     );
-    const plain = await meter('<gs-meter value="0.25" label="Battery"></gs-meter>');
+    const plain = await meter('<sta-meter value="0.25" label="Battery"></sta-meter>');
     await expect(
       [
         String(native(plain).hasAttribute('aria-valuetext')),
@@ -125,13 +125,13 @@ describe('gs-meter semantics', () => {
   });
 
   it('draws a fill proportional to the value, hidden from screen readers', async () => {
-    const el = await meter('<gs-meter value="30" min="10" max="50" label="X"></gs-meter>');
+    const el = await meter('<sta-meter value="30" min="10" max="50" label="X"></sta-meter>');
     await expect(part(el, 'track')!.getAttribute('aria-hidden')).to.equal('true');
     await expect(part(el, 'fill')!.style.inlineSize).to.equal('50%');
   });
 
   it('keeps the native meter in the tree but out of sight', async () => {
-    const el = await meter('<gs-meter value="0.5" label="X"></gs-meter>');
+    const el = await meter('<sta-meter value="0.5" label="X"></sta-meter>');
     const cs = getComputedStyle(native(el));
     await expect([cs.display === 'none', cs.visibility, cs.position].join()).to.equal(
       'false,visible,absolute',
@@ -141,7 +141,7 @@ describe('gs-meter semantics', () => {
   });
 
   it('updates when the value, range, label, or value text change', async () => {
-    const el = await meter('<gs-meter value="0.2" label="A"></gs-meter>');
+    const el = await meter('<sta-meter value="0.2" label="A"></sta-meter>');
     el.value = 0.8;
     el.label = 'B';
     el.valueText = '80%';
@@ -157,7 +157,7 @@ describe('gs-meter semantics', () => {
   });
 
   it('is never focusable and puts nothing on the host', async () => {
-    const el = await meter('<gs-meter value="0.5" label="X"></gs-meter>');
+    const el = await meter('<sta-meter value="0.5" label="X"></sta-meter>');
     el.focus();
     await expect(document.activeElement === el).to.equal(false);
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
@@ -165,26 +165,26 @@ describe('gs-meter semantics', () => {
   });
 });
 
-describe('gs-meter axe', () => {
+describe('sta-meter axe', () => {
   it('passes with a slotted label, with label, with value text, and with regions', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <gs-meter value="0.6"><span slot="label">Battery</span></gs-meter>
-      <gs-meter value="0.6" label="Battery"></gs-meter>
-      <gs-meter value="72" max="100" label="Disk" value-text="72 GB of 100 GB used"></gs-meter>
-      <gs-meter value="92" max="100" low="20" high="80" optimum="10" label="Disk" value-text="92% used, almost full"></gs-meter>`;
-    for (const m of wrapper.querySelectorAll('gs-meter')) await m.updateComplete;
+      <sta-meter value="0.6"><span slot="label">Battery</span></sta-meter>
+      <sta-meter value="0.6" label="Battery"></sta-meter>
+      <sta-meter value="72" max="100" label="Disk" value-text="72 GB of 100 GB used"></sta-meter>
+      <sta-meter value="92" max="100" low="20" high="80" optimum="10" label="Disk" value-text="92% used, almost full"></sta-meter>`;
+    for (const m of wrapper.querySelectorAll('sta-meter')) await m.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('gs-meter focus rules (no keyboard interaction)', () => {
+describe('sta-meter focus rules (no keyboard interaction)', () => {
   async function page() {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="Before" />
-      <gs-meter value="0.5"><span slot="label">Battery</span></gs-meter>
+      <sta-meter value="0.5"><span slot="label">Battery</span></sta-meter>
       <input id="after" aria-label="After" />`;
-    const el = wrapper.querySelector('gs-meter')!;
+    const el = wrapper.querySelector('sta-meter')!;
     await el.updateComplete;
     return { wrapper, el };
   }
@@ -216,9 +216,9 @@ describe('gs-meter focus rules (no keyboard interaction)', () => {
   });
 });
 
-describe('gs-meter regions (decision E, the native rules)', () => {
+describe('sta-meter regions (decision E, the native rules)', () => {
   const region = async (attrs: string) =>
-    (await meter(`<gs-meter label="X" ${attrs}></gs-meter>`)).region;
+    (await meter(`<sta-meter label="X" ${attrs}></sta-meter>`)).region;
 
   it('no low, high, or optimum: no region', async () => {
     await expect(await region('value="0.5"')).to.equal('none');
@@ -256,13 +256,13 @@ describe('gs-meter regions (decision E, the native rules)', () => {
 
   it('the fill carries the region as a part name', async () => {
     const el = await meter(
-      '<gs-meter label="X" max="100" low="60" high="85" optimum="20" value="92"></gs-meter>',
+      '<sta-meter label="X" max="100" low="60" high="85" optimum="20" value="92"></sta-meter>',
     );
     await expect(part(el, 'fill')!.getAttribute('part')).to.equal('fill fill-poor');
   });
 });
 
-describe('gs-meter styling', () => {
+describe('sta-meter styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -273,7 +273,7 @@ describe('gs-meter styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     document.documentElement.removeAttribute('dir');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
@@ -309,28 +309,28 @@ describe('gs-meter styling', () => {
   const REGIONS = 'max="100" low="60" high="85" optimum="20"';
 
   it('fills with the text color, or the tone of its region', async () => {
-    const plain = await meter('<gs-meter label="X" value="0.5"></gs-meter>');
+    const plain = await meter('<sta-meter label="X" value="0.5"></sta-meter>');
     await expect(getComputedStyle(part(plain, 'fill')!).backgroundColor).to.equal(
-      resolve('var(--gs-color-text)'),
+      resolve('var(--sta-color-text)'),
     );
     for (const [value, tone] of [
       ['35', 'success'],
       ['72', 'warning'],
       ['92', 'danger'],
     ]) {
-      const el = await meter(`<gs-meter label="X" ${REGIONS} value="${value}"></gs-meter>`);
+      const el = await meter(`<sta-meter label="X" ${REGIONS} value="${value}"></sta-meter>`);
       await expect(getComputedStyle(part(el, 'fill')!).backgroundColor).to.equal(
-        resolve(`var(--gs-color-${tone}-border)`),
+        resolve(`var(--sta-color-${tone}-border)`),
       );
     }
   });
 
   it('fills are 3:1 against the track and the track edge 3:1 against the page, light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
-      const page = resolve('var(--gs-color-surface)');
+      document.documentElement.setAttribute('data-sta-theme', theme);
+      const page = resolve('var(--sta-color-surface)');
       for (const value of ['35', '72', '92']) {
-        const el = await meter(`<gs-meter label="X" ${REGIONS} value="${value}"></gs-meter>`);
+        const el = await meter(`<sta-meter label="X" ${REGIONS} value="${value}"></sta-meter>`);
         const track = getComputedStyle(part(el, 'track')!);
         const fill = getComputedStyle(part(el, 'fill')!).backgroundColor;
         await expect(
@@ -342,14 +342,14 @@ describe('gs-meter styling', () => {
 
   it("the fill is the value's share of the track", async () => {
     const el = await meter(
-      '<gs-meter label="X" value="25" max="100" style="inline-size: 20rem"></gs-meter>',
+      '<sta-meter label="X" value="25" max="100" style="inline-size: 20rem"></sta-meter>',
     );
     await expect(Math.abs(fillShare(el) - 25) <= 1).to.equal(true);
   });
 
   it('puts the label above and the value text after the bar; RTL fills from the right', async () => {
     const el = await meter(
-      '<gs-meter value="0.5" value-text="50%"><span slot="label">Battery</span></gs-meter>',
+      '<sta-meter value="0.5" value-text="50%"><span slot="label">Battery</span></sta-meter>',
     );
     const [label, track, value] = ['label', 'track', 'value'].map((p) =>
       part(el, p)!.getBoundingClientRect(),
@@ -358,14 +358,14 @@ describe('gs-meter styling', () => {
       'true,true',
     );
     document.documentElement.dir = 'rtl';
-    const rtl = await meter('<gs-meter label="X" value="0.5"></gs-meter>');
+    const rtl = await meter('<sta-meter label="X" value="0.5"></sta-meter>');
     const [t, f] = [part(rtl, 'track')!, part(rtl, 'fill')!].map((n) => n.getBoundingClientRect());
     await expect(Math.abs(t.right - f.right) <= 2).to.equal(true);
   });
 
   it('a long value text wraps instead of squeezing the bar below 60% of the width', async () => {
     const el = await meter(
-      '<gs-meter label="X" value="0.7" style="inline-size: 20rem" value-text="72 GB used, filling up faster than expected this month"></gs-meter>',
+      '<sta-meter label="X" value="0.7" style="inline-size: 20rem" value-text="72 GB used, filling up faster than expected this month"></sta-meter>',
     );
     const base = part(el, 'base')!.getBoundingClientRect().width;
     const track = part(el, 'track')!.getBoundingClientRect().width;
@@ -374,11 +374,11 @@ describe('gs-meter styling', () => {
 
   it('in a shrink-to-fit container, the bar keeps its minimum width', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="display: flex"></div>`);
-    wrapper.innerHTML = '<gs-meter value="0.5"><span slot="label">X</span></gs-meter>';
-    const el = wrapper.querySelector('gs-meter')!;
+    wrapper.innerHTML = '<sta-meter value="0.5"><span slot="label">X</span></sta-meter>';
+    const el = wrapper.querySelector('sta-meter')!;
     await el.updateComplete;
     const probe = document.createElement('div');
-    probe.style.inlineSize = 'var(--gs-size-meter)';
+    probe.style.inlineSize = 'var(--sta-size-meter)';
     document.body.append(probe);
     const min = probe.getBoundingClientRect().width;
     probe.remove();
@@ -393,7 +393,7 @@ describe('gs-meter styling', () => {
       () => false,
     );
     if (!supported) return;
-    const el = await meter('<gs-meter label="X" value="0.5"></gs-meter>');
+    const el = await meter('<sta-meter label="X" value="0.5"></sta-meter>');
     await expect(
       getComputedStyle(part(el, 'fill')!).transitionDuration.split(',')[0].trim(),
     ).to.equal('0s');
@@ -405,7 +405,7 @@ describe('gs-meter styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await meter(`<gs-meter label="X" ${REGIONS} value="92"></gs-meter>`);
+    const el = await meter(`<sta-meter label="X" ${REGIONS} value="92"></sta-meter>`);
     const canvasText = resolve('CanvasText');
     await expect([
       getComputedStyle(part(el, 'track')!).borderTopColor,
@@ -414,22 +414,22 @@ describe('gs-meter styling', () => {
   });
 });
 
-describe('gs-meter properties and edge cases', () => {
+describe('sta-meter properties and edge cases', () => {
   it('an invalid number is treated as the native meter treats it (0 for value, defaults for the range)', async () => {
-    const el = await meter('<gs-meter label="X" value="abc" min="x" max="y"></gs-meter>');
+    const el = await meter('<sta-meter label="X" value="abc" min="x" max="y"></sta-meter>');
     await expect([native(el).value, native(el).min, native(el).max].join()).to.equal('0,0,1');
     await expect(part(el, 'fill')!.style.inlineSize).to.equal('0%');
   });
 
   it('low and high outside the range are clamped into it for the region', async () => {
     const el = await meter(
-      '<gs-meter label="X" max="100" low="-50" high="500" optimum="50" value="99"></gs-meter>',
+      '<sta-meter label="X" max="100" low="-50" high="500" optimum="50" value="99"></sta-meter>',
     );
     await expect(el.region).to.equal('good');
   });
 
   it('a label slot added later wins over the label attribute; removed, the attribute shows again', async () => {
-    const el = await meter('<gs-meter value="0.5" label="Fallback"></gs-meter>');
+    const el = await meter('<sta-meter value="0.5" label="Fallback"></sta-meter>');
     const shown = () =>
       part(el, 'label')!
         .querySelector('slot')!
@@ -454,7 +454,7 @@ describe('gs-meter properties and edge cases', () => {
 
   it('the region and fill follow value changes', async () => {
     const el = await meter(
-      '<gs-meter label="X" max="100" low="60" high="85" optimum="20" value="35"></gs-meter>',
+      '<sta-meter label="X" max="100" low="60" high="85" optimum="20" value="35"></sta-meter>',
     );
     el.value = 92;
     await el.updateComplete;
@@ -470,8 +470,8 @@ describe('gs-meter properties and edge cases', () => {
   it("works inside another component's shadow root", async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<gs-meter value="0.3"><span slot="label">Signal</span></gs-meter>';
-    const el = root.querySelector('gs-meter')!;
+    root.innerHTML = '<sta-meter value="0.3"><span slot="label">Signal</span></sta-meter>';
+    const el = root.querySelector('sta-meter')!;
     await el.updateComplete;
     await expect([native(el).value, native(el).getAttribute('aria-labelledby')].join()).to.equal(
       '0.3,label',
@@ -479,16 +479,16 @@ describe('gs-meter properties and edge cases', () => {
   });
 });
 
-describe('gs-meter axe, more variants', () => {
+describe('sta-meter axe, more variants', () => {
   it('passes in the dark theme, right to left, and with every region', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <div data-gs-theme="dark" style="background: var(--gs-color-surface); color: var(--gs-color-text)">
-        <gs-meter value="0.6"><span slot="label">Battery</span></gs-meter>
+      <div data-sta-theme="dark" style="background: var(--sta-color-surface); color: var(--sta-color-text)">
+        <sta-meter value="0.6"><span slot="label">Battery</span></sta-meter>
       </div>
-      <div dir="rtl" lang="ar"><gs-meter value="0.4" value-text="40%"><span slot="label">البطارية</span></gs-meter></div>
-      ${['35', '72', '92'].map((v) => `<gs-meter max="100" low="60" high="85" optimum="20" value="${v}" label="Disk ${v}" value-text="${v} GB used"></gs-meter>`).join('')}`;
-    for (const m of wrapper.querySelectorAll('gs-meter')) await m.updateComplete;
+      <div dir="rtl" lang="ar"><sta-meter value="0.4" value-text="40%"><span slot="label">البطارية</span></sta-meter></div>
+      ${['35', '72', '92'].map((v) => `<sta-meter max="100" low="60" high="85" optimum="20" value="${v}" label="Disk ${v}" value-text="${v} GB used"></sta-meter>`).join('')}`;
+    for (const m of wrapper.querySelectorAll('sta-meter')) await m.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });

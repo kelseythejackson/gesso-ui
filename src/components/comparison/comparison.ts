@@ -9,19 +9,19 @@ import { numberOr, rangeKeyDelta } from '../../internal/range.js';
 import { styles } from './comparison.styles.js';
 
 /** The comparison's orientations (spec, decision C). */
-export const GS_COMPARISON_ORIENTATIONS = ['horizontal', 'vertical'] as const;
+export const STA_COMPARISON_ORIENTATIONS = ['horizontal', 'vertical'] as const;
 
 /** `horizontal`: the versions side by side. `vertical`: stacked, before on top (decision C). */
-export type GsComparisonOrientation = (typeof GS_COMPARISON_ORIENTATIONS)[number];
+export type StaComparisonOrientation = (typeof STA_COMPARISON_ORIENTATIONS)[number];
 
 /** Builds the value text from the position (spec, API). */
-export type GsComparisonValueFormatter = (position: number) => string;
+export type StaComparisonValueFormatter = (position: number) => string;
 
 /** An unknown orientation reads as `horizontal` (spec, API). */
 const orientationConverter = {
-  fromAttribute: (value: string | null): GsComparisonOrientation =>
+  fromAttribute: (value: string | null): StaComparisonOrientation =>
     value === 'vertical' ? 'vertical' : 'horizontal',
-  toAttribute: (value: GsComparisonOrientation): string => value,
+  toAttribute: (value: StaComparisonOrientation): string => value,
 };
 
 /** The divider's position: a whole number from 0 to 100; not a number reads as 50 (decision B). */
@@ -66,30 +66,30 @@ const grip = svg`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" s
  * @csspart handle - The grip on the divider, around the `handle` slot; carries the focus ring.
  * @csspart input - The native `<input type="range">` over the whole frame, transparent.
  *
- * @cssprop --gs-comparison-radius - The frame's corners. Falls back to `--gs-radius-none`.
- * @cssprop --gs-comparison-divider-width - The line. Falls back to `--gs-border-width`.
- * @cssprop --gs-comparison-divider-color - The line. Falls back to `--gs-color-surface`.
- * @cssprop --gs-comparison-divider-edge-color - The edge each side of the line, so it shows on light and dark pictures. Falls back to `--gs-color-text`.
- * @cssprop --gs-comparison-handle-size - The grip, and the thumb's width along the track (at least 24px). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-comparison-handle-bg - The grip's fill. Falls back to `--gs-color-surface`.
- * @cssprop --gs-comparison-handle-fg - The grip's icon and edge. Falls back to `--gs-color-text`.
- * @cssprop --gs-comparison-label-bg - Caption background. Falls back to `--gs-color-surface-inverse`.
- * @cssprop --gs-comparison-label-fg - Caption text. Falls back to `--gs-color-text-inverse`.
- * @cssprop --gs-comparison-label-font-size - Caption text size. Falls back to `--gs-type-label-sm-font-size`.
- * @cssprop --gs-comparison-label-line-height - Caption line height. Falls back to `--gs-type-label-sm-line-height`.
- * @cssprop --gs-comparison-label-font-weight - Caption weight. Falls back to `--gs-type-label-sm-font-weight`.
- * @cssprop --gs-comparison-label-letter-spacing - Caption letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.
- * @cssprop --gs-comparison-label-padding - Inside a caption. Falls back to `--gs-space-1` (block) and `--gs-space-2` (inline).
- * @cssprop --gs-comparison-label-inset - A caption's distance from the frame's corner. Falls back to `--gs-space-2`.
- * @cssprop --gs-comparison-label-radius - Caption corners. Falls back to `--gs-radius-sm`.
- * @cssprop --gs-comparison-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-comparison-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-comparison-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-comparison-focus-ring-inner-color - A second ring inside the focus ring, so one keeps 3:1 against any picture. Falls back to `--gs-color-surface`.
- * @cssprop --gs-comparison-motion-duration - The captions' fade. Falls back to `--gs-motion-duration-short`.
+ * @cssprop --sta-comparison-radius - The frame's corners. Falls back to `--sta-radius-none`.
+ * @cssprop --sta-comparison-divider-width - The line. Falls back to `--sta-border-width`.
+ * @cssprop --sta-comparison-divider-color - The line. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-comparison-divider-edge-color - The edge each side of the line, so it shows on light and dark pictures. Falls back to `--sta-color-text`.
+ * @cssprop --sta-comparison-handle-size - The grip, and the thumb's width along the track (at least 24px). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-comparison-handle-bg - The grip's fill. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-comparison-handle-fg - The grip's icon and edge. Falls back to `--sta-color-text`.
+ * @cssprop --sta-comparison-label-bg - Caption background. Falls back to `--sta-color-surface-inverse`.
+ * @cssprop --sta-comparison-label-fg - Caption text. Falls back to `--sta-color-text-inverse`.
+ * @cssprop --sta-comparison-label-font-size - Caption text size. Falls back to `--sta-type-label-sm-font-size`.
+ * @cssprop --sta-comparison-label-line-height - Caption line height. Falls back to `--sta-type-label-sm-line-height`.
+ * @cssprop --sta-comparison-label-font-weight - Caption weight. Falls back to `--sta-type-label-sm-font-weight`.
+ * @cssprop --sta-comparison-label-letter-spacing - Caption letter spacing. Falls back to `--sta-type-label-sm-letter-spacing`.
+ * @cssprop --sta-comparison-label-padding - Inside a caption. Falls back to `--sta-space-1` (block) and `--sta-space-2` (inline).
+ * @cssprop --sta-comparison-label-inset - A caption's distance from the frame's corner. Falls back to `--sta-space-2`.
+ * @cssprop --sta-comparison-label-radius - Caption corners. Falls back to `--sta-radius-sm`.
+ * @cssprop --sta-comparison-focus-ring-color - Focus ring color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-comparison-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-comparison-focus-ring-offset - Focus ring offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-comparison-focus-ring-inner-color - A second ring inside the focus ring, so one keeps 3:1 against any picture. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-comparison-motion-duration - The captions' fade. Falls back to `--sta-motion-duration-short`.
  */
-@customElement('gs-comparison')
-export class GsComparison extends LitElement {
+@customElement('sta-comparison')
+export class StaComparison extends LitElement {
   static override styles = styles;
 
   /** Focus goes to the inner native range: one tab stop, no host `tabindex`. */
@@ -107,7 +107,7 @@ export class GsComparison extends LitElement {
 
   /** `horizontal` (default) or `vertical`, before on top (decision C). */
   @property({ converter: orientationConverter, reflect: true, useDefault: true })
-  orientation: GsComparisonOrientation = 'horizontal';
+  orientation: StaComparisonOrientation = 'horizontal';
 
   /** The before caption as plain text; the `before-label` slot wins (decision H). */
   @property({ attribute: 'before-label' }) beforeLabel?: string;
@@ -125,7 +125,7 @@ export class GsComparison extends LitElement {
    * Words for the position, read instead of the built-in value text. Reads `undefined` until
    * set; the built-in term is `comparisonValue`, "Before 60%, After 40%".
    */
-  @property({ attribute: false }) valueFormatter?: GsComparisonValueFormatter;
+  @property({ attribute: false }) valueFormatter?: StaComparisonValueFormatter;
 
   private readonly localize = new LocalizeController(this);
 
@@ -138,7 +138,7 @@ export class GsComparison extends LitElement {
     return this.renderRoot?.querySelector<HTMLInputElement>('[part="input"]') ?? null;
   }
 
-  /** @internal The element a `<gs-tooltip>` describes (description controller). */
+  /** @internal The element a `<sta-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.input;
   }
@@ -286,6 +286,6 @@ export class GsComparison extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-comparison': GsComparison;
+    'sta-comparison': StaComparison;
   }
 }

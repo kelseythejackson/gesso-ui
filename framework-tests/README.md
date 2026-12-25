@@ -1,9 +1,9 @@
 # Framework tests
 
-Gesso's elements running inside each framework, at run time. `type-tests/` checks the generated
+Staple's elements running inside each framework, at run time. `type-tests/` checks the generated
 typings compile; this folder checks what the docs page "Use with a framework"
 (`site/src/content/docs/frameworks.mdx`) tells authors actually works: that each framework sets
-properties where it must, removes a boolean when it's `false`, hears Gesso's events and the
+properties where it must, removes a boolean when it's `false`, hears Staple's events and the
 native-shaped `input` and `change`, keeps a control in step with its state after the user changes
 it, renders keyed options, submits a form, and unmounts cleanly.
 
@@ -14,7 +14,7 @@ npm run test:frameworks
 That builds `dist/` and the framework typings, type-checks and bundles every app
 (`npm run build:framework-tests`), then runs the suite in Chromium, Firefox, and WebKit
 (`web-test-runner.frameworks.config.js`). CI runs it after the framework typings. The type check
-is part of the bundling step, not `npm run typecheck`, because the apps import `gesso-ui` from
+is part of the bundling step, not `npm run typecheck`, because the apps import `staple-ui` from
 `dist/`.
 
 ## How it fits together
@@ -23,7 +23,7 @@ is part of the bundling step, not `npm run typecheck`, because the apps import `
   drives (`set`, `state`, `flush`, `unmount`).
 - **`apps/`**: one app per framework, written in that framework's idiom as the docs page teaches it:
   plain HTML (the baseline), React 19, React 18 (refs, as the docs advise for it), Preact, Vue 3,
-  Svelte 5, Solid 2, and Angular (standalone, zoneless). Each imports Gesso as `gesso-ui/<name>`,
+  Svelte 5, Solid 2, and Angular (standalone, zoneless). Each imports Staple as `staple-ui/<name>`,
   which resolves through the package's own exports to `dist/`, as in a user's project.
 - **`suite.ts`**: the tests, run once per app. They change state through the framework, act as a
   user would (clicks and keys), then compare the elements with the framework's state. Any error,
@@ -39,7 +39,7 @@ is part of the bundling step, not `npm run typecheck`, because the apps import `
 ## Hydration
 
 A second suite checks server-rendered pages: each framework renders one page on the server and
-hydrates it in the browser after Gesso's elements have upgraded, the order a server-rendered page
+hydrates it in the browser after Staple's elements have upgraded, the order a server-rendered page
 loads in (the docs page, "Server rendering").
 
 - **`hydration.ts`**: the page every hydration app renders, the `Hydrate` interface, and

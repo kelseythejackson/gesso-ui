@@ -2,7 +2,7 @@
 // first, as prepack does). Packs the tarball, then:
 //
 // - lints it: publint (package.json and file layout), and arethetypeswrong for ESM consumers
-//   (Gesso is ESM only, so CommonJS resolution is not checked; the CSS exports have no types);
+//   (Staple is ESM only, so CommonJS resolution is not checked; the CSS exports have no types);
 // - reads its files: nothing from tests, no declaration maps, every source map carries its
 //   source (src/ isn't published), and every export target is present;
 // - installs it in an empty project (Lit linked from this repository) and uses it there: it
@@ -40,12 +40,13 @@ const indent = (text) =>
     .map((l) => `    ${l}`)
     .join('\n');
 
-const work = mkdtempSync(join(tmpdir(), 'gs-package-'));
+const work = mkdtempSync(join(tmpdir(), 'sta-package-'));
 try {
-  // npm pack without scripts: the caller has built dist/ already.
-  const packed = JSON.parse(
-    run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', work]).out,
-  )[0];
+  // npm pack without scripts: the caller has built dist/ already. npm 12 prints an object keyed by
+  // package name, earlier versions an array.
+  const [packed] = Object.values(
+    JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', work]).out),
+  );
   const tarball = join(work, packed.filename);
   const files = packed.files.map((f) => f.path);
   console.log(`== ${packed.filename}: ${files.length} files, ${Math.round(packed.size / 1024)} KB`);
@@ -68,7 +69,7 @@ try {
   }
 
   console.log('== contents');
-  const pkgDir = join(work, 'project', 'node_modules', 'gesso-ui');
+  const pkgDir = join(work, 'project', 'node_modules', 'staple-ui');
   mkdirSync(pkgDir, { recursive: true });
   run('tar', ['-xzf', tarball, '-C', pkgDir, '--strip-components=1']);
   {
@@ -115,15 +116,15 @@ try {
         key !== './format' &&
         key !== './announce',
     )
-    .map(([key]) => `gesso-ui/${key.slice(2)}`);
+    .map(([key]) => `staple-ui/${key.slice(2)}`);
 
   console.log('== use');
   {
     const imports = [
-      'gesso-ui',
-      'gesso-ui/localize',
-      'gesso-ui/format',
-      'gesso-ui/announce',
+      'staple-ui',
+      'staple-ui/localize',
+      'staple-ui/format',
+      'staple-ui/announce',
       ...componentExports,
     ]
       .map((s) => `await import(${JSON.stringify(s)});`)
@@ -137,13 +138,13 @@ try {
   }
   writeFileSync(
     join(project, 'app.ts'),
-    `import 'gesso-ui/button';
-import type { GsButton } from 'gesso-ui';
-import { registerTranslation } from 'gesso-ui/localize';
-import { formatNumber } from 'gesso-ui/format';
-import { announce } from 'gesso-ui/announce';
+    `import 'staple-ui/button';
+import type { StaButton } from 'staple-ui';
+import { registerTranslation } from 'staple-ui/localize';
+import { formatNumber } from 'staple-ui/format';
+import { announce } from 'staple-ui/announce';
 
-const button: GsButton = document.createElement('gs-button');
+const button: StaButton = document.createElement('sta-button');
 button.variant = 'primary';
 // @ts-expect-error: not one of Button's variants
 button.variant = 'ghost';
@@ -188,13 +189,13 @@ void announce(total, { politeness: 'loud' });
       });
       return result.outputFiles[0].text;
     };
-    const one = await bundle(`import 'gesso-ui/button';`);
-    const all = await bundle(`import 'gesso-ui';`);
-    const unrelated = ['gs-combobox', 'gs-table', 'gs-carousel', 'gs-treegrid'];
+    const one = await bundle(`import 'staple-ui/button';`);
+    const all = await bundle(`import 'staple-ui';`);
+    const unrelated = ['sta-combobox', 'sta-table', 'sta-carousel', 'sta-treegrid'];
     const found = unrelated.filter((tag) => one.includes(tag));
     report(
-      `gesso-ui/button bundles alone (${Math.round(one.length / 1024)} KB of ${Math.round(all.length / 1024)} KB, minified)`,
-      one.includes('gs-button') && found.length === 0,
+      `staple-ui/button bundles alone (${Math.round(one.length / 1024)} KB of ${Math.round(all.length / 1024)} KB, minified)`,
+      one.includes('sta-button') && found.length === 0,
       found.length ? `    also bundled: ${found.join(', ')}` : '',
     );
   }

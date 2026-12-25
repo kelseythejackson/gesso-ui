@@ -8,7 +8,7 @@ import { styles } from './progress.styles.js';
 export const PROGRESS_SHAPES = ['bar', 'ring'] as const;
 
 /** `bar` (default) or `ring`. Appearance only: the semantics are the same. */
-export type GsProgressShape = (typeof PROGRESS_SHAPES)[number];
+export type StaProgressShape = (typeof PROGRESS_SHAPES)[number];
 
 /** Unknown `shape` values already warned about on this page (once per page). */
 let warnedShape = false;
@@ -18,17 +18,17 @@ export function resetProgressShapeWarning(): void {
   warnedShape = false;
 }
 
-const shapeConverter: ComplexAttributeConverter<GsProgressShape> = {
-  fromAttribute(value: string | null): GsProgressShape {
+const shapeConverter: ComplexAttributeConverter<StaProgressShape> = {
+  fromAttribute(value: string | null): StaProgressShape {
     if (value === null) return 'bar';
-    if ((PROGRESS_SHAPES as readonly string[]).includes(value)) return value as GsProgressShape;
+    if ((PROGRESS_SHAPES as readonly string[]).includes(value)) return value as StaProgressShape;
     if (!warnedShape) {
       warnedShape = true;
-      console.warn(`<gs-progress>: unknown shape "${value}". Use "bar", "ring"; showing "bar".`);
+      console.warn(`<sta-progress>: unknown shape "${value}". Use "bar", "ring"; showing "bar".`);
     }
     return 'bar';
   },
-  toAttribute: (value: GsProgressShape): string => value,
+  toAttribute: (value: StaProgressShape): string => value,
 };
 
 /**
@@ -65,19 +65,19 @@ const valueConverter: ComplexAttributeConverter<number | undefined> = {
  *
  * @cssstate indeterminate - No value is set: the amount of progress is unknown.
  *
- * @cssprop --gs-progress-track-bg - The track. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-progress-track-border - The bar's edge, 3:1 against the page. Falls back to `--gs-color-border`; `CanvasText` in forced colors.
- * @cssprop --gs-progress-fill - The fill, 3:1 against the track. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.
- * @cssprop --gs-progress-block-size - The bar's thickness. Falls back to `--gs-space-2`.
- * @cssprop --gs-progress-min-inline-size - The bar's shortest width, when nothing else sizes it. Falls back to `--gs-size-meter` (10rem).
- * @cssprop --gs-progress-radius - The bar's corners. Falls back to `--gs-radius-full`.
- * @cssprop --gs-progress-ring-size - The ring's diameter. Falls back to `--gs-control-size`.
- * @cssprop --gs-progress-ring-width - The ring's stroke. Falls back to `--gs-border-width-strong`.
- * @cssprop --gs-progress-gap - Space between the label, the indicator, and the value text. Falls back to `--gs-space-1` (rows) and `--gs-space-2` (beside).
- * @cssprop --gs-progress-duration - One loop of the indeterminate animation (or, under reduced motion, of its fade). Falls back to `--gs-motion-duration-loop` (1.5s).
+ * @cssprop --sta-progress-track-bg - The track. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-progress-track-border - The bar's edge, 3:1 against the page. Falls back to `--sta-color-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-progress-fill - The fill, 3:1 against the track. Falls back to `--sta-color-action-bg`; `CanvasText` in forced colors.
+ * @cssprop --sta-progress-block-size - The bar's thickness. Falls back to `--sta-space-2`.
+ * @cssprop --sta-progress-min-inline-size - The bar's shortest width, when nothing else sizes it. Falls back to `--sta-size-meter` (10rem).
+ * @cssprop --sta-progress-radius - The bar's corners. Falls back to `--sta-radius-full`.
+ * @cssprop --sta-progress-ring-size - The ring's diameter. Falls back to `--sta-control-size`.
+ * @cssprop --sta-progress-ring-width - The ring's stroke. Falls back to `--sta-border-width-strong`.
+ * @cssprop --sta-progress-gap - Space between the label, the indicator, and the value text. Falls back to `--sta-space-1` (rows) and `--sta-space-2` (beside).
+ * @cssprop --sta-progress-duration - One loop of the indeterminate animation (or, under reduced motion, of its fade). Falls back to `--sta-motion-duration-loop` (1.5s).
  */
-@customElement('gs-progress')
-export class GsProgress extends LitElement {
+@customElement('sta-progress')
+export class StaProgress extends LitElement {
   static override styles = styles;
 
   private readonly internals = this.attachInternals();
@@ -93,8 +93,8 @@ export class GsProgress extends LitElement {
   @property({ type: Number }) max = 1;
 
   /** `bar` (default) or `ring`. Reflects; unknown values read as `bar` and warn once per page. */
-  @property({ reflect: true, useDefault: true, converter: shapeConverter }) shape: GsProgressShape =
-    'bar';
+  @property({ reflect: true, useDefault: true, converter: shapeConverter })
+  shape: StaProgressShape = 'bar';
 
   /**
    * The visible label as plain text; the `label` slot, for markup, wins over it (CLAUDE.md
@@ -188,6 +188,6 @@ export class GsProgress extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-progress': GsProgress;
+    'sta-progress': StaProgress;
   }
 }

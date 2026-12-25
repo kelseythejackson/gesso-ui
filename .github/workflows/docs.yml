@@ -1,5 +1,5 @@
 # Docs site (Astro Starlight in site/) on GitHub Pages, at the project URL
-# https://kelseythejackson.github.io/gesso-ui/ (site/src/lib/base.mjs).
+# https://kelseythejackson.github.io/staple-ui/ (site/src/lib/base.mjs).
 #
 # - Pull requests: build the site, which also checks that every root-relative link is under the
 #   site's base (site/scripts/check-links.mjs), so a link that would be a 404 on Pages fails here.

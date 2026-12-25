@@ -1,9 +1,9 @@
 # Card
 
-`<gs-card>` groups a heading, an optional image, a description, and actions into one
+`<sta-card>` groups a heading, an optional image, a description, and actions into one
 consistent box. It is a plain container: you write the heading, the link, and the content, with
 their own native semantics, and Card arranges them, keeps the heading first in reading order,
-and themes them with Gesso's tokens. There is no WAI-ARIA APG card pattern; the heading link
+and themes them with Staple's tokens. There is no WAI-ARIA APG card pattern; the heading link
 follows the [APG Link pattern](https://www.w3.org/WAI/ARIA/apg/patterns/link/), and Card adds no
 keyboard behavior of its own.
 
@@ -11,10 +11,10 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
 
 ```html
 <!-- example: hero -->
-<section class="gs-stack gs-gap--3 gs-width--full">
+<section class="sta-stack sta-gap--3 sta-width--full">
   <h3>Weekend trips by boat</h3>
-  <div class="gs-grid gs-grid--cols-3 gs-gap--3">
-    <gs-card>
+  <div class="sta-grid sta-grid--cols-3 sta-gap--3">
+    <sta-card>
       <h4 slot="heading">A weekend in Penzance</h4>
       <img
         slot="media"
@@ -24,9 +24,9 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
       <p>Harbour walks, the lido, and fish by the quay.</p>
-      <p class="gs-fg--subtle gs-text--sm">2 nights · from $240</p>
-    </gs-card>
-    <gs-card>
+      <p class="sta-fg--subtle sta-text--sm">2 nights · from $240</p>
+    </sta-card>
+    <sta-card>
       <h4 slot="heading">Scilly in a day</h4>
       <img
         slot="media"
@@ -36,9 +36,9 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
       <p>Leave at dawn, back by the evening tide.</p>
-      <p class="gs-fg--subtle gs-text--sm">Day trip · from $90</p>
-    </gs-card>
-    <gs-card>
+      <p class="sta-fg--subtle sta-text--sm">Day trip · from $90</p>
+    </sta-card>
+    <sta-card>
       <h4 slot="heading">Falmouth by sail</h4>
       <img
         slot="media"
@@ -48,8 +48,8 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
       <p>A gentle passage along the Lizard coast.</p>
-      <p class="gs-fg--subtle gs-text--sm">3 nights · from $380</p>
-    </gs-card>
+      <p class="sta-fg--subtle sta-text--sm">3 nights · from $380</p>
+    </sta-card>
   </div>
 </section>
 ```
@@ -59,14 +59,14 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/card'; // registers <gs-card>
+import 'staple-ui/card'; // registers <sta-card>
 ```
 
 ```html
-<gs-card>
+<sta-card>
   <h3 slot="heading"><a href="/guides/theming/">Theming guide</a></h3>
   <p>Change colors, corners, and spacing for every component at once.</p>
-</gs-card>
+</sta-card>
 ```
 
 Put the heading in the `heading` slot, at the level that fits where the cards sit on the page;
@@ -77,11 +77,11 @@ secondary links in `actions`, and everything else in the default slot.
 
 A card is only worth it when you have several similar items to show side by side, such as
 articles, products, or settings sections. For a single block of content, use plain HTML
-(`<section>` with a heading). Use `<gs-card>` when you want:
+(`<section>` with a heading). Use `<sta-card>` when you want:
 
 - the same structure every time: heading first for screen readers, image on top for sighted
   users, actions lined up at the bottom of a row;
-- Gesso's tokens and parts for the surface, edge, corners, and spacing;
+- Staple's tokens and parts for the surface, edge, corners, and spacing;
 - an optional `article` role for self-contained items, named by the card's heading.
 
 Card never makes the whole card a link or a button. To make the whole card clickable, use the
@@ -100,21 +100,21 @@ The smallest card: a heading and a description.
 
 ```html
 <!-- example: default -->
-<section class="gs-stack gs-gap--3 gs-width--full">
+<section class="sta-stack sta-gap--3 sta-width--full">
   <h3>Help topics</h3>
-  <div class="gs-grid gs-grid--cols-3 gs-gap--3">
-    <gs-card>
+  <div class="sta-grid sta-grid--cols-3 sta-gap--3">
+    <sta-card>
       <h4 slot="heading">Booking a berth</h4>
       <p>Dates, boat length, and what to bring.</p>
-    </gs-card>
-    <gs-card>
+    </sta-card>
+    <sta-card>
       <h4 slot="heading">Paying and refunds</h4>
       <p>Cards we take and how refunds work.</p>
-    </gs-card>
-    <gs-card>
+    </sta-card>
+    <sta-card>
       <h4 slot="heading">Arriving by night</h4>
       <p>Lights, the channel, and who to call.</p>
-    </gs-card>
+    </sta-card>
   </div>
 </section>
 ```
@@ -126,12 +126,12 @@ The image sits at the top, edge to edge, but screen readers reach the heading fi
 
 ```html
 <!-- example: media -->
-<section class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-width--full">
-  <div class="gs-stack gs-gap--2">
+<section class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-width--full">
+  <div class="sta-stack sta-gap--2">
     <h3>Our pontoons</h3>
     <p>Four pontoons, 120 berths, and a fuel dock at the harbour mouth.</p>
   </div>
-  <gs-card>
+  <sta-card>
     <h4 slot="heading">Pontoon C</h4>
     <img
       slot="media"
@@ -141,7 +141,7 @@ The image sits at the top, edge to edge, but screen readers reach the heading fi
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23bcd6e6'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f7e3a1'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%238aa37a'/%3E%3Crect y='136' width='400' height='64' fill='%2335688f'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
     />
     <p>Berths for boats up to 14 m, with shore power and water.</p>
-  </gs-card>
+  </sta-card>
 </section>
 ```
 
@@ -151,19 +151,19 @@ Actions sit at the bottom, so cards of different lengths line up in a row.
 
 ```html
 <!-- example: actions -->
-<div class="gs-grid gs-grid--cols-3 gs-gap--4 gs-width--full">
-  <section class="gs-stack gs-gap--2" style="grid-column: span 2">
-    <span class="gs-fg--subtle gs-text--sm">Account · Notifications</span>
+<div class="sta-grid sta-grid--cols-3 sta-gap--4 sta-width--full">
+  <section class="sta-stack sta-gap--2" style="grid-column: span 2">
+    <span class="sta-fg--subtle sta-text--sm">Account · Notifications</span>
     <h3>Notifications</h3>
     <p>Choose what we send you.</p>
-    <gs-switch checked>Booking confirmations</gs-switch>
-    <gs-switch>Berth openings near you</gs-switch>
+    <sta-switch checked>Booking confirmations</sta-switch>
+    <sta-switch>Berth openings near you</sta-switch>
   </section>
-  <gs-card>
+  <sta-card>
     <h4 slot="heading">Weekly harbour news</h4>
     <p>Berth openings, works, and events, every Monday.</p>
-    <gs-button slot="actions" variant="primary">Subscribe</gs-button>
-  </gs-card>
+    <sta-button slot="actions" variant="primary">Subscribe</sta-button>
+  </sta-card>
 </div>
 ```
 
@@ -188,28 +188,28 @@ work. The focus ring goes around the whole card.
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--gs-card-radius, var(--gs-radius-popup));
+    border-radius: var(--sta-card-radius, var(--sta-radius-popup));
   }
   .linked-card > :not([slot='heading'], [slot='media']) {
     position: relative;
     z-index: 1;
   }
   .linked-card:has([slot='heading'] a:hover) {
-    --gs-card-border-color: var(--gs-card-border-color-hover, var(--gs-color-border));
+    --sta-card-border-color: var(--sta-card-border-color-hover, var(--sta-color-border));
   }
   .linked-card [slot='heading'] a:focus-visible {
     outline: none;
   }
   .linked-card [slot='heading'] a:focus-visible::after {
-    outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
-    outline-offset: var(--gs-focus-ring-offset);
+    outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+    outline-offset: var(--sta-focus-ring-offset);
   }
 </style>
-<gs-card class="linked-card">
+<sta-card class="linked-card">
   <h3 slot="heading"><a href="#theming">Theming guide</a></h3>
   <p>Change colors, corners, and spacing for every component at once.</p>
-  <gs-button slot="actions">Save for later</gs-button>
-</gs-card>
+  <sta-button slot="actions">Save for later</sta-button>
+</sta-card>
 ```
 
 ### A list of cards
@@ -232,22 +232,22 @@ CSS; the cards fill their cells and line up their actions.
 </style>
 <ul class="card-grid">
   <li>
-    <gs-card>
+    <sta-card>
       <h3 slot="heading">Button</h3>
       <p>Runs an action or submits a form.</p>
-    </gs-card>
+    </sta-card>
   </li>
   <li>
-    <gs-card>
+    <sta-card>
       <h3 slot="heading">Switch</h3>
       <p>Turns a setting on or off right away.</p>
-    </gs-card>
+    </sta-card>
   </li>
   <li>
-    <gs-card>
+    <sta-card>
       <h3 slot="heading">Select</h3>
       <p>Lets people choose one option from a list that opens below the field.</p>
-    </gs-card>
+    </sta-card>
   </li>
 </ul>
 ```
@@ -257,45 +257,45 @@ CSS; the cards fill their cells and line up their actions.
 Set `article` for self-contained items, such as a post or a product, that make sense on their
 own. The card gets the `article` role, named by its heading. Leave it off for cards that are
 just links to other pages. Cards inside a [Feed](/components/feed/) become articles on their own,
-with their position, and take focus with a ring (`--gs-card-focus-ring-*` tokens).
+with their position, and take focus with a ring (`--sta-card-focus-ring-*` tokens).
 
 ```html
 <!-- example: article -->
-<section class="gs-stack gs-gap--3 gs-width--full">
+<section class="sta-stack sta-gap--3 sta-width--full">
   <h3>Harbour news</h3>
-  <div class="gs-grid gs-grid--cols-2 gs-gap--3">
-    <gs-card article>
+  <div class="sta-grid sta-grid--cols-2 sta-gap--3">
+    <sta-card article>
       <h4 slot="heading">Fuel dock reopens</h4>
       <p>New pumps and a longer pontoon for bigger boats.</p>
-      <p class="gs-fg--subtle gs-text--sm"><time datetime="2026-11-28">28 November 2026</time></p>
-    </gs-card>
-    <gs-card article>
+      <p class="sta-fg--subtle sta-text--sm"><time datetime="2026-11-28">28 November 2026</time></p>
+    </sta-card>
+    <sta-card article>
       <h4 slot="heading">Winter rates announced</h4>
       <p>Lower nightly prices from 1 November to 31 March.</p>
-      <p class="gs-fg--subtle gs-text--sm"><time datetime="2026-11-14">14 November 2026</time></p>
-    </gs-card>
+      <p class="sta-fg--subtle sta-text--sm"><time datetime="2026-11-14">14 November 2026</time></p>
+    </sta-card>
   </div>
 </section>
 ```
 
 ### Theming with tokens
 
-Component tokens change one card or all of them; the fallbacks are Gesso's semantic tokens.
+Component tokens change one card or all of them; the fallbacks are Staple's semantic tokens.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .raised-card {
-    --gs-card-border-color: transparent;
-    --gs-card-shadow: 0 1px 2px rgb(18 18 18 / 0.08), 0 6px 16px rgb(18 18 18 / 0.12);
-    --gs-card-radius: 1rem;
-    --gs-card-padding: 1.5rem 1.75rem;
+    --sta-card-border-color: transparent;
+    --sta-card-shadow: 0 1px 2px rgb(18 18 18 / 0.08), 0 6px 16px rgb(18 18 18 / 0.12);
+    --sta-card-radius: 1rem;
+    --sta-card-padding: 1.5rem 1.75rem;
   }
 </style>
-<gs-card class="raised-card">
+<sta-card class="raised-card">
   <h3 slot="heading">Raised card</h3>
   <p>A shadow instead of an edge. In forced colors the shadow is removed and the edge returns.</p>
-</gs-card>
+</sta-card>
 ```
 
 When you change colors, check that the text still has at least 4.5:1 against the card's
@@ -315,7 +315,7 @@ Parts style what tokens don't cover.
     justify-content: flex-end;
   }
 </style>
-<gs-card class="compact-card">
+<sta-card class="compact-card">
   <h3 slot="heading">Compact</h3>
   <img
     slot="media"
@@ -326,8 +326,8 @@ Parts style what tokens don't cover.
     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 2'%3E%3Crect width='4' height='2' fill='%23b4b4b4'/%3E%3C/svg%3E"
   />
   <p>A shorter image and actions on the end side.</p>
-  <gs-button slot="actions">Open</gs-button>
-</gs-card>
+  <sta-button slot="actions">Open</sta-button>
+</sta-card>
 ```
 
 ## API
@@ -367,17 +367,17 @@ through.
 
 ### CSS custom properties
 
-| Token                          | Falls back to              |
-| ------------------------------ | -------------------------- |
-| `--gs-card-bg`                 | `--gs-color-surface`       |
-| `--gs-card-fg`                 | `--gs-color-text`          |
-| `--gs-card-border-width`       | `--gs-border-width`        |
-| `--gs-card-border-color`       | `--gs-color-border-subtle` |
-| `--gs-card-border-color-hover` | `--gs-color-border`        |
-| `--gs-card-radius`             | `--gs-radius-popup`        |
-| `--gs-card-padding`            | `--gs-space-6`             |
-| `--gs-card-gap`                | `--gs-space-3`             |
-| `--gs-card-shadow`             | `none`                     |
+| Token                           | Falls back to               |
+| ------------------------------- | --------------------------- |
+| `--sta-card-bg`                 | `--sta-color-surface`       |
+| `--sta-card-fg`                 | `--sta-color-text`          |
+| `--sta-card-border-width`       | `--sta-border-width`        |
+| `--sta-card-border-color`       | `--sta-color-border-subtle` |
+| `--sta-card-border-color-hover` | `--sta-color-border`        |
+| `--sta-card-radius`             | `--sta-radius-popup`        |
+| `--sta-card-padding`            | `--sta-space-6`             |
+| `--sta-card-gap`                | `--sta-space-3`             |
+| `--sta-card-shadow`             | `none`                      |
 
 ## Accessibility notes
 

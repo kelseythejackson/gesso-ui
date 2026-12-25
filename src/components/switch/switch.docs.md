@@ -1,6 +1,6 @@
 # Switch
 
-`<gs-switch>` turns a setting on or off. It implements the
+`<sta-switch>` turns a setting on or off. It implements the
 [WAI-ARIA APG Switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/): the element
 itself has the `switch` role, so screen readers that support it announce "on" or "off" rather
 than "checked". Space and Enter toggle it. It takes part in forms like a native checkbox.
@@ -9,13 +9,13 @@ Specification and design decisions: [`switch.spec.md`](./switch.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="gs-border gs-rounded--md gs-width--full" style="padding: 1rem 1.25rem">
-  <fieldset class="gs-reset-fieldset gs-stack gs-gap--3 gs-align--stretch gs-nowrap">
-    <legend class="gs-weight--strong">Connections</legend>
-    <p class="gs-fg--subtle gs-text--sm" style="margin: 0">Changes apply at once.</p>
-    <gs-switch name="wifi" checked label="Wi-Fi"></gs-switch>
-    <gs-switch name="bluetooth" label="Bluetooth"></gs-switch>
-    <gs-switch name="location" checked label="Location services"></gs-switch>
+<div class="sta-border sta-rounded--md sta-width--full" style="padding: 1rem 1.25rem">
+  <fieldset class="sta-reset-fieldset sta-stack sta-gap--3 sta-align--stretch sta-nowrap">
+    <legend class="sta-weight--strong">Connections</legend>
+    <p class="sta-fg--subtle sta-text--sm" style="margin: 0">Changes apply at once.</p>
+    <sta-switch name="wifi" checked label="Wi-Fi"></sta-switch>
+    <sta-switch name="bluetooth" label="Bluetooth"></sta-switch>
+    <sta-switch name="location" checked label="Location services"></sta-switch>
   </fieldset>
 </div>
 ```
@@ -25,11 +25,11 @@ Specification and design decisions: [`switch.spec.md`](./switch.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/switch'; // registers <gs-switch>
+import 'staple-ui/switch'; // registers <sta-switch>
 ```
 
 ```html
-<gs-switch name="notifications" label="Notifications"></gs-switch>
+<sta-switch name="notifications" label="Notifications"></sta-switch>
 ```
 
 Give the switch its label with `label`, or as text inside the element when it needs markup (the
@@ -56,7 +56,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: default -->
-<gs-switch label="Notifications"></gs-switch>
+<sta-switch label="Notifications"></sta-switch>
 ```
 
 ### On by default
@@ -67,7 +67,7 @@ back to it.
 
 ```html
 <!-- example: checked -->
-<gs-switch checked label="Wi-Fi"></gs-switch>
+<sta-switch checked label="Wi-Fi"></sta-switch>
 ```
 
 ### Disabled
@@ -77,12 +77,12 @@ form data. The thumb still shows whether it is on or off.
 
 ```html
 <!-- example: disabled -->
-<div class="gs-border gs-rounded--md gs-width--full" style="padding: 1rem 1.25rem">
-  <fieldset class="gs-reset-fieldset gs-stack gs-gap--3 gs-align--stretch gs-nowrap">
-    <legend class="gs-weight--strong">Device</legend>
-    <gs-switch disabled label="Airplane mode"></gs-switch>
-    <gs-switch disabled checked label="Location services"></gs-switch>
-    <p class="gs-fg--subtle gs-text--sm" style="margin: 0">Managed by your organization.</p>
+<div class="sta-border sta-rounded--md sta-width--full" style="padding: 1rem 1.25rem">
+  <fieldset class="sta-reset-fieldset sta-stack sta-gap--3 sta-align--stretch sta-nowrap">
+    <legend class="sta-weight--strong">Device</legend>
+    <sta-switch disabled label="Airplane mode"></sta-switch>
+    <sta-switch disabled checked label="Location services"></sta-switch>
+    <p class="sta-fg--subtle sta-text--sm" style="margin: 0">Managed by your organization.</p>
   </fieldset>
 </div>
 ```
@@ -96,10 +96,10 @@ message next to the switch.
 ```html
 <!-- example: form -->
 <form id="sharing">
-  <gs-switch name="consent" required label="Share diagnostics with the support team"></gs-switch>
-  <gs-switch name="updates" value="beta" label="Get beta updates"></gs-switch>
-  <gs-button type="submit">Save</gs-button>
-  <gs-button type="reset">Reset</gs-button>
+  <sta-switch name="consent" required label="Share diagnostics with the support team"></sta-switch>
+  <sta-switch name="updates" value="beta" label="Get beta updates"></sta-switch>
+  <sta-button type="submit">Save</sta-button>
+  <sta-button type="reset">Reset</sta-button>
 </form>
 <output id="sharing-result"></output>
 <script>
@@ -123,8 +123,8 @@ as the group name. A `<fieldset disabled>` disables every switch in it.
 <!-- example: group -->
 <fieldset>
   <legend>Environmental controls</legend>
-  <gs-switch name="lights" value="living-room" label="Living room lights"></gs-switch>
-  <gs-switch name="lights" value="outdoor" checked label="Outdoor lights"></gs-switch>
+  <sta-switch name="lights" value="living-room" label="Living room lights"></sta-switch>
+  <sta-switch name="lights" value="outdoor" checked label="Outdoor lights"></sta-switch>
 </fieldset>
 ```
 
@@ -138,20 +138,20 @@ with `checked` already updated. They do not fire when your code sets `checked`.
 <style>
   .theme-preview {
     padding: 1rem;
-    border: 1px solid var(--gs-color-border);
-    border-radius: var(--gs-radius-md);
-    background: var(--gs-color-surface);
-    color: var(--gs-color-text);
+    border: 1px solid var(--sta-color-border);
+    border-radius: var(--sta-radius-md);
+    background: var(--sta-color-surface);
+    color: var(--sta-color-text);
   }
   .theme-preview.dark {
-    background: var(--gs-color-surface-inverse);
-    color: var(--gs-color-text-inverse);
+    background: var(--sta-color-surface-inverse);
+    color: var(--sta-color-text-inverse);
   }
 </style>
-<div class="gs-cluster gs-gap--4">
-  <gs-switch id="dark-mode" label="Dark mode"></gs-switch>
+<div class="sta-cluster sta-gap--4">
+  <sta-switch id="dark-mode" label="Dark mode"></sta-switch>
   <div id="theme-preview" class="theme-preview">
-    <span class="gs-text--xl">Aa</span>
+    <span class="sta-text--xl">Aa</span>
     <span id="dark-mode-status">Preview: light</span>
   </div>
 </div>
@@ -184,11 +184,11 @@ switch a `label` and hide it with `hide-label`: it stays the switch's accessible
   <tbody>
     <tr>
       <td>Kitchen speaker</td>
-      <td><gs-switch label="Kitchen speaker power" hide-label checked></gs-switch></td>
+      <td><sta-switch label="Kitchen speaker power" hide-label checked></sta-switch></td>
     </tr>
     <tr>
       <td>Garage door</td>
-      <td><gs-switch label="Garage door power" hide-label></gs-switch></td>
+      <td><sta-switch label="Garage door power" hide-label></sta-switch></td>
     </tr>
   </tbody>
 </table>
@@ -203,7 +203,7 @@ and `aria-describedby` on the element.
 <!-- example: external-label -->
 <p>
   <label for="bluetooth">Bluetooth</label>
-  <gs-switch id="bluetooth" aria-describedby="bluetooth-hint"></gs-switch>
+  <sta-switch id="bluetooth" aria-describedby="bluetooth-hint"></sta-switch>
 </p>
 <p id="bluetooth-hint">Turning Bluetooth off disconnects your headphones.</p>
 ```
@@ -215,7 +215,7 @@ switch, so screen readers read it after the name and state. Use the `hint` slot 
 
 ```html
 <!-- example: hint -->
-<gs-switch name="alerts" hint="Sent when an order ships.">Shipping alerts</gs-switch>
+<sta-switch name="alerts" hint="Sent when an order ships.">Shipping alerts</sta-switch>
 ```
 
 ### Errors
@@ -226,8 +226,8 @@ the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<gs-switch name="location" error="Turn on location to find stores near you."
-  >Use my location</gs-switch
+<sta-switch name="location" error="Turn on location to find stores near you."
+  >Use my location</sta-switch
 >
 ```
 
@@ -238,8 +238,8 @@ submitted with its form, and isn't validated; Space and Enter do nothing.
 
 ```html
 <!-- example: readonly -->
-<gs-switch name="sync" checked readonly hint="Managed by your organization."
-  >Sync across devices</gs-switch
+<sta-switch name="sync" checked readonly hint="Managed by your organization."
+  >Sync across devices</sta-switch
 >
 ```
 
@@ -251,15 +251,15 @@ Set component tokens on the element or any ancestor. See `docs/guides/theming.md
 <!-- example: theming-tokens -->
 <style>
   .large-green {
-    --gs-switch-track-bg-checked: #15803d;
-    --gs-switch-track-bg-checked-hover: #166534;
-    --gs-switch-track-inline-size: 2.75rem;
-    --gs-switch-track-block-size: 1.5rem;
-    --gs-switch-thumb-size: 1.125rem;
-    --gs-switch-border-width: 2px;
+    --sta-switch-track-bg-checked: #15803d;
+    --sta-switch-track-bg-checked-hover: #166534;
+    --sta-switch-track-inline-size: 2.75rem;
+    --sta-switch-track-block-size: 1.5rem;
+    --sta-switch-thumb-size: 1.125rem;
+    --sta-switch-border-width: 2px;
   }
 </style>
-<gs-switch class="large-green" checked label="Auto-save"></gs-switch>
+<sta-switch class="large-green" checked label="Auto-save"></sta-switch>
 ```
 
 When you change colors, check that the thumb has at least 3:1 against the track, and the track
@@ -272,11 +272,11 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  gs-switch.bold::part(label) {
+  sta-switch.bold::part(label) {
     font-weight: 600;
   }
 </style>
-<gs-switch class="bold" label="Do not disturb"></gs-switch>
+<sta-switch class="bold" label="Do not disturb"></sta-switch>
 ```
 
 ## API
@@ -338,33 +338,33 @@ reach listeners while the switch is disabled.
 
 ### CSS custom properties
 
-| Token                                | Falls back to                |
-| ------------------------------------ | ---------------------------- |
-| `--gs-switch-track-inline-size`      | `--gs-space-8`               |
-| `--gs-switch-track-block-size`       | `--gs-control-size`          |
-| `--gs-switch-thumb-size`             | `--gs-space-3`               |
-| `--gs-switch-radius`                 | `--gs-radius-full`           |
-| `--gs-switch-border-width`           | `--gs-border-width`          |
-| `--gs-switch-border-color`           | `--gs-color-border`          |
-| `--gs-switch-border-color-hover`     | `--gs-color-action-bg`       |
-| `--gs-switch-track-bg`               | `--gs-color-surface`         |
-| `--gs-switch-track-bg-checked`       | `--gs-color-action-bg`       |
-| `--gs-switch-track-bg-checked-hover` | `--gs-color-action-bg-hover` |
-| `--gs-switch-thumb-bg`               | `--gs-color-border`          |
-| `--gs-switch-thumb-bg-checked`       | `--gs-color-action-fg`       |
-| `--gs-switch-fg`                     | `--gs-color-text`            |
-| `--gs-switch-bg-disabled`            | `--gs-color-disabled-bg`     |
-| `--gs-switch-fg-disabled`            | `--gs-color-disabled-fg`     |
-| `--gs-switch-gap`                    | `--gs-space-2`               |
-| `--gs-switch-min-size`               | `--gs-target-size-min`       |
-| `--gs-switch-focus-ring-color`       | `--gs-focus-ring-color`      |
-| `--gs-switch-focus-ring-width`       | `--gs-focus-ring-width`      |
-| `--gs-switch-focus-ring-offset`      | `--gs-focus-ring-offset`     |
-| `--gs-switch-hint-fg`                | `--gs-color-text-subtle`     |
-| `--gs-switch-error-fg`               | `--gs-color-danger-icon`     |
-| `--gs-switch-border-color-invalid`   | `--gs-color-danger-border`   |
-| `--gs-switch-bg-readonly`            | `--gs-color-surface-raised`  |
-| `--gs-switch-bg-checked-readonly`    | `--gs-color-text-subtle`     |
+| Token                                 | Falls back to                 |
+| ------------------------------------- | ----------------------------- |
+| `--sta-switch-track-inline-size`      | `--sta-space-8`               |
+| `--sta-switch-track-block-size`       | `--sta-control-size`          |
+| `--sta-switch-thumb-size`             | `--sta-space-3`               |
+| `--sta-switch-radius`                 | `--sta-radius-full`           |
+| `--sta-switch-border-width`           | `--sta-border-width`          |
+| `--sta-switch-border-color`           | `--sta-color-border`          |
+| `--sta-switch-border-color-hover`     | `--sta-color-action-bg`       |
+| `--sta-switch-track-bg`               | `--sta-color-surface`         |
+| `--sta-switch-track-bg-checked`       | `--sta-color-action-bg`       |
+| `--sta-switch-track-bg-checked-hover` | `--sta-color-action-bg-hover` |
+| `--sta-switch-thumb-bg`               | `--sta-color-border`          |
+| `--sta-switch-thumb-bg-checked`       | `--sta-color-action-fg`       |
+| `--sta-switch-fg`                     | `--sta-color-text`            |
+| `--sta-switch-bg-disabled`            | `--sta-color-disabled-bg`     |
+| `--sta-switch-fg-disabled`            | `--sta-color-disabled-fg`     |
+| `--sta-switch-gap`                    | `--sta-space-2`               |
+| `--sta-switch-min-size`               | `--sta-target-size-min`       |
+| `--sta-switch-focus-ring-color`       | `--sta-focus-ring-color`      |
+| `--sta-switch-focus-ring-width`       | `--sta-focus-ring-width`      |
+| `--sta-switch-focus-ring-offset`      | `--sta-focus-ring-offset`     |
+| `--sta-switch-hint-fg`                | `--sta-color-text-subtle`     |
+| `--sta-switch-error-fg`               | `--sta-color-danger-icon`     |
+| `--sta-switch-border-color-invalid`   | `--sta-color-danger-border`   |
+| `--sta-switch-bg-readonly`            | `--sta-color-surface-raised`  |
+| `--sta-switch-bg-checked-readonly`    | `--sta-color-text-subtle`     |
 
 ## Accessibility notes
 
@@ -379,7 +379,7 @@ reach listeners while the switch is disabled.
   name the same in both states.
 - **Hint and error:** the hint and the error describe the switch, so screen readers read them
   after its name, hint first. The error has an icon as well as color, and the switch's edge
-  turns to the error color. A `<gs-tooltip>` on the switch is read after both.
+  turns to the error color. A `<sta-tooltip>` on the switch is read after both.
 - **When the error shows:** your `error` shows at once. The browser's own message (a required
   switch left empty) waits until the user has changed the switch or tried to submit, so nobody
   sees an error before they've done anything. Until then the switch isn't exposed as invalid.
@@ -397,7 +397,7 @@ reach listeners while the switch is disabled.
 - **Disabled switches leave the tab order.** If a focused switch becomes disabled, focus moves
   to the page body, as it does for a native checkbox. Move focus to a sensible place first.
 - **Safari:** with default settings Safari leaves native checkboxes out of the Tab order and
-  does not focus them on click. `<gs-switch>` stays in the Tab order so keyboard users can
+  does not focus them on click. `<sta-switch>` stays in the Tab order so keyboard users can
   always reach it, and it takes focus when clicked.
 - **Forced colors** (e.g. Windows Contrast themes): the track keeps a visible border, the thumb
   uses the button text color (highlight colors when on), and disabled switches use `GrayText`.

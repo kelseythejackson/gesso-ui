@@ -1,6 +1,6 @@
 # Select
 
-`<gs-select>` lets people choose one option from a list. It implements the
+`<sta-select>` lets people choose one option from a list. It implements the
 [WAI-ARIA APG Combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), select-only
 variant, following the
 [Select-Only Combobox example](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/):
@@ -8,24 +8,29 @@ a combobox that shows the value and opens a list of options. Focus stays on the 
 the list is open, and screen readers follow the active option. It takes part in forms like a
 native `<select>`.
 
-Options are `<gs-option>` elements. They hold data only: the select draws the list itself.
+Options are `<sta-option>` elements. They hold data only: the select draws the list itself.
 
 Specification and design decisions: [`select.spec.md`](./select.spec.md).
 
 ```html
 <!-- example: hero -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Delivery</strong>
-  <div class="gs-cluster gs-align--end">
-    <gs-input name="postcode" label="ZIP code" value="02139" autocomplete="postal-code"></gs-input>
-    <gs-select name="shipping" label="Shipping">
-      <gs-option value="standard">Standard (5–7 days)</gs-option>
-      <gs-option value="express" selected>Express (2 days)</gs-option>
-      <gs-option value="overnight">Overnight</gs-option>
-    </gs-select>
+  <div class="sta-cluster sta-align--end">
+    <sta-input
+      name="postcode"
+      label="ZIP code"
+      value="02139"
+      autocomplete="postal-code"
+    ></sta-input>
+    <sta-select name="shipping" label="Shipping">
+      <sta-option value="standard">Standard (5–7 days)</sta-option>
+      <sta-option value="express" selected>Express (2 days)</sta-option>
+      <sta-option value="overnight">Overnight</sta-option>
+    </sta-select>
   </div>
 </div>
 ```
@@ -35,15 +40,15 @@ Specification and design decisions: [`select.spec.md`](./select.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/select'; // registers <gs-select> and <gs-option>
+import 'staple-ui/select'; // registers <sta-select> and <sta-option>
 ```
 
 ```html
-<gs-select name="fruit" label="Favorite fruit">
-  <gs-option value="apple">Apple</gs-option>
-  <gs-option value="banana" selected>Banana</gs-option>
-  <gs-option value="cherry">Cherry</gs-option>
-</gs-select>
+<sta-select name="fruit" label="Favorite fruit">
+  <sta-option value="apple">Apple</sta-option>
+  <sta-option value="banana" selected>Banana</sta-option>
+  <sta-option value="cherry">Cherry</sta-option>
+</sta-select>
 ```
 
 Give the select a visible label with `label` (or the `label` slot, for markup) and put the options in the default slot. Each option's
@@ -64,15 +69,15 @@ A native `<select>` needs no JavaScript and is often the better choice. Use it w
 - you want the platform's own picker on phones and tablets, which is easier to use on touch
   screens for long lists;
 - you need several selected values (`multiple`), option groups (`<optgroup>`), or a list box
-  shown open (`size`), which `<gs-select>` does not support (for those, see
+  shown open (`size`), which `<sta-select>` does not support (for those, see
   [Listbox](/components/listbox/)).
 
-Use `<gs-select>` when you want:
+Use `<sta-select>` when you want:
 
 - the same look, keyboard behavior, and semantics in every browser, including the list;
-- Gesso's tokens, parts, focus ring, and forced-colors styling;
-- `gs-open` / `gs-close` events and cancelable `gs-before-open` /
-  `gs-before-close`.
+- Staple's tokens, parts, focus ring, and forced-colors styling;
+- `sta-open` / `sta-close` events and cancelable `sta-before-open` /
+  `sta-before-close`.
 
 ### Plain HTML setup
 
@@ -88,20 +93,20 @@ With no `selected` option, the first option that is not disabled is selected.
 ```html
 <!-- example: default -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Mooring line</strong>
-    <span class="gs-fg--subtle">$4.00 per metre</span>
+    <span class="sta-fg--subtle">$4.00 per metre</span>
   </div>
-  <div class="gs-cluster gs-align--end">
-    <gs-select name="size" label="Size">
-      <gs-option>Small</gs-option>
-      <gs-option>Medium</gs-option>
-      <gs-option>Large</gs-option>
-    </gs-select>
-    <gs-button variant="primary">Add to basket</gs-button>
+  <div class="sta-cluster sta-align--end">
+    <sta-select name="size" label="Size">
+      <sta-option>Small</sta-option>
+      <sta-option>Medium</sta-option>
+      <sta-option>Large</sta-option>
+    </sta-select>
+    <sta-button variant="primary">Add to basket</sta-button>
   </div>
 </div>
 ```
@@ -115,13 +120,13 @@ message next to the select.
 ```html
 <!-- example: placeholder-required -->
 <form id="sel-required-form">
-  <gs-select name="country" required label="Country">
-    <gs-option value="">Choose a country</gs-option>
-    <gs-option value="ca">Canada</gs-option>
-    <gs-option value="mx">Mexico</gs-option>
-    <gs-option value="us">United States</gs-option>
-  </gs-select>
-  <p><gs-button type="submit">Continue</gs-button></p>
+  <sta-select name="country" required label="Country">
+    <sta-option value="">Choose a country</sta-option>
+    <sta-option value="ca">Canada</sta-option>
+    <sta-option value="mx">Mexico</sta-option>
+    <sta-option value="us">United States</sta-option>
+  </sta-select>
+  <p><sta-button type="submit">Continue</sta-button></p>
 </form>
 <script>
   document.querySelector('#sel-required-form').addEventListener('submit', (event) => {
@@ -137,11 +142,11 @@ wins, as natively.
 
 ```html
 <!-- example: preselected -->
-<gs-select name="shipping" label="Shipping">
-  <gs-option value="standard">Standard (5–7 days)</gs-option>
-  <gs-option value="express" selected>Express (2 days)</gs-option>
-  <gs-option value="overnight">Overnight</gs-option>
-</gs-select>
+<sta-select name="shipping" label="Shipping">
+  <sta-option value="standard">Standard (5–7 days)</sta-option>
+  <sta-option value="express" selected>Express (2 days)</sta-option>
+  <sta-option value="overnight">Overnight</sta-option>
+</sta-select>
 ```
 
 ### Disabled
@@ -151,10 +156,10 @@ A disabled select cannot be focused or opened, and it is not submitted. A disabl
 
 ```html
 <!-- example: disabled -->
-<gs-select name="plan" disabled label="Plan">
-  <gs-option selected>Team</gs-option>
-  <gs-option>Enterprise</gs-option>
-</gs-select>
+<sta-select name="plan" disabled label="Plan">
+  <sta-option selected>Team</sta-option>
+  <sta-option>Enterprise</sta-option>
+</sta-select>
 ```
 
 ### Disabled option
@@ -164,13 +169,13 @@ clicking it does nothing.
 
 ```html
 <!-- example: disabled-option -->
-<div class="gs-stack gs-gap--1">
-  <gs-select name="time" label="Delivery time">
-    <gs-option>Morning</gs-option>
-    <gs-option disabled>Afternoon (full)</gs-option>
-    <gs-option>Evening</gs-option>
-  </gs-select>
-  <span class="gs-fg--subtle gs-text--sm">Tomorrow, 9 December</span>
+<div class="sta-stack sta-gap--1">
+  <sta-select name="time" label="Delivery time">
+    <sta-option>Morning</sta-option>
+    <sta-option disabled>Afternoon (full)</sta-option>
+    <sta-option>Evening</sta-option>
+  </sta-select>
+  <span class="sta-fg--subtle sta-text--sm">Tomorrow, 9 December</span>
 </div>
 ```
 
@@ -182,14 +187,14 @@ option.
 ```html
 <!-- example: form -->
 <form id="sel-form">
-  <gs-select name="drink" label="Drink">
-    <gs-option value="coffee">Coffee</gs-option>
-    <gs-option value="tea" selected>Tea</gs-option>
-    <gs-option value="water">Water</gs-option>
-  </gs-select>
+  <sta-select name="drink" label="Drink">
+    <sta-option value="coffee">Coffee</sta-option>
+    <sta-option value="tea" selected>Tea</sta-option>
+    <sta-option value="water">Water</sta-option>
+  </sta-select>
   <p>
-    <gs-button type="submit">Order</gs-button>
-    <gs-button type="reset">Reset</gs-button>
+    <sta-button type="submit">Order</sta-button>
+    <sta-button type="reset">Reset</sta-button>
   </p>
   <output id="sel-form-result"></output>
 </form>
@@ -223,10 +228,10 @@ When the purpose is clear from what is around the select (a table column, a tool
     <tr>
       <td>Ada</td>
       <td>
-        <gs-select name="role-ada" label="Role for Ada" hide-label>
-          <gs-option selected>Editor</gs-option>
-          <gs-option>Viewer</gs-option>
-        </gs-select>
+        <sta-select name="role-ada" label="Role for Ada" hide-label>
+          <sta-option selected>Editor</sta-option>
+          <sta-option>Viewer</sta-option>
+        </sta-select>
       </td>
     </tr>
   </tbody>
@@ -241,13 +246,13 @@ Set `value` to change the selection, and listen for `change` to react to the use
 
 ```html
 <!-- example: controlled -->
-<gs-select id="sel-theme" name="theme" label="Theme">
-  <gs-option value="light">Light</gs-option>
-  <gs-option value="dark">Dark</gs-option>
-  <gs-option value="system" selected>Match the system</gs-option>
-</gs-select>
+<sta-select id="sel-theme" name="theme" label="Theme">
+  <sta-option value="light">Light</sta-option>
+  <sta-option value="dark">Dark</sta-option>
+  <sta-option value="system" selected>Match the system</sta-option>
+</sta-select>
 <p>
-  <gs-button id="sel-theme-dark">Use dark</gs-button>
+  <sta-button id="sel-theme-dark">Use dark</sta-button>
   <span id="sel-theme-status">Current: system</span>
 </p>
 <script>
@@ -270,12 +275,12 @@ readers read it after the name and value. Use the `hint` slot for markup, such a
 
 ```html
 <!-- example: hint -->
-<gs-select name="country" label="Country">
-  <gs-option value="us">United States</gs-option>
-  <gs-option value="ca">Canada</gs-option>
-  <gs-option value="mx">Mexico</gs-option>
+<sta-select name="country" label="Country">
+  <sta-option value="us">United States</sta-option>
+  <sta-option value="ca">Canada</sta-option>
+  <sta-option value="mx">Mexico</sta-option>
   <span slot="hint">We ship to these countries. <a href="#shipping">Shipping rates</a></span>
-</gs-select>
+</sta-select>
 ```
 
 ### Errors
@@ -286,11 +291,11 @@ keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<gs-select name="size" label="Size" error="Medium is sold out. Pick another size.">
-  <gs-option value="s">Small</gs-option>
-  <gs-option value="m" selected>Medium</gs-option>
-  <gs-option value="l">Large</gs-option>
-</gs-select>
+<sta-select name="size" label="Size" error="Medium is sold out. Pick another size.">
+  <sta-option value="s">Small</sta-option>
+  <sta-option value="m" selected>Medium</sta-option>
+  <sta-option value="l">Large</sta-option>
+</sta-select>
 ```
 
 ### Read-only
@@ -300,10 +305,10 @@ submitted, but its list doesn't open and its icon is hidden. It isn't validated.
 
 ```html
 <!-- example: readonly -->
-<gs-select name="plan" label="Plan" readonly hint="Change your plan from Billing.">
-  <gs-option value="free">Free</gs-option>
-  <gs-option value="team" selected>Team</gs-option>
-</gs-select>
+<sta-select name="plan" label="Plan" readonly hint="Change your plan from Billing.">
+  <sta-option value="free">Free</sta-option>
+  <sta-option value="team" selected>Team</sta-option>
+</sta-select>
 ```
 
 ### Themed
@@ -315,25 +320,25 @@ token covers. See `docs/guides/theming.md`.
 <!-- example: themed -->
 <style>
   .sel-rounded {
-    --gs-select-radius: 1rem;
-    --gs-select-border-color: #1c43b3;
-    --gs-select-option-bg-active: #dce6fd;
-    --gs-select-option-fg-active: #111d45;
-    --gs-select-listbox-max-block-size: 10rem;
+    --sta-select-radius: 1rem;
+    --sta-select-border-color: #1c43b3;
+    --sta-select-option-bg-active: #dce6fd;
+    --sta-select-option-fg-active: #111d45;
+    --sta-select-listbox-max-block-size: 10rem;
   }
-  .sel-rounded gs-select::part(trigger) {
+  .sel-rounded sta-select::part(trigger) {
     font-weight: 600;
   }
 </style>
 <div class="sel-rounded">
-  <gs-select name="flavour" label="Flavour">
-    <gs-option>Vanilla</gs-option>
-    <gs-option selected>Chocolate</gs-option>
-    <gs-option>Strawberry</gs-option>
-    <gs-option>Pistachio</gs-option>
-    <gs-option>Mango</gs-option>
-    <gs-option>Coffee</gs-option>
-  </gs-select>
+  <sta-select name="flavour" label="Flavour">
+    <sta-option>Vanilla</sta-option>
+    <sta-option selected>Chocolate</sta-option>
+    <sta-option>Strawberry</sta-option>
+    <sta-option>Pistachio</sta-option>
+    <sta-option>Mango</sta-option>
+    <sta-option>Coffee</sta-option>
+  </sta-select>
 </div>
 ```
 
@@ -362,14 +367,14 @@ complete reference. Summary:
 
 ### Events
 
-| Event             | Type                       | Fired when                                                                                                                             |
-| ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `input`           | `Event`, bubbles, composed | The user committed a different option.                                                                                                 |
-| `change`          | `Event`, bubbles           | After `input`. Not composed, like a native `change`.                                                                                   |
-| `gs-before-open`  | `CustomEvent`, `{ open }`  | The user is about to open the list. Cancelable.                                                                                        |
-| `gs-before-close` | `CustomEvent`, `{ open }`  | The user is about to close it. Cancelable, except when focus is leaving (Tab or clicking elsewhere); a canceled close commits nothing. |
-| `gs-open`         | `CustomEvent`, `{ open }`  | The list is open, with the active option in view.                                                                                      |
-| `gs-close`        | `CustomEvent`, `{ open }`  | The list is closed; after `input` and `change` when the value changed.                                                                 |
+| Event              | Type                       | Fired when                                                                                                                             |
+| ------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `input`            | `Event`, bubbles, composed | The user committed a different option.                                                                                                 |
+| `change`           | `Event`, bubbles           | After `input`. Not composed, like a native `change`.                                                                                   |
+| `sta-before-open`  | `CustomEvent`, `{ open }`  | The user is about to open the list. Cancelable.                                                                                        |
+| `sta-before-close` | `CustomEvent`, `{ open }`  | The user is about to close it. Cancelable, except when focus is leaving (Tab or clicking elsewhere); a canceled close commits nothing. |
+| `sta-open`         | `CustomEvent`, `{ open }`  | The list is open, with the active option in view.                                                                                      |
+| `sta-close`        | `CustomEvent`, `{ open }`  | The list is closed; after `input` and `change` when the value changed.                                                                 |
 
 None of them fire for changes made in code, or when the user chooses the option that is already
 selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the combobox.
@@ -378,7 +383,7 @@ selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the c
 
 | Slot      | Description                                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------------------ |
-| (default) | `<gs-option>` elements. Other content is ignored.                                                                  |
+| (default) | `<sta-option>` elements. Other content is ignored.                                                                 |
 | `label`   | Visible label, for markup; wins over the `label` attribute. Names the select; clicking it focuses without opening. |
 | `hint`    | Hint, for markup; wins over the `hint` attribute.                                                                  |
 
@@ -399,43 +404,43 @@ selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the c
 
 ### CSS custom properties
 
-| Token                                | Falls back to                                                            |
-| ------------------------------------ | ------------------------------------------------------------------------ |
-| `--gs-select-bg`                     | `--gs-color-surface`                                                     |
-| `--gs-select-fg`                     | `--gs-color-text`                                                        |
-| `--gs-select-border-color`           | `--gs-color-border`                                                      |
-| `--gs-select-border-color-hover`     | `--gs-color-action-bg`                                                   |
-| `--gs-select-border-width`           | `--gs-border-width`                                                      |
-| `--gs-select-radius`                 | `--gs-radius-control`                                                    |
-| `--gs-select-padding-inline`         | `--gs-space-3`                                                           |
-| `--gs-select-padding-block`          | `--gs-space-1` (the combobox), `--gs-space-2` (options)                  |
-| `--gs-select-gap`                    | `--gs-space-2`                                                           |
-| `--gs-select-min-size`               | `--gs-size-control-min` (the combobox), `--gs-target-size-min` (options) |
-| `--gs-select-icon-size`              | `--gs-control-size`                                                      |
-| `--gs-select-bg-disabled`            | `--gs-color-disabled-bg`                                                 |
-| `--gs-select-fg-disabled`            | `--gs-color-disabled-fg`                                                 |
-| `--gs-select-listbox-bg`             | `--gs-color-surface`                                                     |
-| `--gs-select-listbox-border-color`   | `--gs-color-border-subtle`                                               |
-| `--gs-select-listbox-radius`         | `--gs-radius-popup`                                                      |
-| `--gs-select-listbox-padding`        | `--gs-space-1`                                                           |
-| `--gs-select-listbox-shadow`         | `--gs-shadow-raised`                                                     |
-| `--gs-select-listbox-max-block-size` | `--gs-popup-max-block-size`                                              |
-| `--gs-select-listbox-offset`         | `--gs-space-1`                                                           |
-| `--gs-select-option-bg-active`       | `--gs-color-action-bg`                                                   |
-| `--gs-select-option-fg-active`       | `--gs-color-action-fg`                                                   |
-| `--gs-select-option-radius`          | `--gs-radius-control`                                                    |
-| `--gs-select-focus-ring-color`       | `--gs-focus-ring-color`                                                  |
-| `--gs-select-focus-ring-width`       | `--gs-focus-ring-width`                                                  |
-| `--gs-select-focus-ring-offset`      | `--gs-focus-ring-offset`                                                 |
-| `--gs-select-hint-fg`                | `--gs-color-text-subtle`                                                 |
-| `--gs-select-error-fg`               | `--gs-color-danger-icon`                                                 |
-| `--gs-select-border-color-invalid`   | `--gs-color-danger-border`                                               |
-| `--gs-select-bg-readonly`            | `--gs-color-surface-raised`                                              |
-| `--gs-select-motion-duration`        | `--gs-motion-duration-short`                                             |
+| Token                                 | Falls back to                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------- |
+| `--sta-select-bg`                     | `--sta-color-surface`                                                      |
+| `--sta-select-fg`                     | `--sta-color-text`                                                         |
+| `--sta-select-border-color`           | `--sta-color-border`                                                       |
+| `--sta-select-border-color-hover`     | `--sta-color-action-bg`                                                    |
+| `--sta-select-border-width`           | `--sta-border-width`                                                       |
+| `--sta-select-radius`                 | `--sta-radius-control`                                                     |
+| `--sta-select-padding-inline`         | `--sta-space-3`                                                            |
+| `--sta-select-padding-block`          | `--sta-space-1` (the combobox), `--sta-space-2` (options)                  |
+| `--sta-select-gap`                    | `--sta-space-2`                                                            |
+| `--sta-select-min-size`               | `--sta-size-control-min` (the combobox), `--sta-target-size-min` (options) |
+| `--sta-select-icon-size`              | `--sta-control-size`                                                       |
+| `--sta-select-bg-disabled`            | `--sta-color-disabled-bg`                                                  |
+| `--sta-select-fg-disabled`            | `--sta-color-disabled-fg`                                                  |
+| `--sta-select-listbox-bg`             | `--sta-color-surface`                                                      |
+| `--sta-select-listbox-border-color`   | `--sta-color-border-subtle`                                                |
+| `--sta-select-listbox-radius`         | `--sta-radius-popup`                                                       |
+| `--sta-select-listbox-padding`        | `--sta-space-1`                                                            |
+| `--sta-select-listbox-shadow`         | `--sta-shadow-raised`                                                      |
+| `--sta-select-listbox-max-block-size` | `--sta-popup-max-block-size`                                               |
+| `--sta-select-listbox-offset`         | `--sta-space-1`                                                            |
+| `--sta-select-option-bg-active`       | `--sta-color-action-bg`                                                    |
+| `--sta-select-option-fg-active`       | `--sta-color-action-fg`                                                    |
+| `--sta-select-option-radius`          | `--sta-radius-control`                                                     |
+| `--sta-select-focus-ring-color`       | `--sta-focus-ring-color`                                                   |
+| `--sta-select-focus-ring-width`       | `--sta-focus-ring-width`                                                   |
+| `--sta-select-focus-ring-offset`      | `--sta-focus-ring-offset`                                                  |
+| `--sta-select-hint-fg`                | `--sta-color-text-subtle`                                                  |
+| `--sta-select-error-fg`               | `--sta-color-danger-icon`                                                  |
+| `--sta-select-border-color-invalid`   | `--sta-color-danger-border`                                                |
+| `--sta-select-bg-readonly`            | `--sta-color-surface-raised`                                               |
+| `--sta-select-motion-duration`        | `--sta-motion-duration-short`                                              |
 
 ## More API
 
-The generated API above covers `<gs-select>`. Its methods and the `<gs-option>` element:
+The generated API above covers `<sta-select>`. Its methods and the `<sta-option>` element:
 
 ### Methods
 
@@ -448,7 +453,7 @@ The generated API above covers `<gs-select>`. Its methods and the `<gs-option>` 
 | `reportValidity()`           | Like `checkValidity()`, and also shows the browser's validation message next to the select.              |
 | `setCustomValidity(message)` | Sets a custom validation message; an empty string clears it.                                             |
 
-### `gs-option`
+### `sta-option`
 
 | Property          | Attribute  | Type      | Default  | Description                                                                               |
 | ----------------- | ---------- | --------- | -------- | ----------------------------------------------------------------------------------------- |
@@ -461,7 +466,7 @@ The generated API above covers `<gs-select>`. Its methods and the `<gs-option>` 
 
 - **Hint and error:** the hint and the error describe the select, so screen readers read them
   after its name, hint first. The error has an icon as well as color, and the select's edge
-  turns to the error color. A `<gs-tooltip>` on the select is read after both.
+  turns to the error color. A `<sta-tooltip>` on the select is read after both.
 - **When the error shows:** your `error` shows at once. The browser's own message (a required
   select left empty) waits until the user has changed the select or tried to submit, so nobody
   sees an error before they've done anything. Until then the select isn't exposed as invalid.
@@ -486,9 +491,9 @@ The generated API above covers `<gs-select>`. Its methods and the `<gs-option>` 
   active option, as in the APG example; Escape and clicking the select again do not.
 - **Name:** the visible label, from `label` or the `label` slot (the slot wins); `hide-label`
   hides it and keeps it as the name. An
-  `aria-label` or `aria-labelledby` on `<gs-select>` itself is not used, and an external
+  `aria-label` or `aria-labelledby` on `<sta-select>` itself is not used, and an external
   `<label for>` focuses the select but does not name it.
-- **Descriptions:** a `<gs-tooltip for>` describes the select. An `aria-describedby` on
+- **Descriptions:** a `<sta-tooltip for>` describes the select. An `aria-describedby` on
   the element itself is not used. With a tooltip and the list both open, the first Escape
   closes the tooltip and the second the list.
 - **Invalid:** the select is announced as invalid only after the user has chosen an option or
@@ -513,7 +518,7 @@ The generated API above covers `<gs-select>`. Its methods and the `<gs-option>` 
 - **Safari, near the bottom of the window:** a long list opens downward in the space left,
   scrolling inside a short box, instead of opening upward where there is more room.
 - **Click listeners:** when the user clicks an option, `input` and `change` fire before your
-  `click` listeners on `<gs-select>` see the click.
+  `click` listeners on `<sta-select>` see the click.
 - Not supported: `multiple`, option groups, `size`, rich content in options, and searching (use
   [Combobox](/components/combobox/)).
 

@@ -1,12 +1,12 @@
 /**
- * Registers Gesso's elements without throwing when a name is already taken.
+ * Registers Staple's elements without throwing when a name is already taken.
  *
- * Two copies of Gesso on one page (the CDN build and a bundled copy, or two bundles that each
- * include it) would each call `customElements.define('gs-button', …)`, and the second call throws
+ * Two copies of Staple on one page (the CDN build and a bundled copy, or two bundles that each
+ * include it) would each call `customElements.define('sta-button', …)`, and the second call throws
  * a `NotSupportedError` that stops the rest of that script. Instead, the first copy keeps the
  * name, the other copy's class is left unregistered, and one warning per page says why.
  *
- * Used in place of Lit's decorator: `@customElement('gs-button')`, imported from here. It keeps
+ * Used in place of Lit's decorator: `@customElement('sta-button')`, imported from here. It keeps
  * Lit's name, which the manifest analyzer reads for each element's tag name.
  */
 
@@ -23,8 +23,8 @@ export function defineElement(tagName: string, ctor: CustomElementConstructor): 
   if (existing === ctor || warned) return;
   warned = true;
   console.warn(
-    `Gesso: <${tagName}> is already defined, so this copy of Gesso didn't register its ` +
-      'elements. The page loads Gesso more than once (for example the CDN build and a bundled ' +
+    `Staple: <${tagName}> is already defined, so this copy of Staple didn't register its ` +
+      'elements. The page loads Staple more than once (for example the CDN build and a bundled ' +
       'copy): load one copy, so `instanceof` checks and every element come from the same version.',
   );
 }

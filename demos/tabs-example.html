@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,73 +55,73 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-tabs class="gs-max-width--xl" label="Product details">
-          <gs-tab slot="tab">Overview</gs-tab>
-          <gs-tab slot="tab">Specs</gs-tab>
-          <gs-tab slot="tab">Reviews</gs-tab>
-          <gs-tab-panel>
+        <sta-tabs class="sta-max-width--xl" label="Product details">
+          <sta-tab slot="tab">Overview</sta-tab>
+          <sta-tab slot="tab">Specs</sta-tab>
+          <sta-tab slot="tab">Reviews</sta-tab>
+          <sta-tab-panel>
             <p>A lightweight jacket for wind and light rain.</p>
-          </gs-tab-panel>
-          <gs-tab-panel>
+          </sta-tab-panel>
+          <sta-tab-panel>
             <p>Weight 280 g. Packs into its own pocket.</p>
-          </gs-tab-panel>
-          <gs-tab-panel>
+          </sta-tab-panel>
+          <sta-tab-panel>
             <p>4.6 out of 5, from 212 reviews.</p>
-          </gs-tab-panel>
-        </gs-tabs>
+          </sta-tab-panel>
+        </sta-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: labelledby</h2>
-        <section class="gs-max-width--xl">
+        <section class="sta-max-width--xl">
           <h3 id="plan-title" style="margin-block: 0 0.5rem">Choose a plan</h3>
-          <gs-tabs labelledby="plan-title">
-            <gs-tab slot="tab">Monthly</gs-tab>
-            <gs-tab slot="tab" selected>Yearly</gs-tab>
-            <gs-tab-panel><p>€9 a month, cancel any time.</p></gs-tab-panel>
-            <gs-tab-panel><p>€90 a year: two months free.</p></gs-tab-panel>
-          </gs-tabs>
+          <sta-tabs labelledby="plan-title">
+            <sta-tab slot="tab">Monthly</sta-tab>
+            <sta-tab slot="tab" selected>Yearly</sta-tab>
+            <sta-tab-panel><p>€9 a month, cancel any time.</p></sta-tab-panel>
+            <sta-tab-panel><p>€90 a year: two months free.</p></sta-tab-panel>
+          </sta-tabs>
         </section>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: manual</h2>
-        <gs-tabs class="gs-max-width--xl" label="Reports" activation="manual">
-          <gs-tab slot="tab">Daily</gs-tab>
-          <gs-tab slot="tab">Weekly</gs-tab>
-          <gs-tab slot="tab">Monthly</gs-tab>
-          <gs-tab-panel><p>Today's sales and visits.</p></gs-tab-panel>
-          <gs-tab-panel><p>This week compared with last week.</p></gs-tab-panel>
-          <gs-tab-panel><p>This month by day.</p></gs-tab-panel>
-        </gs-tabs>
+        <sta-tabs class="sta-max-width--xl" label="Reports" activation="manual">
+          <sta-tab slot="tab">Daily</sta-tab>
+          <sta-tab slot="tab">Weekly</sta-tab>
+          <sta-tab slot="tab">Monthly</sta-tab>
+          <sta-tab-panel><p>Today's sales and visits.</p></sta-tab-panel>
+          <sta-tab-panel><p>This week compared with last week.</p></sta-tab-panel>
+          <sta-tab-panel><p>This month by day.</p></sta-tab-panel>
+        </sta-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <gs-tabs class="gs-max-width--xl" label="Settings" orientation="vertical">
-          <gs-tab slot="tab">General</gs-tab>
-          <gs-tab slot="tab">Privacy</gs-tab>
-          <gs-tab slot="tab">Notifications</gs-tab>
-          <gs-tab-panel><p>Language, region, and time zone.</p></gs-tab-panel>
-          <gs-tab-panel><p>Who can see your profile.</p></gs-tab-panel>
-          <gs-tab-panel><p>Email and push messages.</p></gs-tab-panel>
-        </gs-tabs>
+        <sta-tabs class="sta-max-width--xl" label="Settings" orientation="vertical">
+          <sta-tab slot="tab">General</sta-tab>
+          <sta-tab slot="tab">Privacy</sta-tab>
+          <sta-tab slot="tab">Notifications</sta-tab>
+          <sta-tab-panel><p>Language, region, and time zone.</p></sta-tab-panel>
+          <sta-tab-panel><p>Who can see your profile.</p></sta-tab-panel>
+          <sta-tab-panel><p>Email and push messages.</p></sta-tab-panel>
+        </sta-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="gs-max-width--xl">
-          <gs-tabs label="Order">
-            <gs-tab slot="tab">Items</gs-tab>
-            <gs-tab slot="tab">Delivery</gs-tab>
-            <gs-tab slot="tab" disabled>Invoice</gs-tab>
-            <gs-tab-panel><p>Two items in your order.</p></gs-tab-panel>
-            <gs-tab-panel><p>Arrives Thursday.</p></gs-tab-panel>
-            <gs-tab-panel><p>Available once the order ships.</p></gs-tab-panel>
-          </gs-tabs>
+        <div class="sta-max-width--xl">
+          <sta-tabs label="Order">
+            <sta-tab slot="tab">Items</sta-tab>
+            <sta-tab slot="tab">Delivery</sta-tab>
+            <sta-tab slot="tab" disabled>Invoice</sta-tab>
+            <sta-tab-panel><p>Two items in your order.</p></sta-tab-panel>
+            <sta-tab-panel><p>Arrives Thursday.</p></sta-tab-panel>
+            <sta-tab-panel><p>Available once the order ships.</p></sta-tab-panel>
+          </sta-tabs>
           <p style="font-size: 0.875em">The invoice is available once the order ships.</p>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: adornments</h2>
-        <gs-tabs class="gs-max-width--xl" label="Mail">
-          <gs-tab slot="tab">
+        <sta-tabs class="sta-max-width--xl" label="Mail">
+          <sta-tab slot="tab">
             <svg
               slot="start"
               aria-hidden="true"
@@ -134,61 +134,61 @@
             </svg>
             Inbox
             <span slot="end">(3)</span>
-          </gs-tab>
-          <gs-tab slot="tab" label="Starred">
+          </sta-tab>
+          <sta-tab slot="tab" label="Starred">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 1.5l2 4.2 4.6.6-3.4 3.2.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.3 6 5.7z" />
             </svg>
-          </gs-tab>
-          <gs-tab-panel><p>Three unread messages.</p></gs-tab-panel>
-          <gs-tab-panel><p>No starred messages.</p></gs-tab-panel>
-        </gs-tabs>
+          </sta-tab>
+          <sta-tab-panel><p>Three unread messages.</p></sta-tab-panel>
+          <sta-tab-panel><p>No starred messages.</p></sta-tab-panel>
+        </sta-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-tabs class="gs-max-width--xl" label="تفاصيل المنتج">
-            <gs-tab slot="tab">نظرة عامة</gs-tab>
-            <gs-tab slot="tab">المواصفات</gs-tab>
-            <gs-tab-panel><p>سترة خفيفة للرياح والمطر الخفيف.</p></gs-tab-panel>
-            <gs-tab-panel><p>الوزن ٢٨٠ غراماً.</p></gs-tab-panel>
-          </gs-tabs>
+          <sta-tabs class="sta-max-width--xl" label="تفاصيل المنتج">
+            <sta-tab slot="tab">نظرة عامة</sta-tab>
+            <sta-tab slot="tab">المواصفات</sta-tab>
+            <sta-tab-panel><p>سترة خفيفة للرياح والمطر الخفيف.</p></sta-tab-panel>
+            <sta-tab-panel><p>الوزن ٢٨٠ غراماً.</p></sta-tab-panel>
+          </sta-tabs>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .bold-tabs {
-            --gs-tab-indicator-width: 4px;
-            --gs-tab-padding-inline: 1rem;
-            --gs-tabs-gap: 0.5rem;
-            --gs-tab-panel-padding: 1.5rem 0.5rem;
+            --sta-tab-indicator-width: 4px;
+            --sta-tab-padding-inline: 1rem;
+            --sta-tabs-gap: 0.5rem;
+            --sta-tab-panel-padding: 1.5rem 0.5rem;
           }
         </style>
-        <gs-tabs class="bold-tabs gs-max-width--xl" label="Plans">
-          <gs-tab slot="tab">Starter</gs-tab>
-          <gs-tab slot="tab">Team</gs-tab>
-          <gs-tab-panel><p>One person, unlimited projects.</p></gs-tab-panel>
-          <gs-tab-panel><p>Up to ten people.</p></gs-tab-panel>
-        </gs-tabs>
+        <sta-tabs class="bold-tabs sta-max-width--xl" label="Plans">
+          <sta-tab slot="tab">Starter</sta-tab>
+          <sta-tab slot="tab">Team</sta-tab>
+          <sta-tab-panel><p>One person, unlimited projects.</p></sta-tab-panel>
+          <sta-tab-panel><p>Up to ten people.</p></sta-tab-panel>
+        </sta-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
         <style>
           .boxed-tabs::part(panels) {
-            border: 1px solid var(--gs-color-border-subtle);
+            border: 1px solid var(--sta-color-border-subtle);
             border-block-start: none;
           }
           .boxed-tabs::part(tablist) {
-            border-block-end-color: var(--gs-color-border);
+            border-block-end-color: var(--sta-color-border);
           }
         </style>
-        <gs-tabs class="boxed-tabs gs-max-width--xl" label="Account">
-          <gs-tab slot="tab">Profile</gs-tab>
-          <gs-tab slot="tab">Security</gs-tab>
-          <gs-tab-panel><p>Name and photo.</p></gs-tab-panel>
-          <gs-tab-panel><p>Password and two-step sign-in.</p></gs-tab-panel>
-        </gs-tabs>
+        <sta-tabs class="boxed-tabs sta-max-width--xl" label="Account">
+          <sta-tab slot="tab">Profile</sta-tab>
+          <sta-tab slot="tab">Security</sta-tab>
+          <sta-tab-panel><p>Name and photo.</p></sta-tab-panel>
+          <sta-tab-panel><p>Password and two-step sign-in.</p></sta-tab-panel>
+        </sta-tabs>
       </div>
     </main>
   </body>

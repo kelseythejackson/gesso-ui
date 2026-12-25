@@ -10,7 +10,7 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
  */
 
 /** Every built-in term, with its English text (decision D). */
-export interface GsTranslationTerms {
+export interface StaTranslationTerms {
   breadcrumb: string;
   carousel: string;
   slide: string;
@@ -123,10 +123,10 @@ export interface GsTranslationTerms {
 }
 
 /** A translation: its language tag and name, and any terms (the rest fall back). */
-export type GsTranslation = { $code: string; $name: string } & Partial<GsTranslationTerms>;
+export type StaTranslation = { $code: string; $name: string } & Partial<StaTranslationTerms>;
 
 /** The built-in English, the last fallback for every term. */
-const ENGLISH: GsTranslation & GsTranslationTerms = {
+const ENGLISH: StaTranslation & StaTranslationTerms = {
   $code: 'en',
   $name: 'English',
   breadcrumb: 'Breadcrumb',
@@ -222,14 +222,14 @@ const ENGLISH: GsTranslation & GsTranslationTerms = {
   stepOf: (step, total, label) => `Step ${step} of ${total}: ${label}`,
 };
 
-/** What a page shares, however many copies of Gesso it loads (decision E). */
+/** What a page shares, however many copies of Staple it loads (decision E). */
 interface Registry {
-  translations: Map<string, GsTranslation>;
+  translations: Map<string, StaTranslation>;
   hosts: Set<ReactiveControllerHost & HTMLElement>;
   observer?: MutationObserver;
 }
 
-const KEY = Symbol.for('gesso.translations');
+const KEY = Symbol.for('staple.translations');
 
 function registry(): Registry {
   const g = globalThis as typeof globalThis & { [KEY]?: Registry };
@@ -244,9 +244,9 @@ function updateAll(): void {
 
 /**
  * Adds or extends translations. A translation for a code already registered merges its terms over
- * the existing ones. Every Gesso element on the page updates.
+ * the existing ones. Every Staple element on the page updates.
  */
-export function registerTranslation(...translations: GsTranslation[]): void {
+export function registerTranslation(...translations: StaTranslation[]): void {
   const { translations: map } = registry();
   for (const t of translations) {
     const code = t.$code.toLowerCase();
@@ -277,20 +277,20 @@ export function languageOf(el: Element): string {
 }
 
 /** A term for a language: the exact code, then the language without its region, then English. */
-export function lookup<K extends keyof GsTranslationTerms>(
+export function lookup<K extends keyof StaTranslationTerms>(
   lang: string,
   key: K,
-): GsTranslationTerms[K] {
+): StaTranslationTerms[K] {
   const { translations } = registry();
   const exact = translations.get(lang)?.[key];
-  if (exact !== undefined) return exact as GsTranslationTerms[K];
+  if (exact !== undefined) return exact as StaTranslationTerms[K];
   const base = translations.get(lang.split('-')[0])?.[key];
-  if (base !== undefined) return base as GsTranslationTerms[K];
-  return (translations.get('en')?.[key] ?? ENGLISH[key]) as GsTranslationTerms[K];
+  if (base !== undefined) return base as StaTranslationTerms[K];
+  return (translations.get('en')?.[key] ?? ENGLISH[key]) as StaTranslationTerms[K];
 }
 
 /** The code of the translation that supplies a term for a language (as `lookup()` finds it). */
-function sourceOf(lang: string, key: keyof GsTranslationTerms): string {
+function sourceOf(lang: string, key: keyof StaTranslationTerms): string {
   const { translations } = registry();
   if (translations.get(lang)?.[key] !== undefined) return lang;
   const base = lang.split('-')[0];
@@ -324,7 +324,7 @@ export function directionOf(lang: string): 'ltr' | 'rtl' {
   }
 }
 
-type TermArgs<K extends keyof GsTranslationTerms> = GsTranslationTerms[K] extends (
+type TermArgs<K extends keyof StaTranslationTerms> = StaTranslationTerms[K] extends (
   ...args: infer A
 ) => string
   ? A
@@ -358,7 +358,7 @@ export class LocalizeController implements ReactiveController {
   }
 
   /** A term's text in the host's language; functions are called with `args`. */
-  term<K extends keyof GsTranslationTerms>(key: K, ...args: TermArgs<K>): string {
+  term<K extends keyof StaTranslationTerms>(key: K, ...args: TermArgs<K>): string {
     const value = lookup(this.lang, key) as string | ((...a: unknown[]) => string);
     return typeof value === 'function' ? value(...args) : value;
   }
@@ -368,7 +368,7 @@ export class LocalizeController implements ReactiveController {
    * right even on a right-to-left page. For text made of digits and symbols, whose order the
    * page's direction would otherwise decide ("99+" drawn "+99"; Badge).
    */
-  termDirection(key: keyof GsTranslationTerms): 'ltr' | 'rtl' {
+  termDirection(key: keyof StaTranslationTerms): 'ltr' | 'rtl' {
     return directionOf(sourceOf(this.lang, key));
   }
 }

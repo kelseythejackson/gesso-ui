@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,79 +56,81 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-menubar label="Editor">
-          <gs-menu-item>File</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item keyshortcuts="Control+N">New<span slot="end">Ctrl+N</span></gs-menu-item>
-            <gs-menu-item keyshortcuts="Control+O"
-              >Open…<span slot="end">Ctrl+O</span></gs-menu-item
+        <sta-menubar label="Editor">
+          <sta-menu-item>File</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item keyshortcuts="Control+N"
+              >New<span slot="end">Ctrl+N</span></sta-menu-item
+            >
+            <sta-menu-item keyshortcuts="Control+O"
+              >Open…<span slot="end">Ctrl+O</span></sta-menu-item
             >
             <hr />
-            <gs-menu-item>Export as PDF…</gs-menu-item>
-          </gs-menu>
-          <gs-menu-item>Edit</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item>Undo</gs-menu-item>
-            <gs-menu-item>Redo</gs-menu-item>
+            <sta-menu-item>Export as PDF…</sta-menu-item>
+          </sta-menu>
+          <sta-menu-item>Edit</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item>Undo</sta-menu-item>
+            <sta-menu-item>Redo</sta-menu-item>
             <hr />
-            <gs-menu-item>Cut</gs-menu-item>
-            <gs-menu-item>Copy</gs-menu-item>
-            <gs-menu-item>Paste</gs-menu-item>
-          </gs-menu>
-          <gs-menu-item>Help</gs-menu-item>
-        </gs-menubar>
+            <sta-menu-item>Cut</sta-menu-item>
+            <sta-menu-item>Copy</sta-menu-item>
+            <sta-menu-item>Paste</sta-menu-item>
+          </sta-menu>
+          <sta-menu-item>Help</sta-menu-item>
+        </sta-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: submenus</h2>
-        <gs-menubar label="Document">
-          <gs-menu-item>File</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item>New</gs-menu-item>
-            <gs-menu-item>Open recent</gs-menu-item>
-            <gs-menu>
-              <gs-menu-item>Quarterly report.pdf</gs-menu-item>
-              <gs-menu-item>Budget.xlsx</gs-menu-item>
-              <gs-menu-item>Team photo.jpg</gs-menu-item>
-            </gs-menu>
-            <gs-menu-item>Share</gs-menu-item>
-            <gs-menu>
-              <gs-menu-item>Copy link</gs-menu-item>
-              <gs-menu-item>Email…</gs-menu-item>
-            </gs-menu>
-          </gs-menu>
-          <gs-menu-item>Help</gs-menu-item>
-        </gs-menubar>
+        <sta-menubar label="Document">
+          <sta-menu-item>File</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item>New</sta-menu-item>
+            <sta-menu-item>Open recent</sta-menu-item>
+            <sta-menu>
+              <sta-menu-item>Quarterly report.pdf</sta-menu-item>
+              <sta-menu-item>Budget.xlsx</sta-menu-item>
+              <sta-menu-item>Team photo.jpg</sta-menu-item>
+            </sta-menu>
+            <sta-menu-item>Share</sta-menu-item>
+            <sta-menu>
+              <sta-menu-item>Copy link</sta-menu-item>
+              <sta-menu-item>Email…</sta-menu-item>
+            </sta-menu>
+          </sta-menu>
+          <sta-menu-item>Help</sta-menu-item>
+        </sta-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: checkable</h2>
-        <gs-menubar label="Viewer">
-          <gs-menu-item>View</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item type="checkbox" checked>Ruler</gs-menu-item>
-            <gs-menu-item type="checkbox">Grid</gs-menu-item>
-            <gs-menu-group label="Zoom">
-              <gs-menu-item type="radio">50%</gs-menu-item>
-              <gs-menu-item type="radio" checked>100%</gs-menu-item>
-              <gs-menu-item type="radio">200%</gs-menu-item>
-            </gs-menu-group>
-          </gs-menu>
-        </gs-menubar>
+        <sta-menubar label="Viewer">
+          <sta-menu-item>View</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item type="checkbox" checked>Ruler</sta-menu-item>
+            <sta-menu-item type="checkbox">Grid</sta-menu-item>
+            <sta-menu-group label="Zoom">
+              <sta-menu-item type="radio">50%</sta-menu-item>
+              <sta-menu-item type="radio" checked>100%</sta-menu-item>
+              <sta-menu-item type="radio">200%</sta-menu-item>
+            </sta-menu-group>
+          </sta-menu>
+        </sta-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <gs-menubar id="app-menu" label="App">
-          <gs-menu-item>Theme</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item type="radio" value="light" checked>Light</gs-menu-item>
-            <gs-menu-item type="radio" value="dark">Dark</gs-menu-item>
-          </gs-menu>
-          <gs-menu-item value="about">About</gs-menu-item>
-        </gs-menubar>
+        <sta-menubar id="app-menu" label="App">
+          <sta-menu-item>Theme</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item type="radio" value="light" checked>Light</sta-menu-item>
+            <sta-menu-item type="radio" value="dark">Dark</sta-menu-item>
+          </sta-menu>
+          <sta-menu-item value="about">About</sta-menu-item>
+        </sta-menubar>
         <p id="app-menu-status">Choose something.</p>
         <script>
           {
             const bar = document.querySelector('#app-menu');
-            bar.addEventListener('gs-select', (event) => {
+            bar.addEventListener('sta-select', (event) => {
               document.querySelector('#app-menu-status').textContent =
                 `Chose: ${event.detail.value}`;
             });
@@ -137,65 +139,65 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <gs-menubar label="Editor">
-          <gs-menu-item>Edit</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item disabled>Undo</gs-menu-item>
-            <gs-menu-item>Redo</gs-menu-item>
-          </gs-menu>
-          <gs-menu-item disabled>Table</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item>Insert row</gs-menu-item>
-          </gs-menu>
-        </gs-menubar>
+        <sta-menubar label="Editor">
+          <sta-menu-item>Edit</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item disabled>Undo</sta-menu-item>
+            <sta-menu-item>Redo</sta-menu-item>
+          </sta-menu>
+          <sta-menu-item disabled>Table</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item>Insert row</sta-menu-item>
+          </sta-menu>
+        </sta-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <gs-menubar label="Tools" orientation="vertical" class="gs-max-width--xs">
-          <gs-menu-item>Shapes</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item>Rectangle</gs-menu-item>
-            <gs-menu-item>Ellipse</gs-menu-item>
-          </gs-menu>
-          <gs-menu-item>Text</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item>Heading</gs-menu-item>
-            <gs-menu-item>Paragraph</gs-menu-item>
-          </gs-menu>
-        </gs-menubar>
+        <sta-menubar label="Tools" orientation="vertical" class="sta-max-width--xs">
+          <sta-menu-item>Shapes</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item>Rectangle</sta-menu-item>
+            <sta-menu-item>Ellipse</sta-menu-item>
+          </sta-menu>
+          <sta-menu-item>Text</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item>Heading</sta-menu-item>
+            <sta-menu-item>Paragraph</sta-menu-item>
+          </sta-menu>
+        </sta-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-menubar label="المحرر">
-            <gs-menu-item>ملف</gs-menu-item>
-            <gs-menu>
-              <gs-menu-item>جديد</gs-menu-item>
-              <gs-menu-item>فتح…</gs-menu-item>
-            </gs-menu>
-            <gs-menu-item>تحرير</gs-menu-item>
-            <gs-menu>
-              <gs-menu-item>تراجع</gs-menu-item>
-            </gs-menu>
-          </gs-menubar>
+          <sta-menubar label="المحرر">
+            <sta-menu-item>ملف</sta-menu-item>
+            <sta-menu>
+              <sta-menu-item>جديد</sta-menu-item>
+              <sta-menu-item>فتح…</sta-menu-item>
+            </sta-menu>
+            <sta-menu-item>تحرير</sta-menu-item>
+            <sta-menu>
+              <sta-menu-item>تراجع</sta-menu-item>
+            </sta-menu>
+          </sta-menubar>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .quiet-bar {
-            --gs-menubar-border-width: 0px;
-            --gs-menubar-bg: transparent;
-            --gs-menu-radius: 0.25rem;
+            --sta-menubar-border-width: 0px;
+            --sta-menubar-bg: transparent;
+            --sta-menu-radius: 0.25rem;
           }
         </style>
-        <gs-menubar class="quiet-bar" label="Editor">
-          <gs-menu-item>File</gs-menu-item>
-          <gs-menu>
-            <gs-menu-item>New</gs-menu-item>
-          </gs-menu>
-          <gs-menu-item>Help</gs-menu-item>
-        </gs-menubar>
+        <sta-menubar class="quiet-bar" label="Editor">
+          <sta-menu-item>File</sta-menu-item>
+          <sta-menu>
+            <sta-menu-item>New</sta-menu-item>
+          </sta-menu>
+          <sta-menu-item>Help</sta-menu-item>
+        </sta-menubar>
       </div>
       <p><input aria-label="End here" /></p>
     </main>

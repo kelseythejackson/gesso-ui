@@ -2,8 +2,8 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
 import {
-  GsTimeline,
-  GsTimelineItem,
+  StaTimeline,
+  StaTimelineItem,
   TIMELINE_ITEM_VARIANTS,
   TIMELINE_LAYOUTS,
   TIMELINE_MARKER_ALIGNMENTS,
@@ -30,10 +30,10 @@ async function warnings(run: () => Promise<void>): Promise<string[]> {
   return seen;
 }
 
-describe('gs-timeline (scaffold)', () => {
+describe('sta-timeline (scaffold)', () => {
   it('registers both elements and exports the approved values', async () => {
-    await expect(customElements.get('gs-timeline') === GsTimeline).to.equal(true);
-    await expect(customElements.get('gs-timeline-item') === GsTimelineItem).to.equal(true);
+    await expect(customElements.get('sta-timeline') === StaTimeline).to.equal(true);
+    await expect(customElements.get('sta-timeline-item') === StaTimelineItem).to.equal(true);
     await expect(TIMELINE_ORIENTATIONS.join()).to.equal('vertical,horizontal');
     await expect(TIMELINE_LAYOUTS.join()).to.equal('start,end,alternate');
     await expect(TIMELINE_MARKER_ALIGNMENTS.join()).to.equal('start,center');
@@ -41,12 +41,12 @@ describe('gs-timeline (scaffold)', () => {
   });
 
   it('starts with the approved defaults and writes no attributes on its hosts', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline>
-        <gs-timeline-item>Ordered</gs-timeline-item>
-      </gs-timeline>
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline>
+        <sta-timeline-item>Ordered</sta-timeline-item>
+      </sta-timeline>
     `);
-    const item = el.querySelector('gs-timeline-item')!;
+    const item = el.querySelector('sta-timeline-item')!;
     await item.updateComplete;
 
     await expect(el.label).to.equal(undefined);
@@ -63,13 +63,13 @@ describe('gs-timeline (scaffold)', () => {
   });
 
   it('renders an ordered list with one list item per timeline item, assigned without slot attributes', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline label="Order 1042">
-        <gs-timeline-item>Ordered</gs-timeline-item>
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline label="Order 1042">
+        <sta-timeline-item>Ordered</sta-timeline-item>
         <p>Not an item</p>
-        <gs-timeline-item>Packed</gs-timeline-item>
-        <gs-timeline-item>Shipped</gs-timeline-item>
-      </gs-timeline>
+        <sta-timeline-item>Packed</sta-timeline-item>
+        <sta-timeline-item>Shipped</sta-timeline-item>
+      </sta-timeline>
     `);
     const root = el.shadowRoot!;
     const list = root.querySelector('[part="base"] > ol[part="list"]')!;
@@ -86,32 +86,32 @@ describe('gs-timeline (scaffold)', () => {
   });
 
   it('follows items being added, removed, and reordered', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline>
-        <gs-timeline-item>A</gs-timeline-item>
-        <gs-timeline-item>B</gs-timeline-item>
-      </gs-timeline>
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline>
+        <sta-timeline-item>A</sta-timeline-item>
+        <sta-timeline-item>B</sta-timeline-item>
+      </sta-timeline>
     `);
     const texts = () =>
       [...el.shadowRoot!.querySelectorAll<HTMLSlotElement>('li[part="item"] > slot')]
         .map((s) => s.assignedElements()[0]?.textContent?.trim())
         .join();
-    const c = document.createElement('gs-timeline-item');
+    const c = document.createElement('sta-timeline-item');
     c.textContent = 'C';
     el.prepend(c);
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(texts()).to.equal('C,A,B');
 
-    el.querySelector('gs-timeline-item:last-child')!.remove();
+    el.querySelector('sta-timeline-item:last-child')!.remove();
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(texts()).to.equal('C,A');
   });
 
   it("renders the item's parts, with the status attribute as the status slot's fallback", async () => {
-    const item = await fixture<GsTimelineItem>(html`
-      <gs-timeline-item variant="success" status="Done" hide-status>Ordered</gs-timeline-item>
+    const item = await fixture<StaTimelineItem>(html`
+      <sta-timeline-item variant="success" status="Done" hide-status>Ordered</sta-timeline-item>
     `);
     const root = item.shadowRoot!;
     for (const part of ['base', 'axis', 'marker', 'connector', 'content', 'opposite', 'status']) {
@@ -125,12 +125,12 @@ describe('gs-timeline (scaffold)', () => {
   });
 
   it('reads and reflects orientation, layout, and marker-alignment', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline
         orientation="horizontal"
         layout="alternate"
         marker-alignment="center"
-      ></gs-timeline>
+      ></sta-timeline>
     `);
     await expect(el.orientation).to.equal('horizontal');
     await expect(el.layout).to.equal('alternate');
@@ -150,31 +150,31 @@ describe('gs-timeline (scaffold)', () => {
   it('reads unknown values as the default and warns once per page per attribute', async () => {
     resetVariantWarnings();
     const seen = await warnings(async () => {
-      const el = await fixture<GsTimeline>(html`
-        <gs-timeline orientation="diagonal">
-          <gs-timeline-item variant="ghost">A</gs-timeline-item>
-          <gs-timeline-item variant="ghost">B</gs-timeline-item>
-        </gs-timeline>
+      const el = await fixture<StaTimeline>(html`
+        <sta-timeline orientation="diagonal">
+          <sta-timeline-item variant="ghost">A</sta-timeline-item>
+          <sta-timeline-item variant="ghost">B</sta-timeline-item>
+        </sta-timeline>
       `);
       await expect(el.orientation).to.equal('vertical');
-      await expect(el.querySelector('gs-timeline-item')!.variant).to.equal(undefined);
+      await expect(el.querySelector('sta-timeline-item')!.variant).to.equal(undefined);
     });
     await expect(seen.length).to.equal(2);
     await expect(
-      seen.some((w) => w.includes('<gs-timeline>') && w.includes('orientation')),
+      seen.some((w) => w.includes('<sta-timeline>') && w.includes('orientation')),
     ).to.equal(true);
-    await expect(seen.some((w) => w.includes('<gs-timeline-item>'))).to.equal(true);
+    await expect(seen.some((w) => w.includes('<sta-timeline-item>'))).to.equal(true);
   });
 
   it('gives each item its position and side through custom states', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline layout="alternate">
-        <gs-timeline-item>A</gs-timeline-item>
-        <gs-timeline-item>B</gs-timeline-item>
-        <gs-timeline-item>C</gs-timeline-item>
-      </gs-timeline>
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline layout="alternate">
+        <sta-timeline-item>A</sta-timeline-item>
+        <sta-timeline-item>B</sta-timeline-item>
+        <sta-timeline-item>C</sta-timeline-item>
+      </sta-timeline>
     `);
-    const items = [...el.querySelectorAll('gs-timeline-item')];
+    const items = [...el.querySelectorAll('sta-timeline-item')];
     const states = (i: Element) =>
       ['first', 'last', 'opposite-side'].filter((s) => i.matches(`:state(${s})`)).join();
     await expect(items.map(states).join('|')).to.equal('first|opposite-side|last');
@@ -189,15 +189,15 @@ describe('gs-timeline (scaffold)', () => {
 // these tests assert the DOM that tree comes from, in all three engines, and axe for each state.
 
 /** Waits for observers (MutationObserver, ResizeObserver) and the render they request. */
-async function settle(el: GsTimeline): Promise<void> {
+async function settle(el: StaTimeline): Promise<void> {
   for (let i = 0; i < 2; i++) {
     await new Promise((r) => requestAnimationFrame(r));
     await el.updateComplete;
   }
 }
 
-const base = (el: GsTimeline) => el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
-const stopState = (el: GsTimeline) => {
+const base = (el: StaTimeline) => el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+const stopState = (el: StaTimeline) => {
   const b = base(el);
   return `${b.getAttribute('tabindex')} ${b.getAttribute('role')} ${b.getAttribute('aria-label')}`;
 };
@@ -207,19 +207,19 @@ const stopState = (el: GsTimeline) => {
  * whose three items are each 200px, so it overflows.
  */
 const HORIZONTAL = (label: string | undefined, link = false) => html`
-  <div style="inline-size: 500px; --gs-timeline-item-min-inline-size: 200px">
-    <gs-timeline orientation="horizontal" label=${label ?? ''}>
-      <gs-timeline-item status="Done">Kickoff</gs-timeline-item>
-      <gs-timeline-item status="Done">Beta</gs-timeline-item>
-      <gs-timeline-item>${link ? html`<a href="#launch">Launch</a>` : 'Launch'}</gs-timeline-item>
-    </gs-timeline>
+  <div style="inline-size: 500px; --sta-timeline-item-min-inline-size: 200px">
+    <sta-timeline orientation="horizontal" label=${label ?? ''}>
+      <sta-timeline-item status="Done">Kickoff</sta-timeline-item>
+      <sta-timeline-item status="Done">Beta</sta-timeline-item>
+      <sta-timeline-item>${link ? html`<a href="#launch">Launch</a>` : 'Launch'}</sta-timeline-item>
+    </sta-timeline>
   </div>
 `;
 
-describe('gs-timeline semantics', () => {
+describe('sta-timeline semantics', () => {
   it('names the list from label and drops the name when label is removed', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline label="Order 1042"><gs-timeline-item>A</gs-timeline-item></gs-timeline>
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline label="Order 1042"><sta-timeline-item>A</sta-timeline-item></sta-timeline>
     `);
     const list = el.shadowRoot!.querySelector('ol')!;
     await expect(list.getAttribute('aria-label')).to.equal('Order 1042');
@@ -229,19 +229,19 @@ describe('gs-timeline semantics', () => {
   });
 
   it('reads the status before the content, and renders no status element without status text', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline>
-        <gs-timeline-item status="Done"><h3>Ordered</h3></gs-timeline-item>
-        <gs-timeline-item
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline>
+        <sta-timeline-item status="Done"><h3>Ordered</h3></sta-timeline-item>
+        <sta-timeline-item
           ><span slot="status">Expected Friday</span>
-          <h3>Delivery</h3></gs-timeline-item
+          <h3>Delivery</h3></sta-timeline-item
         >
-        <gs-timeline-item><h3>No status</h3></gs-timeline-item>
-      </gs-timeline>
+        <sta-timeline-item><h3>No status</h3></sta-timeline-item>
+      </sta-timeline>
     `);
-    const items = [...el.querySelectorAll('gs-timeline-item')];
+    const items = [...el.querySelectorAll('sta-timeline-item')];
     await Promise.all(items.map((i) => i.updateComplete));
-    const status = (i: GsTimelineItem) =>
+    const status = (i: StaTimelineItem) =>
       i.shadowRoot!.querySelector<HTMLElement>('[part="status"]')!;
     await expect(items.map((i) => status(i).hidden).join()).to.equal('false,false,true');
     // DOM order in the shadow root: the status comes before the default slot.
@@ -261,8 +261,8 @@ describe('gs-timeline semantics', () => {
   });
 
   it('hides the status visually with hide-status but keeps it in the tree', async () => {
-    const item = await fixture<GsTimelineItem>(html`
-      <gs-timeline-item status="Done" hide-status>Ordered</gs-timeline-item>
+    const item = await fixture<StaTimelineItem>(html`
+      <sta-timeline-item status="Done" hide-status>Ordered</sta-timeline-item>
     `);
     const status = item.shadowRoot!.querySelector<HTMLElement>('[part="status"]')!;
     const style = getComputedStyle(status);
@@ -273,9 +273,9 @@ describe('gs-timeline semantics', () => {
   });
 
   it('keeps the marker and connector out of the tree, marker slot content included', async () => {
-    const item = await fixture<GsTimelineItem>(html`
-      <gs-timeline-item
-        ><svg slot="marker" role="img" aria-label="Truck"></svg>Shipped</gs-timeline-item
+    const item = await fixture<StaTimelineItem>(html`
+      <sta-timeline-item
+        ><svg slot="marker" role="img" aria-label="Truck"></svg>Shipped</sta-timeline-item
       >
     `);
     const axis = item.shadowRoot!.querySelector('[part="axis"]')!;
@@ -288,22 +288,22 @@ describe('gs-timeline semantics', () => {
     resetTimelineWarnings();
     const seen = await warnings(async () => {
       await fixture(
-        html`<gs-timeline
+        html`<sta-timeline
           ><p>One</p>
-          <gs-timeline-item>A</gs-timeline-item></gs-timeline
+          <sta-timeline-item>A</sta-timeline-item></sta-timeline
         >`,
       );
-      await fixture(html`<gs-timeline><p>Two</p></gs-timeline>`);
+      await fixture(html`<sta-timeline><p>Two</p></sta-timeline>`);
     });
     await expect(seen.length).to.equal(1);
-    await expect(seen[0].includes('<gs-timeline-item>')).to.equal(true);
+    await expect(seen[0].includes('<sta-timeline-item>')).to.equal(true);
   });
 });
 
-describe('gs-timeline scroller (scroll-region.ts)', () => {
+describe('sta-timeline scroller (scroll-region.ts)', () => {
   it('is a Tab stop and a region named by label while horizontal, overflowing, and holding nothing focusable', async () => {
     const wrapper = await fixture<HTMLElement>(HORIZONTAL('Milestones'));
-    const el = wrapper.querySelector('gs-timeline')!;
+    const el = wrapper.querySelector('sta-timeline')!;
     await settle(el);
     await expect(stopState(el)).to.equal('0 region Milestones');
 
@@ -321,18 +321,18 @@ describe('gs-timeline scroller (scroll-region.ts)', () => {
 
   it('is not a stop when an item holds a link, and stops being one when a link is added', async () => {
     const withLink = await fixture<HTMLElement>(HORIZONTAL('Milestones', true));
-    const a = withLink.querySelector('gs-timeline')!;
+    const a = withLink.querySelector('sta-timeline')!;
     await settle(a);
     await expect(stopState(a)).to.equal('null null null');
 
     const plain = await fixture<HTMLElement>(HORIZONTAL('Milestones'));
-    const b = plain.querySelector('gs-timeline')!;
+    const b = plain.querySelector('sta-timeline')!;
     await settle(b);
     await expect(stopState(b)).to.equal('0 region Milestones');
     const link = document.createElement('a');
     link.href = '#x';
     link.textContent = 'More';
-    b.querySelector('gs-timeline-item')!.append(link);
+    b.querySelector('sta-timeline-item')!.append(link);
     await settle(b);
     await expect(stopState(b)).to.equal('null null null');
   });
@@ -341,7 +341,7 @@ describe('gs-timeline scroller (scroll-region.ts)', () => {
     resetTimelineWarnings();
     const seen = await warnings(async () => {
       const wrapper = await fixture<HTMLElement>(HORIZONTAL(undefined));
-      const el = wrapper.querySelector('gs-timeline')!;
+      const el = wrapper.querySelector('sta-timeline')!;
       el.removeAttribute('label');
       await settle(el);
       await expect(stopState(el)).to.equal('0 null null');
@@ -356,7 +356,7 @@ describe('gs-timeline scroller (scroll-region.ts)', () => {
         ${HORIZONTAL('Milestones')}
       </div>
     `);
-    const el = wrapper.querySelector('gs-timeline')!;
+    const el = wrapper.querySelector('sta-timeline')!;
     await settle(el);
     wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -364,43 +364,43 @@ describe('gs-timeline scroller (scroll-region.ts)', () => {
   });
 });
 
-describe('gs-timeline axe', () => {
+describe('sta-timeline axe', () => {
   const STATES: [string, ReturnType<typeof html>][] = [
     [
       'vertical with every status form',
-      html`<gs-timeline label="Order 1042">
-        <gs-timeline-item variant="success" status="Done"
+      html`<sta-timeline label="Order 1042">
+        <sta-timeline-item variant="success" status="Done"
           ><time slot="opposite" datetime="2026-12-01">Dec 1</time>
-          <h3>Ordered</h3></gs-timeline-item
+          <h3>Ordered</h3></sta-timeline-item
         >
-        <gs-timeline-item variant="info" status="In progress" hide-status
+        <sta-timeline-item variant="info" status="In progress" hide-status
           ><svg slot="marker" viewBox="0 0 16 16"></svg>
           <h3>Shipped</h3>
-          <a href="#t">Track the package</a></gs-timeline-item
+          <a href="#t">Track the package</a></sta-timeline-item
         >
-        <gs-timeline-item variant="warning"
+        <sta-timeline-item variant="warning"
           ><span slot="status">Delayed</span>
-          <h3>Out for delivery</h3></gs-timeline-item
+          <h3>Out for delivery</h3></sta-timeline-item
         >
-        <gs-timeline-item variant="danger" status="Failed"><h3>Delivery</h3></gs-timeline-item>
-        <gs-timeline-item><h3>Returned</h3></gs-timeline-item>
-      </gs-timeline>`,
+        <sta-timeline-item variant="danger" status="Failed"><h3>Delivery</h3></sta-timeline-item>
+        <sta-timeline-item><h3>Returned</h3></sta-timeline-item>
+      </sta-timeline>`,
     ],
     [
       'alternate, no label',
-      html`<gs-timeline layout="alternate" marker-alignment="center">
-        <gs-timeline-item status="Done">A</gs-timeline-item>
-        <gs-timeline-item>B</gs-timeline-item>
-      </gs-timeline>`,
+      html`<sta-timeline layout="alternate" marker-alignment="center">
+        <sta-timeline-item status="Done">A</sta-timeline-item>
+        <sta-timeline-item>B</sta-timeline-item>
+      </sta-timeline>`,
     ],
-    ['empty', html`<gs-timeline label="Nothing yet"></gs-timeline>`],
+    ['empty', html`<sta-timeline label="Nothing yet"></sta-timeline>`],
     ['horizontal, scrolling', HORIZONTAL('Milestones')],
     ['horizontal, with a link', HORIZONTAL('Milestones', true)],
   ];
   for (const [name, template] of STATES) {
     it(`passes: ${name}`, async () => {
       const wrapper = await fixture<HTMLElement>(html`<main>${template}</main>`);
-      const el = wrapper.querySelector('gs-timeline')!;
+      const el = wrapper.querySelector('sta-timeline')!;
       await settle(el);
       await expect(wrapper).to.be.accessible();
     });
@@ -416,21 +416,21 @@ describe('gs-timeline axe', () => {
 const WITH_FIELDS = (attrs: { layout?: string; orientation?: string; dir?: string }) => html`
   <div dir=${attrs.dir ?? 'ltr'} style="inline-size: 900px">
     <input id="before" aria-label="Before" />
-    <gs-timeline
+    <sta-timeline
       label="Steps"
       layout=${attrs.layout ?? 'start'}
       orientation=${attrs.orientation ?? 'vertical'}
     >
-      <gs-timeline-item status="Done"
+      <sta-timeline-item status="Done"
         ><span slot="opposite">Dec 1</span>One <input id="f1" aria-label="One"
-      /></gs-timeline-item>
-      <gs-timeline-item status="Done"
+      /></sta-timeline-item>
+      <sta-timeline-item status="Done"
         ><span slot="opposite">Dec 2</span>Two <input id="f2" aria-label="Two"
-      /></gs-timeline-item>
-      <gs-timeline-item
+      /></sta-timeline-item>
+      <sta-timeline-item
         ><span slot="opposite">Dec 3</span>Three <input id="f3" aria-label="Three"
-      /></gs-timeline-item>
-    </gs-timeline>
+      /></sta-timeline-item>
+    </sta-timeline>
     <input id="after" aria-label="After" />
   </div>
 `;
@@ -446,7 +446,7 @@ async function focusPath(wrapper: HTMLElement, start: string, key: string, count
   return path.join();
 }
 
-describe('gs-timeline keyboard', () => {
+describe('sta-timeline keyboard', () => {
   const CASES: [string, { layout?: string; orientation?: string; dir?: string }][] = [
     ['start', {}],
     ['end', { layout: 'end' }],
@@ -458,7 +458,7 @@ describe('gs-timeline keyboard', () => {
   for (const [name, attrs] of CASES) {
     it(`Tab and Shift + Tab follow DOM order: ${name}`, async () => {
       const wrapper = await fixture<HTMLElement>(WITH_FIELDS(attrs));
-      await settle(wrapper.querySelector('gs-timeline')!);
+      await settle(wrapper.querySelector('sta-timeline')!);
       await expect(await focusPath(wrapper, 'before', 'Tab', 4)).to.equal('f1,f2,f3,after');
       await expect(await focusPath(wrapper, 'after', 'Shift+Tab', 4)).to.equal('f3,f2,f1,before');
     });
@@ -468,13 +468,13 @@ describe('gs-timeline keyboard', () => {
     const wrapper = await fixture<HTMLElement>(html`
       <div>
         <input id="before" aria-label="Before" />
-        <gs-timeline label="Steps"
-          ><gs-timeline-item status="Done">One</gs-timeline-item></gs-timeline
+        <sta-timeline label="Steps"
+          ><sta-timeline-item status="Done">One</sta-timeline-item></sta-timeline
         >
         <input id="after" aria-label="After" />
       </div>
     `);
-    await settle(wrapper.querySelector('gs-timeline')!);
+    await settle(wrapper.querySelector('sta-timeline')!);
     await expect(await focusPath(wrapper, 'before', 'Tab', 1)).to.equal('after');
   });
 
@@ -482,7 +482,7 @@ describe('gs-timeline keyboard', () => {
     const wrapper = await fixture<HTMLElement>(html`
       <div>${HORIZONTAL('Milestones')}<input id="after" aria-label="After" /></div>
     `);
-    const el = wrapper.querySelector('gs-timeline')!;
+    const el = wrapper.querySelector('sta-timeline')!;
     await settle(el);
     wrapper.querySelector<HTMLInputElement>('#after')!.focus();
     await sendKeys({ press: 'Shift+Tab' });
@@ -498,7 +498,7 @@ describe('gs-timeline keyboard', () => {
         ${HORIZONTAL('Milestones')}
       </div>
     `);
-    const el = wrapper.querySelector('gs-timeline')!;
+    const el = wrapper.querySelector('sta-timeline')!;
     await settle(el);
     const native = wrapper.querySelector<HTMLElement>('#native')!;
     native.focus();
@@ -520,7 +520,7 @@ describe('gs-timeline keyboard', () => {
 
   it('keeps focus on a control inside an item when the layout changes', async () => {
     const wrapper = await fixture<HTMLElement>(WITH_FIELDS({}));
-    const el = wrapper.querySelector('gs-timeline')!;
+    const el = wrapper.querySelector('sta-timeline')!;
     await settle(el);
     wrapper.querySelector<HTMLInputElement>('#f2')!.focus();
     el.layout = 'alternate';
@@ -532,7 +532,7 @@ describe('gs-timeline keyboard', () => {
 });
 
 // Stage 6: styling and tokens (timeline.spec.md, Tokens; timeline.visual.md, sections 2–6).
-describe('gs-timeline styling', () => {
+describe('sta-timeline styling', () => {
   /** Kept connected for the whole block: WebKit's shared sheet keeps stale media results once
    * every instance disconnects (CLAUDE.md section 5, shadow stylesheet media). */
   let keeper: HTMLElement;
@@ -545,7 +545,7 @@ describe('gs-timeline styling', () => {
     document.head.append(link);
     await loaded;
     keeper = document.createElement('div');
-    keeper.innerHTML = '<gs-timeline><gs-timeline-item>keep</gs-timeline-item></gs-timeline>';
+    keeper.innerHTML = '<sta-timeline><sta-timeline-item>keep</sta-timeline-item></sta-timeline>';
     keeper.hidden = true;
     document.body.append(keeper);
   });
@@ -583,7 +583,7 @@ describe('gs-timeline styling', () => {
   const part = (item: Element, name: string) =>
     item.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
   const rect = (item: Element, name: string) => part(item, name).getBoundingClientRect();
-  const itemsOf = (el: Element) => [...el.querySelectorAll('gs-timeline-item')];
+  const itemsOf = (el: Element) => [...el.querySelectorAll('sta-timeline-item')];
 
   /** A timeline in a box of `width`px, settled. */
   async function timeline(
@@ -591,19 +591,19 @@ describe('gs-timeline styling', () => {
     width = 640,
     wrapperAttrs = '',
     items = ORDER,
-  ): Promise<GsTimeline> {
+  ): Promise<StaTimeline> {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<div ${wrapperAttrs} style="inline-size: ${width}px; line-height: 1.5; font-size: 16px; background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-timeline ${attrs}>${items}</gs-timeline></div>`;
-    const el = wrapper.querySelector('gs-timeline')!;
+    wrapper.innerHTML = `<div ${wrapperAttrs} style="inline-size: ${width}px; line-height: 1.5; font-size: 16px; background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-timeline ${attrs}>${items}</sta-timeline></div>`;
+    const el = wrapper.querySelector('sta-timeline')!;
     await settle(el);
     await Promise.all(itemsOf(el).map((i) => i.updateComplete));
     return el;
   }
 
   const ORDER = `
-    <gs-timeline-item variant="success" status="Done"><time slot="opposite">Dec 1</time><svg slot="marker" viewBox="0 0 16 16"></svg><h3 style="margin:0">Ordered</h3></gs-timeline-item>
-    <gs-timeline-item variant="info" status="In progress"><time slot="opposite">December 3</time><p style="margin:0">Shipped</p></gs-timeline-item>
-    <gs-timeline-item><time slot="opposite">Dec 5</time><p style="margin:0">Delivery</p></gs-timeline-item>`;
+    <sta-timeline-item variant="success" status="Done"><time slot="opposite">Dec 1</time><svg slot="marker" viewBox="0 0 16 16"></svg><h3 style="margin:0">Ordered</h3></sta-timeline-item>
+    <sta-timeline-item variant="info" status="In progress"><time slot="opposite">December 3</time><p style="margin:0">Shipped</p></sta-timeline-item>
+    <sta-timeline-item><time slot="opposite">Dec 5</time><p style="margin:0">Delivery</p></sta-timeline-item>`;
 
   describe('vertical layouts', () => {
     it('start: opposite before the axis, the event after it, columns shared down the list', async () => {
@@ -622,7 +622,7 @@ describe('gs-timeline styling', () => {
       // Text aligns toward the axis (visual spec, assumption 12).
       await expect(getComputedStyle(part(a, 'opposite')).textAlign).to.equal('end');
       await expect(getComputedStyle(part(a, 'content')).textAlign).to.equal('start');
-      // Axis gap 12px (--gs-space-3) on the side toward the axis; 24px (--gs-space-6) to the next item.
+      // Axis gap 12px (--sta-space-3) on the side toward the axis; 24px (--sta-space-6) to the next item.
       await expect(getComputedStyle(part(a, 'content')).paddingInlineStart).to.equal('12px');
       await expect(getComputedStyle(part(a, 'opposite')).paddingInlineEnd).to.equal('12px');
       await expect(getComputedStyle(part(a, 'content')).paddingBlockEnd).to.equal('24px');
@@ -675,10 +675,12 @@ describe('gs-timeline styling', () => {
       await expect(getComputedStyle(part(last, 'connector')).visibility).to.equal('hidden');
     });
 
-    it('--gs-timeline-marker-offset moves the marker; marker-alignment="center" centers it on the item', async () => {
-      const [, dot] = itemsOf(await timeline('', 640, 'style="--gs-timeline-marker-offset: 10px"'));
+    it('--sta-timeline-marker-offset moves the marker; marker-alignment="center" centers it on the item', async () => {
+      const [, dot] = itemsOf(
+        await timeline('', 640, 'style="--sta-timeline-marker-offset: 10px"'),
+      );
       // The wrapper's inline style is replaced by `timeline()`, so set the token on the timeline.
-      dot.parentElement!.style.setProperty('--gs-timeline-marker-offset', '10px');
+      dot.parentElement!.style.setProperty('--sta-timeline-marker-offset', '10px');
       await expect(Math.round(rect(dot, 'marker').top - rect(dot, 'base').top)).to.equal(10);
 
       const [, mid] = itemsOf(await timeline('marker-alignment="center"'));
@@ -694,22 +696,22 @@ describe('gs-timeline styling', () => {
       const [success, info, neutral] = itemsOf(el);
       const css = (i: Element, p: string) => getComputedStyle(part(i, p));
       await expect(css(neutral, 'marker').backgroundColor).to.equal(
-        resolveColor('var(--gs-color-text-subtle)'),
+        resolveColor('var(--sta-color-text-subtle)'),
       );
       await expect(css(info, 'marker').backgroundColor).to.equal(
-        resolveColor('var(--gs-color-info-icon)'),
+        resolveColor('var(--sta-color-info-icon)'),
       );
       await expect(css(success, 'marker').color).to.equal(
-        resolveColor('var(--gs-color-text-inverse)'),
+        resolveColor('var(--sta-color-text-inverse)'),
       );
       await expect(css(success, 'status').color).to.equal(
-        resolveColor('var(--gs-color-success-fg)'),
+        resolveColor('var(--sta-color-success-fg)'),
       );
       await expect(css(info, 'opposite').color).to.equal(
-        resolveColor('var(--gs-color-text-subtle)'),
+        resolveColor('var(--sta-color-text-subtle)'),
       );
       await expect(css(info, 'connector').backgroundColor).to.equal(
-        resolveColor('var(--gs-color-border)'),
+        resolveColor('var(--sta-color-border)'),
       );
       // Status text: the label sm role.
       await expect(`${css(info, 'status').fontSize} ${css(info, 'status').fontWeight}`).to.equal(
@@ -719,7 +721,7 @@ describe('gs-timeline styling', () => {
 
     it('component tokens win over the variant and the semantic fallbacks', async () => {
       const el = await timeline(
-        'style="--gs-timeline-marker-bg: rgb(1, 2, 3); --gs-timeline-gap: 40px; --gs-timeline-marker-size: 16px"',
+        'style="--sta-timeline-marker-bg: rgb(1, 2, 3); --sta-timeline-gap: 40px; --sta-timeline-marker-size: 16px"',
       );
       const [, info] = itemsOf(el);
       await expect(getComputedStyle(part(info, 'marker')).backgroundColor).to.equal('rgb(1, 2, 3)');
@@ -745,7 +747,7 @@ describe('gs-timeline styling', () => {
       const el = await timeline('orientation="horizontal" label="Steps"', 500);
       const b = base(el);
       await expect(b.scrollWidth > b.clientWidth).to.equal(true);
-      // Each item is 192px (--gs-size-timeline) at least.
+      // Each item is 192px (--sta-size-timeline) at least.
       await expect(Math.round(rect(itemsOf(el)[0], 'base').width) >= 192).to.equal(true);
       const field = document.createElement('input');
       field.setAttribute('aria-label', 'Before');
@@ -755,7 +757,7 @@ describe('gs-timeline styling', () => {
       await expect(b.matches(':focus-visible')).to.equal(true);
       const style = getComputedStyle(b);
       await expect(`${style.outlineWidth} ${style.outlineOffset} ${style.outlineColor}`).to.equal(
-        `2px -2px ${resolveColor('var(--gs-focus-ring-color)')}`,
+        `2px -2px ${resolveColor('var(--sta-focus-ring-color)')}`,
       );
       field.remove();
     });
@@ -802,10 +804,10 @@ describe('gs-timeline styling', () => {
     it('has a minimum width in a shrink-to-fit parent, never wider than its container', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="display: flex; flex-direction: column; align-items: center; inline-size: 600px">
-          <gs-timeline><gs-timeline-item>A</gs-timeline-item></gs-timeline>
+          <sta-timeline><sta-timeline-item>A</sta-timeline-item></sta-timeline>
         </div>
       `);
-      const el = wrapper.querySelector('gs-timeline')!;
+      const el = wrapper.querySelector('sta-timeline')!;
       await settle(el);
       await expect(Math.round(el.getBoundingClientRect().width)).to.equal(192);
       wrapper.style.inlineSize = '150px';
@@ -817,9 +819,9 @@ describe('gs-timeline styling', () => {
   describe('contrast', () => {
     for (const theme of ['light', 'dark']) {
       it(`${theme}: markers 3:1 and status and opposite text 4.5:1 on the surface and inside a raised Card`, async () => {
-        for (const surface of ['--gs-color-surface', '--gs-color-surface-raised']) {
-          const all = `<gs-timeline-item status="N"><span slot="opposite">d</span>n</gs-timeline-item>${TIMELINE_ITEM_VARIANTS.map((v) => `<gs-timeline-item variant="${v}" status="${v}">${v}</gs-timeline-item>`).join('')}`;
-          const el = await timeline('', 640, `data-gs-theme="${theme}"`, all);
+        for (const surface of ['--sta-color-surface', '--sta-color-surface-raised']) {
+          const all = `<sta-timeline-item status="N"><span slot="opposite">d</span>n</sta-timeline-item>${TIMELINE_ITEM_VARIANTS.map((v) => `<sta-timeline-item variant="${v}" status="${v}">${v}</sta-timeline-item>`).join('')}`;
+          const el = await timeline('', 640, `data-sta-theme="${theme}"`, all);
           const scope = el.parentElement!;
           scope.style.background = `var(${surface})`;
           const bg = getComputedStyle(scope).backgroundColor;
@@ -863,10 +865,12 @@ describe('gs-timeline styling', () => {
 // live change, the status slot's precedence, every enumerated attribute's unknown value, no events
 // and no motion, and axe over every layout, orientation, direction, tone, and theme with the token
 // sheet loaded.
-describe('gs-timeline properties and states', () => {
+describe('sta-timeline properties and states', () => {
   it('the status slot wins over the status attribute', async () => {
-    const item = await fixture<GsTimelineItem>(html`
-      <gs-timeline-item status="Done"><span slot="status">Delivered</span>Ordered</gs-timeline-item>
+    const item = await fixture<StaTimelineItem>(html`
+      <sta-timeline-item status="Done"
+        ><span slot="status">Delivered</span>Ordered</sta-timeline-item
+      >
     `);
     const slot = item.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="status"]')!;
     await expect(
@@ -885,7 +889,9 @@ describe('gs-timeline properties and states', () => {
   });
 
   it('opposite is hidden while its slot is empty and shown once content arrives', async () => {
-    const item = await fixture<GsTimelineItem>(html`<gs-timeline-item>Ordered</gs-timeline-item>`);
+    const item = await fixture<StaTimelineItem>(
+      html`<sta-timeline-item>Ordered</sta-timeline-item>`,
+    );
     const opposite = item.shadowRoot!.querySelector<HTMLElement>('[part="opposite"]')!;
     await expect(opposite.hidden).to.equal(true);
     const time = document.createElement('time');
@@ -898,8 +904,8 @@ describe('gs-timeline properties and states', () => {
   });
 
   it('a marker slot icon makes the marker an icon marker; removing it brings the dot back', async () => {
-    const item = await fixture<GsTimelineItem>(html`
-      <gs-timeline-item><svg slot="marker" viewBox="0 0 16 16"></svg>Ordered</gs-timeline-item>
+    const item = await fixture<StaTimelineItem>(html`
+      <sta-timeline-item><svg slot="marker" viewBox="0 0 16 16"></svg>Ordered</sta-timeline-item>
     `);
     const marker = item.shadowRoot!.querySelector('[part="marker"]')!;
     await expect(marker.className).to.equal('icon');
@@ -910,7 +916,9 @@ describe('gs-timeline properties and states', () => {
   });
 
   it('variant, status, and hide-status change live and reflect', async () => {
-    const item = await fixture<GsTimelineItem>(html`<gs-timeline-item>Ordered</gs-timeline-item>`);
+    const item = await fixture<StaTimelineItem>(
+      html`<sta-timeline-item>Ordered</sta-timeline-item>`,
+    );
     const status = item.shadowRoot!.querySelector<HTMLElement>('[part="status"]')!;
     item.variant = 'danger';
     item.status = 'Failed';
@@ -929,15 +937,15 @@ describe('gs-timeline properties and states', () => {
   });
 
   it('marker-alignment and layout changes reach every item', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline style="inline-size: 640px">
-        <gs-timeline-item>A</gs-timeline-item>
-        <gs-timeline-item>B</gs-timeline-item>
-      </gs-timeline>
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline style="inline-size: 640px">
+        <sta-timeline-item>A</sta-timeline-item>
+        <sta-timeline-item>B</sta-timeline-item>
+      </sta-timeline>
     `);
     await settle(el);
     const classes = () =>
-      [...el.querySelectorAll('gs-timeline-item')]
+      [...el.querySelectorAll('sta-timeline-item')]
         .map((i) => i.shadowRoot!.querySelector('[part="base"]')!.className)
         .join('|');
     await expect(classes()).to.equal('vertical content-after|vertical content-after');
@@ -959,11 +967,11 @@ describe('gs-timeline properties and states', () => {
   it('reads unknown layout and marker-alignment values as the default, one warning each', async () => {
     resetVariantWarnings();
     const seen = await warnings(async () => {
-      const el = await fixture<GsTimeline>(html`
-        <gs-timeline layout="zigzag" marker-alignment="end"></gs-timeline>
+      const el = await fixture<StaTimeline>(html`
+        <sta-timeline layout="zigzag" marker-alignment="end"></sta-timeline>
       `);
       await expect(`${el.layout} ${el.markerAlignment}`).to.equal('start start');
-      await fixture(html`<gs-timeline layout="zigzag"></gs-timeline>`);
+      await fixture(html`<sta-timeline layout="zigzag"></sta-timeline>`);
     });
     await expect(seen.filter((w) => w.includes('layout')).length).to.equal(1);
     await expect(seen.filter((w) => w.includes('marker-alignment')).length).to.equal(1);
@@ -972,32 +980,32 @@ describe('gs-timeline properties and states', () => {
   it('fires no events: changes from code, items added, and resizing are silent', async () => {
     const wrapper = await fixture<HTMLElement>(html`
       <div style="inline-size: 640px">
-        <gs-timeline><gs-timeline-item status="Done">A</gs-timeline-item></gs-timeline>
+        <sta-timeline><sta-timeline-item status="Done">A</sta-timeline-item></sta-timeline>
       </div>
     `);
-    const el = wrapper.querySelector('gs-timeline')!;
+    const el = wrapper.querySelector('sta-timeline')!;
     const fired: string[] = [];
     const record = (e: Event) => {
-      if (e.type.startsWith('gs-')) fired.push(e.type);
+      if (e.type.startsWith('sta-')) fired.push(e.type);
     };
-    // Listen for every gs- event name used in the library at the timeline's level and above.
-    const names = ['gs-open', 'gs-close', 'gs-select', 'gs-toggle', 'gs-change', 'gs-scroll'];
+    // Listen for every sta- event name used in the library at the timeline's level and above.
+    const names = ['sta-open', 'sta-close', 'sta-select', 'sta-toggle', 'sta-change', 'sta-scroll'];
     for (const n of names) wrapper.addEventListener(n, record);
     el.layout = 'alternate';
     el.orientation = 'horizontal';
-    el.append(document.createElement('gs-timeline-item'));
+    el.append(document.createElement('sta-timeline-item'));
     wrapper.style.inlineSize = '300px';
     await settle(el);
     await expect(fired.join()).to.equal('');
   });
 
   it('nothing moves: no transitions or animations on any part', async () => {
-    const el = await fixture<GsTimeline>(html`
-      <gs-timeline orientation="horizontal" label="Steps">
-        <gs-timeline-item status="Done"><span slot="opposite">Dec 1</span>A</gs-timeline-item>
-      </gs-timeline>
+    const el = await fixture<StaTimeline>(html`
+      <sta-timeline orientation="horizontal" label="Steps">
+        <sta-timeline-item status="Done"><span slot="opposite">Dec 1</span>A</sta-timeline-item>
+      </sta-timeline>
     `);
-    const item = el.querySelector('gs-timeline-item')!;
+    const item = el.querySelector('sta-timeline-item')!;
     const parts = [
       ...el.shadowRoot!.querySelectorAll('[part]'),
       ...item.shadowRoot!.querySelectorAll('[part]'),
@@ -1014,19 +1022,19 @@ describe('gs-timeline properties and states', () => {
   it('upgrades items parsed in one go with the timeline (child upgrade order)', async () => {
     const wrapper = await fixture<HTMLElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<gs-timeline label="Parsed"><gs-timeline-item status="Done">A</gs-timeline-item><gs-timeline-item>B</gs-timeline-item></gs-timeline>';
-    const el = wrapper.querySelector('gs-timeline')!;
+      '<sta-timeline label="Parsed"><sta-timeline-item status="Done">A</sta-timeline-item><sta-timeline-item>B</sta-timeline-item></sta-timeline>';
+    const el = wrapper.querySelector('sta-timeline')!;
     await settle(el);
     const slots = el.shadowRoot!.querySelectorAll<HTMLSlotElement>('li > slot');
     await expect(slots.length).to.equal(2);
     await expect([...slots].map((s) => s.assignedElements()[0]?.textContent).join()).to.equal(
       'A,B',
     );
-    await expect(el.querySelector('gs-timeline-item')!.matches(':state(first)')).to.equal(true);
+    await expect(el.querySelector('sta-timeline-item')!.matches(':state(first)')).to.equal(true);
   });
 });
 
-describe('gs-timeline axe, styled', () => {
+describe('sta-timeline axe, styled', () => {
   before(async () => {
     if (document.querySelector('link[data-timeline-tokens]')) return;
     const link = document.createElement('link');
@@ -1040,12 +1048,12 @@ describe('gs-timeline axe, styled', () => {
 
   /** Every tone, hide-status, a marker icon, opposite dates, slotted status, and a link. */
   const ALL_ITEMS = `
-    <gs-timeline-item status="Note"><time slot="opposite" datetime="2026-12-01">Dec 1</time><h3>Neutral</h3></gs-timeline-item>
-    <gs-timeline-item variant="info" status="In progress"><time slot="opposite">Dec 2</time><svg slot="marker" viewBox="0 0 16 16"></svg><h3>Info</h3><a href="#track">Track the package</a></gs-timeline-item>
-    <gs-timeline-item variant="success" status="Done" hide-status><time slot="opposite">Dec 3</time><h3>Success</h3></gs-timeline-item>
-    <gs-timeline-item variant="warning"><span slot="status">Delayed</span><h3>Warning</h3></gs-timeline-item>
-    <gs-timeline-item variant="danger" status="Failed"><h3>Danger</h3></gs-timeline-item>
-    <gs-timeline-item><h3>No status</h3></gs-timeline-item>`;
+    <sta-timeline-item status="Note"><time slot="opposite" datetime="2026-12-01">Dec 1</time><h3>Neutral</h3></sta-timeline-item>
+    <sta-timeline-item variant="info" status="In progress"><time slot="opposite">Dec 2</time><svg slot="marker" viewBox="0 0 16 16"></svg><h3>Info</h3><a href="#track">Track the package</a></sta-timeline-item>
+    <sta-timeline-item variant="success" status="Done" hide-status><time slot="opposite">Dec 3</time><h3>Success</h3></sta-timeline-item>
+    <sta-timeline-item variant="warning"><span slot="status">Delayed</span><h3>Warning</h3></sta-timeline-item>
+    <sta-timeline-item variant="danger" status="Failed"><h3>Danger</h3></sta-timeline-item>
+    <sta-timeline-item><h3>No status</h3></sta-timeline-item>`;
 
   /** Horizontal with no focusable content, so the scroller is a named region. */
   const NO_LINKS = ALL_ITEMS.replace('<a href="#track">Track the package</a>', '');
@@ -1067,13 +1075,13 @@ describe('gs-timeline axe, styled', () => {
         // Items scrolled out of view inside the scroller are measured by axe against the page
         // behind them, so the whole test page takes the theme and its surface.
         const root = document.documentElement;
-        root.dataset.gsTheme = theme;
-        root.style.background = 'var(--gs-color-surface)';
+        root.dataset.staTheme = theme;
+        root.style.background = 'var(--sta-color-surface)';
         try {
           for (const [name, attrs, width, items] of LAYOUTS) {
             const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-            wrapper.innerHTML = `<main data-gs-theme="${theme}" dir="${dir}" style="inline-size: ${width}px; line-height: 1.5; background: var(--gs-color-surface); color: var(--gs-color-text)"><h2>${name}</h2><gs-timeline label="${name}" ${attrs}>${items}</gs-timeline></main>`;
-            const el = wrapper.querySelector('gs-timeline')!;
+            wrapper.innerHTML = `<main data-sta-theme="${theme}" dir="${dir}" style="inline-size: ${width}px; line-height: 1.5; background: var(--sta-color-surface); color: var(--sta-color-text)"><h2>${name}</h2><sta-timeline label="${name}" ${attrs}>${items}</sta-timeline></main>`;
+            const el = wrapper.querySelector('sta-timeline')!;
             await settle(el);
             if (name === 'horizontal, scrolling') {
               await expect(`${name}: ${base(el).getAttribute('role')}`).to.equal(`${name}: region`);
@@ -1083,7 +1091,7 @@ describe('gs-timeline axe, styled', () => {
             wrapper.remove();
           }
         } finally {
-          delete root.dataset.gsTheme;
+          delete root.dataset.staTheme;
           root.style.background = '';
         }
       });

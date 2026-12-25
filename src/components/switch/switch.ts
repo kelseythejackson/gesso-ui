@@ -55,34 +55,34 @@ function setSwitchRole(internals: ElementInternals): void {
  * @csspart error - The error message, under the hint inside `base`; hidden while there is no error.
  * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
- * @cssprop --gs-switch-track-inline-size - Track width. Falls back to `--gs-size-switch-inline` (40px).
- * @cssprop --gs-switch-track-block-size - Track height. Falls back to `--gs-size-switch-block` (22px).
- * @cssprop --gs-switch-thumb-size - Thumb inline and block size. Falls back to `--gs-size-switch-thumb` (16px).
- * @cssprop --gs-switch-radius - Track and thumb corners. Falls back to `--gs-radius-full`.
- * @cssprop --gs-switch-border-width - Track border, and the gap between thumb and border. Falls back to `--gs-border-width`.
- * @cssprop --gs-switch-border-color - Track border when off. Falls back to `--gs-color-border`.
- * @cssprop --gs-switch-border-color-hover - Track border on hover when off. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-switch-track-bg - Track fill when off. Falls back to `--gs-color-surface`.
- * @cssprop --gs-switch-track-bg-checked - Track fill and border when on. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-switch-track-bg-checked-hover - Track fill and border when on, on hover. Falls back to `--gs-color-action-bg-hover`.
- * @cssprop --gs-switch-thumb-bg - Thumb fill when off. Falls back to `--gs-color-border`.
- * @cssprop --gs-switch-thumb-bg-checked - Thumb fill when on. Falls back to `--gs-color-action-fg`.
- * @cssprop --gs-switch-fg - Label text. Falls back to `--gs-color-text`.
- * @cssprop --gs-switch-bg-disabled - Track fill when disabled. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-switch-fg-disabled - Label text, track border, and thumb when disabled. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-switch-gap - Space between track and label. Falls back to `--gs-space-2`.
- * @cssprop --gs-switch-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-switch-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-switch-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-switch-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-switch-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-switch-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-switch-border-color-invalid - The track's edge while user-invalid. Falls back to `--gs-color-danger-border`.
- * @cssprop --gs-switch-bg-readonly - The track's fill while read-only. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-switch-bg-checked-readonly - The on track's fill while read-only. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --sta-switch-track-inline-size - Track width. Falls back to `--sta-size-switch-inline` (40px).
+ * @cssprop --sta-switch-track-block-size - Track height. Falls back to `--sta-size-switch-block` (22px).
+ * @cssprop --sta-switch-thumb-size - Thumb inline and block size. Falls back to `--sta-size-switch-thumb` (16px).
+ * @cssprop --sta-switch-radius - Track and thumb corners. Falls back to `--sta-radius-full`.
+ * @cssprop --sta-switch-border-width - Track border, and the gap between thumb and border. Falls back to `--sta-border-width`.
+ * @cssprop --sta-switch-border-color - Track border when off. Falls back to `--sta-color-border`.
+ * @cssprop --sta-switch-border-color-hover - Track border on hover when off. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-switch-track-bg - Track fill when off. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-switch-track-bg-checked - Track fill and border when on. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-switch-track-bg-checked-hover - Track fill and border when on, on hover. Falls back to `--sta-color-action-bg-hover`.
+ * @cssprop --sta-switch-thumb-bg - Thumb fill when off. Falls back to `--sta-color-border`.
+ * @cssprop --sta-switch-thumb-bg-checked - Thumb fill when on. Falls back to `--sta-color-action-fg`.
+ * @cssprop --sta-switch-fg - Label text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-switch-bg-disabled - Track fill when disabled. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-switch-fg-disabled - Label text, track border, and thumb when disabled. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-switch-gap - Space between track and label. Falls back to `--sta-space-2`.
+ * @cssprop --sta-switch-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-switch-focus-ring-color - Focus outline color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-switch-focus-ring-width - Focus outline width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-switch-focus-ring-offset - Focus outline offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-switch-hint-fg - The hint. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-switch-error-fg - The error message and its icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-switch-border-color-invalid - The track's edge while user-invalid. Falls back to `--sta-color-danger-border`.
+ * @cssprop --sta-switch-bg-readonly - The track's fill while read-only. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-switch-bg-checked-readonly - The on track's fill while read-only. Falls back to `--sta-color-text-subtle`.
  */
-@customElement('gs-switch')
-export class GsSwitch extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElement))) {
+@customElement('sta-switch')
+export class StaSwitch extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElement))) {
   static override styles = [fieldMessageStyles, styles];
 
   /**
@@ -130,7 +130,7 @@ export class GsSwitch extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElem
       internals.ariaLabelledByElements = [label];
     }
     // Focusable while enabled, removed from focus and the tab order while disabled. tabindex
-    // is not a role or aria-* attribute (CLAUDE.md 3.3); it is the one attribute Gesso sets.
+    // is not a role or aria-* attribute (CLAUDE.md 3.3); it is the one attribute Staple sets.
     if (this.isDisabled) {
       this.removeAttribute('tabindex');
       // Decision G (match native): a native checkbox loses focus when disabled. Chromium and
@@ -183,7 +183,7 @@ export class GsSwitch extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElem
     this.internals.ariaReadOnly = readOnly ? 'true' : null;
   }
 
-  /** Set while a `<gs-toolbar>` manages this switch's `tabindex` (toolbar.spec.md, decision I). */
+  /** Set while a `<sta-toolbar>` manages this switch's `tabindex` (toolbar.spec.md, decision I). */
   private inToolbar = false;
 
   /**
@@ -290,6 +290,6 @@ export class GsSwitch extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElem
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-switch': GsSwitch;
+    'sta-switch': StaSwitch;
   }
 }

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-comparison. Every value is a component token with a semantic fallback
+ * Styles for sta-comparison. Every value is a component token with a semantic fallback
  * (CLAUDE.md section 4), read once into private properties on the host so the forced-colors
  * block can swap them for system colors.
  *
@@ -38,19 +38,19 @@ import { css } from 'lit';
  */
 export const styles = css`
   :host {
-    --_line: var(--gs-comparison-divider-width, var(--gs-border-width));
-    --_line-color: var(--gs-comparison-divider-color, var(--gs-color-surface));
-    --_edge: var(--gs-comparison-divider-edge-color, var(--gs-color-text));
-    --_handle: var(--gs-comparison-handle-size, var(--gs-target-size-min));
-    --_handle-bg: var(--gs-comparison-handle-bg, var(--gs-color-surface));
-    --_handle-fg: var(--gs-comparison-handle-fg, var(--gs-color-text));
-    --_label-bg: var(--gs-comparison-label-bg, var(--gs-color-surface-inverse));
-    --_label-fg: var(--gs-comparison-label-fg, var(--gs-color-text-inverse));
-    --_ring-color: var(--gs-comparison-focus-ring-color, var(--gs-focus-ring-color));
-    --_ring-width: var(--gs-comparison-focus-ring-width, var(--gs-focus-ring-width));
-    --_ring-offset: var(--gs-comparison-focus-ring-offset, var(--gs-focus-ring-offset));
-    --_ring-inner: var(--gs-comparison-focus-ring-inner-color, var(--gs-color-surface));
-    --_motion: var(--gs-comparison-motion-duration, var(--gs-motion-duration-short));
+    --_line: var(--sta-comparison-divider-width, var(--sta-border-width));
+    --_line-color: var(--sta-comparison-divider-color, var(--sta-color-surface));
+    --_edge: var(--sta-comparison-divider-edge-color, var(--sta-color-text));
+    --_handle: var(--sta-comparison-handle-size, var(--sta-target-size-min));
+    --_handle-bg: var(--sta-comparison-handle-bg, var(--sta-color-surface));
+    --_handle-fg: var(--sta-comparison-handle-fg, var(--sta-color-text));
+    --_label-bg: var(--sta-comparison-label-bg, var(--sta-color-surface-inverse));
+    --_label-fg: var(--sta-comparison-label-fg, var(--sta-color-text-inverse));
+    --_ring-color: var(--sta-comparison-focus-ring-color, var(--sta-focus-ring-color));
+    --_ring-width: var(--sta-comparison-focus-ring-width, var(--sta-focus-ring-width));
+    --_ring-offset: var(--sta-comparison-focus-ring-offset, var(--sta-focus-ring-offset));
+    --_ring-inner: var(--sta-comparison-focus-ring-inner-color, var(--sta-color-surface));
+    --_motion: var(--sta-comparison-motion-duration, var(--sta-motion-duration-short));
     display: block;
   }
 
@@ -64,7 +64,7 @@ export const styles = css`
     isolation: isolate;
     inline-size: fit-content;
     max-inline-size: 100%;
-    border-radius: var(--gs-comparison-radius, var(--gs-radius-none));
+    border-radius: var(--sta-comparison-radius, var(--sta-radius-none));
   }
 
   [part='before'] ::slotted(*) {
@@ -99,18 +99,18 @@ export const styles = css`
   [part='after-label'] {
     position: absolute;
     z-index: 1;
-    inset-block-start: var(--gs-comparison-label-inset, var(--gs-space-2));
-    padding-block: var(--gs-comparison-label-padding, var(--gs-space-1));
-    padding-inline: var(--gs-comparison-label-padding, var(--gs-space-2));
-    border-radius: var(--gs-comparison-label-radius, var(--gs-radius-sm));
+    inset-block-start: var(--sta-comparison-label-inset, var(--sta-space-2));
+    padding-block: var(--sta-comparison-label-padding, var(--sta-space-1));
+    padding-inline: var(--sta-comparison-label-padding, var(--sta-space-2));
+    border-radius: var(--sta-comparison-label-radius, var(--sta-radius-sm));
     background: var(--_label-bg);
     color: var(--_label-fg);
-    font-size: var(--gs-comparison-label-font-size, var(--gs-type-label-sm-font-size));
-    line-height: var(--gs-comparison-label-line-height, var(--gs-type-label-sm-line-height));
-    font-weight: var(--gs-comparison-label-font-weight, var(--gs-type-label-sm-font-weight));
+    font-size: var(--sta-comparison-label-font-size, var(--sta-type-label-sm-font-size));
+    line-height: var(--sta-comparison-label-line-height, var(--sta-type-label-sm-line-height));
+    font-weight: var(--sta-comparison-label-font-weight, var(--sta-type-label-sm-font-weight));
     letter-spacing: var(
-      --gs-comparison-label-letter-spacing,
-      var(--gs-type-label-sm-letter-spacing)
+      --sta-comparison-label-letter-spacing,
+      var(--sta-type-label-sm-letter-spacing)
     );
     pointer-events: none;
     transition: opacity var(--_motion);
@@ -122,16 +122,16 @@ export const styles = css`
   }
 
   [part='before-label'] {
-    inset-inline-start: var(--gs-comparison-label-inset, var(--gs-space-2));
+    inset-inline-start: var(--sta-comparison-label-inset, var(--sta-space-2));
   }
 
   [part='after-label'] {
-    inset-inline-end: var(--gs-comparison-label-inset, var(--gs-space-2));
+    inset-inline-end: var(--sta-comparison-label-inset, var(--sta-space-2));
   }
 
   :host([orientation='vertical']) [part='after-label'] {
-    inset-block: auto var(--gs-comparison-label-inset, var(--gs-space-2));
-    inset-inline: var(--gs-comparison-label-inset, var(--gs-space-2)) auto;
+    inset-block: auto var(--sta-comparison-label-inset, var(--sta-space-2));
+    inset-inline: var(--sta-comparison-label-inset, var(--sta-space-2)) auto;
   }
 
   [data-faded] {
@@ -220,8 +220,8 @@ export const styles = css`
     justify-content: center;
     box-sizing: content-box;
     inline-size: var(--_line);
-    margin-inline-start: calc(var(--_line) / -2 - var(--gs-border-width));
-    border-inline: var(--gs-border-width) solid var(--_edge);
+    margin-inline-start: calc(var(--_line) / -2 - var(--sta-border-width));
+    border-inline: var(--sta-border-width) solid var(--_edge);
     background: var(--_line-color);
     pointer-events: none;
   }
@@ -232,9 +232,9 @@ export const styles = css`
     inline-size: auto;
     block-size: var(--_line);
     margin-inline-start: 0;
-    margin-block-start: calc(var(--_line) / -2 - var(--gs-border-width));
+    margin-block-start: calc(var(--_line) / -2 - var(--sta-border-width));
     border-inline: 0;
-    border-block: var(--gs-border-width) solid var(--_edge);
+    border-block: var(--sta-border-width) solid var(--_edge);
   }
 
   [part='handle'] {
@@ -245,8 +245,8 @@ export const styles = css`
     box-sizing: border-box;
     inline-size: var(--_handle);
     block-size: var(--_handle);
-    border: var(--gs-border-width) solid var(--_handle-fg);
-    border-radius: var(--gs-radius-full);
+    border: var(--sta-border-width) solid var(--_handle-fg);
+    border-radius: var(--sta-radius-full);
     background: var(--_handle-bg);
     color: var(--_handle-fg);
   }
@@ -275,7 +275,7 @@ export const styles = css`
 
     [part='before-label'],
     [part='after-label'] {
-      border: var(--gs-border-width) solid CanvasText;
+      border: var(--sta-border-width) solid CanvasText;
     }
 
     [part='handle'],

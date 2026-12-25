@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -66,26 +66,26 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-gs-theme', e.target.value),
+            document.documentElement.setAttribute('data-sta-theme', e.target.value),
           );
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-hero">
         <h2 class="stage9-label" id="ex-hero">Example: hero</h2>
-        <div class="gs-cluster gs-gap--6 gs-align--start">
-          <gs-color-picker id="hero-accent" name="accent" value="#1e40af" label="Accent color">
-            <gs-option value="#1e40af">Harbor blue</gs-option>
-            <gs-option value="#b0266f">Berry</gs-option>
-            <gs-option value="#047857">Kelp</gs-option>
-            <gs-option value="#b45309">Rust</gs-option>
-          </gs-color-picker>
+        <div class="sta-cluster sta-gap--6 sta-align--start">
+          <sta-color-picker id="hero-accent" name="accent" value="#1e40af" label="Accent color">
+            <sta-option value="#1e40af">Harbor blue</sta-option>
+            <sta-option value="#b0266f">Berry</sta-option>
+            <sta-option value="#047857">Kelp</sta-option>
+            <sta-option value="#b45309">Rust</sta-option>
+          </sta-color-picker>
           <div
             id="hero-preview"
-            class="gs-stack gs-gap--2 gs-rounded--md"
+            class="sta-stack sta-gap--2 sta-rounded--md"
             style="padding: 1rem 1.25rem; min-inline-size: 12rem; border: 2px solid #1e40af"
           >
             <strong>Westhaven Marina</strong>
-            <span class="gs-fg--subtle gs-text--sm">12 berths free this week</span>
+            <span class="sta-fg--subtle sta-text--sm">12 berths free this week</span>
           </div>
         </div>
         <script>
@@ -99,108 +99,108 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-default">
         <h2 class="stage9-label" id="ex-default">Example: default</h2>
-        <gs-color-picker
+        <sta-color-picker
           name="highlight"
           value="#f5c542"
           label="Highlight"
           hint="Used behind selected text."
-        ></gs-color-picker>
+        ></sta-color-picker>
       </section>
       <section class="stage9-example" aria-labelledby="ex-inline">
         <h2 class="stage9-label" id="ex-inline">Example: inline</h2>
-        <gs-color-picker inline name="fill" value="#047857" label="Fill"></gs-color-picker>
+        <sta-color-picker inline name="fill" value="#047857" label="Fill"></sta-color-picker>
       </section>
       <section class="stage9-example" aria-labelledby="ex-alpha">
         <h2 class="stage9-label" id="ex-alpha">Example: alpha</h2>
-        <gs-color-picker
+        <sta-color-picker
           alpha
           name="overlay"
           value="#1e40af80"
           label="Overlay"
           hint="The photo shows through where the overlay is transparent."
-        ></gs-color-picker>
+        ></sta-color-picker>
       </section>
       <section class="stage9-example" aria-labelledby="ex-formats">
         <h2 class="stage9-label" id="ex-formats">Example: formats</h2>
-        <div class="gs-stack gs-gap--4">
-          <gs-color-picker format="rgb" alpha name="shadow" value="#00000033" label="Shadow (rgb)">
-          </gs-color-picker>
-          <gs-color-picker format="oklch" name="brand" value="#b0266f" label="Brand (oklch)">
-          </gs-color-picker>
+        <div class="sta-stack sta-gap--4">
+          <sta-color-picker format="rgb" alpha name="shadow" value="#00000033" label="Shadow (rgb)">
+          </sta-color-picker>
+          <sta-color-picker format="oklch" name="brand" value="#b0266f" label="Brand (oklch)">
+          </sta-color-picker>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-swatches">
         <h2 class="stage9-label" id="ex-swatches">Example: swatches</h2>
-        <gs-color-picker inline name="label-color" value="#b0266f" label="Label color">
-          <gs-option value="#1e40af">Harbor blue</gs-option>
-          <gs-option value="#b0266f">Berry</gs-option>
-          <gs-option value="#047857">Kelp</gs-option>
-          <gs-option value="#b45309">Rust</gs-option>
-          <gs-option value="#7b7b7b">Slate</gs-option>
-          <gs-option value="#ffffff">White</gs-option>
-        </gs-color-picker>
+        <sta-color-picker inline name="label-color" value="#b0266f" label="Label color">
+          <sta-option value="#1e40af">Harbor blue</sta-option>
+          <sta-option value="#b0266f">Berry</sta-option>
+          <sta-option value="#047857">Kelp</sta-option>
+          <sta-option value="#b45309">Rust</sta-option>
+          <sta-option value="#7b7b7b">Slate</sta-option>
+          <sta-option value="#ffffff">White</sta-option>
+        </sta-color-picker>
       </section>
       <section class="stage9-example" aria-labelledby="ex-eyedropper">
         <h2 class="stage9-label" id="ex-eyedropper">Example: eyedropper</h2>
-        <gs-color-picker
+        <sta-color-picker
           eyedropper
           inline
           name="sampled"
           value="#1e40af"
           label="Sampled color"
-        ></gs-color-picker>
+        ></sta-color-picker>
       </section>
       <section class="stage9-example" aria-labelledby="ex-error">
         <h2 class="stage9-label" id="ex-error">Example: error</h2>
-        <gs-color-picker
+        <sta-color-picker
           name="text-color"
           value="#d4d4d4"
           label="Text color"
           hint="Text is shown on white."
           error="This color is too light to read on white. Choose a darker one."
-        ></gs-color-picker>
+        ></sta-color-picker>
       </section>
       <section class="stage9-example" aria-labelledby="ex-states">
         <h2 class="stage9-label" id="ex-states">Example: states</h2>
-        <div class="gs-stack gs-gap--4">
-          <gs-color-picker
+        <div class="sta-stack sta-gap--4">
+          <sta-color-picker
             readonly
             name="locked"
             value="#1e40af"
             label="Brand color"
             hint="Set by your organization."
-          ></gs-color-picker>
-          <gs-color-picker
+          ></sta-color-picker>
+          <sta-color-picker
             disabled
             name="off"
             value="#047857"
             label="Accent color"
             hint="Turn on custom colors to change this."
-          ></gs-color-picker>
+          ></sta-color-picker>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-hidden-label">
         <h2 class="stage9-label" id="ex-hidden-label">Example: hidden-label</h2>
-        <div class="gs-cluster gs-gap--4 gs-align--center">
+        <div class="sta-cluster sta-gap--4 sta-align--center">
           <span id="row-name">Link color</span>
-          <gs-color-picker
+          <sta-color-picker
             hide-label
             name="link"
             value="#1e40af"
             label="Link color"
-          ></gs-color-picker>
+          ></sta-color-picker>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-form">
         <h2 class="stage9-label" id="ex-form">Example: form</h2>
-        <form id="theme-form" class="gs-stack gs-gap--4">
-          <gs-color-picker name="background" value="#fffdf8" label="Background"></gs-color-picker>
-          <gs-color-picker name="text" value="#171524" label="Text"></gs-color-picker>
-          <div class="gs-cluster">
-            <gs-button type="submit" variant="primary">Save theme</gs-button>
-            <gs-button type="reset">Reset</gs-button>
+        <form id="theme-form" class="sta-stack sta-gap--4">
+          <sta-color-picker name="background" value="#fffdf8" label="Background"></sta-color-picker>
+          <sta-color-picker name="text" value="#171524" label="Text"></sta-color-picker>
+          <div class="sta-cluster">
+            <sta-button type="submit" variant="primary">Save theme</sta-button>
+            <sta-button type="reset">Reset</sta-button>
           </div>
-          <output id="theme-output" class="gs-fg--subtle gs-text--sm"></output>
+          <output id="theme-output" class="sta-fg--subtle sta-text--sm"></output>
         </form>
         <script>
           {
@@ -226,8 +226,8 @@
             color: #171524;
           }
         </style>
-        <div class="gs-stack gs-gap--3">
-          <gs-color-picker id="tag-color" value="#b0266f" label="Tag color"></gs-color-picker>
+        <div class="sta-stack sta-gap--3">
+          <sta-color-picker id="tag-color" value="#b0266f" label="Tag color"></sta-color-picker>
           <span class="tag-preview" style="background: #b0266f; align-self: flex-start"
             >Urgent</span
           >
@@ -245,36 +245,36 @@
         <h2 class="stage9-label" id="ex-theming">Example: theming</h2>
         <style>
           .roomy-picker {
-            --gs-color-picker-area-inline-size: 18rem;
-            --gs-color-picker-area-block-size: 12rem;
-            --gs-color-picker-swatch-radius: var(--gs-radius-full);
-            --gs-color-picker-swatch-checked-color: var(--gs-color-text);
+            --sta-color-picker-area-inline-size: 18rem;
+            --sta-color-picker-area-block-size: 12rem;
+            --sta-color-picker-swatch-radius: var(--sta-radius-full);
+            --sta-color-picker-swatch-checked-color: var(--sta-color-text);
           }
         </style>
-        <gs-color-picker class="roomy-picker" inline name="paint" value="#b45309" label="Paint">
-          <gs-option value="#b45309">Rust</gs-option>
-          <gs-option value="#047857">Kelp</gs-option>
-          <gs-option value="#1e40af">Harbor blue</gs-option>
-        </gs-color-picker>
+        <sta-color-picker class="roomy-picker" inline name="paint" value="#b45309" label="Paint">
+          <sta-option value="#b45309">Rust</sta-option>
+          <sta-option value="#047857">Kelp</sta-option>
+          <sta-option value="#1e40af">Harbor blue</sta-option>
+        </sta-color-picker>
       </section>
       <section class="stage9-example" aria-labelledby="ex-rtl">
         <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
-        <div dir="rtl" lang="ar" class="gs-stack gs-gap--6">
-          <gs-color-picker name="rtl-popup" value="#047857" label="لون التمييز"></gs-color-picker>
-          <gs-color-picker inline alpha name="rtl-inline" value="#1e40af80" label="لون الخلفية">
-            <gs-option value="#1e40af">أزرق</gs-option>
-            <gs-option value="#b0266f">توتي</gs-option>
-            <gs-option value="#047857">أخضر</gs-option>
-          </gs-color-picker>
+        <div dir="rtl" lang="ar" class="sta-stack sta-gap--6">
+          <sta-color-picker name="rtl-popup" value="#047857" label="لون التمييز"></sta-color-picker>
+          <sta-color-picker inline alpha name="rtl-inline" value="#1e40af80" label="لون الخلفية">
+            <sta-option value="#1e40af">أزرق</sta-option>
+            <sta-option value="#b0266f">توتي</sta-option>
+            <sta-option value="#047857">أخضر</sta-option>
+          </sta-color-picker>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-native">
         <h2 class="stage9-label" id="ex-native">Baseline: native color field and range</h2>
-        <div class="gs-stack gs-gap--4">
-          <label class="gs-stack gs-gap--1"
+        <div class="sta-stack sta-gap--4">
+          <label class="sta-stack sta-gap--1"
             >Native accent color <input type="color" value="#1e40af"
           /></label>
-          <label class="gs-stack gs-gap--1"
+          <label class="sta-stack sta-gap--1"
             >Native hue <input type="range" min="0" max="359" value="226"
           /></label>
         </div>

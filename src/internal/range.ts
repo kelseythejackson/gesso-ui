@@ -1,7 +1,7 @@
 /**
  * The range value model (CLAUDE.md section 9: Slider establishes it; Multi-Thumb Slider,
  * Spinbutton, and Window Splitter reuse it). Pure functions that follow the HTML rules for
- * `<input type="range">` (value sanitization), so a Gesso range agrees with the native one
+ * `<input type="range">` (value sanitization), so a Staple range agrees with the native one
  * underneath it.
  */
 
@@ -94,7 +94,7 @@ export interface RangeKeyContext {
 }
 
 /**
- * The change a key makes where Gesso handles it instead of the native range: Page Up / Page
+ * The change a key makes where Staple handles it instead of the native range: Page Up / Page
  * Down move by the page step (natively one step), and Left / Right follow the track (in
  * right-to-left, Right decreases; engines disagree). `null` for every other key: Up, Down,
  * Home, and End stay native. Shared by Slider and Multi-Thumb Slider (its spec, decision J).

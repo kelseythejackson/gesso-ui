@@ -1,11 +1,11 @@
 // The docs site is served from GitHub Pages at a project URL,
-// https://kelseythejackson.github.io/gesso-ui/, so every page and asset sits under `base`.
+// https://kelseythejackson.github.io/staple-ui/, so every page and asset sits under `base`.
 // Links in the site's sources start at the root (`/get-started/`), as if the site were at `/`:
 // `withBase()` puts them under `base` in components, and `rehypeBase` (rehype-base.mjs) does the
 // same for Markdown and MDX. Change the address here and in astro.config.mjs's `site` only.
 
 /** The path the site is served under, with a trailing slash. */
-export const base = '/gesso-ui/';
+export const base = '/staple-ui/';
 
 /** A root-relative path (`/x/`) under `base`; anything else (`#x`, `https:`, `//host`) as is. */
 export function withBase(path) {

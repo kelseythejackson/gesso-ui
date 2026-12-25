@@ -3,7 +3,7 @@ title: Formatting numbers and dates
 description: Format numbers, prices, file sizes, dates, durations, and lists in the language of the part of the page they appear in.
 ---
 
-`gesso-ui/format` writes numbers, prices, percentages, file sizes, dates, relative times,
+`staple-ui/format` writes numbers, prices, percentages, file sizes, dates, relative times,
 durations, and lists the way the reader's language writes them. Each function wraps the
 browser's own `Intl` formatter, takes the same options, and adds three things:
 
@@ -19,7 +19,7 @@ browser's own `Intl` formatter, takes the same options, and adds three things:
 ## Use it
 
 ```js
-import { formatNumber, formatDate, formatList } from 'gesso-ui'; // or 'gesso-ui/format'
+import { formatNumber, formatDate, formatList } from 'staple-ui'; // or 'staple-ui/format'
 
 const price = document.querySelector('#price');
 price.textContent = formatNumber(12.5, { style: 'currency', currency: 'EUR' }, price);
@@ -139,7 +139,7 @@ formatList(['rot', 'grün', 'blau'], undefined, 'de'); // "rot, grün und blau"
    tag.
 
 The text is formatted when you call the function. If the page's language changes later, call it
-again: Gesso's components do this for their own text.
+again: Staple's components do this for their own text.
 
 ## Errors
 
@@ -170,5 +170,5 @@ A bad language never throws (above).
 | Keep a machine-readable value next to it (`<time datetime>`, `<data value>`) | Replace the only copy of a value with formatted text     |
 | Let invalid options throw while you develop                                  | Catch every error and show an unformatted number         |
 
-In TypeScript, `GsLanguage`, `GsBytesFormatOptions`, `GsDuration`, and `GsDurationFormatOptions`
+In TypeScript, `StaLanguage`, `StaBytesFormatOptions`, `StaDuration`, and `StaDurationFormatOptions`
 type the arguments.

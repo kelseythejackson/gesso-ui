@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-toolbar. Every value is a `--gs-toolbar-*` token with a semantic fallback
+ * Styles for sta-toolbar. Every value is a `--sta-toolbar-*` token with a semantic fallback
  * (CLAUDE.md section 4, decision K), read once into a private `--_*` property on `:host`.
  * Logical properties only.
  *
@@ -29,14 +29,14 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
-    --_gap: var(--gs-toolbar-gap, var(--gs-space-1));
-    --_padding: var(--gs-toolbar-padding, var(--gs-space-1) var(--gs-space-2));
-    --_bg: var(--gs-toolbar-bg, var(--gs-color-surface-raised));
-    --_border-color: var(--gs-toolbar-border-color, var(--gs-color-border));
-    --_border-width: var(--gs-toolbar-border-width, var(--gs-space-0));
-    --_radius: var(--gs-toolbar-radius, var(--gs-radius-box));
-    --_separator: var(--gs-toolbar-separator-color, var(--gs-color-border-subtle));
-    --_toggle-bg-open: var(--gs-toolbar-toggle-bg-open, var(--gs-color-border-subtle));
+    --_gap: var(--sta-toolbar-gap, var(--sta-space-1));
+    --_padding: var(--sta-toolbar-padding, var(--sta-space-1) var(--sta-space-2));
+    --_bg: var(--sta-toolbar-bg, var(--sta-color-surface-raised));
+    --_border-color: var(--sta-toolbar-border-color, var(--sta-color-border));
+    --_border-width: var(--sta-toolbar-border-width, var(--sta-space-0));
+    --_radius: var(--sta-toolbar-radius, var(--sta-radius-box));
+    --_separator: var(--sta-toolbar-separator-color, var(--sta-color-border-subtle));
+    --_toggle-bg-open: var(--sta-toolbar-toggle-bg-open, var(--sta-color-border-subtle));
   }
 
   :host([hidden]) {
@@ -82,7 +82,7 @@ export const styles = css`
     flex-wrap: nowrap;
     align-items: center;
     gap: var(--_gap);
-    min-inline-size: var(--gs-space-0);
+    min-inline-size: var(--sta-space-0);
   }
 
   /* Children keep their own width on the row, so the measured widths are their real ones. */
@@ -104,27 +104,27 @@ export const styles = css`
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    inline-size: var(--gs-size-control-min);
-    block-size: var(--gs-size-control-min);
-    margin: var(--gs-space-0);
+    inline-size: var(--sta-size-control-min);
+    block-size: var(--sta-size-control-min);
+    margin: var(--sta-space-0);
     margin-inline-start: auto;
-    padding: var(--gs-space-0);
-    border: var(--gs-border-width) solid transparent;
-    border-radius: var(--gs-radius-control);
+    padding: var(--sta-space-0);
+    border: var(--sta-border-width) solid transparent;
+    border-radius: var(--sta-radius-control);
     background-color: transparent;
-    color: var(--gs-color-text-subtle);
+    color: var(--sta-color-text-subtle);
     font: inherit;
     cursor: pointer;
   }
 
   [part='toggle'] svg {
-    inline-size: var(--gs-control-size);
-    block-size: var(--gs-control-size);
+    inline-size: var(--sta-control-size);
+    block-size: var(--sta-control-size);
   }
 
   @media (hover: hover) {
     [part='toggle']:hover {
-      background-color: var(--gs-color-surface-hover);
+      background-color: var(--sta-color-surface-hover);
     }
   }
 
@@ -133,8 +133,8 @@ export const styles = css`
   }
 
   [part='toggle']:focus-visible {
-    outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
-    outline-offset: var(--gs-focus-ring-offset);
+    outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+    outline-offset: var(--sta-focus-ring-offset);
   }
 
   [part='toggle']:focus:not(:focus-visible) {
@@ -147,23 +147,23 @@ export const styles = css`
     align-self: stretch;
     box-sizing: border-box;
     inline-size: 0;
-    margin: var(--gs-space-2) var(--gs-space-0);
+    margin: var(--sta-space-2) var(--sta-space-0);
     border: none;
-    border-inline-start: var(--gs-border-width) solid var(--_separator);
+    border-inline-start: var(--sta-border-width) solid var(--_separator);
   }
 
   :host([orientation='vertical']) ::slotted([role='separator']) {
     inline-size: auto;
     block-size: 0;
-    margin: var(--gs-space-0) var(--gs-space-2);
+    margin: var(--sta-space-0) var(--sta-space-2);
     border-inline-start: none;
-    border-block-start: var(--gs-border-width) solid var(--_separator);
+    border-block-start: var(--sta-border-width) solid var(--_separator);
   }
 
   @media (forced-colors: active) {
     :host {
       --_border-color: CanvasText;
-      --_border-width: var(--gs-border-width);
+      --_border-width: var(--sta-border-width);
       --_separator: CanvasText;
       --_bg: Canvas;
     }

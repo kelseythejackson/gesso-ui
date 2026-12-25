@@ -29,7 +29,7 @@ async function warnings(run: () => unknown): Promise<string[]> {
   return seen;
 }
 
-describe('gesso-ui/format', () => {
+describe('staple-ui/format', () => {
   beforeEach(() => formatCache.reset());
 
   it('is exported from its entry and from the package root', async () => {

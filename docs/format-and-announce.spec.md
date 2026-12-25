@@ -4,7 +4,7 @@
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
-Two modules, not elements: `gesso-ui/format` (locale-aware formatting) and `gesso-ui/announce`
+Two modules, not elements: `staple-ui/format` (locale-aware formatting) and `staple-ui/announce`
 (page-level screen reader announcements). They share a row because the rows after them need both
 (Error Summary needs the announcer; Format Number, Format Date, Relative Time, Calendar, and Time
 Picker need the formatter). Each has its own sections below.
@@ -21,12 +21,12 @@ Picker need the formatter). Each has its own sections below.
 
 ---
 
-# Part 1: `gesso-ui/format`
+# Part 1: `staple-ui/format`
 
 ## Purpose
 
 One cached, locale-aware way to turn numbers, dates, relative times, durations, and lists into
-text, in the language of the element the text belongs to. Gesso's own components use it, and so
+text, in the language of the element the text belongs to. Staple's own components use it, and so
 can pages.
 
 **Use cases**
@@ -36,7 +36,7 @@ can pages.
 - The components after this row: Format Number (currency, percent, units), Format Date and
   Relative Time (dates and "3 minutes ago"), Calendar's month and weekday names, Time Picker's
   times, and Spinbutton's formatted entry.
-- A page formatting a value the same way Gesso does, in an element's language (a total beside a
+- A page formatting a value the same way Staple does, in an element's language (a total beside a
   Format Number, a date in a table cell).
 
 **Non-goals**
@@ -71,7 +71,7 @@ can pages.
 ### The gap this fills over calling `Intl` directly
 
 1. **Which language.** `Intl` takes a locale tag; it doesn't know which element the text is for.
-   Gesso's rule is the element's own `lang`, then the nearest ancestor's across shadow roots, then
+   Staple's rule is the element's own `lang`, then the nearest ancestor's across shadow roots, then
    `<html lang>` (`languageOf()`, `src/internal/localize.ts:220`). Calling `Intl` with
    `undefined` uses the browser's language instead, which can differ from the page's, so the
    number would be formatted in one language and read aloud in another.
@@ -142,19 +142,19 @@ None. The module never touches focus.
 
 ## What it adds to the package
 
-- A new public entry, `gesso-ui/format`, beside `gesso-ui/localize` (`package.json` `exports`,
+- A new public entry, `staple-ui/format`, beside `staple-ui/localize` (`package.json` `exports`,
   the CDN build, `check:package`, and the framework typings).
 - Pagination, Badge, and File Upload move onto it with no change in output (G6 of the robustness
   plan); tests compare their text before and after.
 
 ---
 
-# Part 2: `gesso-ui/announce`
+# Part 2: `staple-ui/announce`
 
 ## Purpose
 
 A page-level way to have a screen reader speak a message without moving focus: "Saved", "Page 3
-of 12 loaded", "5 results", "Signed out". Authors have no Gesso way to do this today; each
+of 12 loaded", "5 results", "Signed out". Authors have no Staple way to do this today; each
 component that announces owns a hidden live region in its own shadow root.
 
 **Use cases**
@@ -162,7 +162,7 @@ component that announces owns a hidden live region in its own shadow root.
 - A single-page app's route change ("Settings page").
 - A save, upload, or sync finishing with no visible change near the focus.
 - A results count after filtering, a cart count after adding an item.
-- Gesso components later (Error Summary at once; Copy Button, Textarea, Combobox, and Tag Group
+- Staple components later (Error Summary at once; Copy Button, Textarea, Combobox, and Tag Group
   may move onto it, with no change in behavior).
 
 **Non-goals**
@@ -260,7 +260,7 @@ need focus.
 | Alert              | A region inserted with its content already in it isn't announced; regions present at page load aren't announced                                                   | Create the region empty on first use and set the text two frames later (`live-reveal.ts`); a page may call an `ensure` step early (Stage 2)                              | Carried |
 | Copy Button        | The same message twice may be read once; a live region in a shadow root may not be read by every screen reader (unverified)                                       | Clear, then set a frame later; the region lives in the light DOM of the document or of the top modal dialog, not in a shadow root                                        | Carried |
 | Toast              | Content outside a modal dialog is inert (Chromium drops it from the tree); a move without `moveBefore()` (WebKit) re-inserts the region, which can re-announce it | Follow the topmost modal through `modal-layer.ts`, as Toast does; empty the region before a move; `moveBefore()` where it exists                                         | Carried |
-| Toast              | Gesso dialogs take a joining region through a slot named `toasts` (`dialog-base.ts:384`)                                                                          | Reuse the slot for the announcer's region, or rename it to a general name (package-internal, so not breaking); Stage 2                                                   | Open    |
+| Toast              | Staple dialogs take a joining region through a slot named `toasts` (`dialog-base.ts:384`)                                                                         | Reuse the slot for the announcer's region, or rename it to a general name (package-internal, so not breaking); Stage 2                                                   | Open    |
 | Combobox, Textarea | Announcing on every keystroke is noise; those components wait a second after typing stops                                                                         | The module speaks what it's given, when it's given; debouncing stays with the caller, and the docs say so                                                                | Stage 2 |
 | Link               | Styles written into light DOM must survive a strict Content Security Policy and the page's own CSS                                                                | Hide the region through `element.style` (allowed under a CSP that blocks `style` attributes, as Link's hints) or an adopted stylesheet; never a `style` attribute string | Stage 2 |
 | New                | `ariaNotify()` is in Chromium and Firefox, not WebKit (measured), while MDN calls it Baseline; screen reader support for it is unknown                            | Open question 1; whatever is chosen, every engine announces                                                                                                              | Open    |
@@ -268,7 +268,7 @@ need focus.
 | New                | Third-party modals often set `aria-hidden="true"` on the other children of `<body>`, which would silence a region placed there                                    | Document it; `ariaNotify()` isn't affected (**verify**); a page can call `announce()` with a target element (Stage 2)                                                    | Open    |
 | New                | Two messages in quick succession: a live region usually reads only the last; `ariaNotify()` may queue or drop (MDN: not guaranteed)                               | Decide in Stage 2: last message wins (replace) or join into one; docs advise one message per event                                                                       | Open    |
 | New                | Iframes and multiple documents: a region per document                                                                                                             | Keyed by `ownerDocument`; created lazily                                                                                                                                 | Stage 2 |
-| New                | Gesso components' own regions plus the page's announcements can talk over each other (a Toast and an `announce()` call together)                                  | Docs: don't announce what a Toast, Alert, or component already says                                                                                                      | Docs    |
+| New                | Staple components' own regions plus the page's announcements can talk over each other (a Toast and an `announce()` call together)                                 | Docs: don't announce what a Toast, Alert, or component already says                                                                                                      | Docs    |
 
 ---
 
@@ -323,7 +323,7 @@ are stable IDs for later amendments.
 - **Format:** none. The functions return strings; the element showing them owns any semantics.
 - **Announce:** branch A's spirit with no host: two plain light-DOM elements the module creates
   and owns, `<div role="status">` and `<div role="alert">`, inside one container
-  `<div data-gs-announcer>`. Not a custom element: nothing to register, and nothing a page
+  `<div data-sta-announcer>`. Not a custom element: nothing to register, and nothing a page
   could style or misuse.
 - Why light DOM and not a shadow root: a live region in a shadow root may not be read by every
   screen reader (Copy Button row, unverified), and a region at the top of the document's own tree
@@ -331,26 +331,26 @@ are stable IDs for later amendments.
 - Accessible name: none needed (`status` and `alert` take no name).
 - Cross-tree relationships: none. No IDREFs.
 
-## API: `gesso-ui/format`
+## API: `staple-ui/format`
 
-Also exported from `gesso-ui`. Every function is synchronous, returns a string, and fires
-nothing. `GsLanguage` is `Element | string`.
+Also exported from `staple-ui`. Every function is synchronous, returns a string, and fires
+nothing. `StaLanguage` is `Element | string`.
 
-| Function             | Signature                                                                                                         | Returns  | Description                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `formatNumber`       | `(value: number \| bigint, options?: Intl.NumberFormatOptions, lang?: GsLanguage)`                                | `string` | Numbers, currency, percent, units, compact notation                                                |
-| `formatBytes`        | `(bytes: number, options?: GsBytesFormatOptions, lang?: GsLanguage)`                                              | `string` | A size in decimal units: "512 bytes", "2.4 MB" (decision F)                                        |
-| `formatDate`         | `(value: Date \| number \| string, options?: Intl.DateTimeFormatOptions, lang?: GsLanguage)`                      | `string` | A date, a time, or both; a string is read by `new Date()`, and an invalid date throws `RangeError` |
-| `formatRelativeTime` | `(value: number, unit: Intl.RelativeTimeFormatUnit, options?: Intl.RelativeTimeFormatOptions, lang?: GsLanguage)` | `string` | "in 3 days", "yesterday" (with `numeric: 'auto'`)                                                  |
-| `formatDuration`     | `(duration: GsDuration, options?: GsDurationFormatOptions, lang?: GsLanguage)`                                    | `string` | "1 hour, 5 minutes"                                                                                |
-| `formatList`         | `(items: Iterable<string>, options?: Intl.ListFormatOptions, lang?: GsLanguage)`                                  | `string` | "red, green, and blue"                                                                             |
+| Function             | Signature                                                                                                          | Returns  | Description                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `formatNumber`       | `(value: number \| bigint, options?: Intl.NumberFormatOptions, lang?: StaLanguage)`                                | `string` | Numbers, currency, percent, units, compact notation                                                |
+| `formatBytes`        | `(bytes: number, options?: StaBytesFormatOptions, lang?: StaLanguage)`                                             | `string` | A size in decimal units: "512 bytes", "2.4 MB" (decision F)                                        |
+| `formatDate`         | `(value: Date \| number \| string, options?: Intl.DateTimeFormatOptions, lang?: StaLanguage)`                      | `string` | A date, a time, or both; a string is read by `new Date()`, and an invalid date throws `RangeError` |
+| `formatRelativeTime` | `(value: number, unit: Intl.RelativeTimeFormatUnit, options?: Intl.RelativeTimeFormatOptions, lang?: StaLanguage)` | `string` | "in 3 days", "yesterday" (with `numeric: 'auto'`)                                                  |
+| `formatDuration`     | `(duration: StaDuration, options?: StaDurationFormatOptions, lang?: StaLanguage)`                                  | `string` | "1 hour, 5 minutes"                                                                                |
+| `formatList`         | `(items: Iterable<string>, options?: Intl.ListFormatOptions, lang?: StaLanguage)`                                  | `string` | "red, green, and blue"                                                                             |
 
 Types, exported:
 
 ```ts
-export type GsLanguage = Element | string;
+export type StaLanguage = Element | string;
 
-export interface GsBytesFormatOptions {
+export interface StaBytesFormatOptions {
   /** How the unit is written above 1 kB. Default 'short' ("2.4 MB"); 'long' gives "2.4 megabytes". */
   unitDisplay?: 'short' | 'long' | 'narrow';
   /** Default 1 (0 below 1 kB, where the value is whole bytes). */
@@ -358,7 +358,7 @@ export interface GsBytesFormatOptions {
 }
 
 /** The fields `Intl.DurationFormat` accepts; at least one is required. */
-export interface GsDuration {
+export interface StaDuration {
   years?: number;
   months?: number;
   weeks?: number;
@@ -372,27 +372,27 @@ export interface GsDuration {
 }
 
 /** `Intl.DurationFormat` options, declared here while the TypeScript lib target is ES2022. */
-export interface GsDurationFormatOptions {
+export interface StaDurationFormatOptions {
   style?: 'long' | 'short' | 'narrow' | 'digital';
   // …each unit's display option, as in ECMA-402
 }
 ```
 
-## API: `gesso-ui/announce`
+## API: `staple-ui/announce`
 
-Also exported from `gesso-ui`.
+Also exported from `staple-ui`.
 
-| Function             | Signature                                        | Returns         | Description                                                                                                         |
-| -------------------- | ------------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `announce`           | `(message: string, options?: GsAnnounceOptions)` | `Promise<void>` | Clears the region, then sets `message` two frames later; resolves once it is set (or when a later call replaces it) |
-| `clearAnnouncements` | `()`                                             | `void`          | Empties both regions and cancels a message not yet set (a page leaving a view whose message no longer applies)      |
+| Function             | Signature                                         | Returns         | Description                                                                                                         |
+| -------------------- | ------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `announce`           | `(message: string, options?: StaAnnounceOptions)` | `Promise<void>` | Clears the region, then sets `message` two frames later; resolves once it is set (or when a later call replaces it) |
+| `clearAnnouncements` | `()`                                              | `void`          | Empties both regions and cancels a message not yet set (a page leaving a view whose message no longer applies)      |
 
 ```ts
-export interface GsAnnounceOptions {
+export interface StaAnnounceOptions {
   /** 'polite' (default, role="status") waits for speech to finish; 'assertive' (role="alert") interrupts: failures only. */
   politeness?: 'polite' | 'assertive';
-  /** The message's language, an element or a tag (as `GsLanguage`). Default: the page's language. */
-  lang?: GsLanguage;
+  /** The message's language, an element or a tag (as `StaLanguage`). Default: the page's language. */
+  lang?: StaLanguage;
   /** Milliseconds the message stays in the region once set. Default 7000; 0 keeps it until the next call. */
   clearAfter?: number;
 }
@@ -440,7 +440,7 @@ speaks only what it's given), and fire no events.
 | A queue of announcements                           | Live regions read the last change; a queue would be read inconsistently (MDN, `ariaNotify`). Callers join messages (decision J) |
 | `ariaNotify()` now                                 | Not in WebKit (measured); screen reader support unknown (decision H)                                                            |
 | A visible announcement option                      | Toast is the visible notification; Alert is the visible message                                                                 |
-| A custom element (`<gs-announcer>`)                | Nothing for a page to configure in markup; a function works the same in every framework                                         |
+| A custom element (`<sta-announcer>`)               | Nothing for a page to configure in markup; a function works the same in every framework                                         |
 | Moving the ten components' own regions onto it now | No behavior change to gain in this row; each may move later with its own tests (robustness plan)                                |
 
 ## Open questions for the reviewer
@@ -452,7 +452,7 @@ speaks only what it's given), and fire no events.
 3. **Decision J's `clearAfter` default of 7,000 ms.** Recommendation: approve; long enough for a
    sentence at slow speech rates, short enough that stale text isn't found later. Alternative:
    0 (keep until the next message).
-4. **Root exports.** Recommendation: export both modules from `gesso-ui` as well as their own
+4. **Root exports.** Recommendation: export both modules from `staple-ui` as well as their own
    entries, as `registerTranslation` is. Alternative: their own entries only, so a page importing
    the root for types doesn't see them.
 
@@ -469,9 +469,9 @@ API.
 - Files: `src/internal/format.ts` and `src/internal/announce.ts` hold the code; `src/format.ts` and
   `src/announce.ts` are the public entries, also re-exported from `src/index.ts`. Package exports
   `./format` and `./announce`; CDN files `dist/cdn/format.js` and `dist/cdn/announce.js`.
-- `gesso-ui/format`: every function formats through `Intl` in the resolved language (decision B).
+- `staple-ui/format`: every function formats through `Intl` in the resolved language (decision B).
   The fallback for a rejected language (C) and the cache (E) are Stage 4.
-- `gesso-ui/announce`: the API and types only; `announce()` resolves at once and
+- `staple-ui/announce`: the API and types only; `announce()` resolves at once and
   `clearAnnouncements()` does nothing until Stage 4 adds the regions.
 - Decision L applied: the dialog base's slot is `layer` (`dialog-base.ts`, `modal-layer.ts`, the
   toast region, Toast's test, CLAUDE.md section 5's Toast and Command Palette rows; the Dialog,
@@ -496,7 +496,7 @@ API.
   or as a native dialog's child (emptied before each move) are built (decisions I–N).
 - Chromium's tree, read through CDP (measured 2026-12-13 against the CDN build): both regions are
   exposed, not ignored, `live=polite` / `live=assertive`, `atomic=true`, with their text, at the
-  end of `<body>` and inside an open Gesso dialog. A `role="status"` left outside the open modal
+  end of `<body>` and inside an open Staple dialog. A `role="status"` left outside the open modal
   isn't in the tree at all, which is why the container moves. Firefox's and WebKit's trees, and
   the announcements themselves, are Stage 9 checks.
 - Tests: `src/internal/format.test.ts` and `src/internal/announce.test.ts` (32 tests: each kind
@@ -513,7 +513,7 @@ API.
   - The container and both regions take no focus from `focus()`, have no `tabindex`, and hold
     text only; Tab from the element just before the container doesn't stop inside it.
   - `announce()`, polite or assertive, leaves focus where it is.
-  - Opening a Gesso dialog moves the container in and leaves focus where the dialog put it, an
+  - Opening a Staple dialog moves the container in and leaves focus where the dialog put it, an
     announcement there leaves focus on the focused control, and closing it moves the container
     back while the dialog returns focus to its invoker.
   - Joining a native modal `<dialog>` leaves focus on the control inside it.
@@ -523,7 +523,7 @@ API.
 **Stage 6 (styling), 2026-12-13.**
 
 - Nothing is drawn: no parts, tokens, variants, or motion, so reduced motion has nothing to
-  change. The `1px` box is the visually hidden technique the `gs-visually-hidden` utility and
+  change. The `1px` box is the visually hidden technique the `sta-visually-hidden` utility and
   Link's hints use; no token applies to it.
 - Found: a page rule such as `[role='status'] { display: none }` or `div:empty { display: none }`
   hid the regions in all three engines, which would silence every announcement. Fixed: the
@@ -555,7 +555,7 @@ API.
   | H: live regions, no `ariaNotify()`                | "defaults and platform": a spy on `ariaNotify` (installed where the engine lacks it) is never called                                                    |
   | I: clear, then set two frames later               | "regions", "messages": empty region first, text after two frames, a repeat cleared and set again                                                        |
   | J: last wins; `clearAfter`                        | "messages": replacement with both promises resolved, `clearAfter`, `0`, an older timer; "defaults and platform": the 7,000 ms default                   |
-  | K: end of `<body>` or the topmost modal           | "modal dialogs" and "focus (Stage 5)": Gesso dialog through the layer slot, native dialog, emptied before moves                                         |
+  | K: end of `<body>` or the topmost modal           | "modal dialogs" and "focus (Stage 5)": Staple dialog through the layer slot, native dialog, emptied before moves                                        |
   | M: the region's `lang`                            | "language (decision M)"; the iframe test                                                                                                                |
   | N: hidden through `element.style`                 | "regions", "styling (Stage 6)"                                                                                                                          |
   | Polite and assertive regions (Part 2 roles)       | "polite goes to role=status, assertive to role=alert"; no extra ARIA; axe                                                                               |
@@ -574,7 +574,7 @@ API.
 **Stage 8 (documentation), 2026-12-13.**
 
 - Where the docs live: two hand-written site pages, as module-level API is documented in
-  "Translating Gesso" (`site/src/content/docs/localization.mdx`), not a `<name>.docs.md`. A
+  "Translating Staple" (`site/src/content/docs/localization.mdx`), not a `<name>.docs.md`. A
   component page's sync expects an element and a manifest entry, which neither module has.
   - `site/src/content/docs/formatting.mdx`, "Formatting numbers and dates": what the module adds
     over `Intl`; use from a bundler and from the CDN files; every function with examples, and
@@ -583,7 +583,7 @@ API.
     when a component already announces; how it works (repeat, last wins, the 7-second clear, modal
     dialogs); `announce()` options, `clearAnnouncements()`, formatted messages; accessibility
     notes and do / don't.
-  - Both are in the sidebar after "Translating Gesso", which now links to the formatting page.
+  - Both are in the sidebar after "Translating Staple", which now links to the formatting page.
 - JSDoc: every public function has `@returns`, `@throws` where `Intl` throws, and an `@example`;
   contributor notes (decision letters, the spec's path) were taken out of the public entries and
   types, which editors show. The manifest lists only the entries' exports, so it is unchanged.
@@ -603,7 +603,7 @@ are open, so Stage 10 itself hasn't started. CLAUDE.md section 8:
 | Focus visible, never lost, restored where required                  | Pass: nothing is focusable, and no announcement or move changes focus (Stage 5 tests; Stage 9 pre-pass)                                                                                    |
 | axe passes for every state in Chromium, Firefox, WebKit             | Pass: both regions with text, in the body and in a modal dialog (tests); the test page in light and dark                                                                                   |
 | Screen reader results recorded for the full matrix                  | **Open**: Stage 9's tables await a tester                                                                                                                                                  |
-| Only tokens in styles; parts documented; forced colors, RTL, motion | Pass: no styles or parts. The hidden box's `1px` values are the visually hidden technique, as in `gs-visually-hidden`; forced colors and RTL tested (Stage 6); no motion                   |
+| Only tokens in styles; parts documented; forced colors, RTL, motion | Pass: no styles or parts. The hidden box's `1px` values are the visually hidden technique, as in `sta-visually-hidden`; forced colors and RTL tested (Stage 6); no motion                  |
 | Works in plain HTML; form behavior                                  | Pass: `check:cdn` loads `format.js` and `announce.js`; the test page uses no framework. Not form controls                                                                                  |
 | JSDoc complete; manifest regenerated; docs examples                 | Pass: Stage 8 (every example run against the CDN files); the manifest check passes in CI's steps                                                                                           |
 | No breaking change without a changelog entry                        | **Fixed**: there was no changeset. Added `.changeset/format-and-announce.md` (minor). The dialog base's slot rename (decision L) is package-internal                                       |
@@ -665,7 +665,7 @@ Extra or wrong includes:
 | S5  | "last wins": press "Save and count"                                                                                                           | "Saved. 3 items left to review." whole                                                                                                                                                                       |
 | S6  | "another language": press "Announce in French (tag)"                                                                                          | "Modifications enregistrées" in a French voice or with French pronunciation (if a French voice is installed; record which)                                                                                   |
 | S7  | "another language": press "Announce in German (element)"                                                                                      | "Änderungen gespeichert" in German                                                                                                                                                                           |
-| S8  | "Gesso dialog": "Open settings"; "Save a setting"; Escape                                                                                     | "Setting saved" spoken while in the dialog, focus staying on "Save a setting"; Escape closes it and focus returns to "Open settings"                                                                         |
+| S8  | "Staple dialog": "Open settings"; "Save a setting"; Escape                                                                                    | "Setting saved" spoken while in the dialog, focus staying on "Save a setting"; Escape closes it and focus returns to "Open settings"                                                                         |
 | S9  | "native modal dialog": "Open profile"; "Save profile"; "Close"                                                                                | "Profile saved" spoken while in the dialog; "Close" returns to the page                                                                                                                                      |
 | S10 | "how long a message stays": "cleared after 7 seconds"; wait 10 s; browse past "End here" to the end of the page. Then "kept" and browse again | First: "Report ready" spoken, and not found when browsing 10 s later. Then: "Report kept" spoken, and found at the end of the page (record how it's read)                                                    |
 | S11 | After S10: "Clear announcements"; browse past "End here" again                                                                                | Nothing spoken by the button beyond its own name and role; "Report kept" no longer found                                                                                                                     |
@@ -778,9 +778,9 @@ Measured by the build agent on 2026-12-13 in Playwright's Chromium 158, Firefox 
 - **Regions:** none before the first call; then a `role="status"` and a `role="alert"` at the end
   of `<body>`. Text and `lang` as expected for S1–S7 and S12–S14 (the iframe's own regions for
   S14). In S3 the region was given "Saved" twice; in S4 it was given "Loaded 20 results" only.
-- **Dialogs:** inside the Gesso dialog through its `layer` slot, and inside the native `<dialog>`
+- **Dialogs:** inside the Staple dialog through its `layer` slot, and inside the native `<dialog>`
   as a child, while open; back at the end of `<body>` after each closed.
-- **Focus:** an announcement never moved it. After the Gesso dialog closed, focus went back to
+- **Focus:** an announcement never moved it. After the Staple dialog closed, focus went back to
   "Open settings" in Chromium and Firefox. In WebKit the click hadn't focused the button (Safari's
   default, as a native button; CLAUDE.md section 5, Button row), so there was nothing to return to.
 - **Page CSS** hiding `[role='status']`, `[role='alert']`, and `div:empty` left the regions
@@ -799,12 +799,12 @@ Measured by the build agent on 2026-12-13 in Playwright's Chromium 158, Firefox 
 
 Manual pass (the tester):
 
-| Check                                                             | Chrome | Edge | Firefox | Safari (macOS) | Safari (iOS) |
-| ----------------------------------------------------------------- | ------ | ---- | ------- | -------------- | ------------ |
-| Nothing visible appears or moves when any example announces       |        |      |         |                |              |
-| No horizontal scrolling at 320px wide (or on a phone) after S1–S5 |        |      |         |                |              |
-| The dialogs open, close, and return focus as on the rest of Gesso |        |      |         |                |              |
-| The formatted values match the automated list above               |        |      |         |                |              |
-| No errors in the console                                          |        |      |         |                |              |
+| Check                                                              | Chrome | Edge | Firefox | Safari (macOS) | Safari (iOS) |
+| ------------------------------------------------------------------ | ------ | ---- | ------- | -------------- | ------------ |
+| Nothing visible appears or moves when any example announces        |        |      |         |                |              |
+| No horizontal scrolling at 320px wide (or on a phone) after S1–S5  |        |      |         |                |              |
+| The dialogs open, close, and return focus as on the rest of Staple |        |      |         |                |              |
+| The formatted values match the automated list above                |        |      |         |                |              |
+| No errors in the console                                           |        |      |         |                |              |
 
 Versions tested: Chrome \_\_\_, Edge \_\_\_, Firefox \_\_\_, Safari (macOS) \_\_\_, iOS \_\_\_

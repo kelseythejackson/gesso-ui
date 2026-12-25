@@ -8,19 +8,19 @@
 // - elements (custom-elements.json): each element, its attributes and their defaults, events,
 //   slots, CSS parts, and CSS custom properties (component tokens);
 // - TypeScript (the published .d.ts files): every name each entry point exports, the members of
-//   string-literal unions (`GsButtonVariant`), the properties of exported interfaces and object
+//   string-literal unions (`StaButtonVariant`), the properties of exported interfaces and object
 //   types (event details), and each element's public properties and methods with their types;
 // - CSS: the global and semantic tokens in tokens.css, and the utility classes.
 //
 // Something removed, a literal dropped from a union, or an attribute's default changed is a
 // breaking change. Each one must be covered by a pending changeset marked breaking (bump `major`,
 // or text starting `**Breaking:**` with at least a `minor` bump while the version is 0.x) that
-// names the element it affects (`<gs-button>`); a change that belongs to no element needs any
+// names the element it affects (`<sta-button>`); a change that belongs to no element needs any
 // such changeset. A detected change that isn't breaking (a refactor that rewrote a default's
 // text) can be accepted in .changeset/api-accepted.json, for the published version it differs
 // from. Other type changes are listed as warnings, for review, and don't fail.
 //
-// Options: --base <npm spec | .tgz | folder> (default: gesso-ui@latest), --current <.tgz |
+// Options: --base <npm spec | .tgz | folder> (default: staple-ui@latest), --current <.tgz |
 // folder> (default: the working tree, packed). Before the first publish there is nothing to
 // compare, and the check passes.
 
@@ -74,7 +74,7 @@ const option = (name) => {
   return i === -1 ? undefined : args[i + 1];
 };
 
-const work = mkdtempSync(join(tmpdir(), 'gs-api-'));
+const work = mkdtempSync(join(tmpdir(), 'sta-api-'));
 
 function main() {
   const baseSpec = option('base') ?? `${pkg.name}@latest`;
@@ -159,7 +159,7 @@ function main() {
   if (uncovered > 0) {
     console.log(
       `\n✗ ${uncovered} breaking change(s) with no changeset that covers them.\n` +
-        `  Add a changeset (npx changeset) that names each affected element (<gs-name>), with bump ` +
+        `  Add a changeset (npx changeset) that names each affected element (<sta-name>), with bump ` +
         `${major ? '"major"' : '"minor" and text starting "**Breaking:**"'} and what users must change.\n` +
         `  If a change isn't breaking (a default rewritten without changing behavior), accept it in ` +
         `.changeset/api-accepted.json instead (docs/releasing.md, "Breaking changes").`,
@@ -210,7 +210,8 @@ function pack(extra, cwd) {
       encoding: 'utf8',
       stdio: 'pipe',
     });
-    return join(work, JSON.parse(out)[0].filename);
+    // npm 12 prints an object keyed by package name, earlier versions an array.
+    return join(work, Object.values(JSON.parse(out))[0].filename);
   } catch (error) {
     throw new Error(`npm pack ${extra.join(' ')} failed:\n${error.stderr ?? error.message}`, {
       cause: error,
@@ -378,7 +379,7 @@ function surface(dir) {
   // CSS: global and semantic tokens, and utility classes.
   const tokens = join(dir, 'src', 'tokens', 'tokens.css');
   if (existsSync(tokens)) {
-    for (const [, name] of readFileSync(tokens, 'utf8').matchAll(/(--gs-[\w-]+)\s*:/g)) {
+    for (const [, name] of readFileSync(tokens, 'utf8').matchAll(/(--sta-[\w-]+)\s*:/g)) {
       add({ id: `token ${name}`, owner: null, kind: 'token' });
     }
   }
@@ -386,7 +387,7 @@ function surface(dir) {
     const path = join(dir, 'src', 'utilities', sheet);
     if (!existsSync(path)) continue;
     const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [, name] of css.matchAll(/\.(gs-(?:[\w-]|\\.)+)/g)) {
+    for (const [, name] of css.matchAll(/\.(sta-(?:[\w-]|\\.)+)/g)) {
       add({ id: `utility class .${name.replace(/\\(.)/g, '$1')}`, owner: null, kind: 'utility' });
     }
   }

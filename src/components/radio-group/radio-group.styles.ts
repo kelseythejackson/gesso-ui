@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-radio-group. Every value is a component token falling back to the matching
+ * Styles for sta-radio-group. Every value is a component token falling back to the matching
  * Checkbox token, then Checkbox's semantic fallback (decision J), so a Checkbox theme covers
  * radios too; the hint and error colors fall back as Input's do. Each is read once into a private
  * `--_*` property on `:host`. Logical properties only.
@@ -12,7 +12,7 @@ import { css } from 'lit';
  * `<label>`) is a grid: the control in the first column, the label beside it, and the radio's hint
  * under the label. The row is at least 24px tall (WCAG 2.5.8) and is the pointer target.
  *
- * Look: the native input is the circle (`appearance: none`, `--gs-radius-full`); the dot
+ * Look: the native input is the circle (`appearance: none`, `--sta-radius-full`); the dot
  * (`part="indicator"`) sits over it and shows when the input is `:checked`. Checked: the circle
  * fills with `--_bg-checked` and the dot takes `--_indicator` (as Checkbox's box and mark).
  *
@@ -26,7 +26,7 @@ import { css } from 'lit';
  * the dot, not the fill), disabled GrayText, the focus ring Highlight. The dot opts out of the
  * adjustment, which would otherwise paint its background Canvas.
  *
- * Motion: the circle's fill and edge ease over `--gs-motion-duration-short` (0s under
+ * Motion: the circle's fill and edge ease over `--sta-motion-duration-short` (0s under
  * prefers-reduced-motion, src/tokens/tokens.css).
  *
  * Segmented (`variant="segmented"`, radio-group.spec.md amendment V1; radio-group.visual.md):
@@ -41,84 +41,84 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
-    --_size: var(--gs-radio-group-control-size, var(--gs-checkbox-size, var(--gs-size-check)));
-    --_dot: var(--gs-radio-group-indicator-size, calc(var(--_size) / 2));
+    --_size: var(--sta-radio-group-control-size, var(--sta-checkbox-size, var(--sta-size-check)));
+    --_dot: var(--sta-radio-group-indicator-size, calc(var(--_size) / 2));
     --_border-width: var(
-      --gs-radio-group-border-width,
-      var(--gs-checkbox-border-width, var(--gs-border-width))
+      --sta-radio-group-border-width,
+      var(--sta-checkbox-border-width, var(--sta-border-width))
     );
     --_border: var(
-      --gs-radio-group-border-color,
-      var(--gs-checkbox-border-color, var(--gs-color-border))
+      --sta-radio-group-border-color,
+      var(--sta-checkbox-border-color, var(--sta-color-border))
     );
     --_border-hover: var(
-      --gs-radio-group-border-color-hover,
-      var(--gs-checkbox-border-color-hover, var(--gs-color-action-bg))
+      --sta-radio-group-border-color-hover,
+      var(--sta-checkbox-border-color-hover, var(--sta-color-action-bg))
     );
-    --_bg: var(--gs-radio-group-bg, var(--gs-checkbox-bg, var(--gs-color-surface)));
+    --_bg: var(--sta-radio-group-bg, var(--sta-checkbox-bg, var(--sta-color-surface)));
     --_bg-checked: var(
-      --gs-radio-group-bg-checked,
-      var(--gs-checkbox-bg-checked, var(--gs-color-action-bg))
+      --sta-radio-group-bg-checked,
+      var(--sta-checkbox-bg-checked, var(--sta-color-action-bg))
     );
     --_bg-checked-hover: var(
-      --gs-radio-group-bg-checked-hover,
-      var(--gs-checkbox-bg-checked-hover, var(--gs-color-action-bg-hover))
+      --sta-radio-group-bg-checked-hover,
+      var(--sta-checkbox-bg-checked-hover, var(--sta-color-action-bg-hover))
     );
     --_indicator: var(
-      --gs-radio-group-indicator-color,
-      var(--gs-checkbox-indicator-color, var(--gs-color-action-fg))
+      --sta-radio-group-indicator-color,
+      var(--sta-checkbox-indicator-color, var(--sta-color-action-fg))
     );
-    --_fg: var(--gs-radio-group-fg, var(--gs-checkbox-fg, var(--gs-color-text)));
+    --_fg: var(--sta-radio-group-fg, var(--sta-checkbox-fg, var(--sta-color-text)));
     --_bg-readonly: var(
-      --gs-radio-group-bg-readonly,
-      var(--gs-checkbox-bg-readonly, var(--gs-color-surface-raised))
+      --sta-radio-group-bg-readonly,
+      var(--sta-checkbox-bg-readonly, var(--sta-color-surface-raised))
     );
     --_bg-checked-readonly: var(
-      --gs-radio-group-bg-checked-readonly,
-      var(--gs-checkbox-bg-checked-readonly, var(--gs-color-text-subtle))
+      --sta-radio-group-bg-checked-readonly,
+      var(--sta-checkbox-bg-checked-readonly, var(--sta-color-text-subtle))
     );
     --_indicator-readonly: var(
-      --gs-radio-group-indicator-color,
-      var(--gs-checkbox-indicator-color, var(--gs-color-surface))
+      --sta-radio-group-indicator-color,
+      var(--sta-checkbox-indicator-color, var(--sta-color-surface))
     );
     --_border-disabled: var(
-      --gs-radio-group-border-color-disabled,
-      var(--gs-checkbox-border-color-disabled, var(--gs-color-disabled-fg))
+      --sta-radio-group-border-color-disabled,
+      var(--sta-checkbox-border-color-disabled, var(--sta-color-disabled-fg))
     );
     --_bg-disabled: var(
-      --gs-radio-group-bg-disabled,
-      var(--gs-checkbox-bg-disabled, var(--gs-color-disabled-bg))
+      --sta-radio-group-bg-disabled,
+      var(--sta-checkbox-bg-disabled, var(--sta-color-disabled-bg))
     );
     --_fg-disabled: var(
-      --gs-radio-group-fg-disabled,
-      var(--gs-checkbox-fg-disabled, var(--gs-color-disabled-fg))
+      --sta-radio-group-fg-disabled,
+      var(--sta-checkbox-fg-disabled, var(--sta-color-disabled-fg))
     );
-    --_gap: var(--gs-radio-group-gap, var(--gs-checkbox-gap, var(--gs-space-2)));
-    --_row-gap: var(--gs-radio-group-row-gap, var(--gs-space-2));
+    --_gap: var(--sta-radio-group-gap, var(--sta-checkbox-gap, var(--sta-space-2)));
+    --_row-gap: var(--sta-radio-group-row-gap, var(--sta-space-2));
     --_min-size: var(
-      --gs-radio-group-min-size,
-      var(--gs-checkbox-min-size, var(--gs-target-size-min))
+      --sta-radio-group-min-size,
+      var(--sta-checkbox-min-size, var(--sta-target-size-min))
     );
-    --_hint-fg: var(--gs-radio-group-hint-fg, var(--gs-color-text-subtle));
-    --_error-fg: var(--gs-radio-group-error-fg, var(--gs-color-danger-icon));
+    --_hint-fg: var(--sta-radio-group-hint-fg, var(--sta-color-text-subtle));
+    --_error-fg: var(--sta-radio-group-error-fg, var(--sta-color-danger-icon));
     --_ring-color: var(
-      --gs-radio-group-focus-ring-color,
-      var(--gs-checkbox-focus-ring-color, var(--gs-focus-ring-color))
+      --sta-radio-group-focus-ring-color,
+      var(--sta-checkbox-focus-ring-color, var(--sta-focus-ring-color))
     );
     --_ring-width: var(
-      --gs-radio-group-focus-ring-width,
-      var(--gs-checkbox-focus-ring-width, var(--gs-focus-ring-width))
+      --sta-radio-group-focus-ring-width,
+      var(--sta-checkbox-focus-ring-width, var(--sta-focus-ring-width))
     );
     --_ring-offset: var(
-      --gs-radio-group-focus-ring-offset,
-      var(--gs-checkbox-focus-ring-offset, var(--gs-focus-ring-offset))
+      --sta-radio-group-focus-ring-offset,
+      var(--sta-checkbox-focus-ring-offset, var(--sta-focus-ring-offset))
     );
-    --_seg-bg: var(--gs-radio-group-segment-bg, var(--gs-color-surface));
-    --_seg-fg: var(--gs-radio-group-segment-fg, var(--gs-color-text));
-    --_seg-bg-hover: var(--gs-radio-group-segment-bg-hover, var(--gs-color-surface-raised));
-    --_seg-radius: var(--gs-radio-group-segment-radius, var(--gs-radius-button));
-    --_seg-padding-inline: var(--gs-radio-group-segment-padding-inline, var(--gs-space-4));
-    --_halo: var(--gs-color-surface);
+    --_seg-bg: var(--sta-radio-group-segment-bg, var(--sta-color-surface));
+    --_seg-fg: var(--sta-radio-group-segment-fg, var(--sta-color-text));
+    --_seg-bg-hover: var(--sta-radio-group-segment-bg-hover, var(--sta-color-surface-raised));
+    --_seg-radius: var(--sta-radio-group-segment-radius, var(--sta-radius-button));
+    --_seg-padding-inline: var(--sta-radio-group-segment-padding-inline, var(--sta-space-4));
+    --_halo: var(--sta-color-surface);
   }
 
   :host([hidden]) {
@@ -135,14 +135,14 @@ export const styles = css`
     flex-direction: column;
     gap: var(--_gap);
     min-inline-size: 0;
-    margin: var(--gs-space-0);
-    padding: var(--gs-space-0);
+    margin: var(--sta-space-0);
+    padding: var(--sta-space-0);
     border: 0;
     color: var(--_fg);
   }
 
   [part='label'] {
-    padding: var(--gs-space-0);
+    padding: var(--sta-space-0);
   }
 
   /*
@@ -191,7 +191,7 @@ export const styles = css`
     box-sizing: border-box;
     min-block-size: var(--_min-size);
     padding-inline-end: var(--_gap);
-    border-radius: var(--gs-radius-box);
+    border-radius: var(--sta-radius-box);
     cursor: pointer;
   }
 
@@ -206,16 +206,16 @@ export const styles = css`
     box-sizing: border-box;
     inline-size: var(--_size);
     block-size: var(--_size);
-    margin: var(--gs-space-0);
+    margin: var(--sta-space-0);
     border-width: var(--_border-width);
     border-style: solid;
     border-color: var(--_border);
-    border-radius: var(--gs-radius-full);
+    border-radius: var(--sta-radius-full);
     background-color: var(--_bg);
     cursor: inherit;
     transition-property: background-color, border-color;
-    transition-duration: var(--gs-motion-duration-short);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--sta-motion-duration-short);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   /* The dot, over the circle; clicks pass through it to the input. */
@@ -223,7 +223,7 @@ export const styles = css`
     display: none;
     inline-size: var(--_dot);
     block-size: var(--_dot);
-    border-radius: var(--gs-radius-full);
+    border-radius: var(--sta-radius-full);
     background-color: var(--_indicator);
     pointer-events: none;
   }
@@ -317,7 +317,7 @@ export const styles = css`
   :host([variant='segmented']) [part='radios'] {
     flex-wrap: nowrap;
     align-items: stretch;
-    gap: var(--gs-space-0);
+    gap: var(--sta-space-0);
   }
 
   /* A column (vertical) is as wide as its widest segment; a stacked row fills the width. */
@@ -337,21 +337,21 @@ export const styles = css`
       'hint';
     align-content: center;
     justify-items: start;
-    column-gap: var(--gs-space-0);
-    min-block-size: var(--gs-size-control-min);
-    padding-block: var(--gs-space-2);
+    column-gap: var(--sta-space-0);
+    min-block-size: var(--sta-size-control-min);
+    padding-block: var(--sta-space-2);
     padding-inline: var(--_seg-padding-inline);
     border-width: var(--_border-width);
     border-style: solid;
     border-color: var(--_border);
-    border-radius: var(--gs-radius-none);
+    border-radius: var(--sta-radius-none);
     background-color: var(--_seg-bg);
     color: var(--_seg-fg);
-    line-height: var(--gs-type-label-md-line-height);
+    line-height: var(--sta-type-label-md-line-height);
     text-align: start;
     transition-property: background-color, border-color, color;
-    transition-duration: var(--gs-motion-duration-short);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--sta-motion-duration-short);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   /* The joined row: segments as wide as their content, labels centered on one line. */
@@ -486,7 +486,7 @@ export const styles = css`
   [part='error'] {
     display: flex;
     align-items: start;
-    gap: var(--gs-space-1);
+    gap: var(--sta-space-1);
     color: var(--_error-fg);
   }
 

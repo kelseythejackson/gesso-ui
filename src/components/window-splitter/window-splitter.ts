@@ -7,13 +7,13 @@ import { styles } from './window-splitter.styles.js';
 import { syncScrollStop } from '../../internal/scroll-region.js';
 
 /** The splitter's line: between side-by-side panes (`vertical`) or stacked panes (`horizontal`). */
-export type GsWindowSplitterOrientation = 'vertical' | 'horizontal';
+export type StaWindowSplitterOrientation = 'vertical' | 'horizontal';
 
 /** Which side the primary pane is on: the inline start (or top), or the end (or bottom). */
-export type GsWindowSplitterPrimaryPosition = 'start' | 'end';
+export type StaWindowSplitterPrimaryPosition = 'start' | 'end';
 
-/** Detail of `gs-resize`. */
-export interface GsResizeEventDetail {
+/** Detail of `sta-resize`. */
+export interface StaResizeEventDetail {
   /** The primary pane's size, in percent; 0 while collapsed. */
   value: number;
   /** Whether the primary pane is collapsed. */
@@ -22,7 +22,7 @@ export interface GsResizeEventDetail {
 
 declare global {
   interface HTMLElementEventMap {
-    'gs-resize': CustomEvent<GsResizeEventDetail>;
+    'sta-resize': CustomEvent<StaResizeEventDetail>;
   }
 }
 
@@ -48,7 +48,7 @@ declare global {
  * @attr {string} labelledby - The ID of the primary pane's visible heading, in the same tree; names the splitter and wins over `label`.
  * @attr {boolean} disabled - The splitter can't be focused or moved; the panes keep their sizes.
  *
- * @fires {CustomEvent<GsResizeEventDetail>} gs-resize - The user moved the splitter, collapsed, or restored the pane. Bubbles and is composed. Not fired for changes in code.
+ * @fires {CustomEvent<StaResizeEventDetail>} sta-resize - The user moved the splitter, collapsed, or restored the pane. Bubbles and is composed. Not fired for changes in code.
  *
  * @csspart base - The grid: primary pane, splitter, secondary pane.
  * @csspart primary - Around the `primary` slot; scrolls its overflow.
@@ -56,16 +56,16 @@ declare global {
  * @csspart splitter - The focusable separator: a hit area at least 24px across.
  * @csspart handle - The visible line inside the hit area.
  *
- * @cssprop --gs-window-splitter-size - The hit area across the splitter (24px, WCAG 2.5.8). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-window-splitter-line-width - The visible line. Falls back to `--gs-border-width`.
- * @cssprop --gs-window-splitter-line-color - The line (3:1 against the panes). Falls back to `--gs-color-border`.
- * @cssprop --gs-window-splitter-line-color-hover - The line while hovered, dragged, or focused. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-window-splitter-fg-disabled - The line while disabled. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-window-splitter-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-window-splitter-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --sta-window-splitter-size - The hit area across the splitter (24px, WCAG 2.5.8). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-window-splitter-line-width - The visible line. Falls back to `--sta-border-width`.
+ * @cssprop --sta-window-splitter-line-color - The line (3:1 against the panes). Falls back to `--sta-color-border`.
+ * @cssprop --sta-window-splitter-line-color-hover - The line while hovered, dragged, or focused. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-window-splitter-fg-disabled - The line while disabled. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-window-splitter-focus-ring-color - Focus ring color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-window-splitter-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
  */
-@customElement('gs-window-splitter')
-export class GsWindowSplitter extends LitElement {
+@customElement('sta-window-splitter')
+export class StaWindowSplitter extends LitElement {
   static override styles = styles;
 
   /** The starting size of the primary pane, in percent (the `value` attribute) (decision D). */
@@ -82,12 +82,12 @@ export class GsWindowSplitter extends LitElement {
   @property({ converter: numberOr(5), reflect: true, useDefault: true }) step = 5;
 
   /** The splitter's line: `vertical` between side-by-side panes, `horizontal` between stacked ones (C). */
-  @property({ reflect: true, useDefault: true }) orientation: GsWindowSplitterOrientation =
+  @property({ reflect: true, useDefault: true }) orientation: StaWindowSplitterOrientation =
     'vertical';
 
   /** Which side the primary pane is on (decision C). */
   @property({ attribute: 'primary-position', reflect: true, useDefault: true })
-  primaryPosition: GsWindowSplitterPrimaryPosition = 'start';
+  primaryPosition: StaWindowSplitterPrimaryPosition = 'start';
 
   /** The primary pane is collapsed: hidden and inert; the value is 0 (decision E). */
   @property({ type: Boolean, reflect: true }) collapsed = false;
@@ -260,7 +260,7 @@ export class GsWindowSplitter extends LitElement {
   /** Tells the page the user moved the splitter, collapsed, or restored the pane (decision I). */
   private emitResize(): void {
     this.dispatchEvent(
-      new CustomEvent<GsResizeEventDetail>('gs-resize', {
+      new CustomEvent<StaResizeEventDetail>('sta-resize', {
         detail: { value: this.value, collapsed: this.collapsed },
         bubbles: true,
         composed: true,
@@ -270,7 +270,7 @@ export class GsWindowSplitter extends LitElement {
 
   /**
    * A user change: sets the size (expanding a collapsed pane) or the collapse, renders, and fires
-   * `gs-resize` when something changed.
+   * `sta-resize` when something changed.
    */
   private userSet(next: { value?: number; collapsed?: boolean }): void {
     const before = `${this.value}|${this.collapsed}`;
@@ -379,7 +379,7 @@ export class GsWindowSplitter extends LitElement {
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (!drag.moved) {
       const distance = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
-      if (distance < GsWindowSplitter.dragThreshold || this.fixed) return;
+      if (distance < StaWindowSplitter.dragThreshold || this.fixed) return;
       drag.moved = true;
       this.renderRoot.querySelector('[part="base"]')?.setAttribute('data-dragging', '');
     }
@@ -440,6 +440,6 @@ export class GsWindowSplitter extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-window-splitter': GsWindowSplitter;
+    'sta-window-splitter': StaWindowSplitter;
   }
 }

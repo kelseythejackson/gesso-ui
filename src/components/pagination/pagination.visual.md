@@ -1,11 +1,11 @@
-# `gs-pagination` visual specification
+# `sta-pagination` visual specification
 
-**Status:** Approved 2026-12-08, before Stage 3 (no code yet). Mockup in Figma: Gesso, page
+**Status:** Approved 2026-12-08, before Stage 3 (no code yet). Mockup in Figma: Staple, page
 "Pagination – spec mockup" (rows 00 local components, 01 style guide, 02 full row and states, 03
 layout and narrow screens, 04 theme, right-to-left, and forced colors, 05 anatomy, then a Summary).
 **Inputs:** the approved API in `pagination.spec.md` (decisions A–J, approved 2026-12-08) and
 `src/tokens/tokens.css` (values resolved in headless Chromium through Playwright on 2026-12-08,
-`[data-gs-theme='light']` and `[data-gs-theme='dark']` subtrees; script: the session
+`[data-sta-theme='light']` and `[data-sta-theme='dark']` subtrees; script: the session
 scratchpad, `pagination-tokens.mjs`; label widths measured with canvas `measureText()` in the
 system font, `measure.mjs`).
 **Approval:** Kelsey Jackson, 2026-12-08, in chat: "Approve 1–4" (open items 1–4, recorded as
@@ -14,19 +14,19 @@ S1–S3" (`pagination.spec.md` amendments S1–S3, section "Build differences" b
 
 ## Assumptions (confirm)
 
-| #   | Assumption                                                                                                                                                                                                                                                                                                                                                                         | Why                                                |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| 1   | Brand colors are Gesso's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                                                                                                                                                      | `docs/decisions.md`                                |
-| 2   | Font: the page's own (components inherit it). The mockup uses **SF Pro**; the right-to-left sample uses Noto Sans Arabic.                                                                                                                                                                                                                                                          | CLAUDE.md section 4                                |
-| 3   | Target devices: desktop and tablet with a pointer, phones with touch. The layout follows the component's own width (a container query), not the viewport.                                                                                                                                                                                                                          | CLAUDE.md section 2; decision I                    |
-| 4   | `tokens.css` wins over the Figma "Default style / 3 Loft" variables where they differ (recorded in `tag.visual.md`, assumption 4). The mockup's colors are drawn from `tokens.css` and not bound to Loft variables.                                                                                                                                                                | `docs/decisions.md`                                |
-| 5   | Link mode and button mode look the same. Page links aren't underlined: they sit in a labeled navigation row whose layout, not color, marks them as controls (WCAG 1.4.1 concerns links in running text). They differ only in forced colors (`LinkText` / `ButtonText`).                                                                                                            | Decision B; WCAG 1.4.1                             |
-| 6   | Items have no fill or border at rest; hover adds the hover surface; the current page is filled in the action color with strong weight (decision F, open question 7).                                                                                                                                                                                                               | `pagination.spec.md`                               |
-| 7   | Page numbers use tabular digits (`font-variant-numeric: tabular-nums`), so the row doesn't shift width as the current page moves through numbers of the same length.                                                                                                                                                                                                               | Decision C (fixed item count, controls don't jump) |
-| 8   | **The compact breakpoint is 32rem, not 30rem.** The full row is 480px wide by default (7 pages, Previous, Next; section 4.1), exactly 30rem, so a three-digit page or a wider font overflows into the wrap fallback at 30rem. **New, needs approval** (open item 1).                                                                                                               | Measured label widths, section 4.1                 |
-| 9   | **Item text takes the label role's line height (1.25) and weight (500)**, through two new tokens, as Button does: inheriting the docs site's 1.65 line height would make 40px items 46px tall. **New, needs approval** (open item 2).                                                                                                                                              | CLAUDE.md section 5, "Button (sizes)"              |
-| 10  | The focus ring sits 2px outside the item, so against the current page's fill it has a page-colored gap; the ring itself is 1:1 against that fill (same color), and 5.48:1 / 8.54:1 against the gap. The spec's Focus rules say "3:1 … against the current page's fill"; that needs rewording (open item 3).                                                                        | Computed contrast, 6.1                             |
-| 11  | The earlier "Pagination – structure explorations" page (Figma) drew `current`, `total`, `href-template`, and `siblings`, 44px arrow links, "5 of 20", and an end that becomes plain text. The approved spec supersedes them: `page`, `total-pages`, `href`, `sibling-count`; 40px items (`--gs-size-control-min`); "Page 3 of 20"; ends hidden with their space kept (decision G). | `pagination.spec.md`, decisions B, G, I            |
+| #   | Assumption                                                                                                                                                                                                                                                                                                                                                                          | Why                                                |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 1   | Brand colors are Staple's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                                                                                                                                                      | `docs/decisions.md`                                |
+| 2   | Font: the page's own (components inherit it). The mockup uses **SF Pro**; the right-to-left sample uses Noto Sans Arabic.                                                                                                                                                                                                                                                           | CLAUDE.md section 4                                |
+| 3   | Target devices: desktop and tablet with a pointer, phones with touch. The layout follows the component's own width (a container query), not the viewport.                                                                                                                                                                                                                           | CLAUDE.md section 2; decision I                    |
+| 4   | `tokens.css` wins over the Figma "Default style / 3 Loft" variables where they differ (recorded in `tag.visual.md`, assumption 4). The mockup's colors are drawn from `tokens.css` and not bound to Loft variables.                                                                                                                                                                 | `docs/decisions.md`                                |
+| 5   | Link mode and button mode look the same. Page links aren't underlined: they sit in a labeled navigation row whose layout, not color, marks them as controls (WCAG 1.4.1 concerns links in running text). They differ only in forced colors (`LinkText` / `ButtonText`).                                                                                                             | Decision B; WCAG 1.4.1                             |
+| 6   | Items have no fill or border at rest; hover adds the hover surface; the current page is filled in the action color with strong weight (decision F, open question 7).                                                                                                                                                                                                                | `pagination.spec.md`                               |
+| 7   | Page numbers use tabular digits (`font-variant-numeric: tabular-nums`), so the row doesn't shift width as the current page moves through numbers of the same length.                                                                                                                                                                                                                | Decision C (fixed item count, controls don't jump) |
+| 8   | **The compact breakpoint is 32rem, not 30rem.** The full row is 480px wide by default (7 pages, Previous, Next; section 4.1), exactly 30rem, so a three-digit page or a wider font overflows into the wrap fallback at 30rem. **New, needs approval** (open item 1).                                                                                                                | Measured label widths, section 4.1                 |
+| 9   | **Item text takes the label role's line height (1.25) and weight (500)**, through two new tokens, as Button does: inheriting the docs site's 1.65 line height would make 40px items 46px tall. **New, needs approval** (open item 2).                                                                                                                                               | CLAUDE.md section 5, "Button (sizes)"              |
+| 10  | The focus ring sits 2px outside the item, so against the current page's fill it has a page-colored gap; the ring itself is 1:1 against that fill (same color), and 5.48:1 / 8.54:1 against the gap. The spec's Focus rules say "3:1 … against the current page's fill"; that needs rewording (open item 3).                                                                         | Computed contrast, 6.1                             |
+| 11  | The earlier "Pagination – structure explorations" page (Figma) drew `current`, `total`, `href-template`, and `siblings`, 44px arrow links, "5 of 20", and an end that becomes plain text. The approved spec supersedes them: `page`, `total-pages`, `href`, `sibling-count`; 40px items (`--sta-size-control-min`); "Page 3 of 20"; ends hidden with their space kept (decision G). | `pagination.spec.md`, decisions B, G, I            |
 
 ## 1. Component overview
 
@@ -41,45 +41,45 @@ S1–S3" (`pagination.spec.md` amendments S1–S3, section "Build differences" b
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-| Role                    | Token                                    | Light                 | Dark                  | Used for                                     |
-| ----------------------- | ---------------------------------------- | --------------------- | --------------------- | -------------------------------------------- |
-| Primary (current)       | `--gs-color-action-bg` / `-action-fg`    | `#047857` / `#ffffff` | `#4cc79a` / `#141716` | The current page's fill and text             |
-| Primary hover           | `--gs-color-action-bg-hover`             | `#05684c`             | `#66d3ab`             | Hovered current page                         |
-| Primary pressed         | `--gs-color-action-bg-pressed`           | `#055a41`             | `#7fddb9`             | Pressed current page                         |
-| Neutral text            | `--gs-color-text`                        | `#18201c`             | `#e9ebeb`             | Page numbers, Previous, Next, chevrons       |
-| Neutral subtle          | `--gs-color-text-subtle`                 | `#535c58`             | `#a3aca8`             | Ellipsis; compact summary "Page 3 of 20"     |
-| Neutral hover           | `--gs-color-surface-hover`               | `#e9ebeb`             | `#262b29`             | Hovered and pressed items                    |
-| Page (context)          | `--gs-color-surface` / `-surface-raised` | `#ffffff` / `#f3f4f4` | `#141716` / `#1d2120` | Behind the row                               |
-| Focus                   | `--gs-focus-ring-color`                  | `#047857`             | `#4cc79a`             | Keyboard focus ring                          |
-| Secondary, accent       | —                                        | —                     | —                     | Not used                                     |
-| Success, warning, error | —                                        | —                     | —                     | Not used: pagination has no validity or tone |
+| Role                    | Token                                     | Light                 | Dark                  | Used for                                     |
+| ----------------------- | ----------------------------------------- | --------------------- | --------------------- | -------------------------------------------- |
+| Primary (current)       | `--sta-color-action-bg` / `-action-fg`    | `#047857` / `#ffffff` | `#4cc79a` / `#141716` | The current page's fill and text             |
+| Primary hover           | `--sta-color-action-bg-hover`             | `#05684c`             | `#66d3ab`             | Hovered current page                         |
+| Primary pressed         | `--sta-color-action-bg-pressed`           | `#055a41`             | `#7fddb9`             | Pressed current page                         |
+| Neutral text            | `--sta-color-text`                        | `#18201c`             | `#e9ebeb`             | Page numbers, Previous, Next, chevrons       |
+| Neutral subtle          | `--sta-color-text-subtle`                 | `#535c58`             | `#a3aca8`             | Ellipsis; compact summary "Page 3 of 20"     |
+| Neutral hover           | `--sta-color-surface-hover`               | `#e9ebeb`             | `#262b29`             | Hovered and pressed items                    |
+| Page (context)          | `--sta-color-surface` / `-surface-raised` | `#ffffff` / `#f3f4f4` | `#141716` / `#1d2120` | Behind the row                               |
+| Focus                   | `--sta-focus-ring-color`                  | `#047857`             | `#4cc79a`             | Keyboard focus ring                          |
+| Secondary, accent       | —                                         | —                     | —                     | Not used                                     |
+| Success, warning, error | —                                         | —                     | —                     | Not used: pagination has no validity or tone |
 
 ### 2.2 Typography
 
-| Role     | Used for                                   | Token prefix                         | Size                   | Weight                                            | Line height | Letter spacing |
-| -------- | ------------------------------------------ | ------------------------------------ | ---------------------- | ------------------------------------------------- | ----------- | -------------- |
-| Label md | Page numbers, Previous, Next               | `--gs-type-label-md-*` (open item 2) | 1rem (16px), inherited | 500; current page 600 (`--gs-font-weight-strong`) | 1.25 (20px) | 0              |
-| Label md | Compact summary "Page 3 of 20" (`summary`) | `--gs-type-label-md-*`               | 1rem (16px)            | 500                                               | 1.25 (20px) | 0              |
+| Role     | Used for                                   | Token prefix                          | Size                   | Weight                                             | Line height | Letter spacing |
+| -------- | ------------------------------------------ | ------------------------------------- | ---------------------- | -------------------------------------------------- | ----------- | -------------- |
+| Label md | Page numbers, Previous, Next               | `--sta-type-label-md-*` (open item 2) | 1rem (16px), inherited | 500; current page 600 (`--sta-font-weight-strong`) | 1.25 (20px) | 0              |
+| Label md | Compact summary "Page 3 of 20" (`summary`) | `--sta-type-label-md-*`               | 1rem (16px)            | 500                                                | 1.25 (20px) | 0              |
 
 Family and size are inherited (CLAUDE.md section 4); the size row is the label role's fallback.
 Numbers use tabular digits (assumption 7).
 
 ### 2.3 Spacing
 
-| Token          | Value | Where                                                                    |
-| -------------- | ----- | ------------------------------------------------------------------------ |
-| `--gs-space-1` | 4px   | Gap between items (`--gs-pagination-gap`); gap between chevron and label |
-| `--gs-space-2` | 8px   | Item inline padding (`--gs-pagination-item-padding-inline`)              |
-| —              | 0     | Item block padding: the 40px minimum size centers the 20px line          |
+| Token           | Value | Where                                                                     |
+| --------------- | ----- | ------------------------------------------------------------------------- |
+| `--sta-space-1` | 4px   | Gap between items (`--sta-pagination-gap`); gap between chevron and label |
+| `--sta-space-2` | 8px   | Item inline padding (`--sta-pagination-item-padding-inline`)              |
+| —               | 0     | Item block padding: the 40px minimum size centers the 20px line           |
 
 ### 2.4 Radius, borders, shadows, elevation
 
-| Item         | Token                               | Value             | Where                                                                                |
-| ------------ | ----------------------------------- | ----------------- | ------------------------------------------------------------------------------------ |
-| Item radius  | `--gs-radius-control`               | 10px (0.625rem)   | `page`, `previous`, `next`; the hover fill and the current fill                      |
-| Item size    | `--gs-size-control-min`             | 40 × 40px minimum | Every item; long numbers and Previous / Next grow inline                             |
-| Current edge | `--gs-border-width`                 | 1px, fill color   | `current`: invisible against its own fill; drawn as `HighlightText` in forced colors |
-| Focus ring   | `--gs-focus-ring-width` / `-offset` | 2px / 2px outside | Every item                                                                           |
+| Item         | Token                                | Value             | Where                                                                                |
+| ------------ | ------------------------------------ | ----------------- | ------------------------------------------------------------------------------------ |
+| Item radius  | `--sta-radius-control`               | 10px (0.625rem)   | `page`, `previous`, `next`; the hover fill and the current fill                      |
+| Item size    | `--sta-size-control-min`             | 40 × 40px minimum | Every item; long numbers and Previous / Next grow inline                             |
+| Current edge | `--sta-border-width`                 | 1px, fill color   | `current`: invisible against its own fill; drawn as `HighlightText` in forced colors |
+| Focus ring   | `--sta-focus-ring-width` / `-offset` | 2px / 2px outside | Every item                                                                           |
 
 Elevation: none. The row is flat; no shadow (also avoids the forced-colors shadow defect,
 CLAUDE.md section 5).
@@ -109,8 +109,8 @@ The ellipsis is the text character "…", not an icon.
 | Loading, error        | None of its own                    | —                                                        | —                                               | —                  | The page owns the results' loading and errors             |
 | Visited (link mode)   | No visited style                   | —                                                        | —                                               | —                  | Every page link would soon look visited                   |
 
-Motion: background color eases over `--gs-pagination-motion-duration` (→
-`--gs-motion-duration-short`, 120ms) with `--gs-motion-easing`; 0s under
+Motion: background color eases over `--sta-pagination-motion-duration` (→
+`--sta-motion-duration-short`, 120ms) with `--sta-motion-easing`; 0s under
 `prefers-reduced-motion`. Nothing moves.
 
 ## 4. Layout and variants
@@ -144,11 +144,11 @@ Widths from measured labels at 16px in the system font (assumption 8):
 
 | Variant        | What changes                                                                                                         | How                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Light / dark   | Colors (section 2.1)                                                                                                 | `data-gs-theme`, `prefers-color-scheme`                                                               |
+| Light / dark   | Colors (section 2.1)                                                                                                 | `data-sta-theme`, `prefers-color-scheme`                                                              |
 | Raised surface | Nothing; contrast still passes (6.1)                                                                                 | —                                                                                                     |
 | Link / button  | Nothing visible (assumption 5)                                                                                       | `href` / `hrefFormatter`                                                                              |
 | Compact        | List hidden, summary shown                                                                                           | Container query, or `:host([compact])`                                                                |
-| Density        | Item size and gap                                                                                                    | `--gs-pagination-item-size`, `-gap`                                                                   |
+| Density        | Item size and gap                                                                                                    | `--sta-pagination-item-size`, `-gap`                                                                  |
 | Right-to-left  | Previous at the inline start (right), chevrons mirrored, pages run right to left; numbers keep their own digit order | Logical properties; `MIRRORED_ICONS`                                                                  |
 | Forced colors  | Items `LinkText` / `ButtonText`; current `Highlight` fill, `HighlightText` text and 1px edge; ring `CanvasText`      | Component tokens in `@media (forced-colors: active)`; `forced-color-adjust: none` on the current item |
 | 200% zoom      | At 1280px, the container is 640 CSS px: full row; at 320px viewports, compact                                        | Container query                                                                                       |
@@ -219,8 +219,8 @@ The current page is shown by fill shape and weight as well as color (WCAG 1.4.1)
 
 ### 6.2 Focus indicator
 
-A 2px outline (`--gs-pagination-focus-ring-width` → `--gs-focus-ring-width`) in
-`--gs-pagination-focus-ring-color` → `--gs-focus-ring-color`, 2px outside the item
+A 2px outline (`--sta-pagination-focus-ring-width` → `--sta-focus-ring-width`) in
+`--sta-pagination-focus-ring-color` → `--sta-focus-ring-color`, 2px outside the item
 (`-offset`), following its 10px radius, on `:focus-visible` only. On the current page, the 2px gap
 in the page color separates ring and fill. Forced colors: `CanvasText`.
 
@@ -244,29 +244,29 @@ in the page color separates ring and fill. Forced colors: `CanvasText`.
 
 ## 7. Theming hooks
 
-| Custom property                                           | Fallback                                                 | Controls                                  |
-| --------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------- |
-| `--gs-pagination-gap`                                     | `--gs-space-1`                                           | Space between items                       |
-| `--gs-pagination-item-size`                               | `--gs-size-control-min`                                  | Items' minimum block and inline size      |
-| `--gs-pagination-item-padding-inline`                     | `--gs-space-2`                                           | Item padding                              |
-| `--gs-pagination-item-radius`                             | `--gs-radius-control`                                    | Item corners                              |
-| `--gs-pagination-item-color`                              | `--gs-color-text`                                        | Item text and chevrons                    |
-| `--gs-pagination-item-bg`                                 | `transparent`                                            | Item fill at rest                         |
-| `--gs-pagination-item-bg-hover`                           | `--gs-color-surface-hover`                               | Hovered and pressed items                 |
-| `--gs-pagination-current-bg`                              | `--gs-color-action-bg`                                   | Current page fill                         |
-| `--gs-pagination-current-color`                           | `--gs-color-action-fg`                                   | Current page text                         |
-| `--gs-pagination-current-border-color`                    | `--gs-color-action-bg`                                   | Current page edge                         |
-| `--gs-pagination-current-font-weight`                     | `--gs-font-weight-strong`                                | Current page weight                       |
-| `--gs-pagination-ellipsis-color`                          | `--gs-color-text-subtle`                                 | Ellipsis                                  |
-| `--gs-pagination-summary-color` (amendment S3)            | `--gs-color-text-subtle`                                 | Compact summary text                      |
-| `--gs-pagination-summary-font-size`                       | `--gs-type-label-md-font-size`                           | Compact summary (with line height)        |
-| `--gs-pagination-min-inline-size`                         | `--gs-size-pagination` (new global, 20rem; amendment S2) | Narrowest width in a shrink-to-fit parent |
-| `--gs-pagination-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`                                      | Keyboard focus                            |
-| `--gs-pagination-motion-duration`                         | `--gs-motion-duration-short`                             | Hover ease                                |
-| `--gs-pagination-line-height` (new)                       | `--gs-type-label-md-line-height`                         | Item text line height (open item 2)       |
-| `--gs-pagination-font-weight` (new)                       | `--gs-type-label-md-font-weight`                         | Item text weight (open item 2)            |
+| Custom property                                            | Fallback                                                  | Controls                                  |
+| ---------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------- |
+| `--sta-pagination-gap`                                     | `--sta-space-1`                                           | Space between items                       |
+| `--sta-pagination-item-size`                               | `--sta-size-control-min`                                  | Items' minimum block and inline size      |
+| `--sta-pagination-item-padding-inline`                     | `--sta-space-2`                                           | Item padding                              |
+| `--sta-pagination-item-radius`                             | `--sta-radius-control`                                    | Item corners                              |
+| `--sta-pagination-item-color`                              | `--sta-color-text`                                        | Item text and chevrons                    |
+| `--sta-pagination-item-bg`                                 | `transparent`                                             | Item fill at rest                         |
+| `--sta-pagination-item-bg-hover`                           | `--sta-color-surface-hover`                               | Hovered and pressed items                 |
+| `--sta-pagination-current-bg`                              | `--sta-color-action-bg`                                   | Current page fill                         |
+| `--sta-pagination-current-color`                           | `--sta-color-action-fg`                                   | Current page text                         |
+| `--sta-pagination-current-border-color`                    | `--sta-color-action-bg`                                   | Current page edge                         |
+| `--sta-pagination-current-font-weight`                     | `--sta-font-weight-strong`                                | Current page weight                       |
+| `--sta-pagination-ellipsis-color`                          | `--sta-color-text-subtle`                                 | Ellipsis                                  |
+| `--sta-pagination-summary-color` (amendment S3)            | `--sta-color-text-subtle`                                 | Compact summary text                      |
+| `--sta-pagination-summary-font-size`                       | `--sta-type-label-md-font-size`                           | Compact summary (with line height)        |
+| `--sta-pagination-min-inline-size`                         | `--sta-size-pagination` (new global, 20rem; amendment S2) | Narrowest width in a shrink-to-fit parent |
+| `--sta-pagination-focus-ring-color` / `-width` / `-offset` | `--sta-focus-ring-*`                                      | Keyboard focus                            |
+| `--sta-pagination-motion-duration`                         | `--sta-motion-duration-short`                             | Hover ease                                |
+| `--sta-pagination-line-height` (new)                       | `--sta-type-label-md-line-height`                         | Item text line height (open item 2)       |
+| `--sta-pagination-font-weight` (new)                       | `--sta-type-label-md-font-weight`                         | Item text weight (open item 2)            |
 
-The current page's hover and pressed fills read `--gs-color-action-bg-hover` / `-pressed`
+The current page's hover and pressed fills read `--sta-color-action-bg-hover` / `-pressed`
 directly in the approved spec; open item 4 proposes component tokens for them.
 
 Parts for `::part()`: `base`, `list`, `item`, `page`, `current`, `ellipsis`, `previous`, `next`,
@@ -276,14 +276,14 @@ Parts for `::part()`: `base`, `list`, `item`, `page`, `current`, `ellipsis`, `pr
 
 Measured in Chromium, Firefox, and WebKit (`pagination.spec.md`, Stage 6 results):
 
-| Item             | Drawn / estimated | Built                                         | Why                                                                               |
-| ---------------- | ----------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
-| Previous         | 98.3px            | 100px                                         | Canvas width estimate at regular weight; built at the label weight                |
-| Next             | 69.7px            | 70.5px                                        | Same                                                                              |
-| Default full row | 480px             | 483.5px                                       | Sum of the above                                                                  |
-| Three-digit page | 44.3px            | 46px                                          | Same; a row of all three-digit pages needs 516px (amendment S1: breakpoint 33rem) |
-| Compact row      | 271px             | 264px                                         | Was wider than the 16rem size token (amendment S2: 20rem)                         |
-| Summary color    | `text-subtle`     | Same, through `--gs-pagination-summary-color` | Amendment S3                                                                      |
+| Item             | Drawn / estimated | Built                                          | Why                                                                               |
+| ---------------- | ----------------- | ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| Previous         | 98.3px            | 100px                                          | Canvas width estimate at regular weight; built at the label weight                |
+| Next             | 69.7px            | 70.5px                                         | Same                                                                              |
+| Default full row | 480px             | 483.5px                                        | Sum of the above                                                                  |
+| Three-digit page | 44.3px            | 46px                                           | Same; a row of all three-digit pages needs 516px (amendment S1: breakpoint 33rem) |
+| Compact row      | 271px             | 264px                                          | Was wider than the 16rem size token (amendment S2: 20rem)                         |
+| Summary color    | `text-subtle`     | Same, through `--sta-pagination-summary-color` | Amendment S3                                                                      |
 
 Everything else matches sections 2–6: colors in both themes, 40px items, the current page's fill,
 edge, and weight, the focus ring and its gap, forced colors, right-to-left, and reduced motion.
@@ -294,14 +294,14 @@ edge, and weight, the focus ring and its gap, forced colors, right-to-left, and 
    row measures 480px, exactly 30rem, so at 30rem any three-digit page or a wider font would wrap
    instead of switching to compact. 32rem leaves room for three-digit pages. Recommendation:
    32rem. Alternative: keep 30rem and accept wrapping for three-digit pages just above it.
-2. **Item line height and weight (two new tokens).** `--gs-pagination-line-height` →
-   `--gs-type-label-md-line-height` (1.25) and `--gs-pagination-font-weight` →
-   `--gs-type-label-md-font-weight` (500), as Button's rule, so a page's tall body line height
+2. **Item line height and weight (two new tokens).** `--sta-pagination-line-height` →
+   `--sta-type-label-md-line-height` (1.25) and `--sta-pagination-font-weight` →
+   `--sta-type-label-md-font-weight` (500), as Button's rule, so a page's tall body line height
    doesn't make items taller than 40px. Recommendation: add both.
 3. **Focus wording (spec fix, no API change).** The spec's Focus rules say the ring is 3:1
    "against the current page's fill"; it is the same color (1:1), kept apart by the 2px offset.
    Recommendation: reword to "3:1 against the page, and separated from the current page's fill by
    its offset", and keep the offset at least 1px.
-4. **Current-page hover and pressed tokens.** `--gs-pagination-current-bg-hover` and
-   `-current-bg-pressed` (→ `--gs-color-action-bg-hover` / `-pressed`), so a theme that
+4. **Current-page hover and pressed tokens.** `--sta-pagination-current-bg-hover` and
+   `-current-bg-pressed` (→ `--sta-color-action-bg-hover` / `-pressed`), so a theme that
    changes the current fill can change its hover too. Recommendation: add both (two new tokens).

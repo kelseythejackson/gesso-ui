@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,47 +56,47 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-listbox name="size" label="Size">
-          <gs-option>Small</gs-option>
-          <gs-option>Medium</gs-option>
-          <gs-option>Large</gs-option>
-          <gs-option>Extra large</gs-option>
-        </gs-listbox>
+        <sta-listbox name="size" label="Size">
+          <sta-option>Small</sta-option>
+          <sta-option>Medium</sta-option>
+          <sta-option>Large</sta-option>
+          <sta-option>Extra large</sta-option>
+        </sta-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: multiple</h2>
-        <gs-listbox name="days" label="Delivery days" multiple>
-          <gs-option value="mon" selected>Monday</gs-option>
-          <gs-option value="tue">Tuesday</gs-option>
-          <gs-option value="wed" selected>Wednesday</gs-option>
-          <gs-option value="thu">Thursday</gs-option>
-          <gs-option value="fri">Friday</gs-option>
-        </gs-listbox>
+        <sta-listbox name="days" label="Delivery days" multiple>
+          <sta-option value="mon" selected>Monday</sta-option>
+          <sta-option value="tue">Tuesday</sta-option>
+          <sta-option value="wed" selected>Wednesday</sta-option>
+          <sta-option value="thu">Thursday</sta-option>
+          <sta-option value="fri">Friday</sta-option>
+        </sta-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: groups</h2>
-        <gs-listbox name="toppings" label="Toppings" multiple>
-          <gs-option-group label="Vegetables">
-            <gs-option selected>Peppers</gs-option>
-            <gs-option>Onions</gs-option>
-            <gs-option>Olives</gs-option>
-          </gs-option-group>
-          <gs-option-group label="Meat">
-            <gs-option>Ham</gs-option>
-            <gs-option>Chicken</gs-option>
-          </gs-option-group>
-          <gs-option-group label="Sold out" disabled>
-            <gs-option>Anchovies</gs-option>
-          </gs-option-group>
-        </gs-listbox>
+        <sta-listbox name="toppings" label="Toppings" multiple>
+          <sta-option-group label="Vegetables">
+            <sta-option selected>Peppers</sta-option>
+            <sta-option>Onions</sta-option>
+            <sta-option>Olives</sta-option>
+          </sta-option-group>
+          <sta-option-group label="Meat">
+            <sta-option>Ham</sta-option>
+            <sta-option>Chicken</sta-option>
+          </sta-option-group>
+          <sta-option-group label="Sold out" disabled>
+            <sta-option>Anchovies</sta-option>
+          </sta-option-group>
+        </sta-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: manual</h2>
-        <gs-listbox id="lb-manual" label="Preview a theme" activation="manual">
-          <gs-option value="paper">Paper</gs-option>
-          <gs-option value="ink">Ink</gs-option>
-          <gs-option value="sea">Sea</gs-option>
-        </gs-listbox>
+        <sta-listbox id="lb-manual" label="Preview a theme" activation="manual">
+          <sta-option value="paper">Paper</sta-option>
+          <sta-option value="ink">Ink</sta-option>
+          <sta-option value="sea">Sea</sta-option>
+        </sta-listbox>
         <p id="lb-manual-status">Previewing: nothing yet</p>
         <script>
           {
@@ -110,29 +110,29 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="gs-stack gs-stack--gap-4">
-          <gs-listbox label="Seat" name="seat">
-            <gs-option>Window</gs-option>
-            <gs-option disabled>Middle (taken)</gs-option>
-            <gs-option>Aisle</gs-option>
-          </gs-listbox>
-          <gs-listbox label="Meal" disabled>
-            <gs-option selected>Standard</gs-option>
-            <gs-option>Vegetarian</gs-option>
-          </gs-listbox>
+        <div class="sta-stack sta-stack--gap-4">
+          <sta-listbox label="Seat" name="seat">
+            <sta-option>Window</sta-option>
+            <sta-option disabled>Middle (taken)</sta-option>
+            <sta-option>Aisle</sta-option>
+          </sta-listbox>
+          <sta-listbox label="Meal" disabled>
+            <sta-option selected>Standard</sta-option>
+            <sta-option>Vegetarian</sta-option>
+          </sta-listbox>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form id="lb-form" class="gs-stack gs-stack--gap-4">
-          <gs-listbox name="topics" label="Topics to follow" multiple required>
-            <gs-option value="design">Design</gs-option>
-            <gs-option value="code">Code</gs-option>
-            <gs-option value="research">Research</gs-option>
-          </gs-listbox>
+        <form id="lb-form" class="sta-stack sta-stack--gap-4">
+          <sta-listbox name="topics" label="Topics to follow" multiple required>
+            <sta-option value="design">Design</sta-option>
+            <sta-option value="code">Code</sta-option>
+            <sta-option value="research">Research</sta-option>
+          </sta-listbox>
           <div>
-            <gs-button type="submit">Save</gs-button>
-            <gs-button type="reset">Reset</gs-button>
+            <sta-button type="submit">Save</sta-button>
+            <sta-button type="reset">Reset</sta-button>
           </div>
           <output id="lb-form-out"></output>
         </form>
@@ -151,24 +151,24 @@
         <h2 class="stage9-label">Example: hidden-label</h2>
         <section>
           <h3>Sort by</h3>
-          <gs-listbox label="Sort by" hide-label name="sort">
-            <gs-option selected>Newest</gs-option>
-            <gs-option>Oldest</gs-option>
-            <gs-option>Most popular</gs-option>
-          </gs-listbox>
+          <sta-listbox label="Sort by" hide-label name="sort">
+            <sta-option selected>Newest</sta-option>
+            <sta-option>Oldest</sta-option>
+            <sta-option>Most popular</sta-option>
+          </sta-listbox>
         </section>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: controlled</h2>
-        <gs-listbox id="lb-ctl" label="Columns" multiple>
-          <gs-option value="name" selected>Name</gs-option>
-          <gs-option value="email">Email</gs-option>
-          <gs-option value="phone">Phone</gs-option>
-          <gs-option value="city">City</gs-option>
-        </gs-listbox>
+        <sta-listbox id="lb-ctl" label="Columns" multiple>
+          <sta-option value="name" selected>Name</sta-option>
+          <sta-option value="email">Email</sta-option>
+          <sta-option value="phone">Phone</sta-option>
+          <sta-option value="city">City</sta-option>
+        </sta-listbox>
         <p>
-          <gs-button id="lb-ctl-all">Show all</gs-button>
-          <gs-button id="lb-ctl-none">Show none</gs-button>
+          <sta-button id="lb-ctl-all">Show all</sta-button>
+          <sta-button id="lb-ctl-none">Show none</sta-button>
           <span id="lb-ctl-status">Showing: name</span>
         </p>
         <script>
@@ -193,62 +193,62 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: long</h2>
-        <gs-listbox name="country" label="Country">
-          <gs-option>Argentina</gs-option>
-          <gs-option>Australia</gs-option>
-          <gs-option>Brazil</gs-option>
-          <gs-option>Canada</gs-option>
-          <gs-option>Denmark</gs-option>
-          <gs-option>Egypt</gs-option>
-          <gs-option>France</gs-option>
-          <gs-option>Germany</gs-option>
-          <gs-option>India</gs-option>
-          <gs-option>Japan</gs-option>
-          <gs-option>Kenya</gs-option>
-          <gs-option>Mexico</gs-option>
-          <gs-option>New Zealand</gs-option>
-          <gs-option>Norway</gs-option>
-          <gs-option>Portugal</gs-option>
-          <gs-option>Spain</gs-option>
-        </gs-listbox>
+        <sta-listbox name="country" label="Country">
+          <sta-option>Argentina</sta-option>
+          <sta-option>Australia</sta-option>
+          <sta-option>Brazil</sta-option>
+          <sta-option>Canada</sta-option>
+          <sta-option>Denmark</sta-option>
+          <sta-option>Egypt</sta-option>
+          <sta-option>France</sta-option>
+          <sta-option>Germany</sta-option>
+          <sta-option>India</sta-option>
+          <sta-option>Japan</sta-option>
+          <sta-option>Kenya</sta-option>
+          <sta-option>Mexico</sta-option>
+          <sta-option>New Zealand</sta-option>
+          <sta-option>Norway</sta-option>
+          <sta-option>Portugal</sta-option>
+          <sta-option>Spain</sta-option>
+        </sta-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-listbox name="city" label="المدينة">
-            <gs-option selected>القاهرة</gs-option>
-            <gs-option>عمّان</gs-option>
-            <gs-option>بيروت</gs-option>
-          </gs-listbox>
+          <sta-listbox name="city" label="المدينة">
+            <sta-option selected>القاهرة</sta-option>
+            <sta-option>عمّان</sta-option>
+            <sta-option>بيروت</sta-option>
+          </sta-listbox>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .lb-themed {
-            --gs-listbox-radius: 0.75rem;
-            --gs-listbox-border-color: #1c43b3;
-            --gs-listbox-option-bg-selected: #dce6fd;
-            --gs-listbox-option-fg-selected: #111d45;
-            --gs-listbox-max-block-size: 10rem;
+            --sta-listbox-radius: 0.75rem;
+            --sta-listbox-border-color: #1c43b3;
+            --sta-listbox-option-bg-selected: #dce6fd;
+            --sta-listbox-option-fg-selected: #111d45;
+            --sta-listbox-max-block-size: 10rem;
           }
-          .lb-themed gs-listbox::part(group-label) {
+          .lb-themed sta-listbox::part(group-label) {
             text-transform: uppercase;
             letter-spacing: 0.05em;
           }
         </style>
         <div class="lb-themed">
-          <gs-listbox name="flavour" label="Flavours" multiple>
-            <gs-option-group label="Classic">
-              <gs-option selected>Vanilla</gs-option>
-              <gs-option>Chocolate</gs-option>
-              <gs-option>Strawberry</gs-option>
-            </gs-option-group>
-            <gs-option-group label="Seasonal">
-              <gs-option>Pistachio</gs-option>
-              <gs-option>Mango</gs-option>
-            </gs-option-group>
-          </gs-listbox>
+          <sta-listbox name="flavour" label="Flavours" multiple>
+            <sta-option-group label="Classic">
+              <sta-option selected>Vanilla</sta-option>
+              <sta-option>Chocolate</sta-option>
+              <sta-option>Strawberry</sta-option>
+            </sta-option-group>
+            <sta-option-group label="Seasonal">
+              <sta-option>Pistachio</sta-option>
+              <sta-option>Mango</sta-option>
+            </sta-option-group>
+          </sta-listbox>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

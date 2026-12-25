@@ -3,12 +3,12 @@ import { expect, fixture, nextFrame } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
 import {
-  GsStep,
-  GsSteps,
+  StaStep,
+  StaSteps,
   STEP_STATUSES,
   STEPS_ORIENTATIONS,
   resetStepsWarnings,
-  type GsStepsSelectEventDetail,
+  type StaStepsSelectEventDetail,
 } from './steps.js';
 import { resetStepWarnings } from './step.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
@@ -32,26 +32,26 @@ async function warnings(run: () => Promise<void>): Promise<string[]> {
 }
 
 /** Waits for the child observer's update. */
-async function settle(el: GsSteps): Promise<void> {
+async function settle(el: StaSteps): Promise<void> {
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
 }
 
-describe('gs-steps (scaffold)', () => {
+describe('sta-steps (scaffold)', () => {
   it('registers both elements and exports the approved values', async () => {
-    await expect(customElements.get('gs-steps') === GsSteps).to.equal(true);
-    await expect(customElements.get('gs-step') === GsStep).to.equal(true);
+    await expect(customElements.get('sta-steps') === StaSteps).to.equal(true);
+    await expect(customElements.get('sta-step') === StaStep).to.equal(true);
     await expect(STEPS_ORIENTATIONS.join()).to.equal('horizontal,vertical');
     await expect(STEP_STATUSES.join()).to.equal('complete,incomplete,error');
   });
 
   it('starts with the approved defaults and writes no attributes on its hosts', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps>
-        <gs-step>Cart</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps>
+        <sta-step>Cart</sta-step>
+      </sta-steps>
     `);
-    const step = el.querySelector('gs-step')!;
+    const step = el.querySelector('sta-step')!;
     await step.updateComplete;
 
     await expect(el.current).to.equal(0);
@@ -75,13 +75,13 @@ describe('gs-steps (scaffold)', () => {
   });
 
   it('renders one list item per step, assigned without slot attributes', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps>
-        <gs-step>Cart</gs-step>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps>
+        <sta-step>Cart</sta-step>
         <p>Not a step</p>
-        <gs-step>Shipping</gs-step>
-        <gs-step>Payment</gs-step>
-      </gs-steps>
+        <sta-step>Shipping</sta-step>
+        <sta-step>Payment</sta-step>
+      </sta-steps>
     `);
     const root = el.shadowRoot!;
     const slots = [...root.querySelectorAll<HTMLSlotElement>('li[part="item"] > slot')];
@@ -95,23 +95,23 @@ describe('gs-steps (scaffold)', () => {
   });
 
   it('renders nothing without steps', async () => {
-    const el = await fixture<GsSteps>(html`<gs-steps></gs-steps>`);
+    const el = await fixture<StaSteps>(html`<sta-steps></sta-steps>`);
     await expect(el.shadowRoot!.querySelector('[part="base"]') === null).to.equal(true);
     await expect(el.currentStep === null).to.equal(true);
   });
 
   it('tells each step its index, and derives each status from current', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1">
-        <gs-step>Cart</gs-step>
-        <gs-step>Shipping</gs-step>
-        <gs-step status="error">Payment</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1">
+        <sta-step>Cart</sta-step>
+        <sta-step>Shipping</sta-step>
+        <sta-step status="error">Payment</sta-step>
+      </sta-steps>
     `);
-    const steps = [...el.querySelectorAll('gs-step')];
+    const steps = [...el.querySelectorAll('sta-step')];
     await expect(steps.map((s) => s.index).join()).to.equal('0,1,2');
     await expect(el.currentStep?.textContent).to.equal('Shipping');
-    const shown = (s: GsStep) =>
+    const shown = (s: StaStep) =>
       STEP_STATUSES.find((status) => s.matches(`:state(${status})`)) ?? 'none';
     await expect(steps.map(shown).join()).to.equal('complete,incomplete,error');
     await expect(steps.map((s) => s.matches(':state(current)')).join()).to.equal(
@@ -127,13 +127,13 @@ describe('gs-steps (scaffold)', () => {
   });
 
   it("renders the step's parts, with attributes as the slots' fallbacks", async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps>
-        <gs-step label="Cart" hint="Your items"></gs-step>
-        <gs-step>Shipping</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps>
+        <sta-step label="Cart" hint="Your items"></sta-step>
+        <sta-step>Shipping</sta-step>
+      </sta-steps>
     `);
-    const step = el.querySelector('gs-step')!;
+    const step = el.querySelector('sta-step')!;
     await step.updateComplete;
     const root = step.shadowRoot!;
     for (const part of ['base', 'control', 'marker', 'label', 'hint', 'connector']) {
@@ -145,46 +145,46 @@ describe('gs-steps (scaffold)', () => {
   });
 
   it('follows steps added and removed', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps>
-        <gs-step>A</gs-step>
-        <gs-step>B</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps>
+        <sta-step>A</sta-step>
+        <sta-step>B</sta-step>
+      </sta-steps>
     `);
-    const step = document.createElement('gs-step');
+    const step = document.createElement('sta-step');
     step.textContent = 'C';
     el.prepend(step);
     await settle(el);
-    await expect([...el.querySelectorAll('gs-step')].map((s) => s.index).join()).to.equal('0,1,2');
+    await expect([...el.querySelectorAll('sta-step')].map((s) => s.index).join()).to.equal('0,1,2');
     await expect(step.index).to.equal(0);
 
     step.remove();
     await settle(el);
     // Taken out of the set, it forgets its place (pre-review finding 3).
     await expect(step.index).to.equal(-1);
-    await expect(el.querySelector('gs-step')!.index).to.equal(0);
+    await expect(el.querySelector('sta-step')!.index).to.equal(0);
   });
 
   it('re-derives when a step sets its own status', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1">
-        <gs-step>A</gs-step>
-        <gs-step>B</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1">
+        <sta-step>A</sta-step>
+        <sta-step>B</sta-step>
+      </sta-steps>
     `);
-    const first = el.querySelector('gs-step')!;
+    const first = el.querySelector('sta-step')!;
     first.status = 'error';
     await settle(el);
     await expect(first.matches(':state(error)')).to.equal(true);
   });
 
   it('moves current with next() and previous(), skipping disabled steps', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps>
-        <gs-step>A</gs-step>
-        <gs-step disabled>B</gs-step>
-        <gs-step>C</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps>
+        <sta-step>A</sta-step>
+        <sta-step disabled>B</sta-step>
+        <sta-step>C</sta-step>
+      </sta-steps>
     `);
     el.next();
     await expect(el.current).to.equal(2);
@@ -203,14 +203,14 @@ describe('gs-steps (scaffold)', () => {
   it('reads an unknown orientation or status as the default and warns once each', async () => {
     resetVariantWarnings();
     const seen = await warnings(async () => {
-      const el = await fixture<GsSteps>(html`
-        <gs-steps orientation="diagonal">
-          <gs-step status="done">A</gs-step>
-          <gs-step status="done">B</gs-step>
-        </gs-steps>
+      const el = await fixture<StaSteps>(html`
+        <sta-steps orientation="diagonal">
+          <sta-step status="done">A</sta-step>
+          <sta-step status="done">B</sta-step>
+        </sta-steps>
       `);
       await expect(el.orientation).to.equal('horizontal');
-      await expect(el.querySelector('gs-step')!.status).to.equal(undefined);
+      await expect(el.querySelector('sta-step')!.status).to.equal(undefined);
     });
     await expect(seen.length).to.equal(2);
     resetVariantWarnings();
@@ -222,8 +222,8 @@ describe('gs-steps (scaffold)', () => {
 // All (testing)), so it is asserted in the DOM.
 
 /** Each step's control as `tag:aria-current`, e.g. `a:step`, `span:`. */
-function controls(el: GsSteps): string {
-  return [...el.querySelectorAll('gs-step')]
+function controls(el: StaSteps): string {
+  return [...el.querySelectorAll('sta-step')]
     .map((step) => {
       const c = step.shadowRoot!.querySelector('[part="control"]')!;
       return `${c.localName}:${c.getAttribute('aria-current') ?? ''}`;
@@ -232,27 +232,27 @@ function controls(el: GsSteps): string {
 }
 
 /** A step's hidden status word (", Completed"). */
-function word(step: GsStep): string {
+function word(step: StaStep): string {
   return step.shadowRoot!.querySelector('[part="control"] .read')?.textContent ?? '';
 }
 
 const CHECKOUT = html`
-  <gs-steps label="Checkout" current="1">
-    <gs-step href="/cart">Cart</gs-step>
-    <gs-step href="/shipping" hint="Address and delivery">Shipping</gs-step>
-    <gs-step href="/payment">Payment</gs-step>
-    <gs-step href="/review">Review</gs-step>
-  </gs-steps>
+  <sta-steps label="Checkout" current="1">
+    <sta-step href="/cart">Cart</sta-step>
+    <sta-step href="/shipping" hint="Address and delivery">Shipping</sta-step>
+    <sta-step href="/payment">Payment</sta-step>
+    <sta-step href="/review">Review</sta-step>
+  </sta-steps>
 `;
 
-describe('gs-steps (semantics)', () => {
+describe('sta-steps (semantics)', () => {
   beforeEach(() => {
     resetStepsWarnings();
     resetStepWarnings();
   });
 
   it('is a named navigation landmark when a step has href, with the list unnamed', async () => {
-    const el = await fixture<GsSteps>(CHECKOUT);
+    const el = await fixture<StaSteps>(CHECKOUT);
     const base = el.shadowRoot!.querySelector('[part="base"]')!;
     const list = el.shadowRoot!.querySelector('[part="list"]')!;
     await expect(base.localName).to.equal('nav');
@@ -263,8 +263,8 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('is a navigation landmark when selectable, with the term as its name', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     const base = el.shadowRoot!.querySelector('[part="base"]')!;
     await expect(base.localName).to.equal('nav');
@@ -272,8 +272,8 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('is no landmark when nothing can be chosen: a div, and the name on the list (decision B)', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     const base = el.shadowRoot!.querySelector('[part="base"]')!;
     await expect(base.localName).to.equal('div');
@@ -286,20 +286,20 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('makes completed and current steps links, later steps text, and marks the current step (decisions C, E, F)', async () => {
-    const el = await fixture<GsSteps>(CHECKOUT);
+    const el = await fixture<StaSteps>(CHECKOUT);
     await expect(controls(el)).to.equal('a:,a:step,span:,span:');
-    const link = el.querySelector('gs-step')!.shadowRoot!.querySelector('a')!;
+    const link = el.querySelector('sta-step')!.shadowRoot!.querySelector('a')!;
     await expect(link.getAttribute('href')).to.equal('/cart');
   });
 
   it('makes choosable steps buttons in button mode, with a polite status region', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1">
-        <gs-step>Account</gs-step><gs-step>Profile</gs-step><gs-step>Confirm</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1">
+        <sta-step>Account</sta-step><sta-step>Profile</sta-step><sta-step>Confirm</sta-step>
+      </sta-steps>
     `);
     await expect(controls(el)).to.equal('button:,button:step,span:');
-    const button = el.querySelector('gs-step')!.shadowRoot!.querySelector('button')!;
+    const button = el.querySelector('sta-step')!.shadowRoot!.querySelector('button')!;
     await expect(button.type).to.equal('button');
     const status = el.shadowRoot!.querySelector('[part="status"]')!;
     await expect(status.getAttribute('role')).to.equal('status');
@@ -307,26 +307,26 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('lets every step be chosen when nonlinear, except a disabled one', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps nonlinear>
-        <gs-step href="/a">A</gs-step>
-        <gs-step href="/b" disabled>B</gs-step>
-        <gs-step href="/c">C</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps nonlinear>
+        <sta-step href="/a">A</sta-step>
+        <sta-step href="/b" disabled>B</sta-step>
+        <sta-step href="/c">C</sta-step>
+      </sta-steps>
     `);
     await expect(controls(el)).to.equal('a:step,span:,a:');
   });
 
   it('lets an error step be chosen, and a disabled completed step not (decision E)', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1">
-        <gs-step href="/a" disabled>A</gs-step>
-        <gs-step href="/b">B</gs-step>
-        <gs-step href="/c" status="error">C</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1">
+        <sta-step href="/a" disabled>A</sta-step>
+        <sta-step href="/b">B</sta-step>
+        <sta-step href="/c" status="error">C</sta-step>
+      </sta-steps>
     `);
     await expect(controls(el)).to.equal('span:,a:step,a:');
-    const steps = [...el.querySelectorAll('gs-step')];
+    const steps = [...el.querySelectorAll('sta-step')];
     await expect(steps.map((s) => s.matches(':state(choosable)')).join()).to.equal(
       'false,true,true',
     );
@@ -334,14 +334,14 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('names each control by its label, then its status word, and hides the marker', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1">
-        <gs-step>Cart</gs-step>
-        <gs-step>Shipping</gs-step>
-        <gs-step status="error">Payment</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1">
+        <sta-step>Cart</sta-step>
+        <sta-step>Shipping</sta-step>
+        <sta-step status="error">Payment</sta-step>
+      </sta-steps>
     `);
-    const steps = [...el.querySelectorAll('gs-step')];
+    const steps = [...el.querySelectorAll('sta-step')];
     await expect(steps.map(word).join('|')).to.equal(', Completed|, Not completed|, Has errors');
     for (const step of steps) {
       const root = step.shadowRoot!;
@@ -370,21 +370,21 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('uses statusFormatter for the status words', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     el.statusFormatter = (status) => status.toUpperCase();
     await el.updateComplete;
-    const steps = [...el.querySelectorAll('gs-step')];
+    const steps = [...el.querySelectorAll('sta-step')];
     await Promise.all(steps.map((s) => s.updateComplete));
     await expect(steps.map(word).join('|')).to.equal(', COMPLETE|, INCOMPLETE');
   });
 
   it('formats marker numbers in the language of the set', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps lang="ar"><gs-step>أ</gs-step><gs-step>ب</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps lang="ar"><sta-step>أ</sta-step><sta-step>ب</sta-step></sta-steps>
     `);
-    const second = el.querySelectorAll('gs-step')[1];
+    const second = el.querySelectorAll('sta-step')[1];
     await second.updateComplete;
     await expect(second.shadowRoot!.querySelector('[part="marker"] slot')!.textContent).to.equal(
       new Intl.NumberFormat('ar').format(2),
@@ -392,13 +392,13 @@ describe('gs-steps (semantics)', () => {
   });
 
   it("draws the author's marker icon on incomplete steps only (open question 5)", async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1">
-        <gs-step><svg slot="marker"></svg>A</gs-step>
-        <gs-step><svg slot="marker"></svg>B</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1">
+        <sta-step><svg slot="marker"></svg>A</sta-step>
+        <sta-step><svg slot="marker"></svg>B</sta-step>
+      </sta-steps>
     `);
-    const [a, b] = [...el.querySelectorAll('gs-step')];
+    const [a, b] = [...el.querySelectorAll('sta-step')];
     await expect(a.shadowRoot!.querySelector('slot[name="marker"]') === null).to.equal(true);
     await expect(
       b.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="marker"]')!.assignedElements()
@@ -409,8 +409,8 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('describes the control by its hint, in the same shadow root', async () => {
-    const el = await fixture<GsSteps>(CHECKOUT);
-    const [cart, shipping] = [...el.querySelectorAll('gs-step')];
+    const el = await fixture<StaSteps>(CHECKOUT);
+    const [cart, shipping] = [...el.querySelectorAll('sta-step')];
     const root = shipping.shadowRoot!;
     const link = root.querySelector('a')!;
     await expect(link.getAttribute('aria-describedby')).to.equal('hint');
@@ -427,24 +427,24 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('takes the hint from the hint slot over the attribute', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps
-        ><gs-step hint="Attr">A<span slot="hint">Slotted</span></gs-step></gs-steps
+    const el = await fixture<StaSteps>(html`
+      <sta-steps
+        ><sta-step hint="Attr">A<span slot="hint">Slotted</span></sta-step></sta-steps
       >
     `);
-    const step = el.querySelector('gs-step')!;
+    const step = el.querySelector('sta-step')!;
     const slot = step.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="hint"]')!;
     await expect(slot.assignedElements()[0].textContent).to.equal('Slotted');
     await expect(step.labelText).to.equal('A');
   });
 
   it('shows the compact summary in place of the list (decision I, forced)', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps compact current="1">
-        <gs-step href="/a">Cart</gs-step>
-        <gs-step href="/b">Shipping</gs-step>
-        <gs-step href="/c">Payment</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps compact current="1">
+        <sta-step href="/a">Cart</sta-step>
+        <sta-step href="/b">Shipping</sta-step>
+        <sta-step href="/c">Payment</sta-step>
+      </sta-steps>
     `);
     const root = el.shadowRoot!;
     await expect(root.querySelector<HTMLElement>('[part="list"]')!.hidden).to.equal(true);
@@ -465,10 +465,10 @@ describe('gs-steps (semantics)', () => {
   });
 
   it('says the new step in the status after next(), not after current set in code, and not when quiet', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable>
-        <gs-step>Account</gs-step><gs-step>Profile</gs-step><gs-step>Confirm</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable>
+        <sta-step>Account</sta-step><sta-step>Profile</sta-step><sta-step>Confirm</sta-step>
+      </sta-steps>
     `);
     const status = () => el.shadowRoot!.querySelector('[part="status"]')!.textContent;
     el.next();
@@ -490,26 +490,26 @@ describe('gs-steps (semantics)', () => {
   it('warns once about children that are not steps, and once about a step with no label', async () => {
     const seen = await warnings(async () => {
       await fixture(html`
-        <gs-steps
-          ><gs-step></gs-step>
+        <sta-steps
+          ><sta-step></sta-step>
           <p>x</p>
-          <gs-step></gs-step
-        ></gs-steps>
+          <sta-step></sta-step
+        ></sta-steps>
       `);
       await fixture(
-        html`<gs-steps
-          ><gs-step></gs-step>
-          <p>y</p></gs-steps
+        html`<sta-steps
+          ><sta-step></sta-step>
+          <p>y</p></sta-steps
         >`,
       );
     });
-    await expect(seen.filter((m) => m.includes('only gs-step children')).length).to.equal(1);
+    await expect(seen.filter((m) => m.includes('only sta-step children')).length).to.equal(1);
     await expect(seen.filter((m) => m.includes('has no label')).length).to.equal(1);
   });
 
   it('takes a label from the label attribute when the step has no text', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps compact><gs-step label="Cart"></gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps compact><sta-step label="Cart"></sta-step></sta-steps>
     `);
     await expect(el.shadowRoot!.querySelector('[part="summary"]')!.textContent).to.equal(
       'Step 1 of 1: Cart',
@@ -521,24 +521,24 @@ describe('gs-steps (semantics)', () => {
     const wrapper = await fixture<HTMLElement>(html`
       <div>
         ${CHECKOUT}
-        <gs-steps selectable current="1" label="Sign up">
-          <gs-step status="error" hint="Fix the email">Account</gs-step>
-          <gs-step>Profile</gs-step>
-          <gs-step disabled>Confirm</gs-step>
-        </gs-steps>
-        <gs-steps current="1" label="Indicator">
-          <gs-step>A</gs-step><gs-step>B</gs-step>
-        </gs-steps>
-        <gs-steps nonlinear orientation="vertical" label="Nonlinear">
-          <gs-step href="/a">A</gs-step><gs-step href="/b">B</gs-step>
-        </gs-steps>
-        <gs-steps compact current="4" label="Done">
-          <gs-step href="/a">A</gs-step><gs-step href="/b">B</gs-step>
-        </gs-steps>
+        <sta-steps selectable current="1" label="Sign up">
+          <sta-step status="error" hint="Fix the email">Account</sta-step>
+          <sta-step>Profile</sta-step>
+          <sta-step disabled>Confirm</sta-step>
+        </sta-steps>
+        <sta-steps current="1" label="Indicator">
+          <sta-step>A</sta-step><sta-step>B</sta-step>
+        </sta-steps>
+        <sta-steps nonlinear orientation="vertical" label="Nonlinear">
+          <sta-step href="/a">A</sta-step><sta-step href="/b">B</sta-step>
+        </sta-steps>
+        <sta-steps compact current="4" label="Done">
+          <sta-step href="/a">A</sta-step><sta-step href="/b">B</sta-step>
+        </sta-steps>
         <div dir="rtl" lang="ar">
-          <gs-steps current="1" label="الدفع">
-            <gs-step href="/a">السلة</gs-step><gs-step href="/b">الشحن</gs-step>
-          </gs-steps>
+          <sta-steps current="1" label="الدفع">
+            <sta-step href="/a">السلة</sta-step><sta-step href="/b">الشحن</sta-step>
+          </sta-steps>
         </div>
       </div>
     `);
@@ -549,15 +549,15 @@ describe('gs-steps (semantics)', () => {
 // Stage 5: keyboard and focus (steps.spec.md, Keyboard; Focus rules; decisions C, E, F, H). The
 // keys are the links' and buttons' own; each row of the keyboard table has a test with real keys.
 
-/** Records `gs-before-select` and `gs-select` as `before:index:previous:href` and `select:…`. */
-function record(el: GsSteps): string[] {
+/** Records `sta-before-select` and `sta-select` as `before:index:previous:href` and `select:…`. */
+function record(el: StaSteps): string[] {
   const log: string[] = [];
-  for (const type of ['gs-before-select', 'gs-select'] as const) {
+  for (const type of ['sta-before-select', 'sta-select'] as const) {
     el.addEventListener(type, (event) => {
       const { index, previousIndex, step, href } = (
-        event as unknown as CustomEvent<GsStepsSelectEventDetail>
+        event as unknown as CustomEvent<StaStepsSelectEventDetail>
       ).detail;
-      const name = type === 'gs-select' ? 'select' : 'before';
+      const name = type === 'sta-select' ? 'select' : 'before';
       log.push(`${name}:${index}:${previousIndex}:${href ?? '-'}:${step.labelText}`);
     });
   }
@@ -565,22 +565,22 @@ function record(el: GsSteps): string[] {
 }
 
 /** A step's link or button. */
-function controlOf(el: GsSteps, i: number): HTMLElement {
-  return el.querySelectorAll('gs-step')[i].control!;
+function controlOf(el: StaSteps, i: number): HTMLElement {
+  return el.querySelectorAll('sta-step')[i].control!;
 }
 
 /** The label of the step whose control has focus, or the focused element's tag. */
 function focusedStep(): string {
   const active = deepActiveElement();
   const host = (active?.getRootNode() as ShadowRoot | undefined)?.host;
-  return host instanceof GsStep ? host.labelText : (active?.localName ?? 'none');
+  return host instanceof StaStep ? host.labelText : (active?.localName ?? 'none');
 }
 
 async function frames(n = 2): Promise<void> {
   for (let i = 0; i < n; i++) await nextFrame();
 }
 
-describe('gs-steps (keyboard and focus)', () => {
+describe('sta-steps (keyboard and focus)', () => {
   it('Tab moves through the links in order and skips text steps, as the same native links do', async () => {
     const wrapper = await fixture<HTMLElement>(html`
       <div>
@@ -588,11 +588,11 @@ describe('gs-steps (keyboard and focus)', () => {
         <div id="native"><a href="#x">Cart</a><a href="#y">Shipping</a><span>Payment</span></div>
         <button id="b1">start</button>
         <div id="steps">
-          <gs-steps current="1">
-            <gs-step href="#x">Cart</gs-step>
-            <gs-step href="#y">Shipping</gs-step>
-            <gs-step href="#z">Payment</gs-step>
-          </gs-steps>
+          <sta-steps current="1">
+            <sta-step href="#x">Cart</sta-step>
+            <sta-step href="#y">Shipping</sta-step>
+            <sta-step href="#z">Payment</sta-step>
+          </sta-steps>
         </div>
       </div>
     `);
@@ -621,14 +621,14 @@ describe('gs-steps (keyboard and focus)', () => {
     if (native.length > 0) await expect(steps.join()).to.equal('Cart,Shipping');
   });
 
-  it('Enter on a completed link fires gs-before-select, then gs-select, and the browser follows it', async () => {
+  it('Enter on a completed link fires sta-before-select, then sta-select, and the browser follows it', async () => {
     const start = location.hash;
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="2">
-        <gs-step href="#steps-cart">Cart</gs-step>
-        <gs-step href="#steps-shipping">Shipping</gs-step>
-        <gs-step href="#steps-payment">Payment</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="2">
+        <sta-step href="#steps-cart">Cart</sta-step>
+        <sta-step href="#steps-shipping">Shipping</sta-step>
+        <sta-step href="#steps-payment">Payment</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     try {
@@ -641,7 +641,7 @@ describe('gs-steps (keyboard and focus)', () => {
       await expect(el.current).to.equal(2);
 
       log.length = 0;
-      el.addEventListener('gs-before-select', (e) => e.preventDefault(), { once: true });
+      el.addEventListener('sta-before-select', (e) => e.preventDefault(), { once: true });
       controlOf(el, 1).focus();
       await sendKeys({ press: 'Enter' });
       await frames();
@@ -653,13 +653,13 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('Enter on a step button makes it current, keeps focus on it, and says the step', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="2">
-        <gs-step>Account</gs-step><gs-step>Profile</gs-step><gs-step>Confirm</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="2">
+        <sta-step>Account</sta-step><sta-step>Profile</sta-step><sta-step>Confirm</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
-    el.addEventListener('gs-select', () =>
+    el.addEventListener('sta-select', () =>
       log.push(`rendered:${el.currentStep?.labelText ?? '-'}`),
     );
     const button = controlOf(el, 0);
@@ -667,7 +667,7 @@ describe('gs-steps (keyboard and focus)', () => {
     await sendKeys({ press: 'Enter' });
     await expect(el.current).to.equal(0);
     await expect(log.join()).to.equal('before:0:2:-:Account,select:0:2:-:Account,rendered:Account');
-    await el.querySelector('gs-step')!.updateComplete;
+    await el.querySelector('sta-step')!.updateComplete;
     await expect(focusedStep()).to.equal('Account');
     await expect(controlOf(el, 0) === button).to.equal(true);
     await expect(button.getAttribute('aria-current')).to.equal('step');
@@ -678,10 +678,10 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('Space on a step button chooses it', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1">
-        <gs-step>Account</gs-step><gs-step>Profile</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1">
+        <sta-step>Account</sta-step><sta-step>Profile</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     controlOf(el, 0).focus();
@@ -692,10 +692,10 @@ describe('gs-steps (keyboard and focus)', () => {
 
   it('Space on a step link does nothing', async () => {
     const start = location.hash;
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1">
-        <gs-step href="#steps-space">Cart</gs-step><gs-step href="#steps-b">Shipping</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1">
+        <sta-step href="#steps-space">Cart</sta-step><sta-step href="#steps-b">Shipping</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     try {
@@ -710,10 +710,10 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('choosing the current step fires nothing (decision F)', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1">
-        <gs-step>Account</gs-step><gs-step>Profile</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1">
+        <sta-step>Account</sta-step><sta-step>Profile</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     controlOf(el, 1).focus();
@@ -722,24 +722,24 @@ describe('gs-steps (keyboard and focus)', () => {
     await expect(el.current).to.equal(1);
   });
 
-  it('canceling gs-before-select keeps current in button mode', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1">
-        <gs-step>Account</gs-step><gs-step>Profile</gs-step>
-      </gs-steps>
+  it('canceling sta-before-select keeps current in button mode', async () => {
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1">
+        <sta-step>Account</sta-step><sta-step>Profile</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
-    el.addEventListener('gs-before-select', (e) => e.preventDefault());
+    el.addEventListener('sta-before-select', (e) => e.preventDefault());
     controlOf(el, 0).click();
     await expect(el.current).to.equal(1);
     await expect(log.join()).to.equal('before:0:1:-:Account');
   });
 
   it('a canceled click chooses nothing; a stopped one still chooses (button mode)', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="2">
-        <gs-step>A</gs-step><gs-step>B</gs-step><gs-step>C</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="2">
+        <sta-step>A</sta-step><sta-step>B</sta-step><sta-step>C</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     const cancel = (e: Event) => e.preventDefault();
@@ -758,10 +758,10 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('a click with a modifier key chooses nothing', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1">
-        <gs-step>Account</gs-step><gs-step>Profile</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1">
+        <sta-step>Account</sta-step><sta-step>Profile</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     controlOf(el, 0).dispatchEvent(
@@ -774,10 +774,11 @@ describe('gs-steps (keyboard and focus)', () => {
 
   it('a step with href in a selectable set acts as a link; the others as buttons', async () => {
     const start = location.hash;
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="2">
-        <gs-step href="#steps-mixed">Cart</gs-step><gs-step>Profile</gs-step><gs-step>C</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="2">
+        <sta-step href="#steps-mixed">Cart</sta-step><sta-step>Profile</sta-step
+        ><sta-step>C</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     try {
@@ -796,10 +797,10 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('moves focus to the current step when the focused step becomes text', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="2">
-        <gs-step>A</gs-step><gs-step>B</gs-step><gs-step>C</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="2">
+        <sta-step>A</sta-step><sta-step>B</sta-step><sta-step>C</sta-step>
+      </sta-steps>
     `);
     controlOf(el, 1).focus();
     await expect(focusedStep()).to.equal('B');
@@ -811,12 +812,13 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('moves focus to the nearest choosable step before the current one when that is text', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="3">
-        <gs-step>A</gs-step><gs-step>B</gs-step><gs-step>C</gs-step><gs-step disabled>D</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="3">
+        <sta-step>A</sta-step><sta-step>B</sta-step><sta-step>C</sta-step
+        ><sta-step disabled>D</sta-step>
+      </sta-steps>
     `);
-    const c = el.querySelectorAll('gs-step')[2];
+    const c = el.querySelectorAll('sta-step')[2];
     controlOf(el, 2).focus();
     c.disabled = true;
     await new Promise((r) => setTimeout(r));
@@ -826,12 +828,12 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('keeps focus on the same step when its link becomes a button', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1">
-        <gs-step href="#a">A</gs-step><gs-step>B</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1">
+        <sta-step href="#a">A</sta-step><sta-step>B</sta-step>
+      </sta-steps>
     `);
-    const a = el.querySelector('gs-step')!;
+    const a = el.querySelector('sta-step')!;
     controlOf(el, 0).focus();
     a.removeAttribute('href');
     await new Promise((r) => setTimeout(r));
@@ -842,8 +844,8 @@ describe('gs-steps (keyboard and focus)', () => {
   });
 
   it('el.focus() does nothing (open question 7)', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     el.focus();
     await expect(focusedStep()).to.equal('body');
@@ -853,7 +855,7 @@ describe('gs-steps (keyboard and focus)', () => {
 // Stage 6: styling (steps.visual.md). Tokens load for the whole block, and one set stays
 // connected so WebKit re-evaluates media queries (CLAUDE.md section 5, shadow stylesheet media).
 
-describe('gs-steps (styling)', () => {
+describe('sta-steps (styling)', () => {
   let keeper: HTMLElement;
 
   before(async () => {
@@ -863,15 +865,15 @@ describe('gs-steps (styling)', () => {
     const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
     document.head.append(link);
     await loaded;
-    keeper = document.createElement('gs-steps');
-    keeper.innerHTML = '<gs-step>A</gs-step>';
+    keeper = document.createElement('sta-steps');
+    keeper.innerHTML = '<sta-step>A</sta-step>';
     document.body.append(keeper);
   });
 
   after(() => keeper.remove());
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     document.body.style.removeProperty('background-color');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
@@ -902,60 +904,60 @@ describe('gs-steps (styling)', () => {
   }
 
   /** A step's shadow part. */
-  function partOf(step: GsStep, name: string): HTMLElement {
+  function partOf(step: StaStep, name: string): HTMLElement {
     return step.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
   }
 
   /** A page whose line height is tall, so steps that grew with it would show (Button sizes row). */
   const styled = async (markup: ReturnType<typeof html>) => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="line-height: 2; font-family: system-ui; --gs-steps-motion-duration: 0s">
+      html`<div style="line-height: 2; font-family: system-ui; --sta-steps-motion-duration: 0s">
         ${markup}
       </div>`,
     );
-    const el = wrapper.querySelector('gs-steps')!;
+    const el = wrapper.querySelector('sta-steps')!;
     await el.updateComplete;
-    await Promise.all([...el.querySelectorAll('gs-step')].map((s) => s.updateComplete));
+    await Promise.all([...el.querySelectorAll('sta-step')].map((s) => s.updateComplete));
     await frames();
-    return { wrapper, el, steps: [...el.querySelectorAll('gs-step')] };
+    return { wrapper, el, steps: [...el.querySelectorAll('sta-step')] };
   };
 
   const MIXED = html`<div style="inline-size: 48rem">
-    <gs-steps current="2">
-      <gs-step href="#a">Cart</gs-step>
-      <gs-step href="#b" status="error" hint="Fix the address">Shipping</gs-step>
-      <gs-step href="#c">Payment</gs-step>
-      <gs-step href="#d">Review</gs-step>
-    </gs-steps>
+    <sta-steps current="2">
+      <sta-step href="#a">Cart</sta-step>
+      <sta-step href="#b" status="error" hint="Fix the address">Shipping</sta-step>
+      <sta-step href="#c">Payment</sta-step>
+      <sta-step href="#d">Review</sta-step>
+    </sta-steps>
   </div>`;
 
   for (const theme of ['light', 'dark']) {
     it(`meets contrast for every status in the ${theme} theme (visual spec 6.1)`, async () => {
-      document.documentElement.dataset.gsTheme = theme;
-      document.body.style.backgroundColor = 'var(--gs-color-surface)';
+      document.documentElement.dataset.staTheme = theme;
+      document.body.style.backgroundColor = 'var(--sta-color-surface)';
       const { steps } = await styled(MIXED);
       const page = getComputedStyle(document.body).backgroundColor;
       const [complete, error, current, incomplete] = steps;
-      const style = (step: GsStep, name: string) => getComputedStyle(partOf(step, name));
+      const style = (step: StaStep, name: string) => getComputedStyle(partOf(step, name));
       // Labels and hint: text, 4.5:1.
       for (const step of steps) {
         await expect(contrast(style(step, 'control').color, page) >= 4.5).to.equal(true);
       }
-      await expect(style(error, 'control').color).to.equal(token('--gs-color-danger-fg'));
+      await expect(style(error, 'control').color).to.equal(token('--sta-color-danger-fg'));
       await expect(contrast(style(error, 'hint').color, page) >= 4.5).to.equal(true);
       // Complete: action fill, its check 3:1 on it, the fill 3:1 on the page.
       const done = style(complete, 'marker');
-      await expect(done.backgroundColor).to.equal(token('--gs-color-action-bg'));
+      await expect(done.backgroundColor).to.equal(token('--sta-color-action-bg'));
       await expect(contrast(done.color, done.backgroundColor) >= 3).to.equal(true);
       await expect(contrast(done.backgroundColor, page) >= 3).to.equal(true);
       // Error: danger fill and shape.
       const bad = style(error, 'marker');
-      await expect(bad.backgroundColor).to.equal(token('--gs-color-danger-solid-bg'));
+      await expect(bad.backgroundColor).to.equal(token('--sta-color-danger-solid-bg'));
       await expect(contrast(bad.color, bad.backgroundColor) >= 3).to.equal(true);
       // Current: a 2px action ring and an action number, 4.5:1 on its fill.
       const now = style(current, 'marker');
       await expect(now.borderTopWidth).to.equal('2px');
-      await expect(now.borderTopColor).to.equal(token('--gs-color-action-bg'));
+      await expect(now.borderTopColor).to.equal(token('--sta-color-action-bg'));
       await expect(contrast(now.color, now.backgroundColor) >= 4.5).to.equal(true);
       await expect(style(current, 'control').fontWeight).to.equal('600');
       // Incomplete: a 1px ring at 3:1 (WCAG 1.4.11), its number 4.5:1.
@@ -998,16 +1000,16 @@ describe('gs-steps (styling)', () => {
     await expect(steps[3].shadowRoot!.querySelector('[part="connector"]')).to.equal(null);
     const color = (i: number) => getComputedStyle(partOf(steps[i], 'connector')).backgroundColor;
     // Complete, then an error before the current step: progress; the current step's: not yet.
-    await expect(color(0)).to.equal(token('--gs-color-action-bg'));
-    await expect(color(1)).to.equal(token('--gs-color-action-bg'));
-    await expect(color(2)).to.equal(token('--gs-color-border'));
+    await expect(color(0)).to.equal(token('--sta-color-action-bg'));
+    await expect(color(1)).to.equal(token('--sta-color-action-bg'));
+    await expect(color(2)).to.equal(token('--sta-color-border'));
   });
 
   it('mirrors in right-to-left', async () => {
     const { steps } = await styled(
       html`<div dir="rtl" style="inline-size: 40rem">
-        <gs-steps current="1"
-          ><gs-step>أ</gs-step><gs-step>ب</gs-step><gs-step>ج</gs-step></gs-steps
+        <sta-steps current="1"
+          ><sta-step>أ</sta-step><sta-step>ب</sta-step><sta-step>ج</sta-step></sta-steps
         >
       </div>`,
     );
@@ -1022,10 +1024,10 @@ describe('gs-steps (styling)', () => {
   it('vertical: label beside the marker, hint under the label, the line down to the next', async () => {
     const { el, steps } = await styled(
       html`<div style="inline-size: 12rem">
-        <gs-steps orientation="vertical" current="1">
-          <gs-step>Account</gs-step><gs-step hint="Add a photo">Profile</gs-step
-          ><gs-step>Done</gs-step>
-        </gs-steps>
+        <sta-steps orientation="vertical" current="1">
+          <sta-step>Account</sta-step><sta-step hint="Add a photo">Profile</sta-step
+          ><sta-step>Done</sta-step>
+        </sta-steps>
       </div>`,
     );
     await expect(el.matches(':state(compact)')).to.equal(false);
@@ -1050,10 +1052,10 @@ describe('gs-steps (styling)', () => {
     // Four steps need 4 × 10rem + 3 × 8px = 664px (visual spec 4.1).
     const { wrapper, el } = await styled(
       html`<div style="inline-size: 664px">
-        <gs-steps current="1">
-          <gs-step>Cart</gs-step><gs-step>Shipping</gs-step><gs-step>Payment</gs-step
-          ><gs-step>Review</gs-step>
-        </gs-steps>
+        <sta-steps current="1">
+          <sta-step>Cart</sta-step><sta-step>Shipping</sta-step><sta-step>Payment</sta-step
+          ><sta-step>Review</sta-step>
+        </sta-steps>
       </div>`,
     );
     const box = wrapper.firstElementChild as HTMLElement;
@@ -1093,10 +1095,10 @@ describe('gs-steps (styling)', () => {
     const { wrapper, el, steps } = await styled(
       html`<div style="inline-size: 40rem">
         <button>outside</button>
-        <gs-steps current="2">
-          <gs-step href="#a">Cart</gs-step><gs-step href="#b">Shipping</gs-step
-          ><gs-step href="#c">Payment</gs-step>
-        </gs-steps>
+        <sta-steps current="2">
+          <sta-step href="#a">Cart</sta-step><sta-step href="#b">Shipping</sta-step
+          ><sta-step href="#c">Payment</sta-step>
+        </sta-steps>
       </div>`,
     );
     const box = wrapper.firstElementChild as HTMLElement;
@@ -1116,24 +1118,24 @@ describe('gs-steps (styling)', () => {
       html`<div
         style="inline-size: 30rem; display: flex; flex-direction: column; align-items: center"
       >
-        <gs-steps compact current="0"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+        <sta-steps compact current="0"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
       </div>`,
     );
     await expect(Math.round(el.getBoundingClientRect().width)).to.equal(480);
     const { el: inline } = await styled(
       html`<div style="display: inline-block">
-        <gs-steps current="0"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+        <sta-steps current="0"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
       </div>`,
     );
     await expect(Math.round(inline.getBoundingClientRect().width)).to.equal(256);
   });
 
   it('draws a 3:1 focus ring around the control on keyboard focus only', async () => {
-    document.documentElement.dataset.gsTheme = 'light';
+    document.documentElement.dataset.staTheme = 'light';
     const { steps } = await styled(
       html`<div style="inline-size: 40rem">
-        <gs-steps selectable current="1"
-          ><gs-step>Account</gs-step><gs-step>Profile</gs-step></gs-steps
+        <sta-steps selectable current="1"
+          ><sta-step>Account</sta-step><sta-step>Profile</sta-step></sta-steps
         >
       </div>`,
     );
@@ -1166,12 +1168,12 @@ describe('gs-steps (styling)', () => {
   it('fills a link or button on hover; a text step stays plain', async () => {
     const { steps } = await styled(
       html`<div style="inline-size: 40rem">
-        <gs-steps current="1"
-          ><gs-step href="#a">Cart</gs-step><gs-step>Shipping</gs-step></gs-steps
+        <sta-steps current="1"
+          ><sta-step href="#a">Cart</sta-step><sta-step>Shipping</sta-step></sta-steps
         >
       </div>`,
     );
-    const hover = async (step: GsStep) => {
+    const hover = async (step: StaStep) => {
       const box = partOf(step, 'control').getBoundingClientRect();
       await sendMouse({
         type: 'move',
@@ -1181,7 +1183,7 @@ describe('gs-steps (styling)', () => {
       return getComputedStyle(partOf(step, 'control')).backgroundColor;
     };
     if (matchMedia('(hover: hover)').matches) {
-      await expect(await hover(steps[0])).to.equal(token('--gs-color-surface-hover'));
+      await expect(await hover(steps[0])).to.equal(token('--sta-color-surface-hover'));
     }
     await expect(await hover(steps[1])).to.equal('rgba(0, 0, 0, 0)');
     await sendMouse({ type: 'move', position: [0, 0] });
@@ -1190,10 +1192,10 @@ describe('gs-steps (styling)', () => {
   it('eases colors over the motion token, and not at all under reduced motion', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <gs-steps selectable current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+        <sta-steps selectable current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
       </div>`,
     );
-    const step = wrapper.querySelector('gs-step')!;
+    const step = wrapper.querySelector('sta-step')!;
     await step.updateComplete;
     const duration = () => getComputedStyle(partOf(step, 'marker')).transitionDuration;
     await expect(duration()).to.equal('0.12s');
@@ -1205,9 +1207,9 @@ describe('gs-steps (styling)', () => {
   it('uses system colors in forced colors', async () => {
     const { steps } = await styled(
       html`<div style="inline-size: 48rem">
-        <gs-steps selectable current="1">
-          <gs-step href="#a">Cart</gs-step><gs-step>Shipping</gs-step><gs-step>Pay</gs-step>
-        </gs-steps>
+        <sta-steps selectable current="1">
+          <sta-step href="#a">Cart</sta-step><sta-step>Shipping</sta-step><sta-step>Pay</sta-step>
+        </sta-steps>
       </div>`,
     );
     const support = await emulateMedia({ forcedColors: 'active' }).then(
@@ -1216,14 +1218,14 @@ describe('gs-steps (styling)', () => {
     );
     if (!support || !matchMedia('(forced-colors: active)').matches) return;
     await frames();
-    const value = (step: GsStep, name: string) =>
+    const value = (step: StaStep, name: string) =>
       getComputedStyle(step).getPropertyValue(name).trim();
-    await expect(value(steps[0], '--gs-steps-label-color')).to.equal('LinkText');
-    await expect(value(steps[1], '--gs-steps-label-color')).to.equal('ButtonText');
-    await expect(value(steps[2], '--gs-steps-label-color')).to.equal('CanvasText');
-    await expect(value(steps[1], '--gs-steps-current-marker-border-color')).to.equal('Highlight');
-    await expect(value(steps[0], '--gs-steps-complete-marker-bg')).to.equal('CanvasText');
-    await expect(value(steps[0], '--gs-steps-focus-ring-color')).to.equal('CanvasText');
+    await expect(value(steps[0], '--sta-steps-label-color')).to.equal('LinkText');
+    await expect(value(steps[1], '--sta-steps-label-color')).to.equal('ButtonText');
+    await expect(value(steps[2], '--sta-steps-label-color')).to.equal('CanvasText');
+    await expect(value(steps[1], '--sta-steps-current-marker-border-color')).to.equal('Highlight');
+    await expect(value(steps[0], '--sta-steps-complete-marker-bg')).to.equal('CanvasText');
+    await expect(value(steps[0], '--sta-steps-focus-ring-color')).to.equal('CanvasText');
     if (CSS.supports('forced-color-adjust', 'none')) {
       await expect(getComputedStyle(partOf(steps[0], 'marker')).forcedColorAdjust).to.equal('none');
     }
@@ -1231,23 +1233,23 @@ describe('gs-steps (styling)', () => {
 
   it('passes axe in the dark theme in every mode', async function () {
     this.timeout(15000);
-    document.documentElement.dataset.gsTheme = 'dark';
-    document.body.style.backgroundColor = 'var(--gs-color-surface)';
+    document.documentElement.dataset.staTheme = 'dark';
+    document.body.style.backgroundColor = 'var(--sta-color-surface)';
     const { wrapper } = await styled(
       html`<div style="inline-size: 48rem">
-        <gs-steps label="Checkout" current="2">
-          <gs-step href="#a">Cart</gs-step
-          ><gs-step href="#b" status="error" hint="Fix it">Shipping</gs-step
-          ><gs-step href="#c">Payment</gs-step>
-        </gs-steps>
-        <gs-steps label="Sign up" selectable current="1">
-          <gs-step>Account</gs-step><gs-step>Profile</gs-step>
-        </gs-steps>
-        <gs-steps label="Progress" orientation="vertical" current="1">
-          <gs-step>One</gs-step><gs-step hint="Optional">Two</gs-step>
-        </gs-steps>
-        <gs-steps label="Compact" compact current="1"
-          ><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps
+        <sta-steps label="Checkout" current="2">
+          <sta-step href="#a">Cart</sta-step
+          ><sta-step href="#b" status="error" hint="Fix it">Shipping</sta-step
+          ><sta-step href="#c">Payment</sta-step>
+        </sta-steps>
+        <sta-steps label="Sign up" selectable current="1">
+          <sta-step>Account</sta-step><sta-step>Profile</sta-step>
+        </sta-steps>
+        <sta-steps label="Progress" orientation="vertical" current="1">
+          <sta-step>One</sta-step><sta-step hint="Optional">Two</sta-step>
+        </sta-steps>
+        <sta-steps label="Compact" compact current="1"
+          ><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps
         >
       </div>`,
     );
@@ -1257,25 +1259,25 @@ describe('gs-steps (styling)', () => {
 
 // Stage 7: the rows the earlier stages didn't reach (steps.spec.md, Build results, Stage 7).
 
-describe('gs-steps (properties, events, and states)', () => {
+describe('sta-steps (properties, events, and states)', () => {
   /** The custom states a step matches, in the spec's order. */
-  function statesOf(step: GsStep): string {
+  function statesOf(step: StaStep): string {
     return ['first', 'last', 'current', 'complete', 'incomplete', 'error', 'choosable', 'link']
       .filter((state) => step.matches(`:state(${state})`))
       .join(' ');
   }
 
   it('sets every custom state on the steps and the set', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="2">
-        <gs-step href="#a">Cart</gs-step>
-        <gs-step status="error">Shipping</gs-step>
-        <gs-step>Payment</gs-step>
-        <gs-step disabled>Review</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="2">
+        <sta-step href="#a">Cart</sta-step>
+        <sta-step status="error">Shipping</sta-step>
+        <sta-step>Payment</sta-step>
+        <sta-step disabled>Review</sta-step>
+      </sta-steps>
     `);
     await el.updateComplete;
-    const steps = [...el.querySelectorAll('gs-step')];
+    const steps = [...el.querySelectorAll('sta-step')];
     await expect(steps.map(statesOf).join(' | ')).to.equal(
       'first complete choosable link | error choosable | current incomplete choosable | last incomplete',
     );
@@ -1289,8 +1291,8 @@ describe('gs-steps (properties, events, and states)', () => {
   });
 
   it('clamps current: below 0 is the first step, past the end is all complete', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps compact current="-3"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps compact current="-3"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     const summary = () => el.shadowRoot!.querySelector('[part="summary"]')!.textContent;
     await expect(el.currentStep?.labelText).to.equal('A');
@@ -1299,7 +1301,7 @@ describe('gs-steps (properties, events, and states)', () => {
     await el.updateComplete;
     await expect(el.currentStep === null).to.equal(true);
     await expect(controls(el)).to.equal('span:,span:');
-    await expect([...el.querySelectorAll('gs-step')].map(statesOf).join(' | ')).to.equal(
+    await expect([...el.querySelectorAll('sta-step')].map(statesOf).join(' | ')).to.equal(
       'first complete | last complete',
     );
     // All complete: the summary names the last step.
@@ -1309,12 +1311,12 @@ describe('gs-steps (properties, events, and states)', () => {
     await expect(el.currentStep?.labelText).to.equal('A');
   });
 
-  it('fires both events bubbling and composed; only gs-before-select is cancelable', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+  it('fires both events bubbling and composed; only sta-before-select is cancelable', async () => {
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     const seen: string[] = [];
-    for (const type of ['gs-before-select', 'gs-select']) {
+    for (const type of ['sta-before-select', 'sta-select']) {
       document.addEventListener(
         type,
         (e) => {
@@ -1324,29 +1326,31 @@ describe('gs-steps (properties, events, and states)', () => {
       );
     }
     controlOf(el, 0).click();
-    await expect(seen.join()).to.equal('gs-before-select:true:true:true,gs-select:true:true:false');
+    await expect(seen.join()).to.equal(
+      'sta-before-select:true:true:true,sta-select:true:true:false',
+    );
   });
 
   it('fires nothing for changes made in code', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="1">
-        <gs-step>A</gs-step><gs-step>B</gs-step><gs-step>C</gs-step>
-      </gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="1">
+        <sta-step>A</sta-step><sta-step>B</sta-step><sta-step>C</sta-step>
+      </sta-steps>
     `);
     const log = record(el);
     el.next();
     el.previous();
     el.current = 0;
     await el.updateComplete;
-    el.querySelector('gs-step')!.status = 'error';
+    el.querySelector('sta-step')!.status = 'error';
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(log.join()).to.equal('');
   });
 
   it('becomes a landmark with buttons when selectable is set later, and drops them when removed', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     const base = () => el.shadowRoot!.querySelector('[part="base"]')!.localName;
     const status = () => el.shadowRoot!.querySelector('[part="status"]') !== null;
@@ -1360,9 +1364,9 @@ describe('gs-steps (properties, events, and states)', () => {
   });
 
   it('renames the landmark when label changes, and falls back to the term when removed', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps label="Checkout" current="1"
-        ><gs-step href="#a">A</gs-step><gs-step>B</gs-step></gs-steps
+    const el = await fixture<StaSteps>(html`
+      <sta-steps label="Checkout" current="1"
+        ><sta-step href="#a">A</sta-step><sta-step>B</sta-step></sta-steps
       >
     `);
     const name = () => el.shadowRoot!.querySelector('nav')!.getAttribute('aria-label');
@@ -1376,7 +1380,7 @@ describe('gs-steps (properties, events, and states)', () => {
   });
 
   it("reflects a step's status and disabled, and reads index -1 outside a set", async () => {
-    const step = document.createElement('gs-step');
+    const step = document.createElement('sta-step');
     step.textContent = 'Alone';
     document.body.append(step);
     try {
@@ -1399,15 +1403,15 @@ describe('gs-steps (properties, events, and states)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <div id="a" style="inline-size: 60rem">
-          <gs-steps selectable current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+          <sta-steps selectable current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
         </div>
         <div id="b" style="inline-size: 20rem"></div>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-steps')!;
+    const el = wrapper.querySelector('sta-steps')!;
     wrapper.querySelector('#b')!.append(el);
     await el.updateComplete;
-    const step = document.createElement('gs-step');
+    const step = document.createElement('sta-step');
     step.textContent = 'C';
     el.append(step);
     await new Promise((r) => setTimeout(r));
@@ -1422,8 +1426,8 @@ describe('gs-steps (properties, events, and states)', () => {
   });
 
   it('cancels a pending status when removed', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps selectable current="0"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>
+    const el = await fixture<StaSteps>(html`
+      <sta-steps selectable current="0"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>
     `);
     el.next();
     el.remove();
@@ -1432,22 +1436,22 @@ describe('gs-steps (properties, events, and states)', () => {
   });
 
   it('passes axe with a disabled step, a current error, and author marker icons', async () => {
-    const el = await fixture<GsSteps>(html`
-      <gs-steps label="Checkout" nonlinear selectable current="1">
-        <gs-step disabled>Cart</gs-step>
-        <gs-step status="error" hint="Fix the address">Shipping</gs-step>
-        <gs-step
+    const el = await fixture<StaSteps>(html`
+      <sta-steps label="Checkout" nonlinear selectable current="1">
+        <sta-step disabled>Cart</sta-step>
+        <sta-step status="error" hint="Fix the address">Shipping</sta-step>
+        <sta-step
           ><svg slot="marker" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"></circle></svg
-          >Payment</gs-step
+          >Payment</sta-step
         >
-      </gs-steps>
+      </sta-steps>
     `);
     await el.updateComplete;
     await expect(el).to.be.accessible();
   });
 });
 
-describe('gs-steps (pre-review fixes)', () => {
+describe('sta-steps (pre-review fixes)', () => {
   let keeper: HTMLElement;
 
   before(async () => {
@@ -1457,34 +1461,34 @@ describe('gs-steps (pre-review fixes)', () => {
     const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
     document.head.append(link);
     await loaded;
-    keeper = document.createElement('gs-steps');
-    keeper.innerHTML = '<gs-step>A</gs-step>';
+    keeper = document.createElement('sta-steps');
+    keeper.innerHTML = '<sta-step>A</sta-step>';
     document.body.append(keeper);
   });
 
   after(() => keeper.remove());
 
-  const FOUR = html`<gs-steps current="1">
-    <gs-step href="#a">Cart</gs-step>
-    <gs-step href="#b">Shipping</gs-step>
-    <gs-step href="#c">Payment</gs-step>
-    <gs-step href="#d">Review</gs-step>
-  </gs-steps>`;
+  const FOUR = html`<sta-steps current="1">
+    <sta-step href="#a">Cart</sta-step>
+    <sta-step href="#b">Shipping</sta-step>
+    <sta-step href="#c">Payment</sta-step>
+    <sta-step href="#d">Review</sta-step>
+  </sta-steps>`;
 
   async function placed(markup: ReturnType<typeof html>) {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="--gs-steps-motion-duration: 0s">${markup}</div>`,
+      html`<div style="--sta-steps-motion-duration: 0s">${markup}</div>`,
     );
-    const el = wrapper.querySelector('gs-steps')!;
+    const el = wrapper.querySelector('sta-steps')!;
     await el.updateComplete;
-    await Promise.all([...el.querySelectorAll('gs-step')].map((s) => s.updateComplete));
+    await Promise.all([...el.querySelectorAll('sta-step')].map((s) => s.updateComplete));
     await frames(3);
-    return { wrapper, el, steps: [...el.querySelectorAll('gs-step')] };
+    return { wrapper, el, steps: [...el.querySelectorAll('sta-step')] };
   }
 
   it("sees a step's href set as a property (finding 1)", async () => {
     const { el, steps } = await placed(
-      html`<gs-steps current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>`,
+      html`<sta-steps current="1"><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps>`,
     );
     steps[0].href = '/x';
     await settle(el);
@@ -1495,9 +1499,9 @@ describe('gs-steps (pre-review fixes)', () => {
 
   it("sees a step's label set as a property (finding 2)", async () => {
     const { el, steps } = await placed(
-      html`<gs-steps compact current="0"
-        ><gs-step label="Old"></gs-step><gs-step label="B"></gs-step
-      ></gs-steps>`,
+      html`<sta-steps compact current="0"
+        ><sta-step label="Old"></sta-step><sta-step label="B"></sta-step
+      ></sta-steps>`,
     );
     steps[0].label = 'New';
     await settle(el);
@@ -1508,8 +1512,9 @@ describe('gs-steps (pre-review fixes)', () => {
 
   it('resets a step moved out of its set (finding 3)', async () => {
     const { el, steps } = await placed(
-      html`<gs-steps current="3"
-        ><gs-step href="#a">A</gs-step><gs-step>B</gs-step><gs-step href="#c">C</gs-step></gs-steps
+      html`<sta-steps current="3"
+        ><sta-step href="#a">A</sta-step><sta-step>B</sta-step
+        ><sta-step href="#c">C</sta-step></sta-steps
       >`,
     );
     const step = steps[2];
@@ -1554,8 +1559,8 @@ describe('gs-steps (pre-review fixes)', () => {
   it('leaves hidden steps out (finding 7)', async () => {
     const { el, steps } = await placed(
       html`<div style="inline-size: 340px">
-        <gs-steps current="0"
-          ><gs-step>A</gs-step><gs-step>B</gs-step><gs-step hidden>C</gs-step></gs-steps
+        <sta-steps current="0"
+          ><sta-step>A</sta-step><sta-step>B</sta-step><sta-step hidden>C</sta-step></sta-steps
         >
       </div>`,
     );
@@ -1571,10 +1576,10 @@ describe('gs-steps (pre-review fixes)', () => {
   it('starts a vertical connector below the marker when the label wraps (finding 8)', async () => {
     const { steps } = await placed(
       html`<div style="inline-size: 140px">
-        <gs-steps orientation="vertical" current="1">
-          <gs-step>A label long enough to wrap over several lines</gs-step>
-          <gs-step>B</gs-step>
-        </gs-steps>
+        <sta-steps orientation="vertical" current="1">
+          <sta-step>A label long enough to wrap over several lines</sta-step>
+          <sta-step>B</sta-step>
+        </sta-steps>
       </div>`,
     );
     const marker = steps[0].shadowRoot!.querySelector('[part="marker"]')!.getBoundingClientRect();
@@ -1582,12 +1587,14 @@ describe('gs-steps (pre-review fixes)', () => {
     await expect(line.top >= marker.bottom - 0.5).to.equal(true);
   });
 
-  it('fires gs-select once the steps have rendered (finding 9)', async () => {
+  it('fires sta-select once the steps have rendered (finding 9)', async () => {
     const { el, steps } = await placed(
-      html`<gs-steps selectable current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>`,
+      html`<sta-steps selectable current="1"
+        ><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps
+      >`,
     );
     let seen = 'none';
-    el.addEventListener('gs-select', () => {
+    el.addEventListener('sta-select', () => {
       seen = steps[0].control?.getAttribute('aria-current') ?? 'null';
     });
     steps[0].control!.click();
@@ -1596,7 +1603,9 @@ describe('gs-steps (pre-review fixes)', () => {
 
   it('chooses a step whose click a listener on the step stopped', async () => {
     const { el, steps } = await placed(
-      html`<gs-steps selectable current="1"><gs-step>A</gs-step><gs-step>B</gs-step></gs-steps>`,
+      html`<sta-steps selectable current="1"
+        ><sta-step>A</sta-step><sta-step>B</sta-step></sta-steps
+      >`,
     );
     steps[0].addEventListener('click', (e) => e.stopPropagation());
     steps[0].control!.click();
@@ -1623,8 +1632,8 @@ describe('gs-steps (pre-review fixes)', () => {
   it("leaves the host's padding out of the width it measures", async () => {
     const { el } = await placed(
       html`<div style="inline-size: 500px">
-        <gs-steps current="0" style="padding-inline: 40px"
-          ><gs-step>A</gs-step><gs-step>B</gs-step><gs-step>C</gs-step></gs-steps
+        <sta-steps current="0" style="padding-inline: 40px"
+          ><sta-step>A</sta-step><sta-step>B</sta-step><sta-step>C</sta-step></sta-steps
         >
       </div>`,
     );
@@ -1633,8 +1642,8 @@ describe('gs-steps (pre-review fixes)', () => {
 
   it('announces nothing when code sets current in the task next() ran in', async () => {
     const { el } = await placed(
-      html`<gs-steps selectable current="0"
-        ><gs-step>A</gs-step><gs-step>B</gs-step><gs-step>C</gs-step></gs-steps
+      html`<sta-steps selectable current="0"
+        ><sta-step>A</sta-step><sta-step>B</sta-step><sta-step>C</sta-step></sta-steps
       >`,
     );
     el.next();

@@ -1,4 +1,4 @@
-# `gs-carousel` specification
+# `sta-carousel` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–N, each the
@@ -54,7 +54,7 @@ and, in Chromium through CDP, a custom element with the internals role `region`,
 | No grouped picker (a button per slide)                               | APG calls it "the least friendly for keyboard users"; tabs give the same choice in one Tab stop                                              | Decision C                                             |
 | Rotation stays stopped after focus leaves, until the rotation button | The pattern's text and the tabs example; the buttons example restarts when focus leaves                                                      | Decision D                                             |
 | No swipe and no scroll-snap track                                    | Only the shown slide is rendered, so hidden slides are out of the accessibility tree and Tab order as APG asks; touch users have the buttons | Decision E                                             |
-| `gs-select` also fires for automatic rotation (`cause: 'rotation'`)  | Rotation is the carousel's own action, not a code change; pages can follow what is shown                                                     | Decision G (section 6 says events fire on user action) |
+| `sta-select` also fires for automatic rotation (`cause: 'rotation'`) | Rotation is the carousel's own action, not a code change; pages can follow what is shown                                                     | Decision G (section 6 says events fire on user action) |
 | A tabpanel slide is named like its tab, not labeled by it            | Its tab is in the carousel's shadow root, which a light-DOM slide can't reference                                                            | Semantics (CLAUDE.md 3.3, IDREFs)                      |
 
 ## Roles, states, and properties
@@ -92,7 +92,7 @@ No other keys: the carousel adds none of its own (no arrow keys on the slides).
 - WCAG 2.2.2 (Pause, Stop, Hide): content that moves automatically for more than 5 seconds needs a
   way to pause it; the rotation button is that way.
 
-## What exists (measured, and in Gesso)
+## What exists (measured, and in Staple)
 
 - **CSS carousels aren't cross-browser** (**measured**): `::scroll-marker`, `::scroll-button()`,
   `scroll-marker-group`, `interactivity: inert`, and `scroll-initial-target` are supported in
@@ -106,8 +106,8 @@ No other keys: the carousel adds none of its own (no arrow keys on the slides).
   inside it is announced is a Stage 9 check (Alert found inserted content needs care).
 - **Hidden slides** (`hidden`): their links leave the Tab order in Chromium and Firefox
   (**measured**; WebKit's defaults leave links out of the Tab order anyway).
-- **Gesso parts to reuse:** Button (the controls; Copy Button's icon-only pattern with a `label`),
-  Tabs (`gs-tabs` / `gs-tab` / `gs-tab-panel`, and `roving-tabindex.ts`), Alert's
+- **Staple parts to reuse:** Button (the controls; Copy Button's icon-only pattern with a `label`),
+  Tabs (`sta-tabs` / `sta-tab` / `sta-tab-panel`, and `roving-tabindex.ts`), Alert's
   live-region rules (a region must exist before its content changes), the description controller
   for tooltips on icon-only buttons, Feed's card-role hook pattern (`feedArticle`) for giving
   slotted children a role.
@@ -124,13 +124,13 @@ No other keys: the carousel adds none of its own (no arrow keys on the slides).
 
 | Source (section 5 row or "new")            | Difficulty                                                                                                                                                       | Mitigation (Stage 2 decides)                                                                                                         | Status                                                                                             |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| new: slides' roles                         | Slides are the author's light-DOM elements; their `group` / `tabpanel` role, role description, and name must come from the carousel without attributes on them   | A slide element (`gs-carousel-slide`, internals roles) or a package-internal hook as Feed's `feedArticle` on Card; Stage 2           | Done (`gs-carousel-slide` with the `slideState` hook, decision A; tested, CDP)                     |
+| new: slides' roles                         | Slides are the author's light-DOM elements; their `group` / `tabpanel` role, role description, and name must come from the carousel without attributes on them   | A slide element (`sta-carousel-slide`, internals roles) or a package-internal hook as Feed's `feedArticle` on Card; Stage 2          | Done (`sta-carousel-slide` with the `slideState` hook, decision A; tested, CDP)                    |
 | Alert (live regions)                       | A live region must exist before its content changes; `off` while rotating, `polite` otherwise; announcing a whole slide may be long                              | A shadow container that is always there, its `aria-live` switched with rotation; Stage 9 records what is read                        | Done in the DOM (always-present shadow container, off / polite; tested); announcement: Stage 9     |
 | new: CSS carousel features                 | Chromium-only (**measured**)                                                                                                                                     | Not used; a script-driven carousel (hidden slides), optionally a scroll-snap track for swiping; Stage 2                              | Done (not used; decision E)                                                                        |
 | new: off-screen slides                     | A scroll-snap track keeps every slide rendered: off-screen slides stay in the accessibility tree and Tab order unless made `inert` / hidden as the track scrolls | Only the shown slide is rendered (others `hidden`); or, with a track, `inert` on slides out of view, updated on `scrollend`; Stage 2 | Done (only the shown slide renders, decision E; tested)                                            |
-| Tabs, Accordion (IDREFs)                   | Tabbed style: tabs in the carousel's shadow root and slides in the light DOM                                                                                     | Element reflection (`ariaControlsElements`, `ariaLabelledByElements`) as Tabs; or compose `gs-tabs`; Stage 2                         | Done (shadow tabs control light-DOM slides by element reflection; tabpanels named like their tabs) |
+| Tabs, Accordion (IDREFs)                   | Tabbed style: tabs in the carousel's shadow root and slides in the light DOM                                                                                     | Element reflection (`ariaControlsElements`, `ariaLabelledByElements`) as Tabs; or compose `sta-tabs`; Stage 2                        | Done (shadow tabs control light-DOM slides by element reflection; tabpanels named like their tabs) |
 | new: rotation timing                       | A timer must stop on focus, hover, reduced motion, the button, a hidden page (`visibilitychange`), and when disconnected; restart rules differ in the examples   | One rotation state machine; Stage 2 picks the restart-after-focus rule                                                               | Done (one rotation state, decision D; 11 rotation tests)                                           |
-| Button (WebKit)                            | Safari's defaults leave buttons out of the Tab order                                                                                                             | Native parity, as every Gesso button                                                                                                 | Done (Tab test compares with a native button)                                                      |
+| Button (WebKit)                            | Safari's defaults leave buttons out of the Tab order                                                                                                             | Native parity, as every Staple button                                                                                                | Done (Tab test compares with a native button)                                                      |
 | new: motion                                | Slide transitions (fade, slide) must respect reduced motion; auto-rotation starts paused under it                                                                | Motion tokens (0s under reduced motion); paused start                                                                                | Done (fade on the transition token, 0s under reduced motion; paused start; tested)                 |
 | All (child upgrade order, slotted content) | Slides inserted with the carousel upgrade later; slides added or removed later                                                                                   | `customElements.upgrade(this)`; read children in `willUpdate`; a `MutationObserver`                                                  | Done (`customElements.upgrade`, `MutationObserver`; tested)                                        |
 | All (testing)                              | CDP shows role description and live properties, not announcements; automatic rotation needs time control in tests                                                | Assert internals and attributes; a short interval or a test hook for the timer; Stage 9 for announcements                            | Done (internals asserted; `rotationTick` test hook; CDP in Stage 4; Stage 9 for announcements)     |
@@ -145,24 +145,24 @@ No other keys: the carousel adds none of its own (no arrow keys on the slides).
   branch), before the slides in DOM order.
 - The slides' live container is a shadow element around the slot.
 - Slides get `group` + "slide" (or `tabpanel`) through their own `ElementInternals`: either as a
-  Gesso slide element or through a hook on the author's element. Nothing on any host as `role` /
+  Staple slide element or through a hook on the author's element. Nothing on any host as `role` /
   `aria-*` attributes.
 
 ## API (approved 2026-11-30)
 
-`<gs-carousel>` (class `GsCarousel`) holding `<gs-carousel-slide>` children (class
-`GsCarouselSlide`, decision A). The carousel renders its controls (rotation, previous, next,
+`<sta-carousel>` (class `StaCarousel`) holding `<sta-carousel-slide>` children (class
+`StaCarouselSlide`, decision A). The carousel renders its controls (rotation, previous, next,
 and an optional tab picker) in its shadow root, before the slides (decision B).
 
 ```html
-<gs-carousel label="Featured stories" autoplay picker="tabs">
-  <gs-carousel-slide label="Spring sale">…</gs-carousel-slide>
-  <gs-carousel-slide label="New in store">…</gs-carousel-slide>
-  <gs-carousel-slide label="Free returns">…</gs-carousel-slide>
-</gs-carousel>
+<sta-carousel label="Featured stories" autoplay picker="tabs">
+  <sta-carousel-slide label="Spring sale">…</sta-carousel-slide>
+  <sta-carousel-slide label="New in store">…</sta-carousel-slide>
+  <sta-carousel-slide label="Free returns">…</sta-carousel-slide>
+</sta-carousel>
 ```
 
-### `<gs-carousel>` properties and attributes
+### `<sta-carousel>` properties and attributes
 
 | Property                     | Attribute                      | Type                   | Default                                                       | Reflects | Description                                                                                      |
 | ---------------------------- | ------------------------------ | ---------------------- | ------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
@@ -181,11 +181,11 @@ and an optional tab picker) in its shadow root, before the slides (decision B).
 | `pickerLabel`                | `picker-label`                 | `string`               | `'Choose slide to display'`                                   | No       | The tab picker's name                                                                            |
 | `slideLabelFormatter`        | none                           | `(n, total) => string` | `` `${n} of ${total}` ``                                      | n/a      | Names a slide (and its tab) that has no `label`: "3 of 5" by default (decision J)                |
 
-Read-only: `slides` (the `gs-carousel-slide` children, in order). Methods: `next()`,
+Read-only: `slides` (the `sta-carousel-slide` children, in order). Methods: `next()`,
 `previous()`, `goTo(index)` (no events, no focus move), `play()`, `pause()` (start and stop
 rotation as the button does, without events).
 
-### `<gs-carousel-slide>`
+### `<sta-carousel-slide>`
 
 | Property     | Attribute    | Type     | Default | Reflects | Description                                                               |
 | ------------ | ------------ | -------- | ------- | -------- | ------------------------------------------------------------------------- |
@@ -197,31 +197,31 @@ A slide not shown is hidden (`display: none`), out of the accessibility tree and
 
 ### Events
 
-| Event       | Detail                                          | Fired when                                                                                                                                             |
-| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gs-select` | `{ slide, index, cause: 'user' \| 'rotation' }` | A different slide is shown by the user (previous, next, a tab) or by automatic rotation (decision G); not by `index`, `goTo()`, `next()`, `previous()` |
-| `gs-toggle` | `{ pressed: playing }`                          | The user starts or stops rotation with the rotation button (decision G); not for pauses by focus or hover                                              |
+| Event        | Detail                                          | Fired when                                                                                                                                             |
+| ------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sta-select` | `{ slide, index, cause: 'user' \| 'rotation' }` | A different slide is shown by the user (previous, next, a tab) or by automatic rotation (decision G); not by `index`, `goTo()`, `next()`, `previous()` |
+| `sta-toggle` | `{ pressed: playing }`                          | The user starts or stops rotation with the rotation button (decision G); not for pauses by focus or hover                                              |
 
 ### Slots and parts
 
-| Element             | Slot / part                          | Purpose                                                              |
-| ------------------- | ------------------------------------ | -------------------------------------------------------------------- |
-| `gs-carousel`       | (default) slot                       | The slides                                                           |
-| `gs-carousel`       | `base` part                          | The carousel                                                         |
-| `gs-carousel`       | `controls` part                      | The row of the rotation, previous, and next buttons (and the picker) |
-| `gs-carousel`       | `rotation`, `previous`, `next` parts | The three native buttons (icon and visually hidden name; decision F) |
-| `gs-carousel`       | `picker`, `tab` parts                | The tablist and each tab                                             |
-| `gs-carousel`       | `slides` part                        | The slides' container (the live region)                              |
-| `gs-carousel-slide` | (default) slot, `base` part          | The slide's content                                                  |
+| Element              | Slot / part                          | Purpose                                                              |
+| -------------------- | ------------------------------------ | -------------------------------------------------------------------- |
+| `sta-carousel`       | (default) slot                       | The slides                                                           |
+| `sta-carousel`       | `base` part                          | The carousel                                                         |
+| `sta-carousel`       | `controls` part                      | The row of the rotation, previous, and next buttons (and the picker) |
+| `sta-carousel`       | `rotation`, `previous`, `next` parts | The three native buttons (icon and visually hidden name; decision F) |
+| `sta-carousel`       | `picker`, `tab` parts                | The tablist and each tab                                             |
+| `sta-carousel`       | `slides` part                        | The slides' container (the live region)                              |
+| `sta-carousel-slide` | (default) slot, `base` part          | The slide's content                                                  |
 
 ### Tokens
 
-`--gs-carousel-gap` (between the controls and the slides, `--gs-space-2`),
-`--gs-carousel-tab-size` (a tab's dot, `--gs-space-3`; its target stays 24px),
-`--gs-carousel-tab-color` / `-tab-color-selected` (`--gs-color-border` /
-`--gs-color-action-bg`), `--gs-carousel-transition` (a fade between slides,
-`--gs-motion-duration-medium`, 0s under reduced motion, decision H). The buttons reuse Button's
-styles and `--gs-button-*` tokens (as Menu Button, decision F).
+`--sta-carousel-gap` (between the controls and the slides, `--sta-space-2`),
+`--sta-carousel-tab-size` (a tab's dot, `--sta-space-3`; its target stays 24px),
+`--sta-carousel-tab-color` / `-tab-color-selected` (`--sta-color-border` /
+`--sta-color-action-bg`), `--sta-carousel-transition` (a fade between slides,
+`--sta-motion-duration-medium`, 0s under reduced motion, decision H). The buttons reuse Button's
+styles and `--sta-button-*` tokens (as Menu Button, decision F).
 
 ### Semantics
 
@@ -261,11 +261,11 @@ focused), as Tabs. No other keys.
 
 ## Stage 3 results (2026-11-30)
 
-- **Files:** `carousel.ts` (`GsCarousel`, registered as `gs-carousel`; re-exports the
-  slide), `carousel-slide.ts` (`GsCarouselSlide`, registered as `gs-carousel-slide`),
+- **Files:** `carousel.ts` (`StaCarousel`, registered as `sta-carousel`; re-exports the
+  slide), `carousel-slide.ts` (`StaCarouselSlide`, registered as `sta-carousel-slide`),
   `carousel.styles.ts` (host display and `[hidden]` for both), `carousel.test.ts` (one smoke
-  test). Exported from `src/index.ts` (both classes, `GsCarouselPicker`, and
-  `GsCarouselSelectEventDetail`) and as `gesso-ui/carousel` in `package.json`.
+  test). Exported from `src/index.ts` (both classes, `StaCarouselPicker`, and
+  `StaCarouselSelectEventDetail`) and as `staple-ui/carousel` in `package.json`.
 - **Classes:** every property in the API tables, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` in Stage 6). Roles set through `ElementInternals` in
   module-level functions (`region` on the carousel, `group` on a slide for now). `slides` returns
@@ -273,8 +273,8 @@ focused), as Tabs. No other keys.
   `play()`, and `pause()` are stubs until Stage 5. Renders: `base` with an empty `controls` row
   and the `slides` container around the slot; a slide renders `base` around its slot.
 - **Checks:** typecheck and ESLint clean; `npm run build` emits `dist/components/carousel/`; the
-  manifest lists `gs-carousel` (14 attributes, `gs-select` and `gs-toggle`, 8 parts)
-  and `gs-carousel-slide` (2 attributes, 1 part); the smoke test (both register and render,
+  manifest lists `sta-carousel` (14 attributes, `sta-select` and `sta-toggle`, 8 parts)
+  and `sta-carousel-slide` (2 attributes, 1 part); the smoke test (both register and render,
   `slides`, defaults, wrapping `previous()` / `next()`, the default slide name) passes in
   Chromium, Firefox, and WebKit.
 
@@ -295,7 +295,7 @@ focused), as Tabs. No other keys.
   while rotating and `polite` otherwise, and `aria-atomic="false"` (always present, so a newly
   shown slide is a change inside an existing region, Alert's rule).
 - **Slides:** a package-internal hook, `[slideState]({ role, roleDescription, name, shown })` on
-  `gs-carousel-slide` (as Card's `feedArticle`), sets `group` with `ariaRoleDescription` from
+  `sta-carousel-slide` (as Card's `feedArticle`), sets `group` with `ariaRoleDescription` from
   `slide-role-description` ("slide"), or `tabpanel` without one; the name from the slide's
   `labelledby` element (inside it), its `label`, or `slideLabelFormatter` ("3 of 3"); and
   `:state(shown)`. Unshown slides are `display: none` (out of the tree and the Tab order, decision
@@ -321,12 +321,12 @@ show"`, `button "Previous slide"`, `button "Next slide"`, `generic` (`live=polit
   page visible, connected, and more than one slide. The rotation button's name and the live
   region follow "on" (so hovering doesn't rename the button); the timer follows "playing".
 - **Timer:** restarted for each shown slide while playing, `interval` clamped to at least 2000 ms;
-  each tick shows the next slide (wrapping) and fires `gs-select` with `cause: 'rotation'`.
+  each tick shows the next slide (wrapping) and fires `sta-select` with `cause: 'rotation'`.
   Cleared when not playing and when disconnected. A package-internal `[rotationTick]()` lets tests
   advance without waiting (one test waits for the real timer).
-- **Buttons:** previous and next show the other slide (wrapping) and fire `gs-select` with
+- **Buttons:** previous and next show the other slide (wrapping) and fire `sta-select` with
   `cause: 'user'`; focus stays on the button (APG). The rotation button stops or starts rotation and
-  fires `gs-toggle` with `{ pressed }` (rotation on). Each event carries the slide it showed,
+  fires `sta-toggle` with `{ pressed }` (rotation on). Each event carries the slide it showed,
   even for two clicks in one update (found and fixed: they first both reported the final slide).
 - **Picker keys** (`picker="tabs"`, decision N): Left / Right (swapped in right-to-left) move and
   show, wrapping; Home / End; automatic activation; focus follows to the new tab; one Tab stop on
@@ -336,7 +336,7 @@ show"`, `button "Previous slide"`, `button "Next slide"`, `generic` (`live=polit
 - **Focus** (decision M): if the shown slide changes or is removed while focus is inside it, focus
   moves to the next button (detected in `willUpdate`, before the slide hides).
 - **Tests:** 19 added (rotation 11: ticks and wrapping, the real timer and its minimum, no
-  rotation without `autoplay`, the live region off / polite, the button with `gs-toggle`,
+  rotation without `autoplay`, the live region off / polite, the button with `sta-toggle`,
   focus stopping it and it staying stopped, the button overriding focus and hover, hover pausing
   and resuming, reduced motion, `play()` / `pause()` and a single slide, disconnecting; controls
   and keys 6: previous / next with events and focus staying, no events from code, the Tab order,
@@ -346,14 +346,14 @@ show"`, `button "Previous slide"`, `button "Next slide"`, `generic` (`live=polit
 
 ## Stage 6 results (2026-11-30)
 
-- **Tokens** (the approved list), each with a semantic fallback: `--gs-carousel-gap`
-  (`--gs-space-2`), `--gs-carousel-tab-size` (`--gs-space-3`),
-  `--gs-carousel-tab-color` (`--gs-color-border`), `--gs-carousel-tab-color-selected`
-  (`--gs-color-action-bg`), `--gs-carousel-transition`
-  (`--gs-motion-duration-medium`); JSDoc `@cssprop` for each.
+- **Tokens** (the approved list), each with a semantic fallback: `--sta-carousel-gap`
+  (`--sta-space-2`), `--sta-carousel-tab-size` (`--sta-space-3`),
+  `--sta-carousel-tab-color` (`--sta-color-border`), `--sta-carousel-tab-color-selected`
+  (`--sta-color-action-bg`), `--sta-carousel-transition`
+  (`--sta-motion-duration-medium`); JSDoc `@cssprop` for each.
 - **Layout:** the controls row (rotation, previous, next, then the picker) above the shown slide,
   the same order as reading and Tab (APG puts the controls first).
-- **Buttons** (decision F): icon buttons drawn with Button's `--gs-button-*` tokens
+- **Buttons** (decision F): icon buttons drawn with Button's `--sta-button-*` tokens
   (background, text, border, radius, hover, active, focus ring, minimum size), at least 24 × 24
   px, with Button's focus ring. Button's own stylesheet targets `[part='base']`, so the same
   declarations are repeated for these parts rather than shared (a later shared button mixin could
@@ -375,7 +375,7 @@ show"`, `button "Previous slide"`, `button "Next slide"`, `generic` (`live=polit
 ## Stage 7 results (2026-11-30)
 
 - **Added (14):** properties and edges (10: which attributes reflect; the `index` attribute as the
-  starting slide; `gs-select`'s slide; a hidden page pausing and resuming rotation; no
+  starting slide; `sta-select`'s slide; a hidden page pausing and resuming rotation; no
   slides; a slide's new label renaming it and its tab; switching the picker on and off; turning
   `autoplay` off; picker keys with a modifier; a removed slide without focus) and 4 axe runs
   (autoplay with tabs; right-to-left; a slide labeled by its heading; stopped with a tab focused).
@@ -403,7 +403,7 @@ show"`, `button "Previous slide"`, `button "Next slide"`, `generic` (`live=polit
   read. The hooks (`slideState`, `rotationTick`) are `@internal`.
 - **`carousel.docs.md`:** usage (naming the carousel and slides without "carousel" / "slide"),
   when to prefer cards or tabs over a carousel, and 8 runnable examples (basic with headings as
-  slide names; dots; automatic rotation; `gs-select` with `cause`; `group`; another language
+  slide names; dots; automatic rotation; `sta-select` with `cause`; `group`; another language
   with every word and `slideLabelFormatter`; right-to-left; tokens). Then the keyboard table, the
   API, tokens, accessibility notes (roles, hidden slides, announcements, rotation control, targets,
   forced colors), known limits (one slide at a time, no swiping, no buttons-per-slide picker,
@@ -415,7 +415,7 @@ show"`, `button "Previous slide"`, `button "Next slide"`, `generic` (`live=polit
   rotates (no console errors).
 - **Changeset:** `.changeset/carousel.md` (minor).
 - **Checks:** `npm run docs:build` builds 38 pages (only the existing warnings); ESLint and
-  Prettier clean for Gesso's files.
+  Prettier clean for Staple's files.
 
 ## Stage 10 checklist, dry run (2026-11-30)
 
@@ -435,7 +435,7 @@ internal slide event).
 | Focus is visible, never lost, and restored where required                           | Met         | Button's focus ring on the buttons and dots; a slide hidden or removed with focus inside moves focus to the next button (tested); buttons never move focus                                                                                                                                                                                            |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 8 axe runs in three engines (basic, autoplay, tabs, group, autoplay with tabs, RTL, a heading-labeled slide, stopped with a tab focused)                                                                                                                                                                                                              |
 | Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/carousel-example.html` are ready; every result cell is empty. Settles whether slides shown inside the shadow live region are announced                                                                                                                                                                                   |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 5 `--gs-carousel-*` tokens and Button's `--gs-button-*`; 8 parts on the carousel, 1 on the slide; forced colors, RTL (mirrored chevrons, swapped keys), and reduced motion (no fade, rotation starts stopped) tested                                                                                                                                  |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 5 `--sta-carousel-*` tokens and Button's `--sta-button-*`; 8 parts on the carousel, 1 on the slide; forced colors, RTL (mirrored chevrons, swapped keys), and reduced motion (no fade, rotation starts stopped) tested                                                                                                                                |
 | Works in plain HTML with no framework; form behavior tested                         | Partly      | Not form-associated (no value). The plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                                            |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Both elements in `custom-elements.json`; 8 examples cover basic, dots, autoplay, events, group, localization, RTL, tokens                                                                                                                                                                                                                             |
 | No breaking change without a changelog entry                                        | Met         | New components; `.changeset/carousel.md` (minor)                                                                                                                                                                                                                                                                                                      |
@@ -443,7 +443,7 @@ internal slide event).
 
 **Also open for the reviewer to accept:** the package-internal hooks (`slideState` on the slide,
 `rotationTick` for tests); the Button declarations repeated for the carousel's buttons (Button's
-stylesheet targets its own `base` part; Stage 6); `gs-select` firing for automatic rotation
+stylesheet targets its own `base` part; Stage 6); `sta-select` firing for automatic rotation
 with `cause: 'rotation'` (decision G, a reading of section 6).
 
 ## Screen reader results
@@ -469,7 +469,7 @@ which cannot run screen readers. Every "Actual" and "Result" cell is for the hum
 ### How to read "Expected"
 
 The carousel's role description, the slides' role descriptions, and the live region are set on
-Gesso's elements through `ElementInternals` and a shadow root, so these results are the first
+Staple's elements through `ElementInternals` and a shadow root, so these results are the first
 record of how screen readers announce them. A row passes when the carousel's name and "carousel"
 (or the localized word) are conveyed on entering it, a slide's name and "slide" on entering it, the
 buttons' names and roles, and, while not rotating, the new slide after previous / next (or a dot).
@@ -596,9 +596,9 @@ Defects and workarounds: <list, or "none">
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Slides.** **A `<gs-carousel-slide>` element** that gets its role, role description,
+- **A. Slides.** **A `<sta-carousel-slide>` element** that gets its role, role description,
   and name through its own `ElementInternals`. Alternative: any child element, given its role
-  through a package-internal hook (only Gesso elements can take one, so plain `<div>`s couldn't
+  through a package-internal hook (only Staple elements can take one, so plain `<div>`s couldn't
   be slides).
 - **B. Controls.** **The carousel renders the rotation, previous, and next buttons itself**, before
   the slides (APG's order), always visible. Alternative: slots for author-made buttons.
@@ -612,12 +612,12 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   of the accessibility tree and the Tab order, as APG asks. No scroll-snap track and no swipe in
   this version. Alternative: a scroll-snap track (swipeable), with `inert` on slides out of view.
 - **F. Buttons.** **Icon buttons with visible icons and names from the label attributes**, styled
-  by Button's `--gs-button-*` tokens (at least 24px). Alternative: text buttons.
-- **G. Events.** **`gs-select` for slide changes by the user and by rotation (with a `cause`),
-  and `gs-toggle` when the user starts or stops rotation.** Section 6 says events fire on user
+  by Button's `--sta-button-*` tokens (at least 24px). Alternative: text buttons.
+- **G. Events.** **`sta-select` for slide changes by the user and by rotation (with a `cause`),
+  and `sta-toggle` when the user starts or stops rotation.** Section 6 says events fire on user
   action, not code; rotation is the carousel's own action, so it's reported with `cause:
 'rotation'` (pages that only care about the user can filter). Alternative: no event for rotation.
-- **H. Transition.** **A short cross-fade (`--gs-carousel-transition`), none under reduced
+- **H. Transition.** **A short cross-fade (`--sta-carousel-transition`), none under reduced
   motion.** Alternative: an instant swap.
 - **I. Name.** **`label` or `labelledby`** (as Toolbar and Menubar). The docs say not to include the
   word "carousel".

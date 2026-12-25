@@ -2,7 +2,7 @@
   let count: number = $state(0);
 </script>
 
-<gs-tree selection="several"></gs-tree>
-<gs-slider value="5"></gs-slider>
-<gs-select ongs-open={(e) => e.detail.nope}></gs-select>
-<gs-select ongs-open={(e) => (count = e.detail.open)}></gs-select>
+<sta-tree selection="several"></sta-tree>
+<sta-slider value="5"></sta-slider>
+<sta-select onsta-open={(e) => e.detail.nope}></sta-select>
+<sta-select onsta-open={(e) => (count = e.detail.open)}></sta-select>

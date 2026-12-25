@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { GsSlider } from './slider.js';
+import { StaSlider } from './slider.js';
 import { defaultPageStep, normalizeBounds, sanitize } from '../../internal/range.js';
 
 // The slider's sizes come from tokens (as on a real page): without them the thumb and the input
@@ -76,10 +76,10 @@ describe('range value model (src/internal/range.ts)', () => {
   });
 });
 
-describe('gs-slider (scaffold)', () => {
+describe('sta-slider (scaffold)', () => {
   it('registers, renders, and has the native defaults', async () => {
-    const el = await fixture<GsSlider>(html`<gs-slider></gs-slider>`);
-    await expect(customElements.get('gs-slider') === GsSlider).to.equal(true);
+    const el = await fixture<StaSlider>(html`<sta-slider></sta-slider>`);
+    await expect(customElements.get('sta-slider') === StaSlider).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"]') !== null).to.equal(true);
     await expect([el.min, el.max, el.step, el.value, el.effectivePageStep].join()).to.equal(
       '0,100,1,50,10',
@@ -97,8 +97,8 @@ describe('gs-slider (scaffold)', () => {
   });
 
   it('reads its attributes as numbers; bad numbers fall back', async () => {
-    const el = await fixture<GsSlider>(html`
-      <gs-slider
+    const el = await fixture<StaSlider>(html`
+      <sta-slider
         min="10"
         max="20"
         step="2"
@@ -107,7 +107,7 @@ describe('gs-slider (scaffold)', () => {
         orientation="vertical"
         value-text="Fifteen"
         hide-value
-      ></gs-slider>
+      ></sta-slider>
     `);
     await expect([el.min, el.max, el.step, el.defaultValue, el.value, el.pageStep].join()).to.equal(
       '10,20,2,15,16,4',
@@ -122,7 +122,7 @@ describe('gs-slider (scaffold)', () => {
   });
 
   it('value follows the default until set; setting it clamps and snaps', async () => {
-    const el = await fixture<GsSlider>(html`<gs-slider step="10"></gs-slider>`);
+    const el = await fixture<StaSlider>(html`<sta-slider step="10"></sta-slider>`);
     el.defaultValue = 30;
     await expect(el.value).to.equal(30);
     el.value = 47;
@@ -134,26 +134,26 @@ describe('gs-slider (scaffold)', () => {
   });
 });
 
-const inner = (el: GsSlider) => el.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
-const part = (el: GsSlider, name: string) =>
+const inner = (el: StaSlider) => el.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
+const part = (el: StaSlider, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
-const describedBy = (el: GsSlider) =>
+const describedBy = (el: StaSlider) =>
   (inner(el).ariaDescribedByElements ?? [])
     .map((e) => e.getAttribute('part') ?? e.localName)
     .join();
 
-async function slider(markup: string): Promise<GsSlider> {
+async function slider(markup: string): Promise<StaSlider> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-slider')!;
+  const el = wrapper.querySelector('sta-slider')!;
   await el.updateComplete;
   return el;
 }
 
-describe('gs-slider semantics', () => {
+describe('sta-slider semantics', () => {
   it('renders a native range with min, max, step, and value', async () => {
     const el = await slider(
-      `<gs-slider min="10" max="50" step="5" value="25"><span slot="label">Volume</span></gs-slider>`,
+      `<sta-slider min="10" max="50" step="5" value="25"><span slot="label">Volume</span></sta-slider>`,
     );
     const i = inner(el);
     await expect([i.type, i.min, i.max, i.step, i.value].join()).to.equal('range,10,50,5,25');
@@ -163,10 +163,10 @@ describe('gs-slider semantics', () => {
   });
 
   it('is named through a shadow <label for>: the label slot, or the label attribute as its fallback', async () => {
-    const el = await slider(`<gs-slider><span slot="label">Volume</span></gs-slider>`);
+    const el = await slider(`<sta-slider><span slot="label">Volume</span></sta-slider>`);
     const label = part(el, 'label') as HTMLLabelElement;
     await expect([label.hidden, label.control === inner(el)].join()).to.equal('false,true');
-    const named = await slider(`<gs-slider label="Zoom"></gs-slider>`);
+    const named = await slider(`<sta-slider label="Zoom"></sta-slider>`);
     const l = part(named, 'label') as HTMLLabelElement;
     await expect(
       [l.hidden, l.textContent?.trim(), inner(named).hasAttribute('aria-label')].join(),
@@ -174,7 +174,7 @@ describe('gs-slider semantics', () => {
   });
 
   it('hide-label hides the label, not the value; it still names the slider', async () => {
-    const el = await slider(`<gs-slider label="Zoom" hide-label value="40"></gs-slider>`);
+    const el = await slider(`<sta-slider label="Zoom" hide-label value="40"></sta-slider>`);
     const r = part(el, 'label')!.getBoundingClientRect();
     await expect(
       [
@@ -187,7 +187,7 @@ describe('gs-slider semantics', () => {
 
   it('value-text sets aria-valuetext and the visible value', async () => {
     const el = await slider(
-      `<gs-slider value="72" value-text="72 degrees"><span slot="label">Temperature</span></gs-slider>`,
+      `<sta-slider value="72" value-text="72 degrees"><span slot="label">Temperature</span></sta-slider>`,
     );
     await expect(
       [inner(el).getAttribute('aria-valuetext'), part(el, 'value')!.textContent].join('|'),
@@ -196,7 +196,7 @@ describe('gs-slider semantics', () => {
 
   it('valueFormatter builds the text from the value, and follows it', async () => {
     const el = await slider(
-      `<gs-slider min="1" max="5" value="3"><span slot="label">Rating</span></gs-slider>`,
+      `<sta-slider min="1" max="5" value="3"><span slot="label">Rating</span></sta-slider>`,
     );
     el.valueFormatter = (v) => `${v} of 5 stars`;
     await el.updateComplete;
@@ -212,14 +212,14 @@ describe('gs-slider semantics', () => {
   });
 
   it('without value text there is no aria-valuetext; the visible value is the number', async () => {
-    const el = await slider(`<gs-slider value="40"><span slot="label">Volume</span></gs-slider>`);
+    const el = await slider(`<sta-slider value="40"><span slot="label">Volume</span></sta-slider>`);
     await expect(
       [inner(el).hasAttribute('aria-valuetext'), part(el, 'value')!.textContent].join(),
     ).to.equal('false,40');
   });
 
   it('the visible value is hidden from screen readers, and by hide-value', async () => {
-    const el = await slider(`<gs-slider><span slot="label">Volume</span></gs-slider>`);
+    const el = await slider(`<sta-slider><span slot="label">Volume</span></sta-slider>`);
     await expect(
       [part(el, 'value')!.getAttribute('aria-hidden'), part(el, 'value')!.hidden].join(),
     ).to.equal('true,false');
@@ -229,7 +229,7 @@ describe('gs-slider semantics', () => {
   });
 
   it('vertical: aria-orientation and a bottom-to-top writing mode', async () => {
-    const el = await slider(`<gs-slider orientation="vertical" label="Level"></gs-slider>`);
+    const el = await slider(`<sta-slider orientation="vertical" label="Level"></sta-slider>`);
     await expect(
       [inner(el).getAttribute('aria-orientation'), getComputedStyle(inner(el)).writingMode].join(),
     ).to.equal('vertical,vertical-lr');
@@ -240,37 +240,37 @@ describe('gs-slider semantics', () => {
 
   it('is described by the hint; a tooltip description stays after it', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-slider id="t-sl"><span slot="label">Speed</span><span slot="hint">Words per minute</span></gs-slider>
-      <gs-tooltip for="t-sl">Drag or use the arrow keys</gs-tooltip>`;
+    wrapper.innerHTML = `<sta-slider id="t-sl"><span slot="label">Speed</span><span slot="hint">Words per minute</span></sta-slider>
+      <sta-tooltip for="t-sl">Drag or use the arrow keys</sta-tooltip>`;
     await import('../tooltip/tooltip.js');
-    const el = wrapper.querySelector('gs-slider')!;
+    const el = wrapper.querySelector('sta-slider')!;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
     el.requestUpdate();
     await el.updateComplete;
-    await expect(describedBy(el)).to.equal('hint,gs-tooltip');
+    await expect(describedBy(el)).to.equal('hint,sta-tooltip');
   });
 
   it('disabled, and disabled by a fieldset', async () => {
-    const el = await slider(`<gs-slider disabled label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider disabled label="A"></sta-slider>`);
     await expect(inner(el).disabled).to.equal(true);
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<fieldset disabled><gs-slider label="B"></gs-slider></fieldset>`;
-    const f = wrapper.querySelector('gs-slider')!;
+    wrapper.innerHTML = `<fieldset disabled><sta-slider label="B"></sta-slider></fieldset>`;
+    const f = wrapper.querySelector('sta-slider')!;
     await f.updateComplete;
     await expect(inner(f).disabled).to.equal(true);
   });
 
   it('no role or aria on the host', async () => {
     const el = await slider(
-      `<gs-slider label="A" value-text="x" orientation="vertical"></gs-slider>`,
+      `<sta-slider label="A" value-text="x" orientation="vertical"></sta-slider>`,
     );
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
   });
 
   it('stepUp and stepDown move by steps, clamped, without events', async () => {
-    const el = await slider(`<gs-slider step="5" value="90" label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider step="5" value="90" label="A"></sta-slider>`);
     let events = 0;
     el.addEventListener('input', () => events++);
     el.addEventListener('change', () => events++);
@@ -282,19 +282,19 @@ describe('gs-slider semantics', () => {
   });
 });
 
-describe('gs-slider axe', () => {
+describe('sta-slider axe', () => {
   const variants: Array<[string, string]> = [
-    ['label slot', `<gs-slider><span slot="label">Volume</span></gs-slider>`],
-    ['label attribute', `<gs-slider label="Zoom"></gs-slider>`],
+    ['label slot', `<sta-slider><span slot="label">Volume</span></sta-slider>`],
+    ['label attribute', `<sta-slider label="Zoom"></sta-slider>`],
     [
       'value text and hint',
-      `<gs-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts too</span></gs-slider>`,
+      `<sta-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts too</span></sta-slider>`,
     ],
-    ['vertical', `<gs-slider orientation="vertical"><span slot="label">Level</span></gs-slider>`],
-    ['disabled', `<gs-slider disabled><span slot="label">Volume</span></gs-slider>`],
+    ['vertical', `<sta-slider orientation="vertical"><span slot="label">Level</span></sta-slider>`],
+    ['disabled', `<sta-slider disabled><span slot="label">Volume</span></sta-slider>`],
     [
       'adornments',
-      `<gs-slider><span slot="label">Volume</span><span slot="start" aria-hidden="true">−</span><span slot="end" aria-hidden="true">+</span></gs-slider>`,
+      `<sta-slider><span slot="label">Volume</span><span slot="start" aria-hidden="true">−</span><span slot="end" aria-hidden="true">+</span></sta-slider>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -312,7 +312,7 @@ function focusedPart(): string {
 }
 
 /** Presses each key and records the value after it, plus the events on the host. */
-async function press(el: GsSlider, keys: string[]) {
+async function press(el: StaSlider, keys: string[]) {
   const events: string[] = [];
   const onInput = () => events.push(`i${el.value}`);
   const onChange = (e: Event) => events.push(`c${el.value}${e.composed ? '!' : ''}`);
@@ -354,48 +354,50 @@ async function nativeRange(): Promise<{ tabbable: boolean; clickFocuses: boolean
   return { tabbable, clickFocuses };
 }
 
-describe('gs-slider keyboard', () => {
+describe('sta-slider keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('Right and Up increase, Left and Down decrease, by one step; each fires input then change', async () => {
-    const el = await slider(`<gs-slider step="5" value="50" label="Volume"></gs-slider>`);
+    const el = await slider(`<sta-slider step="5" value="50" label="Volume"></sta-slider>`);
     const r = await press(el, ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown']);
     await expect(r.values).to.equal('55,60,55,50');
     await expect(r.events).to.equal('i55 c55 i60 c60 i55 c55 i50 c50');
   });
 
   it('Home and End go to the ends', async () => {
-    const el = await slider(`<gs-slider min="10" max="90" value="50" label="Volume"></gs-slider>`);
+    const el = await slider(
+      `<sta-slider min="10" max="90" value="50" label="Volume"></sta-slider>`,
+    );
     const r = await press(el, ['End', 'Home']);
     await expect(r.values).to.equal('90,10');
   });
 
   it('Page Up and Page Down move a tenth of the range by default', async () => {
-    const el = await slider(`<gs-slider value="50" label="Volume"></gs-slider>`);
+    const el = await slider(`<sta-slider value="50" label="Volume"></sta-slider>`);
     const r = await press(el, ['PageUp', 'PageUp', 'PageDown']);
     await expect([r.values, r.events].join(' | ')).to.equal('60,70,60 | i60 c60 i70 c70 i60 c60');
   });
 
   it('page-step sets the Page Up / Page Down amount, snapped to the step', async () => {
     const el = await slider(
-      `<gs-slider step="5" value="50" page-step="25" label="Volume"></gs-slider>`,
+      `<sta-slider step="5" value="50" page-step="25" label="Volume"></sta-slider>`,
     );
     const r = await press(el, ['PageUp', 'PageDown', 'PageDown']);
     await expect(r.values).to.equal('75,50,25');
   });
 
   it('at the end of the range keys change nothing and fire nothing', async () => {
-    const el = await slider(`<gs-slider value="100" label="Volume"></gs-slider>`);
+    const el = await slider(`<sta-slider value="100" label="Volume"></sta-slider>`);
     const r = await press(el, ['ArrowRight', 'PageUp', 'End']);
     await expect([r.values, r.events].join(' | ')).to.equal('100,100,100 | ');
   });
 
   it('right-to-left: Right decreases and Left increases, in every engine', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
-    wrapper.innerHTML = `<gs-slider value="50" step="5" label="Volume"></gs-slider>`;
-    const el = wrapper.querySelector('gs-slider')!;
+    wrapper.innerHTML = `<sta-slider value="50" step="5" label="Volume"></sta-slider>`;
+    const el = wrapper.querySelector('sta-slider')!;
     await el.updateComplete;
     const r = await press(el, ['ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']);
     await expect(r.values).to.equal('45,50,55,60');
@@ -403,29 +405,29 @@ describe('gs-slider keyboard', () => {
 
   it('vertical: Up and Right increase, Down and Left decrease, in every engine', async () => {
     const el = await slider(
-      `<gs-slider orientation="vertical" value="50" step="5" label="Level"></gs-slider>`,
+      `<sta-slider orientation="vertical" value="50" step="5" label="Level"></sta-slider>`,
     );
     const r = await press(el, ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowLeft']);
     await expect(r.values).to.equal('55,60,55,50,45');
   });
 
   it('a page listener that cancels a key keeps the value (native keys) ', async () => {
-    const el = await slider(`<gs-slider value="50" label="Volume"></gs-slider>`);
+    const el = await slider(`<sta-slider value="50" label="Volume"></sta-slider>`);
     el.addEventListener('keydown', (e) => e.preventDefault());
     const r = await press(el, ['ArrowUp']);
     await expect(r.values).to.equal('50');
   });
 
   it('disabled: no keys', async () => {
-    const el = await slider(`<gs-slider disabled value="50" label="Volume"></gs-slider>`);
+    const el = await slider(`<sta-slider disabled value="50" label="Volume"></sta-slider>`);
     inner(el).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true, composed: true }),
     );
     await expect(el.value).to.equal(50);
   });
 
-  it('a key that changes nothing after Gesso set the value fires nothing (Firefox fired change)', async () => {
-    const el = await slider(`<gs-slider value="95" label="Volume"></gs-slider>`);
+  it('a key that changes nothing after Staple set the value fires nothing (Firefox fired change)', async () => {
+    const el = await slider(`<sta-slider value="95" label="Volume"></sta-slider>`);
     const r = await press(el, ['PageUp', 'ArrowUp', 'ArrowRight', 'End']);
     await expect([r.values, r.events].join(' | ')).to.equal('100,100,100,100 | i100 c100');
   });
@@ -433,8 +435,8 @@ describe('gs-slider keyboard', () => {
   it('Tab: one stop, on the thumb (the native input), where a native range is a stop', async () => {
     const { tabbable } = await nativeRange();
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><gs-slider label="Volume"></gs-slider><input id="after" />`;
-    const el = wrapper.querySelector('gs-slider')!;
+    wrapper.innerHTML = `<input id="before" /><sta-slider label="Volume"></sta-slider><input id="after" />`;
+    const el = wrapper.querySelector('sta-slider')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -445,7 +447,7 @@ describe('gs-slider keyboard', () => {
 
   it('pointer: pressing near the end of the track moves there, focuses it as native does, and fires change', async () => {
     const { clickFocuses } = await nativeRange();
-    const el = await slider(`<gs-slider label="Volume" style="inline-size: 300px"></gs-slider>`);
+    const el = await slider(`<sta-slider label="Volume" style="inline-size: 300px"></sta-slider>`);
     const events: string[] = [];
     el.addEventListener('change', () => events.push(`c${el.value}`));
     // In the viewport, or the pointer misses it (fixtures pile up in a full run).
@@ -465,7 +467,7 @@ describe('gs-slider keyboard', () => {
 
   it('pointer: dragging fires input as it moves and change once at the end', async function () {
     const el = await slider(
-      `<gs-slider label="Volume" value="50" style="inline-size: 300px"></gs-slider>`,
+      `<sta-slider label="Volume" value="50" style="inline-size: 300px"></sta-slider>`,
     );
     const events: string[] = [];
     el.addEventListener('input', () => events.push('i'));
@@ -495,7 +497,7 @@ describe('gs-slider keyboard', () => {
     // (no change at all), and say so; a user's tab is always in front.
     const firefox = navigator.userAgent.includes('Firefox');
     if (firefox && pointerDown && !events.includes('c')) {
-      console.warn('gs-slider drag test skipped: background tab (runner concurrency)');
+      console.warn('sta-slider drag test skipped: background tab (runner concurrency)');
       this.skip();
     }
     const inputs = events.filter((e) => e === 'i').length;
@@ -505,9 +507,9 @@ describe('gs-slider keyboard', () => {
   });
 });
 
-describe('gs-slider styling', () => {
+describe('sta-slider styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
 
@@ -538,17 +540,17 @@ describe('gs-slider styling', () => {
   }
 
   /** A private custom property on the host, resolved to rgb(). */
-  const hostColor = (el: GsSlider, name: string) =>
+  const hostColor = (el: StaSlider, name: string) =>
     resolve(getComputedStyle(el).getPropertyValue(name).trim());
 
   it('meets contrast in light and dark: fill on track, edges and thumb on the page, text', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
+      document.documentElement.setAttribute('data-sta-theme', theme);
       const el = await slider(
-        `<gs-slider value="40"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></gs-slider>`,
+        `<sta-slider value="40"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></sta-slider>`,
       );
-      const page = resolve('var(--gs-color-surface)');
+      const page = resolve('var(--sta-color-surface)');
       const track = hostColor(el, '--_track-color');
       const check = (name: string, fg: string, bg: string, min: number) =>
         results.push(`${theme} ${name} ${contrast(fg, bg).toFixed(2)}/${min}`);
@@ -565,7 +567,7 @@ describe('gs-slider styling', () => {
       check('label', getComputedStyle(part(el, 'label')!).color, page, 4.5);
       check('value', getComputedStyle(part(el, 'value')!).color, page, 4.5);
       check('hint', getComputedStyle(part(el, 'hint')!).color, page, 4.5);
-      check('focus ring', resolve('var(--gs-focus-ring-color)'), page, 3);
+      check('focus ring', resolve('var(--sta-focus-ring-color)'), page, 3);
     }
     const failing = results.filter((r) => {
       const [value, min] = r.split(' ').pop()!.split('/').map(Number);
@@ -576,15 +578,15 @@ describe('gs-slider styling', () => {
 
   it('is a 24px target, and keeps a minimum width in a shrink-to-fit row', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="display: inline-flex"></div>`);
-    wrapper.innerHTML = `<gs-slider label="Volume" hide-value></gs-slider>`;
-    const el = wrapper.querySelector('gs-slider')!;
+    wrapper.innerHTML = `<sta-slider label="Volume" hide-value></sta-slider>`;
+    const el = wrapper.querySelector('sta-slider')!;
     await el.updateComplete;
     const r = inner(el).getBoundingClientRect();
     await expect([r.height >= 24, r.width >= 160].join()).to.equal('true,true');
   });
 
   it('the fill follows the value (the input carries its place in the range)', async () => {
-    const el = await slider(`<gs-slider min="0" max="200" value="50" label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider min="0" max="200" value="50" label="A"></sta-slider>`);
     await expect(inner(el).style.getPropertyValue('--_fill')).to.equal('0.25');
     el.value = 200;
     await el.updateComplete;
@@ -593,8 +595,8 @@ describe('gs-slider styling', () => {
 
   it('draws a focus ring on keyboard focus', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><gs-slider label="Volume"></gs-slider>`;
-    const el = wrapper.querySelector('gs-slider')!;
+    wrapper.innerHTML = `<input id="before" /><sta-slider label="Volume"></sta-slider>`;
+    const el = wrapper.querySelector('sta-slider')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -612,9 +614,9 @@ describe('gs-slider styling', () => {
 
   it('disabled: the fill, edges, and text take the disabled color', async () => {
     const el = await slider(
-      `<gs-slider disabled value="60"><span slot="label">A</span></gs-slider>`,
+      `<sta-slider disabled value="60"><span slot="label">A</span></sta-slider>`,
     );
-    const disabled = resolve('var(--gs-color-disabled-fg)');
+    const disabled = resolve('var(--sta-color-disabled-fg)');
     await expect(
       [
         hostColor(el, '--_fill-color'),
@@ -625,7 +627,7 @@ describe('gs-slider styling', () => {
   });
 
   it('vertical: a tall, narrow input with the fill drawn upward', async () => {
-    const el = await slider(`<gs-slider orientation="vertical" label="Level"></gs-slider>`);
+    const el = await slider(`<sta-slider orientation="vertical" label="Level"></sta-slider>`);
     const r = inner(el).getBoundingClientRect();
     await expect([Math.round(r.width), Math.round(r.height)].join('x')).to.equal('24x160');
     await expect(getComputedStyle(el).getPropertyValue('--_fill-direction').trim()).to.equal(
@@ -635,8 +637,8 @@ describe('gs-slider styling', () => {
 
   it('right-to-left: the fill grows from the right', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
-    wrapper.innerHTML = `<gs-slider label="A"></gs-slider>`;
-    const el = wrapper.querySelector('gs-slider')!;
+    wrapper.innerHTML = `<sta-slider label="A"></sta-slider>`;
+    const el = wrapper.querySelector('sta-slider')!;
     await el.updateComplete;
     await expect(getComputedStyle(el).getPropertyValue('--_fill-direction').trim()).to.equal(
       'to left',
@@ -645,7 +647,7 @@ describe('gs-slider styling', () => {
 
   it('takes its colors from tokens', async () => {
     const el = await slider(
-      `<gs-slider label="A" style="--gs-slider-fill: rgb(1, 2, 3); --gs-slider-thumb-border-color: rgb(4, 5, 6)"></gs-slider>`,
+      `<sta-slider label="A" style="--sta-slider-fill: rgb(1, 2, 3); --sta-slider-thumb-border-color: rgb(4, 5, 6)"></sta-slider>`,
     );
     await expect([hostColor(el, '--_fill-color'), hostColor(el, '--_thumb-edge')].join()).to.equal(
       'rgb(1, 2, 3),rgb(4, 5, 6)',
@@ -658,7 +660,7 @@ describe('gs-slider styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await slider(`<gs-slider label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider label="A"></sta-slider>`);
     await expect(
       [
         hostColor(el, '--_fill-color'),
@@ -676,12 +678,12 @@ describe('gs-slider styling', () => {
   });
 });
 
-describe('gs-slider forms and API', () => {
+describe('sta-slider forms and API', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
-    const els = [...form.querySelectorAll('gs-slider')];
+    const els = [...form.querySelectorAll('sta-slider')];
     await Promise.all(els.map((e) => e.updateComplete));
     return { form, el: els[0] };
   }
@@ -691,7 +693,7 @@ describe('gs-slider forms and API', () => {
       .join('&');
 
   it('submits name=value as the native range does (the midpoint by default)', async () => {
-    const { form, el } = await inForm(`<gs-slider name="volume" label="Volume"></gs-slider>`);
+    const { form, el } = await inForm(`<sta-slider name="volume" label="Volume"></sta-slider>`);
     await expect(entries(form)).to.equal('volume=50');
     el.value = 72;
     await el.updateComplete;
@@ -700,7 +702,7 @@ describe('gs-slider forms and API', () => {
 
   it('submits decimal values without floating-point noise', async () => {
     const { form, el } = await inForm(
-      `<gs-slider name="g" min="0" max="1" step="0.1" value="0.3" label="Gain"></gs-slider>`,
+      `<sta-slider name="g" min="0" max="1" step="0.1" value="0.3" label="Gain"></sta-slider>`,
     );
     el.stepUp();
     await el.updateComplete;
@@ -709,16 +711,16 @@ describe('gs-slider forms and API', () => {
 
   it('submits nothing without a name or while disabled', async () => {
     const { form } = await inForm(
-      `<gs-slider label="A"></gs-slider><gs-slider name="b" disabled label="B"></gs-slider>`,
+      `<sta-slider label="A"></sta-slider><sta-slider name="b" disabled label="B"></sta-slider>`,
     );
     await expect(entries(form)).to.equal('');
   });
 
   it('form reset restores the value attribute, or the midpoint', async () => {
     const { form } = await inForm(
-      `<gs-slider name="a" value="20" label="A"></gs-slider><gs-slider name="b" min="0" max="10" label="B"></gs-slider>`,
+      `<sta-slider name="a" value="20" label="A"></sta-slider><sta-slider name="b" min="0" max="10" label="B"></sta-slider>`,
     );
-    const [a, b] = form.querySelectorAll('gs-slider');
+    const [a, b] = form.querySelectorAll('sta-slider');
     a.value = 90;
     b.value = 1;
     form.reset();
@@ -727,7 +729,7 @@ describe('gs-slider forms and API', () => {
   });
 
   it('restores a saved value, clamped and stepped', async () => {
-    const { el } = await inForm(`<gs-slider name="a" step="10" label="A"></gs-slider>`);
+    const { el } = await inForm(`<sta-slider name="a" step="10" label="A"></sta-slider>`);
     el.formStateRestoreCallback('47');
     await expect(el.value).to.equal(50);
     el.formStateRestoreCallback('not a number');
@@ -735,7 +737,7 @@ describe('gs-slider forms and API', () => {
   });
 
   it('is always valid; setCustomValidity still blocks submission', async () => {
-    const { el } = await inForm(`<gs-slider name="a" label="A"></gs-slider>`);
+    const { el } = await inForm(`<sta-slider name="a" label="A"></sta-slider>`);
     await expect([el.checkValidity(), el.validity.valid].join()).to.equal('true,true');
     el.setCustomValidity('Pick a quieter level');
     await expect([el.checkValidity(), el.validationMessage].join()).to.equal(
@@ -746,7 +748,7 @@ describe('gs-slider forms and API', () => {
   });
 
   it('a value that changes min or max keeps the value in range (native)', async () => {
-    const el = await slider(`<gs-slider value="80" label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider value="80" label="A"></sta-slider>`);
     el.max = 50;
     await el.updateComplete;
     await expect([el.value, inner(el).value].join()).to.equal('50,50');
@@ -756,7 +758,7 @@ describe('gs-slider forms and API', () => {
   });
 
   it('fires no events when value, min, max, or step change in code', async () => {
-    const el = await slider(`<gs-slider label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider label="A"></sta-slider>`);
     let events = 0;
     el.addEventListener('input', () => events++);
     el.addEventListener('change', () => events++);
@@ -770,8 +772,8 @@ describe('gs-slider forms and API', () => {
 
   it('labels and form are the platform ones; an external <label for> focuses the slider where native does', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><label for="ext">Outside</label><gs-slider id="ext"></gs-slider></form>`;
-    const el = wrapper.querySelector('gs-slider')!;
+    wrapper.innerHTML = `<form><label for="ext">Outside</label><sta-slider id="ext"></sta-slider></form>`;
+    const el = wrapper.querySelector('sta-slider')!;
     await el.updateComplete;
     await expect([el.labels.length, el.form === wrapper.querySelector('form')].join()).to.equal(
       '1,true',
@@ -788,15 +790,15 @@ describe('gs-slider forms and API', () => {
     await expect(focused).to.equal(nativeFocused);
   });
 
-  it('the description target is the native input (for gs-tooltip)', async () => {
+  it('the description target is the native input (for sta-tooltip)', async () => {
     const { ariaTarget } = await import('../../internal/describedby-controller.js');
-    const el = await slider(`<gs-slider label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider label="A"></sta-slider>`);
     const target = (el as unknown as Record<symbol, () => Element | null>)[ariaTarget]();
     await expect(target === inner(el)).to.equal(true);
   });
 
   it('works after being moved in the document', async () => {
-    const el = await slider(`<gs-slider value="30" value-text="Thirty" label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider value="30" value-text="Thirty" label="A"></sta-slider>`);
     const other = document.createElement('div');
     document.body.append(other);
     other.append(el);
@@ -808,26 +810,26 @@ describe('gs-slider forms and API', () => {
   });
 });
 
-describe('gs-slider axe, more variants', () => {
+describe('sta-slider axe, more variants', () => {
   afterEach(() => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
   });
 
   it('passes in the dark theme', async () => {
-    document.documentElement.setAttribute('data-gs-theme', 'dark');
+    document.documentElement.setAttribute('data-sta-theme', 'dark');
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
+      html`<div style="background: var(--sta-color-surface); padding: 1rem"></div>`,
     );
-    wrapper.innerHTML = `<gs-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></gs-slider>
-      <gs-slider disabled><span slot="label">Disabled</span></gs-slider>`;
-    await wrapper.querySelector('gs-slider')!.updateComplete;
+    wrapper.innerHTML = `<sta-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></sta-slider>
+      <sta-slider disabled><span slot="label">Disabled</span></sta-slider>`;
+    await wrapper.querySelector('sta-slider')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
   it('passes right-to-left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl" lang="ar"></div>`);
-    wrapper.innerHTML = `<gs-slider value="30" value-text="٣٠٪"><span slot="label">مستوى الصوت</span></gs-slider>`;
-    await wrapper.querySelector('gs-slider')!.updateComplete;
+    wrapper.innerHTML = `<sta-slider value="30" value-text="٣٠٪"><span slot="label">مستوى الصوت</span></sta-slider>`;
+    await wrapper.querySelector('sta-slider')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
@@ -836,18 +838,18 @@ describe('gs-slider axe, more variants', () => {
       html`<div role="group" aria-label="Color"></div>`,
     );
     wrapper.innerHTML = ['Red', 'Green', 'Blue']
-      .map((c) => `<gs-slider max="255" hide-value><span slot="label">${c}</span></gs-slider>`)
+      .map((c) => `<sta-slider max="255" hide-value><span slot="label">${c}</span></sta-slider>`)
       .join('');
-    const els = [...wrapper.querySelectorAll('gs-slider')];
+    const els = [...wrapper.querySelectorAll('sta-slider')];
     for (const e of els) e.valueFormatter = (v) => `${v} of 255`;
     await Promise.all(els.map((e) => e.updateComplete));
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('gs-slider hint attribute', () => {
+describe('sta-slider hint attribute', () => {
   it('the hint attribute is the visible hint (the slot’s fallback) and describes the control', async () => {
-    const el = await slider(`<gs-slider label="A" hint="Use whole numbers"></gs-slider>`);
+    const el = await slider(`<sta-slider label="A" hint="Use whole numbers"></sta-slider>`);
     await expect(
       [part(el, 'hint')!.hidden, part(el, 'hint')!.textContent?.trim(), describedBy(el)].join('|'),
     ).to.equal('false|Use whole numbers|hint');
@@ -855,7 +857,7 @@ describe('gs-slider hint attribute', () => {
 
   it('the hint slot wins over the attribute; with neither, there is no hint', async () => {
     const el = await slider(
-      `<gs-slider label="A" hint="Ignored"><span slot="hint">From the slot</span></gs-slider>`,
+      `<sta-slider label="A" hint="Ignored"><span slot="hint">From the slot</span></sta-slider>`,
     );
     const slot = part(el, 'hint')!.querySelector('slot')!;
     await expect(
@@ -864,12 +866,12 @@ describe('gs-slider hint attribute', () => {
         .map((n) => n.textContent)
         .join(),
     ).to.equal('From the slot');
-    const bare = await slider(`<gs-slider label="B"></gs-slider>`);
+    const bare = await slider(`<sta-slider label="B"></sta-slider>`);
     await expect([part(bare, 'hint')!.hidden, describedBy(bare)].join('|')).to.equal('true|');
   });
 
   it('setting hint later adds the hint and its description; clearing it removes both', async () => {
-    const el = await slider(`<gs-slider label="A"></gs-slider>`);
+    const el = await slider(`<sta-slider label="A"></sta-slider>`);
     el.hint = 'Later';
     await el.updateComplete;
     const added = [part(el, 'hint')!.hidden, describedBy(el)].join('|');
@@ -883,9 +885,9 @@ describe('gs-slider hint attribute', () => {
 
 // Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
 // tested from Stage 4 on.
-describe('gs-slider field parity: API', () => {
+describe('sta-slider field parity: API', () => {
   it('has hint and error, and no readonly, with their defaults', async () => {
-    const el = await fixture<GsSlider>(html`<gs-slider></gs-slider>`);
+    const el = await fixture<StaSlider>(html`<sta-slider></sta-slider>`);
     await expect(el.hint === undefined).to.equal(true);
     await expect(el.error).to.equal('');
     await expect('readOnly' in el).to.equal(false);
@@ -893,7 +895,7 @@ describe('gs-slider field parity: API', () => {
   });
 
   it('reads them from attributes; error reflect, hint does not', async () => {
-    const el = await fixture<GsSlider>(html`<gs-slider hint="Help" error="Wrong"></gs-slider>`);
+    const el = await fixture<StaSlider>(html`<sta-slider hint="Help" error="Wrong"></sta-slider>`);
     await expect(el.hint).to.equal('Help');
     await expect(el.error).to.equal('Wrong');
     el.hint = 'Other';
@@ -916,9 +918,9 @@ const fpFlat = (node: Node): string => {
 const fpTexts = (els: readonly Element[] | null | undefined): string =>
   (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
 
-describe('gs-slider field parity: semantics', () => {
+describe('sta-slider field parity: semantics', () => {
   it('Description: the hint, then the error; nothing without them', async () => {
-    const el = await fixture<GsSlider>(html`<gs-slider label="Volume"></gs-slider>`);
+    const el = await fixture<StaSlider>(html`<sta-slider label="Volume"></sta-slider>`);
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="input"]')!;
     await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
     el.hint = 'Help text';
@@ -930,9 +932,9 @@ describe('gs-slider field parity: semantics', () => {
   });
 
   it('The hint slot wins over the attribute and describes the control', async () => {
-    const el = await fixture<GsSlider>(
-      html`<gs-slider label="Volume" hint="Plain"
-        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-slider
+    const el = await fixture<StaSlider>(
+      html`<sta-slider label="Volume" hint="Plain"
+        ><span slot="hint">Rich <a href="#x">hint</a></span></sta-slider
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="input"]')!;
@@ -940,7 +942,7 @@ describe('gs-slider field parity: semantics', () => {
   });
 
   it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
-    const el = await fixture<GsSlider>(html`<gs-slider label="Volume"></gs-slider>`);
+    const el = await fixture<StaSlider>(html`<sta-slider label="Volume"></sta-slider>`);
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="input"]')!;
     await expect(t.getAttribute('aria-invalid')).to.equal('false');
     await expect(el.matches(':state(user-invalid)')).to.equal(false);
@@ -951,7 +953,7 @@ describe('gs-slider field parity: semantics', () => {
   });
 
   it('The error is shown with its icon, and hidden without one', async () => {
-    const el = await fixture<GsSlider>(html`<gs-slider label="Volume"></gs-slider>`);
+    const el = await fixture<StaSlider>(html`<sta-slider label="Volume"></sta-slider>`);
     const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
     await expect(error.hidden).to.equal(true);
     el.error = 'Something is wrong';
@@ -966,14 +968,14 @@ describe('gs-slider field parity: semantics', () => {
   });
 
   it('axe: with a hint and an error', async () => {
-    const el = await fixture<GsSlider>(
-      html`<gs-slider label="Volume" hint="Help text" error="Something is wrong"></gs-slider>`,
+    const el = await fixture<StaSlider>(
+      html`<sta-slider label="Volume" hint="Help text" error="Something is wrong"></sta-slider>`,
     );
     await expect(el).to.be.accessible();
   });
 });
 
-describe('gs-slider field parity: styling', () => {
+describe('sta-slider field parity: styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -983,7 +985,7 @@ describe('gs-slider field parity: styling', () => {
     await loaded;
     const still = document.createElement('style');
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -996,9 +998,9 @@ describe('gs-slider field parity: styling', () => {
   /** Renders the control inside a box with the given theme and direction; returns the control. */
   const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
     const box = await fixture<HTMLElement>(
-      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-slider label="Field" ${attrs}>${inner}</gs-slider></div>`,
+      `<div data-sta-theme="${theme}" dir="${dir}" style="background: var(--sta-color-surface)"><sta-slider label="Field" ${attrs}>${inner}</sta-slider></div>`,
     );
-    const el = box.querySelector<GsSlider>('gs-slider')!;
+    const el = box.querySelector<StaSlider>('sta-slider')!;
     await el.updateComplete;
     return el;
   };
@@ -1032,9 +1034,9 @@ describe('gs-slider field parity: styling', () => {
       const el = await make('error="Wrong"', theme);
       const error = partOf(el, 'error');
       await expect(cs(error).display).to.equal('flex');
-      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--sta-color-danger-icon)'));
       await expect(
-        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(error).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
       const icon = partOf(el, 'error-icon').querySelector('svg')!;
       await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
@@ -1044,10 +1046,10 @@ describe('gs-slider field parity: styling', () => {
     });
   }
 
-  it('error: hidden while there is none; --gs-slider-error-fg themes it', async () => {
+  it('error: hidden while there is none; --sta-slider-error-fg themes it', async () => {
     const none = await make('');
     await expect(cs(partOf(none, 'error')).display).to.equal('none');
-    const el = await make('error="Wrong" style="--gs-slider-error-fg: rgb(1, 2, 3)"');
+    const el = await make('error="Wrong" style="--sta-slider-error-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -1081,18 +1083,18 @@ describe('gs-slider field parity: styling', () => {
 });
 
 // Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
-describe('gs-slider field parity: forms, events, and every state', () => {
+describe('sta-slider field parity: forms, events, and every state', () => {
   const internalsOf = (el: Element): ElementInternals =>
     (el as unknown as { internals: ElementInternals }).internals;
   const inForm = async (attrs: string, inner = '', theme = 'light') => {
     const form = await fixture<HTMLFormElement>(
-      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-slider label="Field" ${attrs}>${inner}</gs-slider></form>`,
+      `<form data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-slider label="Field" ${attrs}>${inner}</sta-slider></form>`,
     );
-    const el = form.querySelector<GsSlider>('gs-slider')!;
+    const el = form.querySelector<StaSlider>('sta-slider')!;
     await el.updateComplete;
     return { form, el };
   };
-  const errorText = (el: GsSlider) =>
+  const errorText = (el: StaSlider) =>
     el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
       ? ''
       : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
@@ -1171,11 +1173,11 @@ describe('gs-slider field parity: forms, events, and every state', () => {
   it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
     await import('../tooltip/tooltip.js');
     const wrap = await fixture<HTMLElement>(
-      `<div><gs-slider id="fp-t" label="Field" hint="Help text" error="Wrong"></gs-slider><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+      `<div><sta-slider id="fp-t" label="Field" hint="Help text" error="Wrong"></sta-slider><sta-tooltip for="fp-t">Tip text</sta-tooltip></div>`,
     );
-    const el = wrap.querySelector<GsSlider>('gs-slider')!;
+    const el = wrap.querySelector<StaSlider>('sta-slider')!;
     await el.updateComplete;
-    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('sta-tooltip')!
       .updateComplete;
     await expect(
       fpTexts(el.shadowRoot!.querySelector<HTMLElement>('[part="input"]')!.ariaDescribedByElements),

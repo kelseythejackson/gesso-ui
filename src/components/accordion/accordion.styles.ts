@@ -1,14 +1,14 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-accordion. Every value is a component token with a semantic fallback from
+ * Styles for sta-accordion. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only, so the accordion mirrors in RTL.
  *
  * Look: a box with an edge, a divider between items, and full-width headers. A button sizes to
- * its content, so the accordion sets Disclosure's `--gs-disclosure-button-inline-size`.
+ * its content, so the accordion sets Disclosure's `--sta-disclosure-button-inline-size`.
  *
- * Item defaults: the headers and panels are Disclosure's, themed with `--gs-disclosure-*`
+ * Item defaults: the headers and panels are Disclosure's, themed with `--sta-disclosure-*`
  * tokens. The accordion sets defaults for them on its slotted items (spec, Tokens). Styles
  * from outside the shadow root win over `::slotted()`, so an author's value on an item or a
  * page-wide value still applies.
@@ -26,10 +26,10 @@ export const styles = css`
   :host {
     display: block;
     /* Internal: the box's radius minus its edge, for the outer headers' corners. */
-    --_gs-accordion-inner-radius: calc(
-      var(--gs-accordion-radius, var(--gs-radius-panel)) - var(
-          --gs-accordion-border-width,
-          var(--gs-border-width)
+    --_sta-accordion-inner-radius: calc(
+      var(--sta-accordion-radius, var(--sta-radius-panel)) - var(
+          --sta-accordion-border-width,
+          var(--sta-border-width)
         )
     );
   }
@@ -39,21 +39,21 @@ export const styles = css`
   }
 
   [part='base'] {
-    border-width: var(--gs-accordion-border-width, var(--gs-border-width));
+    border-width: var(--sta-accordion-border-width, var(--sta-border-width));
     border-style: solid;
-    border-color: var(--gs-accordion-border-color, var(--gs-color-border-subtle));
-    border-radius: var(--gs-accordion-radius, var(--gs-radius-panel));
-    background-color: var(--gs-accordion-bg, var(--gs-color-surface));
+    border-color: var(--sta-accordion-border-color, var(--sta-color-border-subtle));
+    border-radius: var(--sta-accordion-radius, var(--sta-radius-panel));
+    background-color: var(--sta-accordion-bg, var(--sta-color-surface));
   }
 
-  ::slotted(gs-accordion-item) {
-    --gs-disclosure-button-inline-size: 100%;
-    --gs-disclosure-padding-block: var(--gs-space-3);
-    --gs-disclosure-padding-inline: var(--gs-space-4);
-    --gs-disclosure-content-padding: var(--gs-space-4);
-    --gs-disclosure-radius: var(--gs-radius-none);
-    --gs-disclosure-focus-ring-offset: calc(
-      -1 * (var(--gs-focus-ring-width) + var(--gs-focus-ring-offset))
+  ::slotted(sta-accordion-item) {
+    --sta-disclosure-button-inline-size: 100%;
+    --sta-disclosure-padding-block: var(--sta-space-3);
+    --sta-disclosure-padding-inline: var(--sta-space-4);
+    --sta-disclosure-content-padding: var(--sta-space-4);
+    --sta-disclosure-radius: var(--sta-radius-none);
+    --sta-disclosure-focus-ring-offset: calc(
+      -1 * (var(--sta-focus-ring-width) + var(--sta-focus-ring-offset))
     );
   }
 
@@ -62,30 +62,30 @@ export const styles = css`
    * color stays inside them without clipping the panels. Both sides round equally, so the
    * physical corner order of the shorthand mirrors correctly in RTL.
    */
-  ::slotted(gs-accordion-item:first-child) {
-    --gs-disclosure-radius: var(--_gs-accordion-inner-radius) var(--_gs-accordion-inner-radius)
-      var(--gs-radius-none) var(--gs-radius-none);
+  ::slotted(sta-accordion-item:first-child) {
+    --sta-disclosure-radius: var(--_sta-accordion-inner-radius) var(--_sta-accordion-inner-radius)
+      var(--sta-radius-none) var(--sta-radius-none);
   }
 
-  ::slotted(gs-accordion-item:last-child:not([open])) {
-    --gs-disclosure-radius: var(--gs-radius-none) var(--gs-radius-none)
-      var(--_gs-accordion-inner-radius) var(--_gs-accordion-inner-radius);
+  ::slotted(sta-accordion-item:last-child:not([open])) {
+    --sta-disclosure-radius: var(--sta-radius-none) var(--sta-radius-none)
+      var(--_sta-accordion-inner-radius) var(--_sta-accordion-inner-radius);
   }
 
-  ::slotted(gs-accordion-item:only-child:not([open])) {
-    --gs-disclosure-radius: var(--_gs-accordion-inner-radius);
+  ::slotted(sta-accordion-item:only-child:not([open])) {
+    --sta-disclosure-radius: var(--_sta-accordion-inner-radius);
   }
 
   /* A divider above every item but the first. */
-  ::slotted(gs-accordion-item:not(:first-child)) {
-    border-block-start-width: var(--gs-accordion-border-width, var(--gs-border-width));
+  ::slotted(sta-accordion-item:not(:first-child)) {
+    border-block-start-width: var(--sta-accordion-border-width, var(--sta-border-width));
     border-block-start-style: solid;
-    border-block-start-color: var(--gs-accordion-border-color, var(--gs-color-border-subtle));
+    border-block-start-color: var(--sta-accordion-border-color, var(--sta-color-border-subtle));
   }
 
   @media (forced-colors: active) {
     :host {
-      --gs-accordion-border-color: CanvasText;
+      --sta-accordion-border-color: CanvasText;
     }
   }
 `;

@@ -7,40 +7,40 @@ import { actAfterClick } from '../../internal/activation.js';
 import { scrollOptionIntoView } from '../../internal/listbox-model.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { startsWithMatch } from '../../internal/word-match.js';
-import { GsDialogBase } from '../dialog/dialog-base.js';
+import { StaDialogBase } from '../dialog/dialog-base.js';
 import { styles as dialogStyles } from '../dialog/dialog.styles.js';
 import { commandPaletteStyles } from './command-palette.styles.js';
-import { GsCommandPaletteItem, itemText, paletteItemState } from './command-palette-item.js';
-import { GsCommandPaletteGroup, paletteGroupState } from './command-palette-group.js';
+import { StaCommandPaletteItem, itemText, paletteItemState } from './command-palette-item.js';
+import { StaCommandPaletteGroup, paletteGroupState } from './command-palette-group.js';
 
-export { GsCommandPaletteItem, GsCommandPaletteGroup };
-export type { GsDialogCloseEventDetail } from '../dialog/dialog-base.js';
+export { StaCommandPaletteItem, StaCommandPaletteGroup };
+export type { StaDialogCloseEventDetail } from '../dialog/dialog-base.js';
 
 /** Whether an item matches the text in the field (decision G). */
-export type GsCommandPaletteFilter = (item: GsCommandPaletteItem, query: string) => boolean;
+export type StaCommandPaletteFilter = (item: StaCommandPaletteItem, query: string) => boolean;
 
 /** The results status's words for a number of matching items (decision H). */
-export type GsCommandPaletteResultsFormatter = (count: number) => string;
+export type StaCommandPaletteResultsFormatter = (count: number) => string;
 
-/** Detail of `gs-select`: the item the person chose (decision F). */
-export interface GsCommandPaletteSelectEventDetail {
-  item: GsCommandPaletteItem;
+/** Detail of `sta-select`: the item the person chose (decision F). */
+export interface StaCommandPaletteSelectEventDetail {
+  item: StaCommandPaletteItem;
   value: string;
 }
 
-/** Detail of `gs-search`: the settled text in the field (decision G). */
-export interface GsCommandPaletteSearchEventDetail {
+/** Detail of `sta-search`: the settled text in the field (decision G). */
+export interface StaCommandPaletteSearchEventDetail {
   query: string;
 }
 
 /** The items of a palette: its item children and those of its group children, in tree order. */
-function itemsOf(host: Element): GsCommandPaletteItem[] {
-  const items: GsCommandPaletteItem[] = [];
+function itemsOf(host: Element): StaCommandPaletteItem[] {
+  const items: StaCommandPaletteItem[] = [];
   for (const child of host.children) {
-    if (child instanceof GsCommandPaletteItem) items.push(child);
-    else if (child instanceof GsCommandPaletteGroup) {
+    if (child instanceof StaCommandPaletteItem) items.push(child);
+    else if (child instanceof StaCommandPaletteGroup) {
       for (const inner of child.children) {
-        if (inner instanceof GsCommandPaletteItem) items.push(inner);
+        if (inner instanceof StaCommandPaletteItem) items.push(inner);
       }
     }
   }
@@ -48,7 +48,7 @@ function itemsOf(host: Element): GsCommandPaletteItem[] {
 }
 
 /** @internal Test hook: speaks the pending results status now instead of after the delay. */
-export const statusTick = Symbol('gesso.commandPalette.statusTick');
+export const statusTick = Symbol('staple.commandPalette.statusTick');
 
 /**
  * A string attribute that reads `undefined` once removed (Lit's default gives `null`), so a removed
@@ -65,17 +65,17 @@ export const STATUS_DELAY = 1000;
  * The built-in filter (decision G): the item's name, or a word in it or in its `keywords`, starts
  * with the text, ignoring case and accents (Combobox's rule).
  */
-function builtInFilter(item: GsCommandPaletteItem, query: string): boolean {
+function builtInFilter(item: StaCommandPaletteItem, query: string): boolean {
   return startsWithMatch(itemText(item), query) || startsWithMatch(item.keywords, query);
 }
 
 /**
- * Dispatches `gs-select` on the chosen item. A module function, so the manifest analyzer
+ * Dispatches `sta-select` on the chosen item. A module function, so the manifest analyzer
  * doesn't record an unnamed event (CLAUDE.md section 5, docs tooling); documented with `@fires`.
  */
-function dispatchSelect(item: GsCommandPaletteItem, value: string): void {
+function dispatchSelect(item: StaCommandPaletteItem, value: string): void {
   item.dispatchEvent(
-    new CustomEvent<GsCommandPaletteSelectEventDetail>('gs-select', {
+    new CustomEvent<StaCommandPaletteSelectEventDetail>('sta-select', {
       detail: { item, value },
       bubbles: true,
       composed: true,
@@ -83,10 +83,10 @@ function dispatchSelect(item: GsCommandPaletteItem, value: string): void {
   );
 }
 
-/** Dispatches `gs-search` on the palette (decision G). */
+/** Dispatches `sta-search` on the palette (decision G). */
 function dispatchSearch(host: HTMLElement, query: string): void {
   host.dispatchEvent(
-    new CustomEvent<GsCommandPaletteSearchEventDetail>('gs-search', {
+    new CustomEvent<StaCommandPaletteSearchEventDetail>('sta-search', {
       detail: { query },
       bubbles: true,
       composed: true,
@@ -95,20 +95,20 @@ function dispatchSearch(host: HTMLElement, query: string): void {
 }
 
 /** The group around an item, if any. */
-function groupOf(item: GsCommandPaletteItem): GsCommandPaletteGroup | null {
+function groupOf(item: StaCommandPaletteItem): StaCommandPaletteGroup | null {
   const parent = item.parentElement;
-  return parent instanceof GsCommandPaletteGroup ? parent : null;
+  return parent instanceof StaCommandPaletteGroup ? parent : null;
 }
 
 /** Disabled by its own `disabled` or by its group's. */
-function isDisabled(item: GsCommandPaletteItem): boolean {
+function isDisabled(item: StaCommandPaletteItem): boolean {
   return item.disabled || (groupOf(item)?.disabled ?? false);
 }
 
 /**
  * A searchable list of commands in a modal dialog (command-palette.spec.md decision A). Implements
  * the WAI-ARIA APG Combobox pattern (a field with an always-shown listbox) inside the Dialog
- * (Modal) pattern, on `<gs-dialog>`'s base (decision B): the page behind is inert, Escape
+ * (Modal) pattern, on `<sta-dialog>`'s base (decision B): the page behind is inert, Escape
  * closes it, and focus returns to the invoker. Opened from code (`show()`), never by a built-in
  * hotkey (decision L).
  *
@@ -129,23 +129,23 @@ function isDisabled(item: GsCommandPaletteItem): boolean {
  * @attr {boolean} keep-query - Keeps the text and the active item between openings. Reflects.
  * @attr {boolean} loading - Results are on their way: the list is busy and the status says so. Reflects.
  *
- * @prop {GsCommandPaletteFilter | null | undefined} filter - Replaces the built-in filter (the name, or a word in it or in `keywords`, starts with the text); `null` shows the items as given, for results from a server.
- * @prop {GsCommandPaletteResultsFormatter | undefined} resultsFormatter - The results status's words. Default: the locale's `results` term ("1 result", "5 results", "No results").
- * @prop {GsCommandPaletteItem[]} items - Every item, in order, groups included. Read-only.
- * @prop {GsCommandPaletteItem[]} matchingItems - The items shown for the current text. Read-only.
- * @prop {GsCommandPaletteItem | null} activeItem - The highlighted item. Read-only.
+ * @prop {StaCommandPaletteFilter | null | undefined} filter - Replaces the built-in filter (the name, or a word in it or in `keywords`, starts with the text); `null` shows the items as given, for results from a server.
+ * @prop {StaCommandPaletteResultsFormatter | undefined} resultsFormatter - The results status's words. Default: the locale's `results` term ("1 result", "5 results", "No results").
+ * @prop {StaCommandPaletteItem[]} items - Every item, in order, groups included. Read-only.
+ * @prop {StaCommandPaletteItem[]} matchingItems - The items shown for the current text. Read-only.
+ * @prop {StaCommandPaletteItem | null} activeItem - The highlighted item. Read-only.
  * @prop {string} returnValue - The `value` of the item last chosen, or the value `requestClose()` was given, or `''`.
  *
- * @slot - `gs-command-palette-item` and `gs-command-palette-group` elements only.
+ * @slot - `sta-command-palette-item` and `sta-command-palette-group` elements only.
  * @slot label - Markup for the label; wins over the `label` attribute.
  * @slot start - A leading adornment in the field, such as a search icon.
  * @slot empty - Shown when nothing matches and it isn't loading. Default: the locale's `noResults` term ("No results").
  * @slot footer - Hints or links under the list.
  *
- * @fires {CustomEvent<GsCommandPaletteSelectEventDetail>} gs-select - The person chose an item (Enter or a click), after the palette closed and focus returned. Dispatched on the item; bubbles through the palette. `detail: { item, value }`.
- * @fires {CustomEvent<GsCommandPaletteSearchEventDetail>} gs-search - The person changed the text, after the list was filtered; not during IME composition. `detail: { query }`.
- * @fires {CustomEvent<GsDialogCloseEventDetail>} gs-before-close - The person is about to close it (Escape, a backdrop click, choosing an item, or `requestClose()`). Cancelable, except for an Escape the browser won't let be canceled; canceling keeps it open. `detail: { open: false, returnValue }`, the chosen item's `value` when an item was chosen.
- * @fires {CustomEvent<GsDialogCloseEventDetail>} gs-close - It closed and focus was restored. `detail: { open: false, returnValue }`.
+ * @fires {CustomEvent<StaCommandPaletteSelectEventDetail>} sta-select - The person chose an item (Enter or a click), after the palette closed and focus returned. Dispatched on the item; bubbles through the palette. `detail: { item, value }`.
+ * @fires {CustomEvent<StaCommandPaletteSearchEventDetail>} sta-search - The person changed the text, after the list was filtered; not during IME composition. `detail: { query }`.
+ * @fires {CustomEvent<StaDialogCloseEventDetail>} sta-before-close - The person is about to close it (Escape, a backdrop click, choosing an item, or `requestClose()`). Cancelable, except for an Escape the browser won't let be canceled; canceling keeps it open. `detail: { open: false, returnValue }`, the chosen item's `value` when an item was chosen.
+ * @fires {CustomEvent<StaDialogCloseEventDetail>} sta-close - It closed and focus was restored. `detail: { open: false, returnValue }`.
  *
  * @csspart dialog - The native `<dialog>`: the modal box.
  * @csspart base - Lays out the field, the list, and the footer.
@@ -159,36 +159,36 @@ function isDisabled(item: GsCommandPaletteItem): boolean {
  * @csspart footer - Wraps the `footer` slot.
  * @csspart status - The visually hidden results status.
  *
- * @cssprop --gs-command-palette-bg - Background. Falls back to `--gs-dialog-bg`, then `--gs-color-surface`.
- * @cssprop --gs-command-palette-fg - Text. Falls back to `--gs-dialog-fg`, then `--gs-color-text`.
- * @cssprop --gs-command-palette-radius - Corners. Falls back to `--gs-dialog-radius`, then `--gs-radius-popup`.
- * @cssprop --gs-command-palette-shadow - Elevation. Falls back to `--gs-dialog-shadow`, then `--gs-shadow-raised`; removed in forced colors.
- * @cssprop --gs-command-palette-border-color - Border. Falls back to `--gs-dialog-border-color`, then `--gs-color-border`; `CanvasText` in forced colors.
- * @cssprop --gs-command-palette-backdrop - The backdrop color. Falls back to `--gs-dialog-backdrop`, then `--gs-color-backdrop`.
- * @cssprop --gs-command-palette-padding - Space around the field, the list, and the footer. Falls back to `--gs-space-3`.
- * @cssprop --gs-command-palette-inline-size - Width. Falls back to `--gs-size-dialog`.
- * @cssprop --gs-command-palette-offset-block-start - Distance from the top of the viewport. Falls back to `--gs-space-8`.
- * @cssprop --gs-command-palette-listbox-max-block-size - The tallest the list grows before it scrolls. Falls back to `--gs-popup-max-block-size`.
- * @cssprop --gs-command-palette-field-bg - The field's background. Falls back to `--gs-input-bg`, then `--gs-color-surface`. Other field values (padding, height, font size) come from Input's tokens.
- * @cssprop --gs-command-palette-field-fg - The typed text. Falls back to `--gs-input-fg`, then `--gs-color-text`.
- * @cssprop --gs-command-palette-field-placeholder-fg - The placeholder. Falls back to `--gs-input-placeholder-fg`, then `--gs-color-text-subtle`.
- * @cssprop --gs-command-palette-field-border-color - The field's edge, and the outline on a hovered item. Falls back to `--gs-input-border-color`, then `--gs-color-border`.
- * @cssprop --gs-command-palette-field-border-color-hover - The field's edge on hover. Falls back to `--gs-input-border-color-hover`, then `--gs-color-action-bg`.
- * @cssprop --gs-command-palette-field-radius - The field's corners, and the items'. Falls back to `--gs-input-radius`, then `--gs-radius-control`.
- * @cssprop --gs-command-palette-field-focus-ring-color - The field's focus ring. Falls back to `--gs-input-focus-ring-color`, then `--gs-focus-ring-color`.
- * @cssprop --gs-command-palette-item-padding-block - Space above and below an item's content. Falls back to `--gs-space-2`.
- * @cssprop --gs-command-palette-item-padding-inline - Space at an item's and a group heading's inline edges. Falls back to `--gs-space-3`.
- * @cssprop --gs-command-palette-item-description-font-size - Descriptions and shortcut hints. Falls back to `--gs-type-body-sm-font-size`.
- * @cssprop --gs-command-palette-item-description-line-height - Descriptions and shortcut hints. Falls back to `--gs-type-body-sm-line-height`.
- * @cssprop --gs-command-palette-item-bg-active - The active item's background. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-command-palette-item-fg-active - The active item's text. Falls back to `--gs-color-action-fg`.
- * @cssprop --gs-command-palette-item-description-fg - Description and shortcut hint text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-command-palette-group-label-fg - Group headings. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-command-palette-empty-fg - The empty state. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-command-palette-motion-duration - The loading line. Falls back to `--gs-motion-duration-loop`; fades instead of moving under reduced motion.
+ * @cssprop --sta-command-palette-bg - Background. Falls back to `--sta-dialog-bg`, then `--sta-color-surface`.
+ * @cssprop --sta-command-palette-fg - Text. Falls back to `--sta-dialog-fg`, then `--sta-color-text`.
+ * @cssprop --sta-command-palette-radius - Corners. Falls back to `--sta-dialog-radius`, then `--sta-radius-popup`.
+ * @cssprop --sta-command-palette-shadow - Elevation. Falls back to `--sta-dialog-shadow`, then `--sta-shadow-raised`; removed in forced colors.
+ * @cssprop --sta-command-palette-border-color - Border. Falls back to `--sta-dialog-border-color`, then `--sta-color-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-command-palette-backdrop - The backdrop color. Falls back to `--sta-dialog-backdrop`, then `--sta-color-backdrop`.
+ * @cssprop --sta-command-palette-padding - Space around the field, the list, and the footer. Falls back to `--sta-space-3`.
+ * @cssprop --sta-command-palette-inline-size - Width. Falls back to `--sta-size-dialog`.
+ * @cssprop --sta-command-palette-offset-block-start - Distance from the top of the viewport. Falls back to `--sta-space-8`.
+ * @cssprop --sta-command-palette-listbox-max-block-size - The tallest the list grows before it scrolls. Falls back to `--sta-popup-max-block-size`.
+ * @cssprop --sta-command-palette-field-bg - The field's background. Falls back to `--sta-input-bg`, then `--sta-color-surface`. Other field values (padding, height, font size) come from Input's tokens.
+ * @cssprop --sta-command-palette-field-fg - The typed text. Falls back to `--sta-input-fg`, then `--sta-color-text`.
+ * @cssprop --sta-command-palette-field-placeholder-fg - The placeholder. Falls back to `--sta-input-placeholder-fg`, then `--sta-color-text-subtle`.
+ * @cssprop --sta-command-palette-field-border-color - The field's edge, and the outline on a hovered item. Falls back to `--sta-input-border-color`, then `--sta-color-border`.
+ * @cssprop --sta-command-palette-field-border-color-hover - The field's edge on hover. Falls back to `--sta-input-border-color-hover`, then `--sta-color-action-bg`.
+ * @cssprop --sta-command-palette-field-radius - The field's corners, and the items'. Falls back to `--sta-input-radius`, then `--sta-radius-control`.
+ * @cssprop --sta-command-palette-field-focus-ring-color - The field's focus ring. Falls back to `--sta-input-focus-ring-color`, then `--sta-focus-ring-color`.
+ * @cssprop --sta-command-palette-item-padding-block - Space above and below an item's content. Falls back to `--sta-space-2`.
+ * @cssprop --sta-command-palette-item-padding-inline - Space at an item's and a group heading's inline edges. Falls back to `--sta-space-3`.
+ * @cssprop --sta-command-palette-item-description-font-size - Descriptions and shortcut hints. Falls back to `--sta-type-body-sm-font-size`.
+ * @cssprop --sta-command-palette-item-description-line-height - Descriptions and shortcut hints. Falls back to `--sta-type-body-sm-line-height`.
+ * @cssprop --sta-command-palette-item-bg-active - The active item's background. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-command-palette-item-fg-active - The active item's text. Falls back to `--sta-color-action-fg`.
+ * @cssprop --sta-command-palette-item-description-fg - Description and shortcut hint text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-command-palette-group-label-fg - Group headings. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-command-palette-empty-fg - The empty state. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-command-palette-motion-duration - The loading line. Falls back to `--sta-motion-duration-loop`; fades instead of moving under reduced motion.
  */
-@customElement('gs-command-palette')
-export class GsCommandPalette extends GsDialogBase {
+@customElement('sta-command-palette')
+export class StaCommandPalette extends StaDialogBase {
   static override styles: CSSResultGroup = [dialogStyles, ...commandPaletteStyles];
 
   /**
@@ -213,16 +213,16 @@ export class GsCommandPalette extends GsDialogBase {
   @property({ type: Boolean, reflect: true }) loading = false;
 
   /** Replaces the built-in filter; `null` shows the items as given (decision G). */
-  @property({ attribute: false }) filter: GsCommandPaletteFilter | null | undefined = undefined;
+  @property({ attribute: false }) filter: StaCommandPaletteFilter | null | undefined = undefined;
 
   /** The results status's words. Default: the `results` term (decision H). */
-  @property({ attribute: false }) resultsFormatter?: GsCommandPaletteResultsFormatter;
+  @property({ attribute: false }) resultsFormatter?: StaCommandPaletteResultsFormatter;
 
   /** Built-in text in the element's language (docs/localization.spec.md). */
   private readonly terms = new LocalizeController(this);
 
   /** The highlighted item, kept while it is still an enabled match. */
-  @state() private active: GsCommandPaletteItem | null = null;
+  @state() private active: StaCommandPaletteItem | null = null;
 
   /** Whether the `footer` slot has content, read before each render (CLAUDE.md 5, slotted content). */
   @state() private footerFilled = false;
@@ -246,7 +246,7 @@ export class GsCommandPalette extends GsDialogBase {
   private readonly observer = new MutationObserver(() => this.requestUpdate());
 
   /** Every item, in order, groups included. */
-  get items(): GsCommandPaletteItem[] {
+  get items(): StaCommandPaletteItem[] {
     return itemsOf(this);
   }
 
@@ -254,7 +254,7 @@ export class GsCommandPalette extends GsDialogBase {
    * The items shown for the current text: every item with `filter = null` or no text, else those
    * the filter (`filter`, or the built-in word-start rule) keeps, in the author's order.
    */
-  get matchingItems(): GsCommandPaletteItem[] {
+  get matchingItems(): StaCommandPaletteItem[] {
     const items = this.items;
     const query = this.query ?? '';
     if (this.filter === null || query.trim() === '') return items;
@@ -263,7 +263,7 @@ export class GsCommandPalette extends GsDialogBase {
   }
 
   /** The highlighted item. */
-  get activeItem(): GsCommandPaletteItem | null {
+  get activeItem(): StaCommandPaletteItem | null {
     return this.active;
   }
 
@@ -349,9 +349,9 @@ export class GsCommandPalette extends GsDialogBase {
       });
     }
     for (const child of this.children) {
-      if (!(child instanceof GsCommandPaletteGroup)) continue;
+      if (!(child instanceof StaCommandPaletteGroup)) continue;
       const shown = [...child.children].some(
-        (c) => c instanceof GsCommandPaletteItem && matching.has(c),
+        (c) => c instanceof StaCommandPaletteItem && matching.has(c),
       );
       child[paletteGroupState](!shown);
     }
@@ -361,7 +361,7 @@ export class GsCommandPalette extends GsDialogBase {
     if (input && input.ariaActiveDescendantElement !== this.active) {
       input.ariaActiveDescendantElement = this.active;
     }
-    if (changed.has('active' as keyof GsCommandPalette)) scrollOptionIntoView(this.active);
+    if (changed.has('active' as keyof StaCommandPalette)) scrollOptionIntoView(this.active);
     // Results that arrive after typing (a server's) are announced once they are in (decision H).
     if (changed.has('loading') && changed.get('loading') === true && !this.loading && this.open) {
       this.scheduleStatus();
@@ -369,11 +369,11 @@ export class GsCommandPalette extends GsDialogBase {
   }
 
   /** The enabled items shown now, in order: what the arrows move through. */
-  private get navigable(): GsCommandPaletteItem[] {
+  private get navigable(): StaCommandPaletteItem[] {
     return this.matchingItems.filter((i) => !isDisabled(i));
   }
 
-  /** Typing filters; the first enabled match becomes active; then `gs-search` (decision G). */
+  /** Typing filters; the first enabled match becomes active; then `sta-search` (decision G). */
   private readonly handleInput = (event: Event): void => {
     if (this.composing) return;
     this.applyQuery((event.target as HTMLInputElement).value);
@@ -393,7 +393,7 @@ export class GsCommandPalette extends GsDialogBase {
     this.query = query;
     this.active = null;
     this.setStatus('');
-    // Render now, so gs-search listeners see the filtered list (decision G: "after filtering").
+    // Render now, so sta-search listeners see the filtered list (decision G: "after filtering").
     this.performUpdate();
     dispatchSearch(this, query);
     this.scheduleStatus();
@@ -427,11 +427,11 @@ export class GsCommandPalette extends GsDialogBase {
   }
 
   /**
-   * Chooses an item (decision F): a cancelable `gs-before-close` with the item's value, the
-   * close and focus's return, then `gs-select` on the item. Canceling the close keeps the
+   * Chooses an item (decision F): a cancelable `sta-before-close` with the item's value, the
+   * close and focus's return, then `sta-select` on the item. Canceling the close keeps the
    * palette open, and the item is still chosen.
    */
-  private choose(item: GsCommandPaletteItem): void {
+  private choose(item: StaCommandPaletteItem): void {
     if (isDisabled(item)) return;
     const value = item.value;
     this.requestClose(value);
@@ -447,7 +447,7 @@ export class GsCommandPalette extends GsDialogBase {
   private readonly handleClick = (event: MouseEvent): void => {
     const item = event
       .composedPath()
-      .find((n): n is GsCommandPaletteItem => n instanceof GsCommandPaletteItem);
+      .find((n): n is StaCommandPaletteItem => n instanceof StaCommandPaletteItem);
     if (!item || isDisabled(item) || !this.items.includes(item)) return;
     actAfterClick(event, () => this.choose(item));
   };
@@ -536,9 +536,9 @@ export class GsCommandPalette extends GsDialogBase {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-command-palette': GsCommandPalette;
+    'sta-command-palette': StaCommandPalette;
   }
   interface HTMLElementEventMap {
-    'gs-search': CustomEvent<GsCommandPaletteSearchEventDetail>;
+    'sta-search': CustomEvent<StaCommandPaletteSearchEventDetail>;
   }
 }

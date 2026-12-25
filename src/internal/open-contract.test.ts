@@ -27,7 +27,7 @@ const content = (el: OpenContractTest) => el.shadowRoot!.querySelector('[part="c
 /** Records every open-contract event with its flags and detail. */
 function recordEvents(el: HTMLElement) {
   const log: string[] = [];
-  for (const type of ['gs-before-open', 'gs-before-close', 'gs-open', 'gs-close']) {
+  for (const type of ['sta-before-open', 'sta-before-close', 'sta-open', 'sta-close']) {
     el.addEventListener(type, (e) => {
       const ce = e as CustomEvent<{ open: boolean }>;
       log.push(
@@ -69,24 +69,24 @@ describe('open-contract', () => {
   it('Rules 2–4: a user request fires the before-event, renders, then the after-event', async () => {
     const el = await fixture<OpenContractTest>(html`<open-contract-test></open-contract-test>`);
     const log = recordEvents(el);
-    el.addEventListener('gs-open', () =>
+    el.addEventListener('sta-open', () =>
       log.push(`rendered=${!content(el).hasAttribute('hidden')}`),
     );
     await expect(el.userRequest(true)).to.equal(true);
     await expect(el.userRequest(false)).to.equal(true);
     await expect(log).to.deep.equal([
-      'gs-before-open open=true bubbles=true composed=true cancelable=true',
-      'gs-open open=true bubbles=true composed=true cancelable=false',
+      'sta-before-open open=true bubbles=true composed=true cancelable=true',
+      'sta-open open=true bubbles=true composed=true cancelable=false',
       'rendered=true',
-      'gs-before-close open=false bubbles=true composed=true cancelable=true',
-      'gs-close open=false bubbles=true composed=true cancelable=false',
+      'sta-before-close open=false bubbles=true composed=true cancelable=true',
+      'sta-close open=false bubbles=true composed=true cancelable=false',
     ]);
   });
 
   it('Rule 4: canceling the before-event keeps the state and fires no after-event', async () => {
     const el = await fixture<OpenContractTest>(html`<open-contract-test></open-contract-test>`);
     const log = recordEvents(el);
-    el.addEventListener('gs-before-open', (e) => e.preventDefault());
+    el.addEventListener('sta-before-open', (e) => e.preventDefault());
     await expect(el.userRequest(true)).to.equal(false);
     await expect([el.open, log.length]).to.deep.equal([false, 1]);
   });
@@ -103,11 +103,11 @@ describe('open-contract', () => {
       html`<open-contract-test open></open-contract-test>`,
     );
     const log = recordEvents(el);
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     await expect(el.userRequest(false, false)).to.equal(true);
     await expect(el.open).to.equal(false);
     await expect(log[0]).to.equal(
-      'gs-before-close open=false bubbles=true composed=true cancelable=false',
+      'sta-before-close open=false bubbles=true composed=true cancelable=false',
     );
   });
 });

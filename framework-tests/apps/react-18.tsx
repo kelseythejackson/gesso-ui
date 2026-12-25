@@ -4,20 +4,27 @@
 // `label`, `type`) stay in JSX. Built against framework-tests/react-18/'s React 18
 // (scripts/build-framework-tests.mjs).
 
-import 'gesso-ui/input';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/select';
-import 'gesso-ui/slider';
-import 'gesso-ui/button';
-import 'gesso-ui/disclosure';
-import 'gesso-ui/dialog';
+import 'staple-ui/input';
+import 'staple-ui/checkbox';
+import 'staple-ui/select';
+import 'staple-ui/slider';
+import 'staple-ui/button';
+import 'staple-ui/disclosure';
+import 'staple-ui/dialog';
 import { useLayoutEffect, useRef, useSyncExternalStore, type DependencyList } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import type { GsButton, GsCheckbox, GsDisclosure, GsInput, GsSelect, GsSlider } from 'gesso-ui';
+import type {
+  StaButton,
+  StaCheckbox,
+  StaDisclosure,
+  StaInput,
+  StaSelect,
+  StaSlider,
+} from 'staple-ui';
 // The JSX element types only, for the type check (it shares React 19's types). React 18 itself
 // ignores the property and event props they describe, and this app passes none.
-import type {} from 'gesso-ui/react';
+import type {} from 'staple-ui/react';
 import { formatVolume, initialState, type Mount, type State } from '../contract.js';
 
 /** Sets properties on the element whenever `deps` change. */
@@ -62,12 +69,12 @@ export const mount: Mount = async (container, events) => {
 
   function App() {
     const s = useSyncExternalStore(subscribe, () => state);
-    const input = useRef<GsInput>(null);
-    const checkbox = useRef<GsCheckbox>(null);
-    const select = useRef<GsSelect>(null);
-    const slider = useRef<GsSlider>(null);
-    const button = useRef<GsButton>(null);
-    const disclosure = useRef<GsDisclosure>(null);
+    const input = useRef<StaInput>(null);
+    const checkbox = useRef<StaCheckbox>(null);
+    const select = useRef<StaSelect>(null);
+    const slider = useRef<StaSlider>(null);
+    const button = useRef<StaButton>(null);
+    const disclosure = useRef<StaDisclosure>(null);
 
     useProps(input, { value: s.email }, [s.email]);
     useProps(checkbox, { checked: s.terms }, [s.terms]);
@@ -79,49 +86,49 @@ export const mount: Mount = async (container, events) => {
 
     useEvent(input, 'input', (e) => {
       events.push('input:email');
-      update({ email: (e.target as GsInput).value });
+      update({ email: (e.target as StaInput).value });
     });
     useEvent(checkbox, 'change', (e) => {
       events.push('change:terms');
-      update({ terms: (e.target as GsCheckbox).checked });
+      update({ terms: (e.target as StaCheckbox).checked });
     });
     useEvent(select, 'change', (e) => {
       events.push('change:size');
-      update({ size: (e.target as GsSelect).value });
+      update({ size: (e.target as StaSelect).value });
     });
     const onOpen = (e: Event) => {
       events.push(e.type);
       update({ open: (e as CustomEvent<{ open: boolean }>).detail.open });
     };
-    useEvent(disclosure, 'gs-open', onOpen);
-    useEvent(disclosure, 'gs-close', onOpen);
+    useEvent(disclosure, 'sta-open', onOpen);
+    useEvent(disclosure, 'sta-close', onOpen);
 
     return (
       <>
         <form id="form">
-          <gs-input ref={input} name="email" label="Email" />
-          <gs-checkbox ref={checkbox} name="terms">
+          <sta-input ref={input} name="email" label="Email" />
+          <sta-checkbox ref={checkbox} name="terms">
             Terms
-          </gs-checkbox>
-          <gs-select ref={select} name="size" label="Size">
+          </sta-checkbox>
+          <sta-select ref={select} name="size" label="Size">
             {s.sizes.map((size) => (
-              <gs-option key={size} value={size}>
+              <sta-option key={size} value={size}>
                 {size.toUpperCase()}
-              </gs-option>
+              </sta-option>
             ))}
-          </gs-select>
-          <gs-slider ref={slider} name="volume" label="Volume" />
-          <gs-button ref={button} type="submit">
+          </sta-select>
+          <sta-slider ref={slider} name="volume" label="Volume" />
+          <sta-button ref={button} type="submit">
             Save
-          </gs-button>
+          </sta-button>
         </form>
-        <gs-disclosure ref={disclosure} label="Details">
+        <sta-disclosure ref={disclosure} label="Details">
           <p>Body</p>
-        </gs-disclosure>
+        </sta-disclosure>
         {s.dialog && (
-          <gs-dialog open label="Hello">
+          <sta-dialog open label="Hello">
             <p>Dialog body</p>
-          </gs-dialog>
+          </sta-dialog>
         )}
       </>
     );

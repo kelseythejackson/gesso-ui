@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -67,34 +67,34 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-gs-theme', e.target.value),
+            document.documentElement.setAttribute('data-sta-theme', e.target.value),
           );
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-hero">
         <h2 class="stage9-label" id="ex-hero">Example: hero</h2>
-        <div class="gs-width--full">
-          <gs-steps label="Checkout" current="2">
-            <gs-step href="#cart">Cart</gs-step>
-            <gs-step href="#shipping" hint="Standard, 3–5 days">Shipping</gs-step>
-            <gs-step href="#payment">Payment</gs-step>
-          </gs-steps>
+        <div class="sta-width--full">
+          <sta-steps label="Checkout" current="2">
+            <sta-step href="#cart">Cart</sta-step>
+            <sta-step href="#shipping" hint="Standard, 3–5 days">Shipping</sta-step>
+            <sta-step href="#payment">Payment</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-wizard">
         <h2 class="stage9-label" id="ex-wizard">Example: wizard</h2>
-        <section class="gs-stack gs-gap--4 gs-width--full">
-          <gs-steps id="signup-steps" label="Sign up" selectable>
-            <gs-step>Account</gs-step>
-            <gs-step hint="Optional">Profile</gs-step>
-            <gs-step>Confirm</gs-step>
-          </gs-steps>
-          <p id="signup-panel" class="gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
+        <section class="sta-stack sta-gap--4 sta-width--full">
+          <sta-steps id="signup-steps" label="Sign up" selectable>
+            <sta-step>Account</sta-step>
+            <sta-step hint="Optional">Profile</sta-step>
+            <sta-step>Confirm</sta-step>
+          </sta-steps>
+          <p id="signup-panel" class="sta-border sta-rounded--md" style="padding: 1rem 1.25rem">
             Choose an email address and a password.
           </p>
-          <div class="gs-cluster gs-gap--2">
-            <gs-button id="signup-back">Back</gs-button>
-            <gs-button id="signup-next" variant="primary">Next</gs-button>
+          <div class="sta-cluster sta-gap--2">
+            <sta-button id="signup-back">Back</sta-button>
+            <sta-button id="signup-next" variant="primary">Next</sta-button>
           </div>
         </section>
         <script>
@@ -108,7 +108,7 @@
               'Your account is ready.',
             ];
             const show = () => (panel.textContent = text[steps.current]);
-            steps.addEventListener('gs-select', show);
+            steps.addEventListener('sta-select', show);
             document.querySelector('#signup-back').addEventListener('click', () => {
               steps.previous();
               show();
@@ -122,78 +122,78 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-indicator">
         <h2 class="stage9-label" id="ex-indicator">Example: indicator</h2>
-        <div class="gs-width--full">
-          <gs-steps label="Setup progress" current="1">
-            <gs-step>Connect</gs-step>
-            <gs-step>Import</gs-step>
-            <gs-step>Invite</gs-step>
-          </gs-steps>
+        <div class="sta-width--full">
+          <sta-steps label="Setup progress" current="1">
+            <sta-step>Connect</sta-step>
+            <sta-step>Import</sta-step>
+            <sta-step>Invite</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-errors">
         <h2 class="stage9-label" id="ex-errors">Example: errors</h2>
-        <div class="gs-width--full">
-          <gs-steps label="Application" selectable current="2">
-            <gs-step>Details</gs-step>
-            <gs-step status="error" hint="Upload a proof of address">Documents</gs-step>
-            <gs-step>Review</gs-step>
-          </gs-steps>
+        <div class="sta-width--full">
+          <sta-steps label="Application" selectable current="2">
+            <sta-step>Details</sta-step>
+            <sta-step status="error" hint="Upload a proof of address">Documents</sta-step>
+            <sta-step>Review</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-nonlinear">
         <h2 class="stage9-label" id="ex-nonlinear">Example: nonlinear</h2>
-        <div class="gs-width--full">
-          <gs-steps label="Event setup" selectable nonlinear current="0">
-            <gs-step>Details</gs-step>
-            <gs-step disabled hint="Opens after tickets are set">Seating</gs-step>
-            <gs-step>Publish</gs-step>
-          </gs-steps>
+        <div class="sta-width--full">
+          <sta-steps label="Event setup" selectable nonlinear current="0">
+            <sta-step>Details</sta-step>
+            <sta-step disabled hint="Opens after tickets are set">Seating</sta-step>
+            <sta-step>Publish</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-vertical">
         <h2 class="stage9-label" id="ex-vertical">Example: vertical</h2>
-        <gs-steps label="Onboarding" orientation="vertical" selectable current="1">
-          <gs-step>Create a workspace</gs-step>
-          <gs-step hint="Add as many as you like">Invite your team</gs-step>
-          <gs-step>Connect your calendar</gs-step>
-          <gs-step>Pick a plan</gs-step>
-        </gs-steps>
+        <sta-steps label="Onboarding" orientation="vertical" selectable current="1">
+          <sta-step>Create a workspace</sta-step>
+          <sta-step hint="Add as many as you like">Invite your team</sta-step>
+          <sta-step>Connect your calendar</sta-step>
+          <sta-step>Pick a plan</sta-step>
+        </sta-steps>
       </section>
       <section class="stage9-example" aria-labelledby="ex-compact">
         <h2 class="stage9-label" id="ex-compact">Example: compact</h2>
-        <div class="gs-stack gs-gap--4 gs-width--full">
+        <div class="sta-stack sta-gap--4 sta-width--full">
           <div style="inline-size: 20rem">
-            <gs-steps label="Checkout" current="1">
-              <gs-step href="#cart">Cart</gs-step>
-              <gs-step href="#shipping">Shipping</gs-step>
-              <gs-step href="#payment">Payment</gs-step>
-              <gs-step href="#review">Review</gs-step>
-            </gs-steps>
+            <sta-steps label="Checkout" current="1">
+              <sta-step href="#cart">Cart</sta-step>
+              <sta-step href="#shipping">Shipping</sta-step>
+              <sta-step href="#payment">Payment</sta-step>
+              <sta-step href="#review">Review</sta-step>
+            </sta-steps>
           </div>
-          <gs-steps label="Return" compact current="0">
-            <gs-step>Choose items</gs-step>
-            <gs-step>Pick a reason</gs-step>
-          </gs-steps>
+          <sta-steps label="Return" compact current="0">
+            <sta-step>Choose items</sta-step>
+            <sta-step>Pick a reason</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-icons">
         <h2 class="stage9-label" id="ex-icons">Example: icons</h2>
-        <div class="gs-width--full">
-          <gs-steps label="Delivery" current="1">
-            <gs-step><gs-icon slot="marker" name="info"></gs-icon>Ordered</gs-step>
-            <gs-step><gs-icon slot="marker" name="download"></gs-icon>Packed</gs-step>
-            <gs-step><gs-icon slot="marker" name="chevron-end"></gs-icon>Shipped</gs-step>
-          </gs-steps>
+        <div class="sta-width--full">
+          <sta-steps label="Delivery" current="1">
+            <sta-step><sta-icon slot="marker" name="info"></sta-icon>Ordered</sta-step>
+            <sta-step><sta-icon slot="marker" name="download"></sta-icon>Packed</sta-step>
+            <sta-step><sta-icon slot="marker" name="chevron-end"></sta-icon>Shipped</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-words">
         <h2 class="stage9-label" id="ex-words">Example: words</h2>
-        <div class="gs-width--full">
-          <gs-steps id="words-steps" label="Booking" compact current="1">
-            <gs-step>Dates</gs-step>
-            <gs-step>Guests</gs-step>
-            <gs-step>Pay</gs-step>
-          </gs-steps>
+        <div class="sta-width--full">
+          <sta-steps id="words-steps" label="Booking" compact current="1">
+            <sta-step>Dates</sta-step>
+            <sta-step>Guests</sta-step>
+            <sta-step>Pay</sta-step>
+          </sta-steps>
         </div>
         <script>
           {
@@ -206,18 +206,18 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-quiet">
         <h2 class="stage9-label" id="ex-quiet">Example: quiet</h2>
-        <section class="gs-stack gs-gap--3 gs-width--full">
-          <gs-steps id="survey-steps" label="Survey" selectable quiet current="2">
-            <gs-step>About you</gs-step>
-            <gs-step>Your visit</gs-step>
-            <gs-step>Comments</gs-step>
-          </gs-steps>
+        <section class="sta-stack sta-gap--3 sta-width--full">
+          <sta-steps id="survey-steps" label="Survey" selectable quiet current="2">
+            <sta-step>About you</sta-step>
+            <sta-step>Your visit</sta-step>
+            <sta-step>Comments</sta-step>
+          </sta-steps>
           <h3 id="survey-heading" tabindex="-1">Comments</h3>
         </section>
         <script>
           {
             const heading = document.querySelector('#survey-heading');
-            document.querySelector('#survey-steps').addEventListener('gs-select', (event) => {
+            document.querySelector('#survey-steps').addEventListener('sta-select', (event) => {
               heading.textContent = event.detail.step.textContent.trim();
               heading.focus();
             });
@@ -226,34 +226,34 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-rtl">
         <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
-        <div dir="rtl" lang="ar" class="gs-width--full">
-          <gs-steps label="الدفع" current="1">
-            <gs-step href="#a">السلة</gs-step>
-            <gs-step href="#b">الشحن</gs-step>
-            <gs-step href="#c">الدفع</gs-step>
-          </gs-steps>
+        <div dir="rtl" lang="ar" class="sta-width--full">
+          <sta-steps label="الدفع" current="1">
+            <sta-step href="#a">السلة</sta-step>
+            <sta-step href="#b">الشحن</sta-step>
+            <sta-step href="#c">الدفع</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-theming">
         <h2 class="stage9-label" id="ex-theming">Example: theming</h2>
         <style>
           .square-steps {
-            --gs-steps-marker-size: var(--gs-size-control-min);
-            --gs-steps-control-radius: var(--gs-radius-sm);
-            --gs-steps-complete-marker-bg: var(--gs-color-success-solid-bg);
-            --gs-steps-complete-marker-fg: var(--gs-color-success-solid-fg);
-            --gs-steps-connector-complete-color: var(--gs-color-success-solid-bg);
+            --sta-steps-marker-size: var(--sta-size-control-min);
+            --sta-steps-control-radius: var(--sta-radius-sm);
+            --sta-steps-complete-marker-bg: var(--sta-color-success-solid-bg);
+            --sta-steps-complete-marker-fg: var(--sta-color-success-solid-fg);
+            --sta-steps-connector-complete-color: var(--sta-color-success-solid-bg);
           }
-          .square-steps gs-step::part(marker) {
-            border-radius: var(--gs-radius-sm);
+          .square-steps sta-step::part(marker) {
+            border-radius: var(--sta-radius-sm);
           }
         </style>
-        <div class="gs-width--full">
-          <gs-steps class="square-steps" label="Themed" current="2">
-            <gs-step>One</gs-step>
-            <gs-step>Two</gs-step>
-            <gs-step>Three</gs-step>
-          </gs-steps>
+        <div class="sta-width--full">
+          <sta-steps class="square-steps" label="Themed" current="2">
+            <sta-step>One</sta-step>
+            <sta-step>Two</sta-step>
+            <sta-step>Three</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-events">
@@ -265,31 +265,34 @@
           seconds" and "Set current to 1 in 3 seconds" act after a pause: press one, then put focus
           on Address or Delivery. When that step turns into text, focus should move to the current
           step, or the nearest choosable step before it, and nothing is announced. "Cancel
-          gs-before-select" makes choosing do nothing.
+          sta-before-select" makes choosing do nothing.
         </p>
-        <gs-steps id="events-steps" label="Events" selectable current="3" class="gs-width--full">
-          <gs-step>Contact</gs-step>
-          <gs-step>Address</gs-step>
-          <gs-step>Delivery</gs-step>
-          <gs-step>Payment</gs-step>
-        </gs-steps>
-        <div class="gs-cluster gs-gap--2">
+        <sta-steps id="events-steps" label="Events" selectable current="3" class="sta-width--full">
+          <sta-step>Contact</sta-step>
+          <sta-step>Address</sta-step>
+          <sta-step>Delivery</sta-step>
+          <sta-step>Payment</sta-step>
+        </sta-steps>
+        <div class="sta-cluster sta-gap--2">
           <button type="button" id="events-error">Make Contact an error</button>
           <button type="button" id="events-disable">Disable Address in 3 seconds</button>
           <button type="button" id="events-current">Set current to 1 in 3 seconds</button>
           <button type="button" id="events-cancel" aria-pressed="false">
-            Cancel gs-before-select
+            Cancel sta-before-select
           </button>
         </div>
-        <ol id="events-log" aria-label="Event log" class="gs-text--sm"></ol>
+        <ol id="events-log" aria-label="Event log" class="sta-text--sm"></ol>
         <script>
           {
             const steps = document.querySelector('#events-steps');
             const log = document.querySelector('#events-log');
             const cancel = document.querySelector('#events-cancel');
-            for (const type of ['gs-before-select', 'gs-select']) {
+            for (const type of ['sta-before-select', 'sta-select']) {
               steps.addEventListener(type, (event) => {
-                if (type === 'gs-before-select' && cancel.getAttribute('aria-pressed') === 'true') {
+                if (
+                  type === 'sta-before-select' &&
+                  cancel.getAttribute('aria-pressed') === 'true'
+                ) {
                   event.preventDefault();
                 }
                 const { index, previousIndex } = event.detail;
@@ -324,7 +327,7 @@
           stays until focus leaves. Also try 200% and 400% zoom.
         </p>
         <div
-          class="gs-border gs-rounded--md"
+          class="sta-border sta-rounded--md"
           style="
             resize: horizontal;
             overflow: auto;
@@ -333,12 +336,12 @@
             padding: 1rem;
           "
         >
-          <gs-steps label="Resizable" current="1">
-            <gs-step href="#resize-cart">Cart</gs-step>
-            <gs-step href="#resize-shipping">Shipping</gs-step>
-            <gs-step href="#resize-payment">Payment</gs-step>
-            <gs-step href="#resize-review">Review</gs-step>
-          </gs-steps>
+          <sta-steps label="Resizable" current="1">
+            <sta-step href="#resize-cart">Cart</sta-step>
+            <sta-step href="#resize-shipping">Shipping</sta-step>
+            <sta-step href="#resize-payment">Payment</sta-step>
+            <sta-step href="#resize-review">Review</sta-step>
+          </sta-steps>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-native">
@@ -349,16 +352,16 @@
           <code>aria-current="step"</code>.
         </p>
         <nav aria-label="Native checkout">
-          <ol role="list" class="gs-reset-list gs-cluster gs-gap--4">
+          <ol role="list" class="sta-reset-list sta-cluster sta-gap--4">
             <li>
-              <a href="#native-cart">Cart<span class="gs-visually-hidden">, Completed</span></a>
+              <a href="#native-cart">Cart<span class="sta-visually-hidden">, Completed</span></a>
             </li>
             <li>
               <a href="#native-shipping" aria-current="step"
-                >Shipping<span class="gs-visually-hidden">, Not completed</span></a
+                >Shipping<span class="sta-visually-hidden">, Not completed</span></a
               >
             </li>
-            <li>Payment<span class="gs-visually-hidden">, Not completed</span></li>
+            <li>Payment<span class="sta-visually-hidden">, Not completed</span></li>
           </ol>
         </nav>
       </section>

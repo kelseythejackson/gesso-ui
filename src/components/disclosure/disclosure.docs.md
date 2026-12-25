@@ -1,32 +1,32 @@
 # Disclosure
 
-`<gs-disclosure>` shows and hides a section of content with a button. It implements the
+`<sta-disclosure>` shows and hides a section of content with a button. It implements the
 [WAI-ARIA APG Disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) with a
 native `<button>` inside its shadow root, so screen readers announce a button that is
 "expanded" or "collapsed", and Enter and Space toggle it. It is also the first component with
-Gesso's **open contract**, which later components with an open state follow.
+Staple's **open contract**, which later components with an open state follow.
 
 Specification and design decisions: [`disclosure.spec.md`](./disclosure.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="gs-stack gs-gap--3 gs-width--full">
-  <div class="gs-split gs-align--center">
-    <div class="gs-cluster gs-gap--3 gs-align--center">
+<div class="sta-stack sta-gap--3 sta-width--full">
+  <div class="sta-split sta-align--center">
+    <div class="sta-cluster sta-gap--3 sta-align--center">
       <svg
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         viewBox="0 0 120 120"
         role="img"
         aria-label="A coil of blue mooring line on a wooden pontoon"
         style="display: block; inline-size: 5rem; flex: none; block-size: auto"
       >
-        <rect width="120" height="120" fill="var(--gs-color-warning-bg)" />
+        <rect width="120" height="120" fill="var(--sta-color-warning-bg)" />
         <circle
           cx="60"
           cy="62"
           r="40"
           fill="none"
-          stroke="var(--gs-color-info-border)"
+          stroke="var(--sta-color-info-border)"
           stroke-width="10"
         />
         <circle
@@ -34,30 +34,30 @@ Specification and design decisions: [`disclosure.spec.md`](./disclosure.spec.md)
           cy="62"
           r="22"
           fill="none"
-          stroke="var(--gs-color-info-border)"
+          stroke="var(--sta-color-info-border)"
           stroke-width="10"
         />
       </svg>
-      <div class="gs-stack gs-gap--1">
-        <strong class="gs-text--lg">Mooring line, 12 m</strong>
+      <div class="sta-stack sta-gap--1">
+        <strong class="sta-text--lg">Mooring line, 12 m</strong>
         <span>$48.00</span>
       </div>
     </div>
-    <gs-button variant="primary">Add to basket</gs-button>
+    <sta-button variant="primary">Add to basket</sta-button>
   </div>
   <div>
-    <gs-disclosure open>
+    <sta-disclosure open>
       <span slot="summary">Shipping details</span>
       <p>Orders ship within two business days. Tracking arrives by email.</p>
-    </gs-disclosure>
-    <gs-disclosure>
+    </sta-disclosure>
+    <sta-disclosure>
       <span slot="summary">Return policy</span>
       <p>Return unused items within 30 days for a full refund.</p>
-    </gs-disclosure>
-    <gs-disclosure>
+    </sta-disclosure>
+    <sta-disclosure>
       <span slot="summary">Care instructions</span>
       <p>Rinse in fresh water after use and dry it out of direct sun.</p>
-    </gs-disclosure>
+    </sta-disclosure>
   </div>
 </div>
 ```
@@ -67,14 +67,14 @@ Specification and design decisions: [`disclosure.spec.md`](./disclosure.spec.md)
 With a bundler:
 
 ```js
-import 'gesso-ui/disclosure'; // registers <gs-disclosure>
+import 'staple-ui/disclosure'; // registers <sta-disclosure>
 ```
 
 ```html
-<gs-disclosure>
+<sta-disclosure>
   <span slot="summary">Shipping details</span>
   <p>Orders ship within two business days.</p>
-</gs-disclosure>
+</sta-disclosure>
 ```
 
 Put the button's label in the `summary` slot and the content in the default slot. The summary is
@@ -88,16 +88,16 @@ The native `<details>` and `<summary>` elements need no JavaScript and are a goo
 - you don't need events that tell you the user opened or closed it, or a way to cancel that;
 - you don't need the button inside a heading.
 
-Use `<gs-disclosure>` when you want:
+Use `<sta-disclosure>` when you want:
 
 - the same button semantics on every platform (VoiceOver announces a native `<summary>` as a
   "disclosure triangle" rather than a button);
-- `gs-open` / `gs-close` events for user actions only, and cancelable
-  `gs-before-open` / `gs-before-close`;
-- Gesso's tokens, parts, focus ring, and forced-colors styling;
+- `sta-open` / `sta-close` events for user actions only, and cancelable
+  `sta-before-open` / `sta-before-close`;
+- Staple's tokens, parts, focus ring, and forced-colors styling;
 - the button inside a heading (`heading-level`), so the section appears in the page outline.
 
-For several sections in a row, use [`<gs-accordion>`](/components/accordion/), which gives
+For several sections in a row, use [`<sta-accordion>`](/components/accordion/), which gives
 every header the same heading level and can keep one open at a time.
 
 ### Plain HTML setup
@@ -112,34 +112,34 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Book a berth</strong>
-  <div class="gs-cluster">
-    <gs-input name="arrival" value="12 Dec" label="Arrival"></gs-input>
-    <gs-input name="length" value="11 m" label="Boat length"></gs-input>
+  <div class="sta-cluster">
+    <sta-input name="arrival" value="12 Dec" label="Arrival"></sta-input>
+    <sta-input name="length" value="11 m" label="Boat length"></sta-input>
   </div>
-  <gs-disclosure>
+  <sta-disclosure>
     <span slot="summary">Add a note for the harbour office</span>
-    <gs-textarea name="note" label="Note" rows="2"></gs-textarea>
-  </gs-disclosure>
-  <div><gs-button variant="primary" type="submit">Request berth</gs-button></div>
+    <sta-textarea name="note" label="Note" rows="2"></sta-textarea>
+  </sta-disclosure>
+  <div><sta-button variant="primary" type="submit">Request berth</sta-button></div>
 </form>
 ```
 
 ### Open by default
 
 The `open` attribute starts it open. It reflects: when the user toggles, the attribute is added
-or removed, so `gs-disclosure[open]` always matches the current state.
+or removed, so `sta-disclosure[open]` always matches the current state.
 
 ```html
 <!-- example: open -->
-<gs-disclosure open>
+<sta-disclosure open>
   <span slot="summary">Return policy</span>
   <p>Return unused items within 30 days for a full refund.</p>
-</gs-disclosure>
+</sta-disclosure>
 ```
 
 ### Rich content
@@ -148,11 +148,11 @@ The content slot takes any content. Keep the summary short; it becomes the butto
 
 ```html
 <!-- example: rich-content -->
-<div class="gs-width--full">
-  <gs-disclosure open>
+<div class="sta-width--full">
+  <sta-disclosure open>
     <span slot="summary">Order <em>#1042</em> · 2 December</span>
-    <table class="gs-width--full">
-      <caption class="gs-visually-hidden">
+    <table class="sta-width--full">
+      <caption class="sta-visually-hidden">
         Items in order 1042
       </caption>
       <tr>
@@ -169,43 +169,43 @@ The content slot takes any content. Keep the summary short; it becomes the butto
       </tr>
     </table>
     <p><a href="#receipt">Download the receipt</a></p>
-  </gs-disclosure>
-  <gs-disclosure>
+  </sta-disclosure>
+  <sta-disclosure>
     <span slot="summary">Order <em>#1031</em> · 14 November</span>
     <p>Shackle, stainless × 4. Total $18.00.</p>
-  </gs-disclosure>
-  <gs-disclosure>
+  </sta-disclosure>
+  <sta-disclosure>
     <span slot="summary">Order <em>#1017</em> · 30 October</span>
     <p>Boat hook, telescopic × 1. Total $36.00.</p>
-  </gs-disclosure>
+  </sta-disclosure>
 </div>
 ```
 
 ### Controlled from script
 
 Set `open`, or call `show()`, `hide()`, or `toggle()`. These change the state without firing
-`gs-open` or `gs-close`, which are for user actions only. If focus is inside the content
+`sta-open` or `sta-close`, which are for user actions only. If focus is inside the content
 when you close it, focus moves to the disclosure's button.
 
 ```html
 <!-- example: controlled -->
 <p>
-  <gs-button id="expand-all">Show all</gs-button>
-  <gs-button id="collapse-all">Hide all</gs-button>
+  <sta-button id="expand-all">Show all</sta-button>
+  <sta-button id="collapse-all">Hide all</sta-button>
 </p>
 <div id="faq">
-  <gs-disclosure>
+  <sta-disclosure>
     <span slot="summary">Can I change my order?</span>
     <p>Yes, until it ships.</p>
-  </gs-disclosure>
-  <gs-disclosure>
+  </sta-disclosure>
+  <sta-disclosure>
     <span slot="summary">Do you ship abroad?</span>
     <p>We ship to 40 countries.</p>
-  </gs-disclosure>
+  </sta-disclosure>
 </div>
 <script>
   {
-    const items = () => document.querySelectorAll('#faq gs-disclosure');
+    const items = () => document.querySelectorAll('#faq sta-disclosure');
     document.querySelector('#expand-all').addEventListener('click', () => {
       for (const item of items()) item.show();
     });
@@ -218,41 +218,41 @@ when you close it, focus moves to the disclosure's button.
 
 ### Listening to events
 
-`gs-open` and `gs-close` fire after the user opens or closes it, once the change is on
-screen. `gs-before-open` and `gs-before-close` fire first and can be canceled. All four
+`sta-open` and `sta-close` fire after the user opens or closes it, once the change is on
+screen. `sta-before-open` and `sta-before-close` fire first and can be canceled. All four
 bubble, cross shadow roots, and have `detail: { open }`.
 
 ```html
 <!-- example: events -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-cluster gs-gap--2 gs-align--center">
-    <gs-avatar initials="AM"></gs-avatar>
+  <div class="sta-cluster sta-gap--2 sta-align--center">
+    <sta-avatar initials="AM"></sta-avatar>
     <strong>Ada Moreno</strong>
-    <span class="gs-fg--subtle gs-text--sm">09:12</span>
+    <span class="sta-fg--subtle sta-text--sm">09:12</span>
   </div>
   <p>Can we move the crew briefing to 08:30 tomorrow?</p>
-  <gs-disclosure id="draft">
+  <sta-disclosure id="draft">
     <span slot="summary">Draft reply</span>
-    <gs-textarea id="reply-text" label="Reply" rows="2"></gs-textarea>
-  </gs-disclosure>
-  <p id="draft-status" class="gs-fg--subtle gs-text--sm">Closed.</p>
+    <sta-textarea id="reply-text" label="Reply" rows="2"></sta-textarea>
+  </sta-disclosure>
+  <p id="draft-status" class="sta-fg--subtle sta-text--sm">Closed.</p>
 </div>
 <script>
   {
     const draft = document.querySelector('#draft');
     const status = document.querySelector('#draft-status');
-    draft.addEventListener('gs-before-close', (event) => {
+    draft.addEventListener('sta-before-close', (event) => {
       // Keep it open while there is unsent text.
       if (document.querySelector('#reply-text').value.trim()) {
         event.preventDefault();
         status.textContent = 'Send or clear the reply before closing.';
       }
     });
-    draft.addEventListener('gs-open', () => (status.textContent = 'Open.'));
-    draft.addEventListener('gs-close', () => (status.textContent = 'Closed.'));
+    draft.addEventListener('sta-open', () => (status.textContent = 'Open.'));
+    draft.addEventListener('sta-close', () => (status.textContent = 'Closed.'));
   }
 </script>
 ```
@@ -265,10 +265,10 @@ named by the button, which helps when it holds headings or a form.
 
 ```html
 <!-- example: heading -->
-<gs-disclosure heading-level="3" region>
+<sta-disclosure heading-level="3" region>
   <span slot="summary">Delivery options</span>
   <p>Courier to your door, or pickup from a locker near you.</p>
-</gs-disclosure>
+</sta-disclosure>
 ```
 
 ### Theming with tokens
@@ -279,17 +279,17 @@ Set component tokens on the element or any ancestor. See `docs/guides/theming.md
 <!-- example: theming-tokens -->
 <style>
   .boxed {
-    --gs-disclosure-bg: #eff4ff;
-    --gs-disclosure-bg-hover: #dce6fd;
-    --gs-disclosure-padding-inline: 1rem;
-    --gs-disclosure-content-padding: 1rem;
-    --gs-disclosure-radius: 0;
+    --sta-disclosure-bg: #eff4ff;
+    --sta-disclosure-bg-hover: #dce6fd;
+    --sta-disclosure-padding-inline: 1rem;
+    --sta-disclosure-content-padding: 1rem;
+    --sta-disclosure-radius: 0;
   }
 </style>
-<gs-disclosure class="boxed">
+<sta-disclosure class="boxed">
   <span slot="summary">Technical specifications</span>
   <p>Weight 1.2 kg. Battery life 10 hours.</p>
-</gs-disclosure>
+</sta-disclosure>
 ```
 
 When you change colors, check that the summary text still meets 4.5:1 against the button
@@ -302,17 +302,17 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  gs-disclosure.full::part(button) {
+  sta-disclosure.full::part(button) {
     inline-size: 100%;
   }
-  gs-disclosure.full::part(content) {
+  sta-disclosure.full::part(content) {
     border-inline-start: 2px solid #6f6f6f;
   }
 </style>
-<gs-disclosure class="full">
+<sta-disclosure class="full">
   <span slot="summary">Warranty</span>
   <p>Two years, parts and labour.</p>
-</gs-disclosure>
+</sta-disclosure>
 ```
 
 ## API
@@ -335,12 +335,12 @@ events.
 
 ### Events
 
-| Event             | Detail     | Fired when                                                                    |
-| ----------------- | ---------- | ----------------------------------------------------------------------------- |
-| `gs-before-open`  | `{ open }` | The user is about to open it. Cancelable: `preventDefault()` keeps it closed. |
-| `gs-before-close` | `{ open }` | The user is about to close it. Cancelable: `preventDefault()` keeps it open.  |
-| `gs-open`         | `{ open }` | The user opened it; the content is already visible.                           |
-| `gs-close`        | `{ open }` | The user closed it; the content is already hidden.                            |
+| Event              | Detail     | Fired when                                                                    |
+| ------------------ | ---------- | ----------------------------------------------------------------------------- |
+| `sta-before-open`  | `{ open }` | The user is about to open it. Cancelable: `preventDefault()` keeps it closed. |
+| `sta-before-close` | `{ open }` | The user is about to close it. Cancelable: `preventDefault()` keeps it open.  |
+| `sta-open`         | `{ open }` | The user opened it; the content is already visible.                           |
+| `sta-close`        | `{ open }` | The user closed it; the content is already hidden.                            |
 
 All four bubble and are composed. They fire for user actions (click, Enter, Space, and
 find-in-page revealing a match), never when your code sets `open` or calls a method. Native
@@ -366,25 +366,25 @@ find-in-page revealing a match), never when your code sets `open` or calls a met
 
 ### CSS custom properties
 
-| Token                                | Falls back to                     |
-| ------------------------------------ | --------------------------------- |
-| `--gs-disclosure-fg`                 | `--gs-color-text`                 |
-| `--gs-disclosure-bg`                 | `transparent`                     |
-| `--gs-disclosure-bg-hover`           | `--gs-color-surface-hover`        |
-| `--gs-disclosure-radius`             | `--gs-radius-button`              |
-| `--gs-disclosure-font-weight`        | `--gs-font-weight-strong`         |
-| `--gs-disclosure-padding-block`      | `--gs-space-2`                    |
-| `--gs-disclosure-padding-inline`     | `--gs-space-2`                    |
-| `--gs-disclosure-gap`                | `--gs-space-2`                    |
-| `--gs-disclosure-icon-size`          | `--gs-control-size`               |
-| `--gs-disclosure-content-padding`    | `--gs-space-2`                    |
-| `--gs-disclosure-button-inline-size` | `auto` (the width of its content) |
-| `--gs-disclosure-min-size`           | `--gs-target-size-min`            |
-| `--gs-disclosure-focus-ring-color`   | `--gs-focus-ring-color`           |
-| `--gs-disclosure-focus-ring-width`   | `--gs-focus-ring-width`           |
-| `--gs-disclosure-focus-ring-offset`  | `--gs-focus-ring-offset`          |
-| `--gs-disclosure-motion-duration`    | `--gs-motion-duration-medium`     |
-| `--gs-disclosure-motion-easing`      | `--gs-motion-easing`              |
+| Token                                 | Falls back to                     |
+| ------------------------------------- | --------------------------------- |
+| `--sta-disclosure-fg`                 | `--sta-color-text`                |
+| `--sta-disclosure-bg`                 | `transparent`                     |
+| `--sta-disclosure-bg-hover`           | `--sta-color-surface-hover`       |
+| `--sta-disclosure-radius`             | `--sta-radius-button`             |
+| `--sta-disclosure-font-weight`        | `--sta-font-weight-strong`        |
+| `--sta-disclosure-padding-block`      | `--sta-space-2`                   |
+| `--sta-disclosure-padding-inline`     | `--sta-space-2`                   |
+| `--sta-disclosure-gap`                | `--sta-space-2`                   |
+| `--sta-disclosure-icon-size`          | `--sta-control-size`              |
+| `--sta-disclosure-content-padding`    | `--sta-space-2`                   |
+| `--sta-disclosure-button-inline-size` | `auto` (the width of its content) |
+| `--sta-disclosure-min-size`           | `--sta-target-size-min`           |
+| `--sta-disclosure-focus-ring-color`   | `--sta-focus-ring-color`          |
+| `--sta-disclosure-focus-ring-width`   | `--sta-focus-ring-width`          |
+| `--sta-disclosure-focus-ring-offset`  | `--sta-focus-ring-offset`         |
+| `--sta-disclosure-motion-duration`    | `--sta-motion-duration-medium`    |
+| `--sta-disclosure-motion-easing`      | `--sta-motion-easing`             |
 
 ## Accessibility notes
 
@@ -393,7 +393,7 @@ find-in-page revealing a match), never when your code sets `open` or calls a met
   are added.
 - **Accessible name:** the summary text, or `label` when set. `label` replaces the summary as
   the name, so use it only when the summary alone is unclear (for example an icon). An
-  `aria-label` on `<gs-disclosure>` itself is not used.
+  `aria-label` on `<sta-disclosure>` itself is not used.
 - **Closed content is hidden from everyone:** it is not rendered, Tab skips links and controls
   inside it, and screen readers cannot reach it. It is still searchable with the browser's
   find-in-page, which opens the disclosure to show a match (support varies by browser).
@@ -401,26 +401,26 @@ find-in-page revealing a match), never when your code sets `open` or calls a met
   button, so keyboard users are not left on the page body.
 - **Headings:** to make the disclosure a section heading, set `heading-level`; the button then
   sits alone inside a real `h1`–`h6`. For several sections, use
-  [`<gs-accordion>`](/components/accordion/). Don't put a heading in the `summary` slot.
+  [`<sta-accordion>`](/components/accordion/). Don't put a heading in the `summary` slot.
 - **Safari:** with default settings Safari leaves buttons out of the Tab order and doesn't
   focus them on click; the disclosure button behaves exactly like a native `<button>` there.
 - **Forced colors** (e.g. Windows Contrast themes): the button uses the system button colors,
   and the marker follows the text color. The marker's direction shows the state.
 - **Target size:** the button is at least 24×24 CSS px.
-- **Motion:** opening and closing slide and fade over `--gs-disclosure-motion-duration`
+- **Motion:** opening and closing slide and fade over `--sta-disclosure-motion-duration`
   (200ms by default). Set it to `0s` to turn the animation off. It is always off when people ask
   their system to reduce motion, and in forced colors. The height slides only in browsers that can
-  animate to `auto` (Chromium); elsewhere the content fades. `gs-open` and `gs-close` fire
+  animate to `auto` (Chromium); elsewhere the content fades. `sta-open` and `sta-close` fire
   when the change is made, as the animation starts, not when it ends. Content in a `region`
   disclosure fades in on opening but closes at once.
 
 ## Do and don't
 
-| Do                                                                  | Don't                                                                 |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Keep the summary short and descriptive: "Shipping details".         | Put headings, links, or buttons in the `summary` slot.                |
-| Use native `<details>` when you need nothing Gesso adds.            | Use a disclosure to build site navigation menus; they need more keys. |
-| Use `gs-before-close` to keep it open while there is unsaved input. | Rely on `gs-close` to learn about closes your own code made.          |
-| Set `open` or call `show()` / `hide()` from code.                   | Toggle the `hidden` attribute on slotted content yourself.            |
-| Theme with tokens, then `::part`.                                   | Style internals with selectors that pierce the shadow root.           |
-| Check text contrast against the button background after theming.    | Change colors without checking 4.5:1, including on hover.             |
+| Do                                                                   | Don't                                                                 |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Keep the summary short and descriptive: "Shipping details".          | Put headings, links, or buttons in the `summary` slot.                |
+| Use native `<details>` when you need nothing Staple adds.            | Use a disclosure to build site navigation menus; they need more keys. |
+| Use `sta-before-close` to keep it open while there is unsaved input. | Rely on `sta-close` to learn about closes your own code made.         |
+| Set `open` or call `show()` / `hide()` from code.                    | Toggle the `hidden` attribute on slotted content yourself.            |
+| Theme with tokens, then `::part`.                                    | Style internals with selectors that pierce the shadow root.           |
+| Check text contrast against the button background after theming.     | Change colors without checking 4.5:1, including on hover.             |

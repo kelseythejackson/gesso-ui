@@ -1,1 +1,1 @@
-import type {} from 'gesso-ui/svelte';
+import type {} from 'staple-ui/svelte';

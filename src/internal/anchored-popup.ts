@@ -10,7 +10,7 @@ import { css, unsafeCSS } from 'lit';
  *
  * The anchor is set by element reference, not `anchor-name`: `showPopover({ source })` makes
  * `source` the popover's implicit anchor element (HTML "show popover" steps), and
- * `position-anchor: auto` uses it. This works when the trigger is in another tree (a Gesso
+ * `position-anchor: auto` uses it. This works when the trigger is in another tree (a Staple
  * component's shadow root), where tree-scoped anchor names would not match.
  */
 
@@ -33,10 +33,10 @@ export const PLACEMENT_SIDES = {
 } as const;
 
 /** One of the public `placement` words. */
-export type GsPlacement = keyof typeof PLACEMENT_SIDES;
+export type StaPlacement = keyof typeof PLACEMENT_SIDES;
 
 /** The logical side for a `placement` word, or for `fallback` when the word is unknown. */
-export function placementSide(placement: string, fallback: GsPlacement): string {
+export function placementSide(placement: string, fallback: StaPlacement): string {
   return (PLACEMENT_SIDES as Record<string, string>)[placement] ?? PLACEMENT_SIDES[fallback];
 }
 
@@ -70,9 +70,9 @@ const anchorVisible =
 
 export const anchoredPopupStyles = css`
   /*
-   * Motion: the popup fades in and grows from --gs-motion-overlay-scale as it opens, and fades
+   * Motion: the popup fades in and grows from --sta-motion-overlay-scale as it opens, and fades
    * and shrinks back as it closes. A component sets the duration through the private
-   * --_gs-popup-motion-duration from its own token (default: the short motion duration).
+   * --_sta-popup-motion-duration from its own token (default: the short motion duration).
    * \`overlay\` and \`display\` are transitioned so the closing fade shows where the engine can
    * transition them (Chromium; WebKit for all but the last popup; Firefox not at all: CLAUDE.md
    * section 5, Toast); elsewhere the popup goes at once. Nothing waits for the transition, so
@@ -80,20 +80,20 @@ export const anchoredPopupStyles = css`
    */
   [popover] {
     transition-property: opacity, scale, overlay, display;
-    transition-duration: var(--_gs-popup-motion-duration, var(--gs-motion-duration-short));
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--_sta-popup-motion-duration, var(--sta-motion-duration-short));
+    transition-timing-function: var(--sta-motion-easing);
     transition-behavior: allow-discrete;
   }
 
   [popover]:not(:popover-open) {
     opacity: 0;
-    scale: var(--gs-motion-overlay-scale);
+    scale: var(--sta-motion-overlay-scale);
   }
 
   @starting-style {
     [popover]:popover-open {
       opacity: 0;
-      scale: var(--gs-motion-overlay-scale);
+      scale: var(--sta-motion-overlay-scale);
     }
   }
 
@@ -143,14 +143,14 @@ export const anchoredPopupStyles = css`
   /*
    * data-scroll: scrolls within a maximum height that never exceeds the space available on its
    * side (in a position-area, 100% is that space). The component sets the maximum through the
-   * private --_gs-popup-max-block-size; the default is the semantic popup token. The side
+   * private --_sta-popup-max-block-size; the default is the semantic popup token. The side
    * with more room is tried first, so a long list opens where it has space instead of shrinking.
    * Known defect: WebKit reports support for position-try-order but ignores it, so there a
    * list near the bottom of the viewport stays below, squeezed into the space left (measured in
    * Select's Stage 6; accepted 2026-11-12).
    */
   [popover][data-scroll] {
-    max-block-size: min(var(--_gs-popup-max-block-size, var(--gs-popup-max-block-size)), 100%);
+    max-block-size: min(var(--_sta-popup-max-block-size, var(--sta-popup-max-block-size)), 100%);
     overflow-y: auto;
     position-try-order: most-block-size;
   }

@@ -4,9 +4,9 @@ import { customElement } from '../../internal/define.js';
 import { pageIndex } from '../../internal/listbox-model.js';
 import { isToolbarItem, toolbarItem } from '../../internal/toolbar-item.js';
 import type { ToolbarItemHandle } from '../../internal/toolbar-item.js';
-import { GsTreegridCell } from './treegrid-cell.js';
+import { StaTreegridCell } from './treegrid-cell.js';
 import {
-  GsTreegridRow,
+  StaTreegridRow,
   TREEGRID_ROW_SELECT_EVENT,
   treegridRowRequestOpen,
   treegridRowState,
@@ -14,26 +14,26 @@ import {
 } from './treegrid-row.js';
 import { gridStyles } from './treegrid.styles.js';
 
-export { GsTreegridCell, GsTreegridRow };
+export { StaTreegridCell, StaTreegridRow };
 
-/** Values accepted by `GsTreegrid.selection` (decision G). */
-export type GsTreegridSelection = 'none' | 'single' | 'multiple';
+/** Values accepted by `StaTreegrid.selection` (decision G). */
+export type StaTreegridSelection = 'none' | 'single' | 'multiple';
 
 /**
- * Detail of the treegrid's `gs-select` (decision H): the row acted on. Its own type, as the
+ * Detail of the treegrid's `sta-select` (decision H): the row acted on. Its own type, as the
  * event name is shared (CLAUDE.md section 5, event typing).
  */
-export interface GsTreegridSelectEventDetail {
-  row: GsTreegridRow;
+export interface StaTreegridSelectEventDetail {
+  row: StaTreegridRow;
 }
 
 /**
- * Detail of the treegrid's `gs-activate` (decision H): the row, and the cell when Enter was
+ * Detail of the treegrid's `sta-activate` (decision H): the row, and the cell when Enter was
  * pressed on a cell (`null` on the row itself).
  */
-export interface GsTreegridActivateEventDetail {
-  row: GsTreegridRow;
-  cell: GsTreegridCell | null;
+export interface StaTreegridActivateEventDetail {
+  row: StaTreegridRow;
+  cell: StaTreegridCell | null;
 }
 
 /**
@@ -44,10 +44,10 @@ function setTreegridRole(internals: ElementInternals): void {
   internals.role = 'treegrid';
 }
 
-/** Dispatches `gs-select` (decision H). A module function, as the other components' events. */
-function dispatchSelect(host: HTMLElement, row: GsTreegridRow): void {
+/** Dispatches `sta-select` (decision H). A module function, as the other components' events. */
+function dispatchSelect(host: HTMLElement, row: StaTreegridRow): void {
   host.dispatchEvent(
-    new CustomEvent<GsTreegridSelectEventDetail>('gs-select', {
+    new CustomEvent<StaTreegridSelectEventDetail>('sta-select', {
       detail: { row },
       bubbles: true,
       composed: true,
@@ -55,14 +55,14 @@ function dispatchSelect(host: HTMLElement, row: GsTreegridRow): void {
   );
 }
 
-/** Dispatches `gs-activate` (decision H). */
+/** Dispatches `sta-activate` (decision H). */
 function dispatchActivate(
   host: HTMLElement,
-  row: GsTreegridRow,
-  cell: GsTreegridCell | null,
+  row: StaTreegridRow,
+  cell: StaTreegridCell | null,
 ): void {
   host.dispatchEvent(
-    new CustomEvent<GsTreegridActivateEventDetail>('gs-activate', {
+    new CustomEvent<StaTreegridActivateEventDetail>('sta-activate', {
       detail: { row, cell },
       bubbles: true,
       composed: true,
@@ -77,21 +77,21 @@ const NATIVE_FOCUSABLE =
 
 /** Where focus rests in the treegrid: a row itself (`cell` null), or one of its cells. */
 interface Stop {
-  row: GsTreegridRow;
-  cell: GsTreegridCell | null;
+  row: StaTreegridRow;
+  cell: StaTreegridCell | null;
 }
 
 /** Accepted values for `selection`; anything else reads as `none`. */
-function toSelection(value: unknown): GsTreegridSelection {
+function toSelection(value: unknown): StaTreegridSelection {
   return value === 'single' || value === 'multiple' ? value : 'none';
 }
 
 /** Every body row under `root`, in tree order (depth first); `visible` skips closed branches. */
-function rowsUnder(root: Element, visible: boolean): GsTreegridRow[] {
-  const out: GsTreegridRow[] = [];
+function rowsUnder(root: Element, visible: boolean): StaTreegridRow[] {
+  const out: StaTreegridRow[] = [];
   const walk = (parent: Element) => {
     for (const child of parent.children) {
-      if (!(child instanceof GsTreegridRow) || child.isHeader) continue;
+      if (!(child instanceof StaTreegridRow) || child.isHeader) continue;
       if (visible && child.hidden) continue;
       out.push(child);
       if (!visible || child.open) walk(child);
@@ -109,44 +109,44 @@ function rowsUnder(root: Element, visible: boolean): GsTreegridRow[] {
  *
  * @summary Treegrid. Spec: src/components/treegrid/treegrid.spec.md
  *
- * @slot - The root `gs-treegrid-row`s, the first optionally a `header` row.
+ * @slot - The root `sta-treegrid-row`s, the first optionally a `header` row.
  *
  * @attr {string} label - The treegrid's name, when there is no visible heading to point at (an invisible name).
  * @attr {string} labelledby - The ID of a visible heading in the same tree; names the treegrid and wins over `label`.
  * @attr {'none' | 'single' | 'multiple'} selection - Whether rows can be selected: none (default), one, or several.
- * @prop {GsTreegridRow[]} rows - Every body row (not the header row), in tree order. Read-only.
- * @prop {GsTreegridRow[]} visibleRows - The body rows not inside a closed branch, in tree order. Read-only.
- * @prop {GsTreegridRow[]} selectedRows - The selected rows, in tree order. Read-only.
+ * @prop {StaTreegridRow[]} rows - Every body row (not the header row), in tree order. Read-only.
+ * @prop {StaTreegridRow[]} visibleRows - The body rows not inside a closed branch, in tree order. Read-only.
+ * @prop {StaTreegridRow[]} selectedRows - The selected rows, in tree order. Read-only.
  *
- * @fires {CustomEvent<GsTreegridSelectEventDetail>} gs-select - The user changed the selection. `detail: { row }`, the row acted on.
- * @fires {CustomEvent<GsTreegridActivateEventDetail>} gs-activate - The user pressed Enter on a leaf row, or on a cell without a widget in one. `detail: { row, cell }`.
+ * @fires {CustomEvent<StaTreegridSelectEventDetail>} sta-select - The user changed the selection. `detail: { row }`, the row acted on.
+ * @fires {CustomEvent<StaTreegridActivateEventDetail>} sta-activate - The user pressed Enter on a leaf row, or on a cell without a widget in one. `detail: { row, cell }`.
  *
  * @csspart base - The grid and its scroll container.
  *
- * @cssprop --gs-treegrid-columns - The grid's column template. Falls back to one `auto` column per cell of the first row.
- * @cssprop --gs-treegrid-max-block-size - Height at which the grid scrolls. Falls back to `none`.
- * @cssprop --gs-treegrid-radius - The grid's corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-treegrid-fg - Text. Falls back to `--gs-color-text`.
- * @cssprop --gs-treegrid-bg - Background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-treegrid-header-fg - Header row text. Falls back to `--gs-color-text`.
- * @cssprop --gs-treegrid-header-bg - Header row background. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-treegrid-border-color - Row borders; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
- * @cssprop --gs-treegrid-border-width - Row borders. Falls back to `--gs-border-width`.
- * @cssprop --gs-treegrid-bg-hover - A body row on hover. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-treegrid-bg-selected - Selected row; Highlight in forced colors. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-treegrid-fg-selected - Selected row text; HighlightText in forced colors. Falls back to `--gs-color-action-fg`.
- * @cssprop --gs-treegrid-fg-disabled - Disabled rows; GrayText in forced colors. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-treegrid-indent - Indent per level, in the first cell. Falls back to `--gs-space-6` (24px).
- * @cssprop --gs-treegrid-cell-padding-block - Cell block padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-treegrid-cell-padding-inline - Cell inline padding. Falls back to `--gs-space-3`.
- * @cssprop --gs-treegrid-row-min-size - Minimum row height (24 CSS px target). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-treegrid-chevron-size - The chevron and busy indicator drawings (the chevron's target stays 24px). Falls back to `--gs-control-size`.
- * @cssprop --gs-treegrid-focus-ring-color - Row and cell focus; CanvasText in forced colors. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-treegrid-focus-ring-width - Their width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-treegrid-focus-ring-offset - The cell ring's inset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-treegrid-columns - The grid's column template. Falls back to one `auto` column per cell of the first row.
+ * @cssprop --sta-treegrid-max-block-size - Height at which the grid scrolls. Falls back to `none`.
+ * @cssprop --sta-treegrid-radius - The grid's corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-treegrid-fg - Text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-treegrid-bg - Background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-treegrid-header-fg - Header row text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-treegrid-header-bg - Header row background. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-treegrid-border-color - Row borders; CanvasText in forced colors. Falls back to `--sta-color-border-subtle`.
+ * @cssprop --sta-treegrid-border-width - Row borders. Falls back to `--sta-border-width`.
+ * @cssprop --sta-treegrid-bg-hover - A body row on hover. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-treegrid-bg-selected - Selected row; Highlight in forced colors. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-treegrid-fg-selected - Selected row text; HighlightText in forced colors. Falls back to `--sta-color-action-fg`.
+ * @cssprop --sta-treegrid-fg-disabled - Disabled rows; GrayText in forced colors. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-treegrid-indent - Indent per level, in the first cell. Falls back to `--sta-space-6` (24px).
+ * @cssprop --sta-treegrid-cell-padding-block - Cell block padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-treegrid-cell-padding-inline - Cell inline padding. Falls back to `--sta-space-3`.
+ * @cssprop --sta-treegrid-row-min-size - Minimum row height (24 CSS px target). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-treegrid-chevron-size - The chevron and busy indicator drawings (the chevron's target stays 24px). Falls back to `--sta-control-size`.
+ * @cssprop --sta-treegrid-focus-ring-color - Row and cell focus; CanvasText in forced colors. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-treegrid-focus-ring-width - Their width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-treegrid-focus-ring-offset - The cell ring's inset. Falls back to `--sta-focus-ring-offset`.
  */
-@customElement('gs-treegrid')
-export class GsTreegrid extends LitElement {
+@customElement('sta-treegrid')
+export class StaTreegrid extends LitElement {
   static override styles = gridStyles;
 
   /** The treegrid's name, when there is no visible heading (decision M). */
@@ -155,14 +155,14 @@ export class GsTreegrid extends LitElement {
   /** The ID of a visible heading in the same tree; wins over `label` (decision M). */
   @property() labelledby?: string;
 
-  private selectionValue: GsTreegridSelection = 'none';
+  private selectionValue: StaTreegridSelection = 'none';
 
   /** `none` (default), `single`, or `multiple` (decision G); other values read as `none`. */
   @property({ reflect: true, useDefault: true })
-  get selection(): GsTreegridSelection {
+  get selection(): StaTreegridSelection {
     return this.selectionValue;
   }
-  set selection(value: GsTreegridSelection) {
+  set selection(value: StaTreegridSelection) {
     const old = this.selectionValue;
     this.selectionValue = toSelection(value);
     this.requestUpdate('selection', old);
@@ -181,12 +181,12 @@ export class GsTreegrid extends LitElement {
   private stopIndex = 0;
 
   /** The most recently selected row, where Shift ranges start (multiple selection). */
-  private anchorRow: GsTreegridRow | null = null;
+  private anchorRow: StaTreegridRow | null = null;
 
-  /** Author widgets in cells whose `tabindex` Gesso manages, with their own value (decision D). */
+  /** Author widgets in cells whose `tabindex` Staple manages, with their own value (decision D). */
   private readonly ownTabindex = new Map<HTMLElement, string | null>();
 
-  /** Gesso controls in cells that manage their own Tab stop (`toolbarItem`), decision D. */
+  /** Staple controls in cells that manage their own Tab stop (`toolbarItem`), decision D. */
   private readonly handles = new Map<HTMLElement, ToolbarItemHandle>();
 
   constructor() {
@@ -197,8 +197,8 @@ export class GsTreegrid extends LitElement {
     this.addEventListener('click', this.handleClick);
     this.addEventListener('focusin', this.handleFocusIn);
     // Opening or closing a branch changes which rows are visible.
-    this.addEventListener('gs-open', this.handleBranchChange);
-    this.addEventListener('gs-close', this.handleBranchChange);
+    this.addEventListener('sta-open', this.handleBranchChange);
+    this.addEventListener('sta-close', this.handleBranchChange);
   }
 
   private readonly handleBranchChange = (): void => {
@@ -207,10 +207,10 @@ export class GsTreegrid extends LitElement {
 
   /**
    * The widgets in a cell (decision D): native focusable elements, elements with a non-negative
-   * `tabindex` of their own, and Gesso controls (a `toolbarItem` hook, or a shadow root that
+   * `tabindex` of their own, and Staple controls (a `toolbarItem` hook, or a shadow root that
    * delegates focus), not looking inside a widget.
    */
-  private widgetsIn(cell: GsTreegridCell): HTMLElement[] {
+  private widgetsIn(cell: StaTreegridCell): HTMLElement[] {
     const out: HTMLElement[] = [];
     const walk = (parent: Element) => {
       for (const child of parent.children) {
@@ -240,7 +240,7 @@ export class GsTreegrid extends LitElement {
     return (isToolbarItem(widget) ? this.handleOf(widget).stops?.()[0] : undefined) ?? widget;
   }
 
-  /** The `toolbarItem` handle of a Gesso control in a cell, joined once. */
+  /** The `toolbarItem` handle of a Staple control in a cell, joined once. */
   private handleOf(widget: HTMLElement & { [toolbarItem]?: unknown }): ToolbarItemHandle {
     let handle = this.handles.get(widget);
     if (!handle) {
@@ -251,7 +251,7 @@ export class GsTreegrid extends LitElement {
   }
 
   /**
-   * Puts a widget in the Tab order (its row has focus) or takes it out (decision D): a Gesso
+   * Puts a widget in the Tab order (its row has focus) or takes it out (decision D): a Staple
    * control through its `toolbarItem` hook, anything else by `tabindex`, putting back the
    * author's own value.
    */
@@ -274,7 +274,7 @@ export class GsTreegrid extends LitElement {
     }
   }
 
-  /** Widgets that left the treegrid get their own `tabindex` back, and leave Gesso controls. */
+  /** Widgets that left the treegrid get their own `tabindex` back, and leave Staple controls. */
   private releaseWidgets(current: Set<HTMLElement>): void {
     for (const [widget, own] of this.ownTabindex) {
       if (current.has(widget)) continue;
@@ -303,9 +303,9 @@ export class GsTreegrid extends LitElement {
     if (stop && stop.cell && stop.cell.parentElement !== stop.row)
       stop = { row: stop.row, cell: null };
     if (!stop || lost) {
-      let row: GsTreegridRow | null = null;
+      let row: StaTreegridRow | null = null;
       if (stop && lost && this.contains(stop.row)) {
-        for (let p = stop.row.parentElement; p instanceof GsTreegridRow; p = p.parentElement) {
+        for (let p = stop.row.parentElement; p instanceof StaTreegridRow; p = p.parentElement) {
           if (visible.includes(p)) {
             row = p;
             break;
@@ -368,9 +368,9 @@ export class GsTreegrid extends LitElement {
   /** The row and cell an event belongs to: the innermost of each in its path. */
   private stopOf(event: Event): Stop | null {
     const path = event.composedPath();
-    const row = path.find((n): n is GsTreegridRow => n instanceof GsTreegridRow);
+    const row = path.find((n): n is StaTreegridRow => n instanceof StaTreegridRow);
     if (!row || row.isHeader || !this.contains(row)) return null;
-    const cell = path.find((n): n is GsTreegridCell => n instanceof GsTreegridCell) ?? null;
+    const cell = path.find((n): n is StaTreegridCell => n instanceof StaTreegridCell) ?? null;
     return { row, cell: cell && cell.parentElement === row ? cell : null };
   }
 
@@ -384,16 +384,16 @@ export class GsTreegrid extends LitElement {
   };
 
   /** The row's parent row, or null for a root row. */
-  private parentOf(row: GsTreegridRow): GsTreegridRow | null {
+  private parentOf(row: StaTreegridRow): StaTreegridRow | null {
     const parent = row.parentElement;
-    return parent instanceof GsTreegridRow ? parent : null;
+    return parent instanceof StaTreegridRow ? parent : null;
   }
 
   /**
-   * Runs a user selection change and fires `gs-select` when the selection changed (decision
+   * Runs a user selection change and fires `sta-select` when the selection changed (decision
    * H). `row` is the row acted on.
    */
-  private userSelect(row: GsTreegridRow, change: () => void): void {
+  private userSelect(row: StaTreegridRow, change: () => void): void {
     const before = this.rows.map((r) => r.selected).join();
     change();
     if (this.rows.map((r) => r.selected).join() === before) return;
@@ -401,7 +401,7 @@ export class GsTreegrid extends LitElement {
   }
 
   /** Single selection: select `row` only. */
-  private selectOnly(row: GsTreegridRow): void {
+  private selectOnly(row: StaTreegridRow): void {
     if (row.disabled) return;
     for (const other of this.rows) if (other !== row && other.selected) other.selected = false;
     row.selected = true;
@@ -409,14 +409,14 @@ export class GsTreegrid extends LitElement {
   }
 
   /** Multiple selection: toggle `row`; a newly selected row becomes the anchor. */
-  private toggleSelected(row: GsTreegridRow): void {
+  private toggleSelected(row: StaTreegridRow): void {
     if (row.disabled) return;
     row.selected = !row.selected;
     if (row.selected) this.anchorRow = row;
   }
 
   /** Multiple selection: add the enabled visible rows from `a` to `b` (either order). */
-  private selectRange(a: GsTreegridRow, b: GsTreegridRow): void {
+  private selectRange(a: StaTreegridRow, b: StaTreegridRow): void {
     const visible = this.visibleRows;
     const i = visible.indexOf(a);
     const j = visible.indexOf(b);
@@ -430,7 +430,7 @@ export class GsTreegrid extends LitElement {
    * Space on a row, or on a cell without a widget (decision G): single selects; multiple toggles,
    * or with Shift selects the range from the anchor (on a row), or the row (on a cell).
    */
-  private spaceSelect(row: GsTreegridRow, shiftKey: boolean, onCell: boolean): void {
+  private spaceSelect(row: StaTreegridRow, shiftKey: boolean, onCell: boolean): void {
     if (this.selection === 'single') this.userSelect(row, () => this.selectOnly(row));
     else if (this.selection === 'multiple' && shiftKey && onCell) {
       this.userSelect(row, () => {
@@ -447,9 +447,9 @@ export class GsTreegrid extends LitElement {
 
   /**
    * Enter (decision H): a parent opens or closes; a leaf is selected (single selection) and fires
-   * `gs-activate`, with the cell when Enter was on one. Disabled rows don't activate.
+   * `sta-activate`, with the cell when Enter was on one. Disabled rows don't activate.
    */
-  private activate(row: GsTreegridRow, cell: GsTreegridCell | null): void {
+  private activate(row: StaTreegridRow, cell: StaTreegridCell | null): void {
     if (row.isParent) {
       row[treegridRowRequestOpen](!row.open);
       return;
@@ -460,7 +460,7 @@ export class GsTreegrid extends LitElement {
   }
 
   /** Rows that fit in the scroll container (or the viewport), less one: a page (decision I). */
-  private pageSize(row: GsTreegridRow): number {
+  private pageSize(row: StaTreegridRow): number {
     const base = this.shadowRoot?.querySelector<HTMLElement>('[part="base"]');
     const height =
       base && base.scrollHeight > base.clientHeight ? base.clientHeight : window.innerHeight;
@@ -490,7 +490,7 @@ export class GsTreegrid extends LitElement {
     const multiple = this.selection === 'multiple';
     const handled = (): void => event.preventDefault();
     /** The same column (or the row itself) in another visible row. */
-    const inRow = (target: GsTreegridRow | undefined): Stop | null =>
+    const inRow = (target: StaTreegridRow | undefined): Stop | null =>
       target
         ? {
             row: target,
@@ -641,7 +641,7 @@ export class GsTreegrid extends LitElement {
     const selectable = this.selection !== 'none';
     const visit = (parent: Element, level: number) => {
       const rows = [...parent.children].filter(
-        (c): c is GsTreegridRow => c instanceof GsTreegridRow,
+        (c): c is StaTreegridRow => c instanceof StaTreegridRow,
       );
       const header = rows.find((r) => r.isHeader);
       header?.[treegridRowState](null);
@@ -658,17 +658,17 @@ export class GsTreegrid extends LitElement {
   }
 
   /** Every body row (not the header row), in tree order. */
-  get rows(): GsTreegridRow[] {
+  get rows(): StaTreegridRow[] {
     return rowsUnder(this, false);
   }
 
   /** The body rows not inside a closed branch, in tree order. */
-  get visibleRows(): GsTreegridRow[] {
+  get visibleRows(): StaTreegridRow[] {
     return rowsUnder(this, true);
   }
 
   /** The selected rows, in tree order. */
-  get selectedRows(): GsTreegridRow[] {
+  get selectedRows(): StaTreegridRow[] {
     return this.rows.filter((row) => row.selected);
   }
 
@@ -697,8 +697,8 @@ export class GsTreegrid extends LitElement {
 
   /** The number of columns: the cells of the first row (decision K). */
   private get columnCount(): number {
-    const first = [...this.children].find((c) => c instanceof GsTreegridRow);
-    return Math.max(1, first instanceof GsTreegridRow ? first.cells.length : 1);
+    const first = [...this.children].find((c) => c instanceof StaTreegridRow);
+    return Math.max(1, first instanceof StaTreegridRow ? first.cells.length : 1);
   }
 
   protected override updated(): void {
@@ -716,6 +716,6 @@ export class GsTreegrid extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-treegrid': GsTreegrid;
+    'sta-treegrid': StaTreegrid;
   }
 }

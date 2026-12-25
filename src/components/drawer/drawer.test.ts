@@ -1,12 +1,12 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, setViewport } from '@web/test-runner-commands';
-import { GsDrawer, DRAWER_PLACEMENTS } from './drawer.js';
+import { StaDrawer, DRAWER_PLACEMENTS } from './drawer.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
-// Registered for the tests that put a Gesso button or select inside a drawer.
+// Registered for the tests that put a Staple button or select inside a drawer.
 import '../button/button.js';
 import '../select/select.js';
-import { GsDialog } from '../dialog/dialog.js';
+import { StaDialog } from '../dialog/dialog.js';
 
 // Stage 3 smoke tests (drawer.spec.md). Behavior, keyboard, styling, and axe come in Stages 4–7.
 
@@ -22,20 +22,20 @@ before(async () => {
   // The slide would move the panel while tests read its box; the motion tests turn this off.
   const still = document.createElement('style');
   still.id = 'drawer-still';
-  still.textContent = ':root { --gs-drawer-motion-duration: 0s; }';
+  still.textContent = ':root { --sta-drawer-motion-duration: 0s; }';
   document.head.append(still);
 });
 
-describe('gs-drawer (scaffold)', () => {
+describe('sta-drawer (scaffold)', () => {
   it('registers, renders a native dialog, and starts closed at the end edge', async () => {
-    const el = await fixture<GsDrawer>(
-      html`<gs-drawer
+    const el = await fixture<StaDrawer>(
+      html`<sta-drawer
         ><h2 slot="heading">Filters</h2>
-        <p>Body</p></gs-drawer
+        <p>Body</p></sta-drawer
       >`,
     );
-    await expect(customElements.get('gs-drawer')).to.equal(GsDrawer);
-    expect(el).to.be.instanceOf(GsDrawer);
+    await expect(customElements.get('sta-drawer')).to.equal(StaDrawer);
+    expect(el).to.be.instanceOf(StaDrawer);
     await expect(el.shadowRoot!.querySelector('dialog')?.getAttribute('part')).to.equal('dialog');
     await expect(el.open).to.equal(false);
     await expect(el.placement).to.equal('end');
@@ -46,8 +46,8 @@ describe('gs-drawer (scaffold)', () => {
 
   it('reads each placement, keeps the author attribute, and reads unknown values as end', async () => {
     for (const placement of DRAWER_PLACEMENTS) {
-      const el = await fixture<GsDrawer>(
-        html`<gs-drawer placement=${placement} label="Panel"></gs-drawer>`,
+      const el = await fixture<StaDrawer>(
+        html`<sta-drawer placement=${placement} label="Panel"></sta-drawer>`,
       );
       await expect(el.placement).to.equal(placement);
       await expect(el.getAttribute('placement')).to.equal(placement);
@@ -57,8 +57,8 @@ describe('gs-drawer (scaffold)', () => {
     const warnings: string[] = [];
     console.warn = (msg: string) => warnings.push(msg);
     try {
-      const el = await fixture<GsDrawer>(
-        html`<gs-drawer placement="left" label="Panel"></gs-drawer>`,
+      const el = await fixture<StaDrawer>(
+        html`<sta-drawer placement="left" label="Panel"></sta-drawer>`,
       );
       await expect(el.placement).to.equal('end');
     } finally {
@@ -72,7 +72,7 @@ describe('gs-drawer (scaffold)', () => {
 const nativeDialog = (el: Element) => el.shadowRoot!.querySelector('dialog')!;
 
 /** Lit renders, then the top layer changes: a frame later. */
-async function settle(el: GsDrawer): Promise<void> {
+async function settle(el: StaDrawer): Promise<void> {
   await el.updateComplete;
   await new Promise((r) => requestAnimationFrame(r));
 }
@@ -86,8 +86,8 @@ async function openDrawer(attrs = '', content = FILTERS, dir = 'ltr') {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.dir = dir;
   wrapper.innerHTML = `<button id="opener">Filters</button><button id="outside">Outside</button>
-    <gs-drawer ${attrs}>${content}</gs-drawer>`;
-  const el = wrapper.querySelector('gs-drawer')!;
+    <sta-drawer ${attrs}>${content}</sta-drawer>`;
+  const el = wrapper.querySelector('sta-drawer')!;
   await el.updateComplete;
   wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
   el.show();
@@ -95,26 +95,26 @@ async function openDrawer(attrs = '', content = FILTERS, dir = 'ltr') {
   return { wrapper, el };
 }
 
-async function close(el: GsDrawer): Promise<void> {
+async function close(el: StaDrawer): Promise<void> {
   el.hide();
   await settle(el);
 }
 
-describe('gs-drawer semantics (Stage 4)', () => {
-  it('warns once per page when a drawer has no name, separately from gs-dialog', async () => {
+describe('sta-drawer semantics (Stage 4)', () => {
+  it('warns once per page when a drawer has no name, separately from sta-dialog', async () => {
     // Module state: this must be the file's first nameless drawer.
     const warn = console.warn;
     const messages: string[] = [];
     console.warn = (msg: string) => messages.push(msg);
     try {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = '<gs-drawer><p>One</p></gs-drawer><gs-drawer><p>Two</p></gs-drawer>';
+      wrapper.innerHTML = '<sta-drawer><p>One</p></sta-drawer><sta-drawer><p>Two</p></sta-drawer>';
       await new Promise((r) => setTimeout(r, 20));
     } finally {
       console.warn = warn;
     }
     await expect(messages.length).to.equal(1);
-    await expect(messages[0].startsWith('gs-drawer:')).to.equal(true);
+    await expect(messages[0].startsWith('sta-drawer:')).to.equal(true);
   });
 
   it('is a native dialog with the implicit dialog role, shown modally', async () => {
@@ -149,7 +149,7 @@ describe('gs-drawer semantics (Stage 4)', () => {
   });
 
   it('names the close button from the locale term, or close-label', async () => {
-    const button = (el: GsDrawer) =>
+    const button = (el: StaDrawer) =>
       el.shadowRoot!.querySelector<HTMLButtonElement>('[part="close-button"]')!;
     const name = (b: HTMLButtonElement) =>
       b.getAttribute('aria-label') ?? b.textContent.replace(/\s+/g, ' ').trim();
@@ -172,7 +172,7 @@ describe('gs-drawer semantics (Stage 4)', () => {
   });
 
   it('placement adds no ARIA: the dialog is the same at every edge', async () => {
-    const snapshot = (el: GsDrawer) => {
+    const snapshot = (el: StaDrawer) => {
       const d = nativeDialog(el);
       return d
         .getAttributeNames()
@@ -202,7 +202,7 @@ describe('gs-drawer semantics (Stage 4)', () => {
   });
 });
 
-describe('gs-drawer axe (Stage 4)', () => {
+describe('sta-drawer axe (Stage 4)', () => {
   it('passes at every placement, with label, without a close button, and with light-dismiss', async function () {
     this.timeout(10000);
     const variants = [
@@ -234,19 +234,19 @@ function focused(): string {
   return a.id || a.getAttribute('part') || a.localName;
 }
 
-function recordCloses(el: GsDrawer): string[] {
+function recordCloses(el: StaDrawer): string[] {
   const log: string[] = [];
-  for (const t of ['gs-before-close', 'gs-close']) {
+  for (const t of ['sta-before-close', 'sta-close']) {
     el.addEventListener(t, (e) => {
       const d = (e as CustomEvent<{ returnValue: string }>).detail;
-      log.push(`${t.replace('gs-', '')}:${d.returnValue}`);
+      log.push(`${t.replace('sta-', '')}:${d.returnValue}`);
     });
   }
   return log;
 }
 
 /** A viewport corner outside the panel: the backdrop, whatever edge the drawer is on. */
-function backdropPoint(el: GsDrawer): [number, number] {
+function backdropPoint(el: StaDrawer): [number, number] {
   const r = nativeDialog(el).getBoundingClientRect();
   const corners: [number, number][] = [
     [2, 2],
@@ -262,7 +262,7 @@ function backdropPoint(el: GsDrawer): [number, number] {
 const isWebKit = () =>
   navigator.userAgent.includes('AppleWebKit') && !navigator.userAgent.includes('Chrome');
 
-describe('gs-drawer initial focus (Dialog decision F, inherited)', () => {
+describe('sta-drawer initial focus (Dialog decision F, inherited)', () => {
   const cases: [string, string, string][] = [
     [
       'the first control in the body, ahead of the footer',
@@ -296,7 +296,7 @@ describe('gs-drawer initial focus (Dialog decision F, inherited)', () => {
   }
 });
 
-describe('gs-drawer keyboard (Stage 5)', () => {
+describe('sta-drawer keyboard (Stage 5)', () => {
   it('Tab and Shift+Tab never reach the page behind, at every placement', async () => {
     for (const placement of DRAWER_PLACEMENTS) {
       const { el } = await openDrawer(
@@ -332,16 +332,16 @@ describe('gs-drawer keyboard (Stage 5)', () => {
     }
   });
 
-  it('after a click inside, canceling gs-before-close keeps it open on Escape', async () => {
+  it('after a click inside, canceling sta-before-close keeps it open on Escape', async () => {
     const { el } = await openDrawer();
     const body = el.shadowRoot!.querySelector('[part="body"]')!.getBoundingClientRect();
     await sendMouse({ type: 'click', position: [Math.round(body.x + 4), Math.round(body.y + 4)] });
     const stop = (e: Event) => e.preventDefault();
-    el.addEventListener('gs-before-close', stop);
+    el.addEventListener('sta-before-close', stop);
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open && nativeDialog(el).open).to.equal(true);
-    el.removeEventListener('gs-before-close', stop);
+    el.removeEventListener('sta-before-close', stop);
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -351,10 +351,10 @@ describe('gs-drawer keyboard (Stage 5)', () => {
     const { el } = await openDrawer(
       '',
       `<h2 slot="heading">Filters</h2>
-      <gs-select id="sel" label="Size">
-        <gs-option value="s">Small</gs-option>
-        <gs-option value="m">Medium</gs-option>
-      </gs-select>`,
+      <sta-select id="sel" label="Size">
+        <sta-option value="s">Small</sta-option>
+        <sta-option value="m">Medium</sta-option>
+      </sta-select>`,
     );
     const select = el.querySelector<HTMLElement & { open: boolean }>('#sel')!;
     await (select as unknown as { updateComplete: Promise<boolean> }).updateComplete;
@@ -371,7 +371,7 @@ describe('gs-drawer keyboard (Stage 5)', () => {
   });
 });
 
-describe('gs-drawer focus rules (Stage 5)', () => {
+describe('sta-drawer focus rules (Stage 5)', () => {
   it('the close button closes it, and focus returns to the opener', async () => {
     const { el } = await openDrawer();
     const log = recordCloses(el);
@@ -419,11 +419,11 @@ describe('gs-drawer focus rules (Stage 5)', () => {
     );
   });
 
-  it('returns focus to a Gesso button invoker, inside its shadow root', async () => {
+  it('returns focus to a Staple button invoker, inside its shadow root', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-button id="mb">Menu</gs-button>
-      <gs-drawer label="Menu" placement="start"><p><a href="#">Home</a></p></gs-drawer>`;
-    const el = wrapper.querySelector('gs-drawer')!;
+    wrapper.innerHTML = `<sta-button id="mb">Menu</sta-button>
+      <sta-drawer label="Menu" placement="start"><p><a href="#">Home</a></p></sta-drawer>`;
+    const el = wrapper.querySelector('sta-drawer')!;
     const invoker = wrapper.querySelector<HTMLElement>('#mb')!;
     await el.updateComplete;
     invoker.focus();
@@ -479,14 +479,14 @@ describe('gs-drawer focus rules (Stage 5)', () => {
 // Plain buttons as filler content, styled from tokens: WebKit on Linux draws a native button in
 // a dark color scheme at 1.81:1 (CLAUDE.md section 5, "All (testing, Linux)").
 const FILLER_BUTTONS = `button {
-  color: var(--gs-color-text, CanvasText);
-  background: var(--gs-color-surface, Canvas);
+  color: var(--sta-color-text, CanvasText);
+  background: var(--sta-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
-describe('gs-drawer styling (Stage 6)', () => {
+describe('sta-drawer styling (Stage 6)', () => {
   afterEach(async () => {
-    for (const d of document.querySelectorAll('gs-drawer')) d.hide();
+    for (const d of document.querySelectorAll('sta-drawer')) d.hide();
     document.documentElement.style.removeProperty('font-size');
     await setViewport({ width: 800, height: 600 });
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
@@ -494,9 +494,9 @@ describe('gs-drawer styling (Stage 6)', () => {
     );
   });
 
-  const panel = (el: GsDrawer) => nativeDialog(el);
-  const box = (el: GsDrawer) => getComputedStyle(panel(el));
-  const rect = (el: GsDrawer) => {
+  const panel = (el: StaDrawer) => nativeDialog(el);
+  const box = (el: StaDrawer) => getComputedStyle(panel(el));
+  const rect = (el: StaDrawer) => {
     const r = panel(el).getBoundingClientRect();
     return {
       l: Math.round(r.left),
@@ -508,11 +508,11 @@ describe('gs-drawer styling (Stage 6)', () => {
     };
   };
   /** Physical sides as [top, right, bottom, left]. */
-  const borders = (el: GsDrawer) =>
+  const borders = (el: StaDrawer) =>
     ['Top', 'Right', 'Bottom', 'Left']
       .map((s) => box(el).getPropertyValue(`border-${s.toLowerCase()}-width`))
       .join(' ');
-  const radii = (el: GsDrawer) =>
+  const radii = (el: StaDrawer) =>
     [
       box(el).borderTopLeftRadius,
       box(el).borderTopRightRadius,
@@ -623,7 +623,7 @@ describe('gs-drawer styling (Stage 6)', () => {
     }
   });
 
-  it('never leaves less than --gs-space-8 of the page beside it (decision E)', async () => {
+  it('never leaves less than --sta-space-8 of the page beside it (decision E)', async () => {
     await setViewport({ width: 320, height: 600 });
     const { el } = await openDrawer();
     const r = rect(el);
@@ -641,13 +641,13 @@ describe('gs-drawer styling (Stage 6)', () => {
   it('draws from drawer tokens; component tokens win, and Dialog tokens do not reach it', async () => {
     let { el } = await openDrawer();
     await expect([box(el).backgroundColor, box(el).color, box(el).borderLeftColor]).to.deep.equal([
-      resolve('--gs-color-surface'),
-      resolve('--gs-color-text'),
-      resolve('--gs-color-border'),
+      resolve('--sta-color-surface'),
+      resolve('--sta-color-text'),
+      resolve('--sta-color-border'),
     ]);
     await close(el);
     ({ el } = await openDrawer(
-      'style="--gs-drawer-bg: rgb(250, 240, 230); --gs-drawer-size: 10rem; --gs-drawer-radius: 0px; --gs-drawer-border-color: rgb(1, 2, 3); --gs-drawer-padding: 8px; --gs-dialog-bg: rgb(9, 9, 9); --gs-dialog-padding: 40px"',
+      'style="--sta-drawer-bg: rgb(250, 240, 230); --sta-drawer-size: 10rem; --sta-drawer-radius: 0px; --sta-drawer-border-color: rgb(1, 2, 3); --sta-drawer-padding: 8px; --sta-dialog-bg: rgb(9, 9, 9); --sta-dialog-padding: 40px"',
     ));
     const header = getComputedStyle(el.shadowRoot!.querySelector('[part="header"]')!);
     await expect(
@@ -664,15 +664,15 @@ describe('gs-drawer styling (Stage 6)', () => {
   it('dims the page with the backdrop token, which a component token overrides', async () => {
     let { el } = await openDrawer();
     const backdrop = () => getComputedStyle(panel(el), '::backdrop').backgroundColor;
-    await expect(backdrop()).to.equal(resolve('--gs-color-backdrop', 'background-color'));
+    await expect(backdrop()).to.equal(resolve('--sta-color-backdrop', 'background-color'));
     await close(el);
-    ({ el } = await openDrawer('style="--gs-drawer-backdrop: rgb(0, 0, 128)"'));
+    ({ el } = await openDrawer('style="--sta-drawer-backdrop: rgb(0, 0, 128)"'));
     await expect(backdrop()).to.equal('rgb(0, 0, 128)');
   });
 
   it('text and the inner edge meet contrast in light and dark (visual spec 6.1)', async () => {
     for (const theme of ['light', 'dark']) {
-      const { el } = await openDrawer(`data-gs-theme="${theme}"`);
+      const { el } = await openDrawer(`data-sta-theme="${theme}"`);
       const c = contrast(box(el).color, box(el).backgroundColor);
       await expect(`${theme}:${c >= 4.5}`).to.equal(`${theme}:true`);
       await close(el);
@@ -714,8 +714,8 @@ describe('gs-drawer styling (Stage 6)', () => {
     try {
       const tall = `<h2 slot="heading">Terms</h2>${'<p>Line of terms text.</p>'.repeat(40)}`;
       for (const [attrs, content, dir] of [
-        ['data-gs-theme="dark"', FILTERS, 'ltr'],
-        ['data-gs-theme="dark" placement="bottom"', FILTERS, 'rtl'],
+        ['data-sta-theme="dark"', FILTERS, 'ltr'],
+        ['data-sta-theme="dark" placement="bottom"', FILTERS, 'rtl'],
         [
           'placement="top"',
           `<h2 slot="heading">Rename</h2><form method="dialog" id="f"><label>Name <input /></label></form><button slot="footer" form="f">Save</button>`,
@@ -734,14 +734,14 @@ describe('gs-drawer styling (Stage 6)', () => {
   });
 });
 
-describe('gs-drawer motion (Stage 6, decision D)', () => {
+describe('sta-drawer motion (Stage 6, decision D)', () => {
   const still = () => document.getElementById('drawer-still') as HTMLStyleElement;
   beforeEach(() => {
     still().disabled = true;
   });
   afterEach(async () => {
     still().disabled = false;
-    for (const d of document.querySelectorAll('gs-drawer')) d.hide();
+    for (const d of document.querySelectorAll('sta-drawer')) d.hide();
     await emulateMedia({ reducedMotion: 'no-preference' }).catch(() => undefined);
   });
 
@@ -758,8 +758,8 @@ describe('gs-drawer motion (Stage 6, decision D)', () => {
   it('opening slides the panel in from beyond its edge over the medium duration', async () => {
     for (const placement of DRAWER_PLACEMENTS) {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<gs-drawer label="Panel" placement="${placement}"><p>Body</p></gs-drawer>`;
-      const el = wrapper.querySelector('gs-drawer')!;
+      wrapper.innerHTML = `<sta-drawer label="Panel" placement="${placement}"><p>Body</p></sta-drawer>`;
+      const el = wrapper.querySelector('sta-drawer')!;
       await el.updateComplete;
       el.show();
       await el.updateComplete;
@@ -780,8 +780,8 @@ describe('gs-drawer motion (Stage 6, decision D)', () => {
   it('under reduced motion it appears at once (the duration token is 0s)', async () => {
     await emulateMedia({ reducedMotion: 'reduce' });
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-drawer label="Panel"><p>Body</p></gs-drawer>';
-    const el = wrapper.querySelector('gs-drawer')!;
+    wrapper.innerHTML = '<sta-drawer label="Panel"><p>Body</p></sta-drawer>';
+    const el = wrapper.querySelector('sta-drawer')!;
     await el.updateComplete;
     el.show();
     await el.updateComplete;
@@ -794,8 +794,8 @@ describe('gs-drawer motion (Stage 6, decision D)', () => {
 
   it('closing slides out only where overlay can be transitioned (Chromium), at once elsewhere', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-drawer label="Panel"><p>Body</p></gs-drawer>';
-    const el = wrapper.querySelector('gs-drawer')!;
+    wrapper.innerHTML = '<sta-drawer label="Panel"><p>Body</p></sta-drawer>';
+    const el = wrapper.querySelector('sta-drawer')!;
     await el.updateComplete;
     el.show();
     await settle(el);
@@ -814,19 +814,19 @@ describe('gs-drawer motion (Stage 6, decision D)', () => {
   });
 });
 
-describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
-  const part = (el: GsDrawer, name: string) =>
+describe('sta-drawer properties, events, and edge cases (Stage 7)', () => {
+  const part = (el: StaDrawer, name: string) =>
     el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
   it('reads and reflects its attributes', async () => {
-    const el = await fixture<GsDrawer>(
-      html`<gs-drawer
+    const el = await fixture<StaDrawer>(
+      html`<sta-drawer
         label="Menu"
         close-label="Close menu"
         no-close-button
         light-dismiss
         placement="top"
-      ></gs-drawer>`,
+      ></sta-drawer>`,
     );
     await expect(
       [el.label, el.closeLabel, el.noCloseButton, el.lightDismiss, el.placement].join(),
@@ -862,18 +862,18 @@ describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
 
   it('opens modally when open is set in markup', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-drawer open label="Menu"><p><a href="#">Home</a></p></gs-drawer>';
-    const el = wrapper.querySelector('gs-drawer')!;
+    wrapper.innerHTML = '<sta-drawer open label="Menu"><p><a href="#">Home</a></p></sta-drawer>';
+    const el = wrapper.querySelector('sta-drawer')!;
     await settle(el);
     await expect(nativeDialog(el).matches(':modal')).to.equal(true);
     await close(el);
   });
 
   it('show(), hide(), toggle(), and toggle(force) change it silently, returning the new state', async () => {
-    const el = await fixture<GsDrawer>(html`<gs-drawer label="T"></gs-drawer>`);
+    const el = await fixture<StaDrawer>(html`<sta-drawer label="T"></sta-drawer>`);
     const log = recordCloses(el);
     const opens: string[] = [];
-    for (const type of ['gs-before-open', 'gs-open'])
+    for (const type of ['sta-before-open', 'sta-open'])
       el.addEventListener(type, () => opens.push(type));
     await expect(el.toggle()).to.equal(true);
     await settle(el);
@@ -891,17 +891,17 @@ describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
   });
 
   it('requestClose() on a closed drawer does nothing', async () => {
-    const el = await fixture<GsDrawer>(html`<gs-drawer label="T"></gs-drawer>`);
+    const el = await fixture<StaDrawer>(html`<sta-drawer label="T"></sta-drawer>`);
     const log = recordCloses(el);
     el.requestClose('x');
     await settle(el);
     await expect([log.join(), el.returnValue].join('|')).to.equal('|');
   });
 
-  it('requestClose(value) closes as a user action; a canceled gs-before-close keeps it open', async () => {
+  it('requestClose(value) closes as a user action; a canceled sta-before-close keeps it open', async () => {
     const { el } = await openDrawer();
     const log = recordCloses(el);
-    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('sta-before-close', (e) => e.preventDefault(), { once: true });
     el.requestClose('apply');
     await settle(el);
     await expect(el.open).to.equal(true);
@@ -915,11 +915,11 @@ describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
   it('fires no open events, even when opened from a user click on the page', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<button id="b">Menu</button><gs-drawer label="Menu"><p>Body</p></gs-drawer>';
-    const el = wrapper.querySelector('gs-drawer')!;
+      '<button id="b">Menu</button><sta-drawer label="Menu"><p>Body</p></sta-drawer>';
+    const el = wrapper.querySelector('sta-drawer')!;
     await el.updateComplete;
     const opens: string[] = [];
-    for (const type of ['gs-before-open', 'gs-open'])
+    for (const type of ['sta-before-open', 'sta-open'])
       el.addEventListener(type, () => opens.push(type));
     const button = wrapper.querySelector('button')!;
     button.addEventListener('click', () => el.show());
@@ -932,7 +932,7 @@ describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
   it('close events bubble and are composed; only the before-event is cancelable', async () => {
     const { wrapper, el } = await openDrawer();
     const events: Event[] = [];
-    for (const type of ['gs-before-close', 'gs-close'])
+    for (const type of ['sta-before-close', 'sta-close'])
       wrapper.addEventListener(type, (e) => events.push(e));
     el.requestClose('ok');
     await settle(el);
@@ -940,7 +940,7 @@ describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
       events
         .map((e) => `${e.type}:${String(e.bubbles && e.composed)}:${String(e.cancelable)}`)
         .join(),
-    ).to.equal('gs-before-close:true:true,gs-close:true:false');
+    ).to.equal('sta-before-close:true:true,sta-close:true:false');
   });
 
   it('light-dismiss set while open takes effect; a click inside never closes', async () => {
@@ -1010,10 +1010,10 @@ describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
   it('over a dialog: Escape closes only the drawer, and focus returns inside the dialog', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<button id="opener">Open</button>
-      <gs-dialog label="Settings"><p><button id="open-drawer">Help</button></p></gs-dialog>
-      <gs-drawer label="Help"><p><input id="in-drawer" aria-label="Search help" /></p></gs-drawer>`;
-    const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
-    const el = wrapper.querySelector('gs-drawer')!;
+      <sta-dialog label="Settings"><p><button id="open-drawer">Help</button></p></sta-dialog>
+      <sta-drawer label="Help"><p><input id="in-drawer" aria-label="Search help" /></p></sta-drawer>`;
+    const dialog = wrapper.querySelector<StaDialog>('sta-dialog')!;
+    const el = wrapper.querySelector('sta-drawer')!;
     await Promise.all([dialog.updateComplete, el.updateComplete]);
     wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
     dialog.show();

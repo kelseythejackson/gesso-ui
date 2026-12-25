@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,115 +56,115 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-toolbar label="Text formatting">
-          <gs-button toggle>Bold</gs-button>
-          <gs-button toggle>Italic</gs-button>
-          <gs-button toggle>Underline</gs-button>
-          <gs-button toggle>Strikethrough</gs-button>
-        </gs-toolbar>
+        <sta-toolbar label="Text formatting">
+          <sta-button toggle>Bold</sta-button>
+          <sta-button toggle>Italic</sta-button>
+          <sta-button toggle>Underline</sta-button>
+          <sta-button toggle>Strikethrough</sta-button>
+        </sta-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: groups</h2>
-        <gs-toolbar label="Document">
-          <div class="gs-cluster">
-            <gs-button>Undo</gs-button>
-            <gs-button>Redo</gs-button>
+        <sta-toolbar label="Document">
+          <div class="sta-cluster">
+            <sta-button>Undo</sta-button>
+            <sta-button>Redo</sta-button>
           </div>
           <div role="separator" aria-orientation="vertical"></div>
-          <div class="gs-cluster">
-            <gs-button toggle>Bold</gs-button>
-            <gs-button toggle>Italic</gs-button>
+          <div class="sta-cluster">
+            <sta-button toggle>Bold</sta-button>
+            <sta-button toggle>Italic</sta-button>
           </div>
           <div role="separator" aria-orientation="vertical"></div>
-          <gs-copy-button value="Shared from the editor">Copy</gs-copy-button>
-        </gs-toolbar>
+          <sta-copy-button value="Shared from the editor">Copy</sta-copy-button>
+        </sta-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: editor</h2>
-        <gs-toolbar label="Editor">
-          <gs-button toggle>Bold</gs-button>
-          <gs-button toggle>Italic</gs-button>
+        <sta-toolbar label="Editor">
+          <sta-button toggle>Bold</sta-button>
+          <sta-button toggle>Italic</sta-button>
           <div role="separator" aria-orientation="vertical"></div>
-          <gs-radio-group label="Alignment" hide-label orientation="horizontal">
-            <gs-radio value="left" checked>Left</gs-radio>
-            <gs-radio value="center">Center</gs-radio>
-            <gs-radio value="right">Right</gs-radio>
-          </gs-radio-group>
+          <sta-radio-group label="Alignment" hide-label orientation="horizontal">
+            <sta-radio value="left" checked>Left</sta-radio>
+            <sta-radio value="center">Center</sta-radio>
+            <sta-radio value="right">Right</sta-radio>
+          </sta-radio-group>
           <div role="separator" aria-orientation="vertical"></div>
-          <gs-menu-button label="Font">
-            <gs-menu-item type="radio" checked>Sans-serif</gs-menu-item>
-            <gs-menu-item type="radio">Serif</gs-menu-item>
-            <gs-menu-item type="radio">Monospace</gs-menu-item>
-          </gs-menu-button>
-          <gs-spinbutton label="Font size" hide-label value="14" min="8" max="40"></gs-spinbutton>
-          <gs-switch label="Spell check"></gs-switch>
-        </gs-toolbar>
+          <sta-menu-button label="Font">
+            <sta-menu-item type="radio" checked>Sans-serif</sta-menu-item>
+            <sta-menu-item type="radio">Serif</sta-menu-item>
+            <sta-menu-item type="radio">Monospace</sta-menu-item>
+          </sta-menu-button>
+          <sta-spinbutton label="Font size" hide-label value="14" min="8" max="40"></sta-spinbutton>
+          <sta-switch label="Spell check"></sta-switch>
+        </sta-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: labelledby</h2>
         <h3 id="table-actions">Selected rows</h3>
-        <gs-toolbar labelledby="table-actions">
-          <gs-button>Archive</gs-button>
-          <gs-button>Move</gs-button>
-          <gs-button>Delete</gs-button>
-        </gs-toolbar>
+        <sta-toolbar labelledby="table-actions">
+          <sta-button>Archive</sta-button>
+          <sta-button>Move</sta-button>
+          <sta-button>Delete</sta-button>
+        </sta-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <gs-toolbar label="Drawing tools" orientation="vertical" class="gs-max-width--xs">
-          <gs-button toggle>Pen</gs-button>
-          <gs-button toggle>Highlighter</gs-button>
-          <gs-button toggle>Eraser</gs-button>
+        <sta-toolbar label="Drawing tools" orientation="vertical" class="sta-max-width--xs">
+          <sta-button toggle>Pen</sta-button>
+          <sta-button toggle>Highlighter</sta-button>
+          <sta-button toggle>Eraser</sta-button>
           <div role="separator"></div>
-          <gs-slider label="Stroke width" min="1" max="12" value="3"></gs-slider>
-        </gs-toolbar>
+          <sta-slider label="Stroke width" min="1" max="12" value="3"></sta-slider>
+        </sta-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: search-last</h2>
-        <gs-toolbar label="Messages">
-          <gs-button>Reply</gs-button>
-          <gs-button>Forward</gs-button>
-          <gs-button>Archive</gs-button>
-          <gs-input
+        <sta-toolbar label="Messages">
+          <sta-button>Reply</sta-button>
+          <sta-button>Forward</sta-button>
+          <sta-button>Archive</sta-button>
+          <sta-input
             type="search"
             label="Search messages"
             hide-label
             placeholder="Search"
-          ></gs-input>
-        </gs-toolbar>
+          ></sta-input>
+        </sta-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <gs-toolbar label="Clipboard">
-          <gs-button>Cut</gs-button>
-          <gs-button disabled>Paste</gs-button>
-          <gs-button>Copy</gs-button>
-        </gs-toolbar>
+        <sta-toolbar label="Clipboard">
+          <sta-button>Cut</sta-button>
+          <sta-button disabled>Paste</sta-button>
+          <sta-button>Copy</sta-button>
+        </sta-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-toolbar label="التنسيق">
-            <gs-button toggle>عريض</gs-button>
-            <gs-button toggle>مائل</gs-button>
-            <gs-button toggle>تسطير</gs-button>
-          </gs-toolbar>
+          <sta-toolbar label="التنسيق">
+            <sta-button toggle>عريض</sta-button>
+            <sta-button toggle>مائل</sta-button>
+            <sta-button toggle>تسطير</sta-button>
+          </sta-toolbar>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .bare {
-            --gs-toolbar-border-width: 0px;
-            --gs-toolbar-padding: 0px;
-            --gs-toolbar-gap: 0.25rem;
+            --sta-toolbar-border-width: 0px;
+            --sta-toolbar-padding: 0px;
+            --sta-toolbar-gap: 0.25rem;
           }
         </style>
-        <gs-toolbar class="bare" label="View">
-          <gs-button>Zoom in</gs-button>
-          <gs-button>Zoom out</gs-button>
-          <gs-button>Fit</gs-button>
-        </gs-toolbar>
+        <sta-toolbar class="bare" label="View">
+          <sta-button>Zoom in</sta-button>
+          <sta-button>Zoom out</sta-button>
+          <sta-button>Fit</sta-button>
+        </sta-toolbar>
       </div>
       <p><input aria-label="End here" /></p>
     </main>

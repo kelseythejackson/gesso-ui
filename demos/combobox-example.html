@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,75 +56,80 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-combobox name="country" label="Country">
-          <gs-option>Argentina</gs-option>
-          <gs-option>Australia</gs-option>
-          <gs-option>Austria</gs-option>
-          <gs-option>Belgium</gs-option>
-          <gs-option>Brazil</gs-option>
-          <gs-option>Canada</gs-option>
-          <gs-option>Côte d’Ivoire</gs-option>
-          <gs-option>New Zealand</gs-option>
-          <gs-option>United Kingdom</gs-option>
-          <gs-option>United States</gs-option>
-        </gs-combobox>
+        <sta-combobox name="country" label="Country">
+          <sta-option>Argentina</sta-option>
+          <sta-option>Australia</sta-option>
+          <sta-option>Austria</sta-option>
+          <sta-option>Belgium</sta-option>
+          <sta-option>Brazil</sta-option>
+          <sta-option>Canada</sta-option>
+          <sta-option>Côte d’Ivoire</sta-option>
+          <sta-option>New Zealand</sta-option>
+          <sta-option>United Kingdom</sta-option>
+          <sta-option>United States</sta-option>
+        </sta-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: auto-select</h2>
-        <gs-combobox name="language" label="Language" auto-select>
-          <gs-option>English</gs-option>
-          <gs-option>Español</gs-option>
-          <gs-option>Français</gs-option>
-          <gs-option>Italiano</gs-option>
-          <gs-option>Português</gs-option>
-        </gs-combobox>
+        <sta-combobox name="language" label="Language" auto-select>
+          <sta-option>English</sta-option>
+          <sta-option>Español</sta-option>
+          <sta-option>Français</sta-option>
+          <sta-option>Italiano</sta-option>
+          <sta-option>Português</sta-option>
+        </sta-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: both</h2>
-        <gs-combobox name="color" label="Color" completion="both">
-          <gs-option>Amber</gs-option>
-          <gs-option>Aqua</gs-option>
-          <gs-option>Black</gs-option>
-          <gs-option>Blue</gs-option>
-          <gs-option>Brown</gs-option>
-        </gs-combobox>
+        <sta-combobox name="color" label="Color" completion="both">
+          <sta-option>Amber</sta-option>
+          <sta-option>Aqua</sta-option>
+          <sta-option>Black</sta-option>
+          <sta-option>Blue</sta-option>
+          <sta-option>Brown</sta-option>
+        </sta-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: none</h2>
-        <gs-combobox name="q" label="Search" completion="none" placeholder="Search the help center">
+        <sta-combobox
+          name="q"
+          label="Search"
+          completion="none"
+          placeholder="Search the help center"
+        >
           <span slot="start" aria-hidden="true">⌕</span>
-          <gs-option-group label="Recent searches">
-            <gs-option>reset password</gs-option>
-            <gs-option>change email</gs-option>
-            <gs-option>delete account</gs-option>
-          </gs-option-group>
-        </gs-combobox>
+          <sta-option-group label="Recent searches">
+            <sta-option>reset password</sta-option>
+            <sta-option>change email</sta-option>
+            <sta-option>delete account</sta-option>
+          </sta-option-group>
+        </sta-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: groups</h2>
-        <gs-combobox name="airport" label="Airport" hint="Type a city or a code.">
-          <gs-option-group label="Canada">
-            <gs-option value="YVR">Vancouver (YVR)</gs-option>
-            <gs-option value="YYZ">Toronto (YYZ)</gs-option>
-          </gs-option-group>
-          <gs-option-group label="Australia">
-            <gs-option value="SYD">Sydney (SYD)</gs-option>
-            <gs-option value="MEL" disabled>Melbourne (MEL), closed</gs-option>
-          </gs-option-group>
-        </gs-combobox>
+        <sta-combobox name="airport" label="Airport" hint="Type a city or a code.">
+          <sta-option-group label="Canada">
+            <sta-option value="YVR">Vancouver (YVR)</sta-option>
+            <sta-option value="YYZ">Toronto (YYZ)</sta-option>
+          </sta-option-group>
+          <sta-option-group label="Australia">
+            <sta-option value="SYD">Sydney (SYD)</sta-option>
+            <sta-option value="MEL" disabled>Melbourne (MEL), closed</sta-option>
+          </sta-option-group>
+        </sta-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: restrict</h2>
-        <form id="cb-form" class="gs-stack gs-stack--gap-4">
-          <gs-combobox name="state" label="State" restrict required auto-select>
-            <gs-option value="AL">Alabama</gs-option>
-            <gs-option value="AK">Alaska</gs-option>
-            <gs-option value="AZ">Arizona</gs-option>
-            <gs-option value="AR">Arkansas</gs-option>
-            <gs-option value="CA">California</gs-option>
-          </gs-combobox>
+        <form id="cb-form" class="sta-stack sta-stack--gap-4">
+          <sta-combobox name="state" label="State" restrict required auto-select>
+            <sta-option value="AL">Alabama</sta-option>
+            <sta-option value="AK">Alaska</sta-option>
+            <sta-option value="AZ">Arizona</sta-option>
+            <sta-option value="AR">Arkansas</sta-option>
+            <sta-option value="CA">California</sta-option>
+          </sta-combobox>
           <div>
-            <gs-button type="submit">Save</gs-button>
+            <sta-button type="submit">Save</sta-button>
           </div>
           <output id="cb-form-out"></output>
         </form>
@@ -141,7 +146,7 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: server</h2>
-        <gs-combobox id="cb-city" name="city" label="City"></gs-combobox>
+        <sta-combobox id="cb-city" name="city" label="City"></sta-combobox>
         <script>
           {
             const combobox = document.querySelector('#cb-city');
@@ -156,7 +161,7 @@
                 const matches = text ? cities.filter((c) => c.toLowerCase().startsWith(text)) : [];
                 combobox.replaceChildren(
                   ...matches.map((c) =>
-                    Object.assign(document.createElement('gs-option'), { textContent: c }),
+                    Object.assign(document.createElement('sta-option'), { textContent: c }),
                   ),
                 );
               }, 200);
@@ -166,13 +171,13 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: custom-filter</h2>
-        <gs-combobox id="cb-contains" name="ingredient" label="Ingredient">
-          <gs-option>Brown sugar</gs-option>
-          <gs-option>Caster sugar</gs-option>
-          <gs-option>Icing sugar</gs-option>
-          <gs-option>Plain flour</gs-option>
-          <gs-option>Self-raising flour</gs-option>
-        </gs-combobox>
+        <sta-combobox id="cb-contains" name="ingredient" label="Ingredient">
+          <sta-option>Brown sugar</sta-option>
+          <sta-option>Caster sugar</sta-option>
+          <sta-option>Icing sugar</sta-option>
+          <sta-option>Plain flour</sta-option>
+          <sta-option>Self-raising flour</sta-option>
+        </sta-combobox>
         <script>
           document.querySelector('#cb-contains').filter = (text, typed) =>
             text.toLowerCase().includes(typed.trim().toLowerCase());
@@ -180,16 +185,16 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <gs-combobox id="cb-events" name="team" label="Assign to">
-          <gs-option value="u1">Ada Lovelace</gs-option>
-          <gs-option value="u2">Grace Hopper</gs-option>
-          <gs-option value="u3">Katherine Johnson</gs-option>
-        </gs-combobox>
+        <sta-combobox id="cb-events" name="team" label="Assign to">
+          <sta-option value="u1">Ada Lovelace</sta-option>
+          <sta-option value="u2">Grace Hopper</sta-option>
+          <sta-option value="u3">Katherine Johnson</sta-option>
+        </sta-combobox>
         <p id="cb-events-out">Nobody chosen yet.</p>
         <script>
           {
             const combobox = document.querySelector('#cb-events');
-            combobox.addEventListener('gs-select', (event) => {
+            combobox.addEventListener('sta-select', (event) => {
               const option = event.detail.option;
               document.querySelector('#cb-events-out').textContent =
                 `Chose ${option.textContent} (${option.value}).`;
@@ -199,35 +204,35 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: states</h2>
-        <div class="gs-stack gs-stack--gap-4">
-          <gs-combobox label="Plan" value="Team" readonly>
-            <gs-option>Free</gs-option>
-            <gs-option>Team</gs-option>
-          </gs-combobox>
-          <gs-combobox label="Region" value="Europe" disabled>
-            <gs-option>Europe</gs-option>
-          </gs-combobox>
-          <gs-combobox label="Fruit" value="Kiwi" error="We don’t stock kiwi this week.">
-            <gs-option>Apple</gs-option>
-            <gs-option>Banana</gs-option>
-          </gs-combobox>
+        <div class="sta-stack sta-stack--gap-4">
+          <sta-combobox label="Plan" value="Team" readonly>
+            <sta-option>Free</sta-option>
+            <sta-option>Team</sta-option>
+          </sta-combobox>
+          <sta-combobox label="Region" value="Europe" disabled>
+            <sta-option>Europe</sta-option>
+          </sta-combobox>
+          <sta-combobox label="Fruit" value="Kiwi" error="We don’t stock kiwi this week.">
+            <sta-option>Apple</sta-option>
+            <sta-option>Banana</sta-option>
+          </sta-combobox>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: localized</h2>
         <div dir="rtl" lang="ar">
-          <gs-combobox
+          <sta-combobox
             id="cb-ar"
             name="city"
             label="المدينة"
             restrict
             restrict-message="اختر مدينة من القائمة."
           >
-            <gs-option>القاهرة</gs-option>
-            <gs-option>الإسكندرية</gs-option>
-            <gs-option>عمّان</gs-option>
-            <gs-option>بيروت</gs-option>
-          </gs-combobox>
+            <sta-option>القاهرة</sta-option>
+            <sta-option>الإسكندرية</sta-option>
+            <sta-option>عمّان</sta-option>
+            <sta-option>بيروت</sta-option>
+          </sta-combobox>
         </div>
         <script>
           document.querySelector('#cb-ar').resultsFormatter = (count) =>
@@ -238,21 +243,21 @@
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .cb-themed {
-            --gs-input-radius: 1rem;
-            --gs-input-border-color: #1c43b3;
-            --gs-combobox-listbox-radius: 1rem;
-            --gs-combobox-option-bg-active: #dce6fd;
-            --gs-combobox-option-fg-active: #111d45;
-            --gs-combobox-option-indicator-color: #1c43b3;
+            --sta-input-radius: 1rem;
+            --sta-input-border-color: #1c43b3;
+            --sta-combobox-listbox-radius: 1rem;
+            --sta-combobox-option-bg-active: #dce6fd;
+            --sta-combobox-option-fg-active: #111d45;
+            --sta-combobox-option-indicator-color: #1c43b3;
           }
         </style>
         <div class="cb-themed">
-          <gs-combobox name="flavour" label="Flavour">
-            <gs-option>Vanilla</gs-option>
-            <gs-option>Chocolate</gs-option>
-            <gs-option>Strawberry</gs-option>
-            <gs-option>Pistachio</gs-option>
-          </gs-combobox>
+          <sta-combobox name="flavour" label="Flavour">
+            <sta-option>Vanilla</sta-option>
+            <sta-option>Chocolate</sta-option>
+            <sta-option>Strawberry</sta-option>
+            <sta-option>Pistachio</sta-option>
+          </sta-combobox>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

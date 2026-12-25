@@ -1,6 +1,6 @@
 # Server rendering
 
-Gesso's policy, and the measurements behind it (2026-12-14). The public page is "Use with a
+Staple's policy, and the measurements behind it (2026-12-14). The public page is "Use with a
 framework", section "Server rendering" (`site/src/content/docs/frameworks.mdx`).
 
 ## Policy
@@ -8,12 +8,12 @@ framework", section "Server rendering" (`site/src/content/docs/frameworks.mdx`).
 - **Imports safely in Node; renders in the browser.** Every entry point imports in Node with no
   DOM (`npm run check:package`, "imports in Node with no DOM"), through Lit's `node` export
   condition, whose build brings its own minimal DOM shim. On the server, frameworks send the
-  elements as plain tags with their light-DOM content; they upgrade when Gesso loads in the
+  elements as plain tags with their light-DOM content; they upgrade when Staple loads in the
   browser.
 - **No server-rendered shadow DOM** (Lit SSR, declarative shadow DOM). Not supported, and not
   planned until components can render their state without their light-DOM children (see below).
-- **Edge runtimes: client only.** Documented, not fixable in Gesso.
-- **Loading Gesso twice doesn't throw.** `src/internal/define.ts` registers every element: a name
+- **Edge runtimes: client only.** Documented, not fixable in Staple.
+- **Loading Staple twice doesn't throw.** `src/internal/define.ts` registers every element: a name
   already defined is skipped with one warning per page.
 
 ## Measurements
@@ -21,15 +21,15 @@ framework", section "Server rendering" (`site/src/content/docs/frameworks.mdx`).
 ### Edge runtimes
 
 Bundled as an edge runtime resolves it (esbuild, `platform: 'neutral'`, conditions `workerd` or
-`edge-light`, `worker`, `browser`) and run with no DOM: importing `gesso-ui` throws
+`edge-light`, `worker`, `browser`) and run with no DOM: importing `staple-ui` throws
 `ReferenceError: HTMLElement is not defined`. Plain `import 'lit'` throws the same, and with
 `@lit-labs/ssr-dom-shim`'s globals installed first, Lit's browser build still reads `document` at
 import (`lit-html.js`). A Lit limitation: those runtimes get Lit's browser build.
 
 ### Lit SSR
 
-`@lit-labs/ssr` 3.3.1 rendering each element (`<gs-x label="L">Text</gs-x>`): 16 of 64 render a
-declarative shadow root (`gs-radio` has no shadow root by design). The rest throw:
+`@lit-labs/ssr` 3.3.1 rendering each element (`<sta-x label="L">Text</sta-x>`): 16 of 64 render a
+declarative shadow root (`sta-radio` has no shadow root by design). The rest throw:
 
 - `MutationObserver is not defined` (28 elements), `ResizeObserver is not defined` (Toast region,
   Toolbar), `DataTransfer is not defined` (File Upload), `document is not defined` (Menu Button);
@@ -43,7 +43,7 @@ is a design project of its own, hence the policy.
 ### Hydration (React 19)
 
 Each component's first HTML example from its `<name>.docs.md`, converted to React elements,
-rendered with `renderToString`, parsed into the page before Gesso loads, then Gesso imported (the
+rendered with `renderToString`, parsed into the page before Staple loads, then Staple imported (the
 elements upgrade) and `hydrateRoot` called, in Chromium with React's development build. 27 of 46
 examples reported a mismatch, in three groups; after group 1 was fixed (2026-12-14), 10 do (three
 more report only the conversion's own JSX warnings: `onsubmit`, `stroke-width`):
@@ -66,7 +66,7 @@ more report only the conversion's own JSX warnings: `onsubmit`, `stroke-width`):
 3. **Text written into the author's markup:** Link's hint text inside the `<a>`. React treats it
    as a text mismatch and replaces the server HTML with a client render of the whole root, in
    production too. **Fixed (2026-12-14, link.spec.md amendment H1):** an author may write the
-   hint (`data-gs-link-hint`, with the `gs-link-hint` utility for the look) and Link then writes
+   hint (`data-sta-link-hint`, with the `sta-link-hint` utility for the look) and Link then writes
    none; the Link example written that way hydrates in React 19 with no mismatch and no client
    render.
 
@@ -78,7 +78,7 @@ Table's sort buttons (its first example has no sortable column).
 The framework suite now hydrates (`framework-tests/hydration.ts`, `hydration-suite.ts`): one page
 (Input, Textarea, Slider, Progress, Checkbox, Tabs, Link with an author-written hint, and a counter
 button) rendered with each framework's own server renderer at build time, put in the page while
-Gesso is defined so the elements upgrade first, then hydrated. React 19, React 18, Preact, Vue,
+Staple is defined so the elements upgrade first, then hydrated. React 19, React 18, Preact, Vue,
 Svelte, and Solid, in all three engines. It fails on any error or warning, on any server element
 the framework replaced, and on any attribute an element writes beyond the by-design list; a click
 after hydrating must update the framework's state.

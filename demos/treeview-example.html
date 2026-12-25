@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,25 +56,25 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-tree id="tv-default" label="Project files">
-          <gs-tree-item open>
+        <sta-tree id="tv-default" label="Project files">
+          <sta-tree-item open>
             src
-            <gs-tree-item>
+            <sta-tree-item>
               components
-              <gs-tree-item>button.ts</gs-tree-item>
-              <gs-tree-item>tree.ts</gs-tree-item>
-            </gs-tree-item>
-            <gs-tree-item>index.ts</gs-tree-item>
-          </gs-tree-item>
-          <gs-tree-item>
+              <sta-tree-item>button.ts</sta-tree-item>
+              <sta-tree-item>tree.ts</sta-tree-item>
+            </sta-tree-item>
+            <sta-tree-item>index.ts</sta-tree-item>
+          </sta-tree-item>
+          <sta-tree-item>
             docs
-            <gs-tree-item>guide.md</gs-tree-item>
-          </gs-tree-item>
-          <gs-tree-item>package.json</gs-tree-item>
-        </gs-tree>
+            <sta-tree-item>guide.md</sta-tree-item>
+          </sta-tree-item>
+          <sta-tree-item>package.json</sta-tree-item>
+        </sta-tree>
         <p id="tv-default-out">Press Enter on a file.</p>
         <script>
-          document.querySelector('#tv-default').addEventListener('gs-activate', (event) => {
+          document.querySelector('#tv-default').addEventListener('sta-activate', (event) => {
             document.querySelector('#tv-default-out').textContent =
               `Opened ${event.detail.item.textContent.trim()}.`;
           });
@@ -82,24 +82,24 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: single</h2>
-        <gs-tree id="tv-single" label="Categories" selection="single">
-          <gs-tree-item open>
+        <sta-tree id="tv-single" label="Categories" selection="single">
+          <sta-tree-item open>
             Clothing
-            <gs-tree-item>Coats</gs-tree-item>
-            <gs-tree-item selected>Shirts</gs-tree-item>
-            <gs-tree-item>Shoes</gs-tree-item>
-          </gs-tree-item>
-          <gs-tree-item>
+            <sta-tree-item>Coats</sta-tree-item>
+            <sta-tree-item selected>Shirts</sta-tree-item>
+            <sta-tree-item>Shoes</sta-tree-item>
+          </sta-tree-item>
+          <sta-tree-item>
             Home
-            <gs-tree-item>Kitchen</gs-tree-item>
-            <gs-tree-item>Garden</gs-tree-item>
-          </gs-tree-item>
-        </gs-tree>
+            <sta-tree-item>Kitchen</sta-tree-item>
+            <sta-tree-item>Garden</sta-tree-item>
+          </sta-tree-item>
+        </sta-tree>
         <p id="tv-single-out">Selected: Shirts</p>
         <script>
           {
             const tree = document.querySelector('#tv-single');
-            tree.addEventListener('gs-select', () => {
+            tree.addEventListener('sta-select', () => {
               document.querySelector('#tv-single-out').textContent =
                 `Selected: ${tree.selectedItems.map((i) => i.firstChild.textContent.trim()).join(', ')}`;
             });
@@ -108,34 +108,34 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: multiple</h2>
-        <gs-tree label="Permissions" selection="multiple">
-          <gs-tree-item open>
+        <sta-tree label="Permissions" selection="multiple">
+          <sta-tree-item open>
             Projects
-            <gs-tree-item selected>Read</gs-tree-item>
-            <gs-tree-item>Write</gs-tree-item>
-            <gs-tree-item>Delete</gs-tree-item>
-          </gs-tree-item>
-          <gs-tree-item open>
+            <sta-tree-item selected>Read</sta-tree-item>
+            <sta-tree-item>Write</sta-tree-item>
+            <sta-tree-item>Delete</sta-tree-item>
+          </sta-tree-item>
+          <sta-tree-item open>
             Billing
-            <gs-tree-item>View invoices</gs-tree-item>
-            <gs-tree-item disabled>Change plan (owners only)</gs-tree-item>
-          </gs-tree-item>
-        </gs-tree>
+            <sta-tree-item>View invoices</sta-tree-item>
+            <sta-tree-item disabled>Change plan (owners only)</sta-tree-item>
+          </sta-tree-item>
+        </sta-tree>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: lazy</h2>
-        <gs-tree id="tv-lazy" label="Archive">
-          <gs-tree-item branch>2024</gs-tree-item>
-          <gs-tree-item branch>2025</gs-tree-item>
-        </gs-tree>
+        <sta-tree id="tv-lazy" label="Archive">
+          <sta-tree-item branch>2024</sta-tree-item>
+          <sta-tree-item branch>2025</sta-tree-item>
+        </sta-tree>
         <script>
-          document.querySelector('#tv-lazy').addEventListener('gs-open', (event) => {
+          document.querySelector('#tv-lazy').addEventListener('sta-open', (event) => {
             const item = event.target;
             if (item.items.length > 0) return; // already loaded
             item.busy = true;
             setTimeout(() => {
               for (const month of ['January', 'February', 'March']) {
-                const child = document.createElement('gs-tree-item');
+                const child = document.createElement('sta-tree-item');
                 child.textContent = month;
                 item.append(child);
               }
@@ -147,25 +147,25 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: controlled</h2>
         <p>
-          <gs-button id="tv-open-all">Open all</gs-button>
-          <gs-button id="tv-close-all">Close all</gs-button>
+          <sta-button id="tv-open-all">Open all</sta-button>
+          <sta-button id="tv-close-all">Close all</sta-button>
         </p>
         <h3 id="tv-outline-heading">Outline</h3>
-        <gs-tree id="tv-outline" labelledby="tv-outline-heading">
-          <gs-tree-item>
+        <sta-tree id="tv-outline" labelledby="tv-outline-heading">
+          <sta-tree-item>
             Introduction
-            <gs-tree-item>Why trees</gs-tree-item>
-            <gs-tree-item>Who this is for</gs-tree-item>
-          </gs-tree-item>
-          <gs-tree-item>
+            <sta-tree-item>Why trees</sta-tree-item>
+            <sta-tree-item>Who this is for</sta-tree-item>
+          </sta-tree-item>
+          <sta-tree-item>
             Getting started
-            <gs-tree-item>
+            <sta-tree-item>
               Install
-              <gs-tree-item>With a bundler</gs-tree-item>
-              <gs-tree-item>In plain HTML</gs-tree-item>
-            </gs-tree-item>
-          </gs-tree-item>
-        </gs-tree>
+              <sta-tree-item>With a bundler</sta-tree-item>
+              <sta-tree-item>In plain HTML</sta-tree-item>
+            </sta-tree-item>
+          </sta-tree-item>
+        </sta-tree>
         <script>
           {
             const tree = document.querySelector('#tv-outline');
@@ -181,36 +181,36 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-tree label="الملفات" selection="single">
-            <gs-tree-item open>
+          <sta-tree label="الملفات" selection="single">
+            <sta-tree-item open>
               المستندات
-              <gs-tree-item>التقرير</gs-tree-item>
-              <gs-tree-item>الميزانية</gs-tree-item>
-            </gs-tree-item>
-            <gs-tree-item>الصور</gs-tree-item>
-          </gs-tree>
+              <sta-tree-item>التقرير</sta-tree-item>
+              <sta-tree-item>الميزانية</sta-tree-item>
+            </sta-tree-item>
+            <sta-tree-item>الصور</sta-tree-item>
+          </sta-tree>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .tv-themed {
-            --gs-tree-indent: 1rem;
-            --gs-tree-bg-selected: #dce6fd;
-            --gs-tree-fg-selected: #111d45;
-            --gs-tree-indicator-color: #1c43b3;
-            --gs-tree-radius: 0;
+            --sta-tree-indent: 1rem;
+            --sta-tree-bg-selected: #dce6fd;
+            --sta-tree-fg-selected: #111d45;
+            --sta-tree-indicator-color: #1c43b3;
+            --sta-tree-radius: 0;
           }
         </style>
         <div class="tv-themed">
-          <gs-tree label="Departments" selection="single">
-            <gs-tree-item open>
+          <sta-tree label="Departments" selection="single">
+            <sta-tree-item open>
               Engineering
-              <gs-tree-item selected>Platform</gs-tree-item>
-              <gs-tree-item>Design systems</gs-tree-item>
-            </gs-tree-item>
-            <gs-tree-item>Marketing</gs-tree-item>
-          </gs-tree>
+              <sta-tree-item selected>Platform</sta-tree-item>
+              <sta-tree-item>Design systems</sta-tree-item>
+            </sta-tree-item>
+            <sta-tree-item>Marketing</sta-tree-item>
+          </sta-tree>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

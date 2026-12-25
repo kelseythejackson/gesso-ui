@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { lookup } from '../../internal/localize.js';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsCarousel, GsCarouselSlide } from './carousel.js';
+import { StaCarousel, StaCarouselSlide } from './carousel.js';
 import { rotationTick } from './carousel.js';
 
 type WithInternals = { internals: ElementInternals };
@@ -10,33 +10,33 @@ const internalsOf = (el: Element) => (el as unknown as WithInternals).internals;
 const ids = (els: readonly Element[] | null | undefined) => (els ?? []).map((e) => e.id).join();
 
 /** Renders markup in a wrapper and returns its first carousel, rendered. */
-async function carousel(markup: string): Promise<GsCarousel> {
+async function carousel(markup: string): Promise<StaCarousel> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-carousel')!;
+  const el = wrapper.querySelector('sta-carousel')!;
   await el.updateComplete;
   for (const slide of el.slides) await slide.updateComplete;
   await el.updateComplete;
   return el;
 }
 
-const part = (el: GsCarousel, name: string) =>
+const part = (el: StaCarousel, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`)!;
-const parts = (el: GsCarousel, name: string) => [
+const parts = (el: StaCarousel, name: string) => [
   ...el.shadowRoot!.querySelectorAll<HTMLElement>(`[part~="${name}"]`),
 ];
 
-const THREE = `<gs-carousel label="Featured">
-  <gs-carousel-slide id="s1" label="Spring sale"><a href="#a">Shop</a></gs-carousel-slide>
-  <gs-carousel-slide id="s2" label="New in store"><a href="#b">See</a></gs-carousel-slide>
-  <gs-carousel-slide id="s3"><h3 id="s3-title">Free returns</h3><a href="#c">How</a></gs-carousel-slide>
-</gs-carousel>`;
+const THREE = `<sta-carousel label="Featured">
+  <sta-carousel-slide id="s1" label="Spring sale"><a href="#a">Shop</a></sta-carousel-slide>
+  <sta-carousel-slide id="s2" label="New in store"><a href="#b">See</a></sta-carousel-slide>
+  <sta-carousel-slide id="s3"><h3 id="s3-title">Free returns</h3><a href="#c">How</a></sta-carousel-slide>
+</sta-carousel>`;
 
-describe('gs-carousel', () => {
+describe('sta-carousel', () => {
   it('registers both elements, renders their bases, finds the slides, and wraps goTo', async () => {
     const el = await carousel(THREE);
-    await expect(customElements.get('gs-carousel') === GsCarousel).to.equal(true);
-    await expect(customElements.get('gs-carousel-slide') === GsCarouselSlide).to.equal(true);
+    await expect(customElements.get('sta-carousel') === StaCarousel).to.equal(true);
+    await expect(customElements.get('sta-carousel-slide') === StaCarouselSlide).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="slides"] slot') !== null).to.equal(true);
     await expect(el.slides.map((s) => s.id).join()).to.equal('s1,s2,s3');
     await expect(
@@ -54,7 +54,7 @@ describe('gs-carousel', () => {
   });
 });
 
-describe('gs-carousel semantics', () => {
+describe('sta-carousel semantics', () => {
   it('the host: region, described as "carousel", named by label', async () => {
     const el = await carousel(THREE);
     const i = internalsOf(el);
@@ -72,9 +72,9 @@ describe('gs-carousel semantics', () => {
 
   it('labelledby names it by element reflection and wins over label', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<h2 id="t">Stories</h2><gs-carousel labelledby="t" label="X">
-      <gs-carousel-slide>1</gs-carousel-slide></gs-carousel>`;
-    const el = wrapper.querySelector('gs-carousel')!;
+    wrapper.innerHTML = `<h2 id="t">Stories</h2><sta-carousel labelledby="t" label="X">
+      <sta-carousel-slide>1</sta-carousel-slide></sta-carousel>`;
+    const el = wrapper.querySelector('sta-carousel')!;
     await el.updateComplete;
     const i = internalsOf(el);
     await expect(`${i.ariaLabel} [${ids(i.ariaLabelledByElements)}]`).to.equal('null [t]');
@@ -141,7 +141,7 @@ describe('gs-carousel semantics', () => {
   });
 
   it('autoplay: a rotation button first, named by what it will do (no pressed state)', async () => {
-    const el = await carousel(THREE.replace('<gs-carousel ', '<gs-carousel autoplay '));
+    const el = await carousel(THREE.replace('<sta-carousel ', '<sta-carousel autoplay '));
     const buttons = [...part(el, 'controls').querySelectorAll('button')].map((b) =>
       b.getAttribute('part'),
     );
@@ -153,7 +153,7 @@ describe('gs-carousel semantics', () => {
   });
 
   it('button labels are localizable', async () => {
-    const el = await carousel(THREE.replace('<gs-carousel ', '<gs-carousel autoplay '));
+    const el = await carousel(THREE.replace('<sta-carousel ', '<sta-carousel autoplay '));
     el.previousLabel = 'Anterior';
     el.nextLabel = 'Siguiente';
     el.stopLabel = 'Detener';
@@ -172,7 +172,7 @@ describe('gs-carousel semantics', () => {
   });
 
   it('tabs: a named tablist, a tab per slide named like it, selected and controlling its slide', async () => {
-    const el = await carousel(THREE.replace('<gs-carousel ', '<gs-carousel picker="tabs" '));
+    const el = await carousel(THREE.replace('<sta-carousel ', '<sta-carousel picker="tabs" '));
     const picker = part(el, 'picker');
     await expect(`${picker.getAttribute('role')} ${picker.getAttribute('aria-label')}`).to.equal(
       'tablist Choose slide to display',
@@ -187,7 +187,7 @@ describe('gs-carousel semantics', () => {
   });
 
   it('tabs: slides are tabpanels, without a role description, named like their tabs', async () => {
-    const el = await carousel(THREE.replace('<gs-carousel ', '<gs-carousel picker="tabs" '));
+    const el = await carousel(THREE.replace('<sta-carousel ', '<sta-carousel picker="tabs" '));
     const i = internalsOf(el.slides[0]);
     await expect(`${i.role} ${i.ariaRoleDescription} ${i.ariaLabel}`).to.equal(
       'tabpanel null Spring sale',
@@ -213,7 +213,7 @@ describe('gs-carousel semantics', () => {
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(el.index).to.equal(0);
-    const slide = document.createElement('gs-carousel-slide');
+    const slide = document.createElement('sta-carousel-slide');
     el.append(slide);
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
@@ -224,7 +224,7 @@ describe('gs-carousel semantics', () => {
 
   it('no role or aria-* attributes on the hosts', async () => {
     const el = await carousel(
-      THREE.replace('<gs-carousel ', '<gs-carousel autoplay picker="tabs" '),
+      THREE.replace('<sta-carousel ', '<sta-carousel autoplay picker="tabs" '),
     );
     const attrs = [el, ...el.slides].flatMap((h) =>
       h.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-')),
@@ -233,12 +233,12 @@ describe('gs-carousel semantics', () => {
   });
 });
 
-describe('gs-carousel axe', () => {
+describe('sta-carousel axe', () => {
   const variants: Array<[string, string]> = [
     ['basic', THREE],
-    ['autoplay', THREE.replace('<gs-carousel ', '<gs-carousel autoplay ')],
-    ['tabs', THREE.replace('<gs-carousel ', '<gs-carousel picker="tabs" ')],
-    ['group', THREE.replace('<gs-carousel ', '<gs-carousel group ')],
+    ['autoplay', THREE.replace('<sta-carousel ', '<sta-carousel autoplay ')],
+    ['tabs', THREE.replace('<sta-carousel ', '<sta-carousel picker="tabs" ')],
+    ['group', THREE.replace('<sta-carousel ', '<sta-carousel group ')],
   ];
   for (const [name, markup] of variants) {
     it(`passes: ${name}`, async () => {
@@ -248,17 +248,17 @@ describe('gs-carousel axe', () => {
   }
 });
 
-const AUTO = THREE.replace('<gs-carousel ', '<gs-carousel autoplay ');
-const TABS = THREE.replace('<gs-carousel ', '<gs-carousel picker="tabs" ');
+const AUTO = THREE.replace('<sta-carousel ', '<sta-carousel autoplay ');
+const TABS = THREE.replace('<sta-carousel ', '<sta-carousel picker="tabs" ');
 
-/** Records `gs-select` and `gs-toggle` as "select:<index>:<cause>" / "toggle:<pressed>". */
-function record(el: GsCarousel): string[] {
+/** Records `sta-select` and `sta-toggle` as "select:<index>:<cause>" / "toggle:<pressed>". */
+function record(el: StaCarousel): string[] {
   const events: string[] = [];
-  el.addEventListener('gs-select', (e) => {
+  el.addEventListener('sta-select', (e) => {
     const d = (e as unknown as CustomEvent<{ index: number; cause: string }>).detail;
     events.push(`select:${d.index}:${d.cause}`);
   });
-  el.addEventListener('gs-toggle', (e) =>
+  el.addEventListener('sta-toggle', (e) =>
     events.push(`toggle:${(e as CustomEvent<{ pressed: boolean }>).detail.pressed}`),
   );
   return events;
@@ -271,19 +271,19 @@ function focused(): string {
   return a?.getAttribute('part') || a?.id || a?.localName || 'none';
 }
 
-const settle = async (el: GsCarousel) => {
+const settle = async (el: StaCarousel) => {
   await el.updateComplete;
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
 };
 
-describe('gs-carousel rotation', () => {
+describe('sta-carousel rotation', () => {
   afterEach(async () => {
     await emulateMedia({ reducedMotion: 'no-preference' }).catch(() => undefined);
     await resetMouse();
   });
 
-  it('autoplay rotates: each tick shows the next slide (wrapping) with gs-select cause rotation', async () => {
+  it('autoplay rotates: each tick shows the next slide (wrapping) with sta-select cause rotation', async () => {
     const el = await carousel(AUTO);
     const events = record(el);
     await expect(el.playing).to.equal(true);
@@ -322,7 +322,7 @@ describe('gs-carousel rotation', () => {
     await expect(part(el, 'slides').getAttribute('aria-live')).to.equal('polite');
   });
 
-  it('the rotation button stops and starts rotation, renamed, with gs-toggle', async () => {
+  it('the rotation button stops and starts rotation, renamed, with sta-toggle', async () => {
     const el = await carousel(AUTO);
     const events = record(el);
     part(el, 'rotation').click();
@@ -341,7 +341,7 @@ describe('gs-carousel rotation', () => {
   it('focus entering stops rotation, and it stays stopped after focus leaves (decision D)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${AUTO}<input id="away" aria-label="away" />`;
-    const el = wrapper.querySelector('gs-carousel')!;
+    const el = wrapper.querySelector('sta-carousel')!;
     await el.updateComplete;
     part(el, 'next').focus();
     await settle(el);
@@ -402,7 +402,7 @@ describe('gs-carousel rotation', () => {
     await el.updateComplete;
     await expect(`${el.playing} ${events.join()}`).to.equal('true ');
     const one = await carousel(
-      `<gs-carousel autoplay label="One"><gs-carousel-slide>1</gs-carousel-slide></gs-carousel>`,
+      `<sta-carousel autoplay label="One"><sta-carousel-slide>1</sta-carousel-slide></sta-carousel>`,
     );
     await expect(one.playing).to.equal(false);
   });
@@ -414,8 +414,8 @@ describe('gs-carousel rotation', () => {
   });
 });
 
-describe('gs-carousel controls and keyboard', () => {
-  it('previous and next show the other slide, wrapping, with gs-select cause user; focus stays', async () => {
+describe('sta-carousel controls and keyboard', () => {
+  it('previous and next show the other slide, wrapping, with sta-select cause user; focus stays', async () => {
     const el = await carousel(THREE);
     const events = record(el);
     part(el, 'next').focus();
@@ -448,7 +448,7 @@ describe('gs-carousel controls and keyboard', () => {
   it('Tab order: rotation, previous, next, (picker), then the shown slide’s content', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${AUTO.replace('autoplay', 'autoplay picker="tabs"')}`;
-    const el = wrapper.querySelector('gs-carousel')!;
+    const el = wrapper.querySelector('sta-carousel')!;
     await el.updateComplete;
     // Buttons are Tab stops only where the engine tabs to them (Safari's defaults don't).
     const probe = await fixture<HTMLDivElement>(
@@ -469,7 +469,7 @@ describe('gs-carousel controls and keyboard', () => {
     await expect(order.join()).to.equal('rotation,previous,next,tab,a');
   });
 
-  it('tabs: Right and Left move and show (wrapping); Home and End; gs-select', async () => {
+  it('tabs: Right and Left move and show (wrapping); Home and End; sta-select', async () => {
     const el = await carousel(TABS);
     const events = record(el);
     parts(el, 'tab')[0].focus();
@@ -504,7 +504,7 @@ describe('gs-carousel controls and keyboard', () => {
   });
 });
 
-describe('gs-carousel focus', () => {
+describe('sta-carousel focus', () => {
   it('a slide hidden while focus is inside it gives focus to the next button', async () => {
     const el = await carousel(THREE);
     el.slides[0].querySelector('a')!.focus();
@@ -522,7 +522,7 @@ describe('gs-carousel focus', () => {
   });
 });
 
-describe('gs-carousel styling', () => {
+describe('sta-carousel styling', () => {
   before(async () => {
     if (document.querySelector('link[data-test-tokens]')) return;
     const link = document.createElement('link');
@@ -558,11 +558,11 @@ describe('gs-carousel styling', () => {
     ).to.equal(true);
   });
 
-  it('buttons: the dark default, like <gs-button>', async () => {
+  it('buttons: the dark default, like <sta-button>', async () => {
     const el = await carousel(AUTO);
     const [bg, fg] = [
-      resolveColor('var(--gs-color-neutral-solid-bg)'),
-      resolveColor('var(--gs-color-neutral-solid-fg)'),
+      resolveColor('var(--sta-color-neutral-solid-bg)'),
+      resolveColor('var(--sta-color-neutral-solid-fg)'),
     ];
     for (const name of ['rotation', 'previous', 'next']) {
       const s = getComputedStyle(part(el, name));
@@ -574,7 +574,7 @@ describe('gs-carousel styling', () => {
 
   it('buttons: Button’s tokens, at least 24 × 24 px', async () => {
     const el = await carousel(AUTO);
-    el.style.setProperty('--gs-button-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--sta-button-bg', 'rgb(1, 2, 3)');
     for (const name of ['rotation', 'previous', 'next']) {
       const b = part(el, name);
       const r = b.getBoundingClientRect();
@@ -586,7 +586,7 @@ describe('gs-carousel styling', () => {
 
   it('picker: 24px targets; the selected dot is larger and in the selected color', async () => {
     const el = await carousel(TABS);
-    el.style.setProperty('--gs-carousel-tab-color-selected', 'rgb(4, 5, 6)');
+    el.style.setProperty('--sta-carousel-tab-color-selected', 'rgb(4, 5, 6)');
     const tabs = parts(el, 'tab');
     const r = tabs[1].getBoundingClientRect();
     await expect(r.width >= 24 && r.height >= 24).to.equal(true);
@@ -606,16 +606,16 @@ describe('gs-carousel styling', () => {
 
   it('a newly shown slide fades in over the transition token; 0s under reduced motion', async () => {
     const el = await carousel(THREE);
-    el.style.setProperty('--gs-carousel-transition', '250ms');
+    el.style.setProperty('--sta-carousel-transition', '250ms');
     await expect(getComputedStyle(el.slides[0]).transitionDuration).to.equal('0.25s');
-    el.style.removeProperty('--gs-carousel-transition');
+    el.style.removeProperty('--sta-carousel-transition');
     await emulateMedia({ reducedMotion: 'reduce' });
     await expect(getComputedStyle(el.slides[0]).transitionDuration).to.equal('0s');
   });
 
   it('gap token spaces the controls and the slide', async () => {
     const el = await carousel(THREE);
-    el.style.setProperty('--gs-carousel-gap', '17px');
+    el.style.setProperty('--sta-carousel-gap', '17px');
     await expect(getComputedStyle(part(el, 'base')).rowGap).to.equal('17px');
   });
 
@@ -631,7 +631,7 @@ describe('gs-carousel styling', () => {
   });
 });
 
-describe('gs-carousel properties and edges', () => {
+describe('sta-carousel properties and edges', () => {
   it('reflects autoplay, picker, and group; the others don’t reflect', async () => {
     const el = await carousel(THREE);
     el.autoplay = true;
@@ -649,16 +649,16 @@ describe('gs-carousel properties and edges', () => {
   });
 
   it('the index attribute sets the starting slide', async () => {
-    const el = await carousel(THREE.replace('<gs-carousel ', '<gs-carousel index="2" '));
+    const el = await carousel(THREE.replace('<sta-carousel ', '<sta-carousel index="2" '));
     await expect(`${el.index} ${getComputedStyle(el.slides[2]).display !== 'none'}`).to.equal(
       '2 true',
     );
   });
 
-  it('gs-select’s detail carries the slide element', async () => {
+  it('sta-select’s detail carries the slide element', async () => {
     const el = await carousel(THREE);
     let id = '';
-    el.addEventListener('gs-select', (e) => {
+    el.addEventListener('sta-select', (e) => {
       id = (e as unknown as CustomEvent<{ slide: Element }>).detail.slide.id;
     });
     part(el, 'next').click();
@@ -681,7 +681,7 @@ describe('gs-carousel properties and edges', () => {
   });
 
   it('no slides: the buttons do nothing and nothing fires', async () => {
-    const el = await carousel(`<gs-carousel label="Empty"></gs-carousel>`);
+    const el = await carousel(`<sta-carousel label="Empty"></sta-carousel>`);
     const events = record(el);
     part(el, 'next').click();
     el.goTo(3);
@@ -731,7 +731,7 @@ describe('gs-carousel properties and edges', () => {
   it('a slide removed without focus in it leaves focus where it is', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${THREE}<input id="out" aria-label="out" />`;
-    const el = wrapper.querySelector('gs-carousel')!;
+    const el = wrapper.querySelector('sta-carousel')!;
     await el.updateComplete;
     document.getElementById('out')!.focus();
     el.slides[0].remove();
@@ -740,15 +740,15 @@ describe('gs-carousel properties and edges', () => {
   });
 });
 
-describe('gs-carousel axe, more states', () => {
+describe('sta-carousel axe, more states', () => {
   const variants: Array<[string, string]> = [
     ['autoplay with tabs', AUTO.replace('autoplay', 'autoplay picker="tabs"')],
     ['right-to-left', `<div dir="rtl">${TABS}</div>`],
     [
       'labeled by a heading inside a slide',
       THREE.replace(
-        '<gs-carousel-slide id="s1" label="Spring sale">',
-        '<gs-carousel-slide id="s1" labelledby="h1"><h3 id="h1">Spring</h3>',
+        '<sta-carousel-slide id="s1" label="Spring sale">',
+        '<sta-carousel-slide id="s1" labelledby="h1"><h3 id="h1">Spring</h3>',
       ),
     ],
   ];

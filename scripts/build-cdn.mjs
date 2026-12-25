@@ -1,7 +1,7 @@
 // Builds the no-build (CDN) files into dist/cdn/, from the compiled ESM in dist/ (run
 // `npm run build` first). Everything is bundled with Lit, so a page needs no import map:
 //
-//   dist/cdn/gesso.js              every element, one file
+//   dist/cdn/staple.js              every element, one file
 //   dist/cdn/components/**.js       one module per element file, sharing dist/cdn/chunks/
 //   dist/cdn/autoloader.js          loads each element's module the first time its tag appears
 //   dist/cdn/localize.js            registerTranslation(), sharing the elements' registry
@@ -62,7 +62,7 @@ const shared = {
 };
 
 // 1. Everything in one file.
-await build({ ...shared, entryPoints: [join(dist, 'index.js')], outfile: join(out, 'gesso.js') });
+await build({ ...shared, entryPoints: [join(dist, 'index.js')], outfile: join(out, 'staple.js') });
 
 // 2. One module per element file; Lit and the shared internals go into chunks.
 await build({
@@ -86,7 +86,7 @@ const tagMap = Object.fromEntries(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([tag, file]) => [tag, `./${file}`]),
 );
-const autoloader = `// Gesso autoloader: imports each gs-* element's module the first time its tag is in the
+const autoloader = `// Staple autoloader: imports each sta-* element's module the first time its tag is in the
 // document, from the folder this file is served from. Elements in shadow roots or added by
 // frameworks before this runs are found by discover(root).
 const MODULES = ${JSON.stringify(tagMap)};
@@ -100,14 +100,14 @@ function load(tag) {
       path,
       import(new URL(path, import.meta.url).href).catch((error) => {
         pending.delete(path);
-        console.error(\`Gesso autoloader: couldn't load <\${tag}> from \${path}\`, error);
+        console.error(\`Staple autoloader: couldn't load <\${tag}> from \${path}\`, error);
       }),
     );
   }
   return pending.get(path);
 }
 
-/** Loads every Gesso element not yet defined in root (and root itself). Resolves when they are. */
+/** Loads every Staple element not yet defined in root (and root itself). Resolves when they are. */
 export function discover(root = document) {
   const found = [];
   if (root instanceof Element && root.localName in MODULES) found.push(root.localName);
@@ -123,7 +123,7 @@ new MutationObserver((records) => {
   }
 }).observe(document.documentElement, { childList: true, subtree: true });
 
-/** Resolves once every Gesso element in the document at load time is defined. */
+/** Resolves once every Staple element in the document at load time is defined. */
 export const ready = discover(document);
 `;
 const minified = await transform(autoloader, { minify: true, format: 'esm', target: 'es2022' });
@@ -147,7 +147,7 @@ const check = (file) => {
   }
   return code;
 };
-for (const file of ['gesso.js', 'autoloader.js']) {
+for (const file of ['staple.js', 'autoloader.js']) {
   const code = check(join(out, file));
   report.push(
     `${file}: ${(statSync(join(out, file)).size / 1024).toFixed(1)} KB, ${(gzipSync(code).length / 1024).toFixed(1)} KB gzipped`,

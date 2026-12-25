@@ -2,7 +2,7 @@ import { css } from 'lit';
 import { textFieldStyles } from '../../internal/text-field.styles.js';
 
 /**
- * Styles for gs-combobox. Every value is a component token with a semantic fallback
+ * Styles for sta-combobox. Every value is a component token with a semantic fallback
  * (CLAUDE.md section 4); system colors appear only as token values inside the forced-colors
  * block. Logical properties only.
  *
@@ -24,85 +24,97 @@ import { textFieldStyles } from '../../internal/text-field.styles.js';
  */
 const tokens = css`
   :host {
-    --_gap: var(--gs-combobox-gap, var(--gs-input-gap, var(--gs-space-2)));
-    --_fg: var(--gs-combobox-fg, var(--gs-input-fg, var(--gs-color-text)));
-    --_bg: var(--gs-combobox-bg, var(--gs-input-bg, var(--gs-color-surface)));
+    --_gap: var(--sta-combobox-gap, var(--sta-input-gap, var(--sta-space-2)));
+    --_fg: var(--sta-combobox-fg, var(--sta-input-fg, var(--sta-color-text)));
+    --_bg: var(--sta-combobox-bg, var(--sta-input-bg, var(--sta-color-surface)));
     --_bg-readonly: var(
-      --gs-combobox-bg-readonly,
-      var(--gs-input-bg-readonly, var(--gs-color-surface-raised))
+      --sta-combobox-bg-readonly,
+      var(--sta-input-bg-readonly, var(--sta-color-surface-raised))
     );
     --_bg-disabled: var(
-      --gs-combobox-bg-disabled,
-      var(--gs-input-bg-disabled, var(--gs-color-disabled-bg))
+      --sta-combobox-bg-disabled,
+      var(--sta-input-bg-disabled, var(--sta-color-disabled-bg))
     );
     --_fg-disabled: var(
-      --gs-combobox-fg-disabled,
-      var(--gs-input-fg-disabled, var(--gs-color-disabled-fg))
+      --sta-combobox-fg-disabled,
+      var(--sta-input-fg-disabled, var(--sta-color-disabled-fg))
     );
     --_placeholder-fg: var(
-      --gs-combobox-placeholder-fg,
-      var(--gs-input-placeholder-fg, var(--gs-color-text-subtle))
+      --sta-combobox-placeholder-fg,
+      var(--sta-input-placeholder-fg, var(--sta-color-text-subtle))
     );
-    --_hint-fg: var(--gs-combobox-hint-fg, var(--gs-input-hint-fg, var(--gs-color-text-subtle)));
-    --_error-fg: var(--gs-combobox-error-fg, var(--gs-input-error-fg, var(--gs-color-danger-icon)));
+    --_hint-fg: var(--sta-combobox-hint-fg, var(--sta-input-hint-fg, var(--sta-color-text-subtle)));
+    --_error-fg: var(
+      --sta-combobox-error-fg,
+      var(--sta-input-error-fg, var(--sta-color-danger-icon))
+    );
     --_border-width: var(
-      --gs-combobox-border-width,
-      var(--gs-input-border-width, var(--gs-border-width))
+      --sta-combobox-border-width,
+      var(--sta-input-border-width, var(--sta-border-width))
     );
     --_border-color: var(
-      --gs-combobox-border-color,
-      var(--gs-input-border-color, var(--gs-color-border))
+      --sta-combobox-border-color,
+      var(--sta-input-border-color, var(--sta-color-border))
     );
     --_border-color-hover: var(
-      --gs-combobox-border-color-hover,
-      var(--gs-input-border-color-hover, var(--gs-color-action-bg))
+      --sta-combobox-border-color-hover,
+      var(--sta-input-border-color-hover, var(--sta-color-action-bg))
     );
     --_border-color-invalid: var(
-      --gs-combobox-border-color-invalid,
-      var(--gs-input-border-color-invalid, var(--gs-color-danger-border))
+      --sta-combobox-border-color-invalid,
+      var(--sta-input-border-color-invalid, var(--sta-color-danger-border))
     );
-    --_radius: var(--gs-combobox-radius, var(--gs-input-radius, var(--gs-radius-control)));
+    --_radius: var(--sta-combobox-radius, var(--sta-input-radius, var(--sta-radius-control)));
     /* The buttons inside the field (clear, show password, step) are 6px buttons until a theme
        sets the field's own radius; then they follow it. */
-    --_button-radius: var(--gs-combobox-radius, var(--gs-input-radius, var(--gs-radius-button)));
+    --_button-radius: var(--sta-combobox-radius, var(--sta-input-radius, var(--sta-radius-button)));
     --_padding-inline: var(
-      --gs-combobox-padding-inline,
-      var(--gs-input-padding-inline, var(--gs-space-3))
+      --sta-combobox-padding-inline,
+      var(--sta-input-padding-inline, var(--sta-space-3))
     );
     --_padding-block: var(
-      --gs-combobox-padding-block,
-      var(--gs-input-padding-block, var(--gs-space-1))
+      --sta-combobox-padding-block,
+      var(--sta-input-padding-block, var(--sta-space-1))
     );
     /* Options and group labels keep the roomier padding; the field's height comes from
        --_control-min-size. */
     --_option-padding-block: var(
-      --gs-combobox-padding-block,
-      var(--gs-input-padding-block, var(--gs-space-2))
+      --sta-combobox-padding-block,
+      var(--sta-input-padding-block, var(--sta-space-2))
     );
-    --_min-size: var(--gs-combobox-min-size, var(--gs-input-min-size, var(--gs-target-size-min)));
+    --_min-size: var(
+      --sta-combobox-min-size,
+      var(--sta-input-min-size, var(--sta-target-size-min))
+    );
     --_control-min-size: var(
-      --gs-combobox-min-size,
-      var(--gs-input-min-size, var(--gs-size-control-min))
+      --sta-combobox-min-size,
+      var(--sta-input-min-size, var(--sta-size-control-min))
     );
-    --_font-size: var(--gs-combobox-font-size, var(--gs-input-font-size, var(--gs-font-size-md)));
-    --_icon-size: var(--gs-combobox-icon-size, var(--gs-input-icon-size, var(--gs-control-size)));
+    --_font-size: var(
+      --sta-combobox-font-size,
+      var(--sta-input-font-size, var(--sta-font-size-md))
+    );
+    --_icon-size: var(
+      --sta-combobox-icon-size,
+      var(--sta-input-icon-size, var(--sta-control-size))
+    );
     --_button-bg-hover: var(
-      --gs-combobox-button-bg-hover,
-      var(--gs-input-button-bg-hover, var(--gs-color-surface-hover))
+      --sta-combobox-button-bg-hover,
+      var(--sta-input-button-bg-hover, var(--sta-color-surface-hover))
     );
     --_ring-color: var(
-      --gs-combobox-focus-ring-color,
-      var(--gs-input-focus-ring-color, var(--gs-focus-ring-color))
+      --sta-combobox-focus-ring-color,
+      var(--sta-input-focus-ring-color, var(--sta-focus-ring-color))
     );
     --_ring-width: var(
-      --gs-combobox-focus-ring-width,
-      var(--gs-input-focus-ring-width, var(--gs-focus-ring-width))
+      --sta-combobox-focus-ring-width,
+      var(--sta-input-focus-ring-width, var(--sta-focus-ring-width))
     );
     --_ring-offset: var(
-      --gs-combobox-focus-ring-offset,
-      var(--gs-input-focus-ring-offset, var(--gs-focus-ring-offset))
+      --sta-combobox-focus-ring-offset,
+      var(--sta-input-focus-ring-offset, var(--sta-focus-ring-offset))
     );
-    --_button-fg: var(--gs-combobox-button-fg, var(--gs-input-fg, var(--gs-color-text)));
+    --_button-fg: var(--sta-combobox-button-fg, var(--sta-input-fg, var(--sta-color-text)));
   }
 `;
 
@@ -127,24 +139,24 @@ const own = css`
   }
 
   [part='listbox'] {
-    --_gs-popup-motion-duration: var(
-      --gs-combobox-motion-duration,
-      var(--gs-motion-duration-short)
+    --_sta-popup-motion-duration: var(
+      --sta-combobox-motion-duration,
+      var(--sta-motion-duration-short)
     );
-    --_gs-popup-max-block-size: var(
-      --gs-combobox-listbox-max-block-size,
-      var(--gs-popup-max-block-size)
+    --_sta-popup-max-block-size: var(
+      --sta-combobox-listbox-max-block-size,
+      var(--sta-popup-max-block-size)
     );
     box-sizing: border-box;
-    margin-block-start: var(--gs-combobox-listbox-offset, var(--gs-space-1));
-    padding: var(--gs-combobox-listbox-padding, var(--gs-space-1));
+    margin-block-start: var(--sta-combobox-listbox-offset, var(--sta-space-1));
+    padding: var(--sta-combobox-listbox-padding, var(--sta-space-1));
     border-style: solid;
     border-width: var(--_border-width);
-    border-color: var(--gs-combobox-listbox-border-color, var(--gs-color-border-subtle));
-    border-radius: var(--gs-combobox-listbox-radius, var(--gs-radius-popup));
-    background-color: var(--gs-combobox-listbox-bg, var(--gs-color-surface));
+    border-color: var(--sta-combobox-listbox-border-color, var(--sta-color-border-subtle));
+    border-radius: var(--sta-combobox-listbox-radius, var(--sta-radius-popup));
+    background-color: var(--sta-combobox-listbox-bg, var(--sta-color-surface));
     color: var(--_fg);
-    box-shadow: var(--gs-combobox-listbox-shadow, var(--gs-shadow-raised));
+    box-shadow: var(--sta-combobox-listbox-shadow, var(--sta-shadow-raised));
     font: inherit;
     letter-spacing: inherit;
   }
@@ -152,9 +164,9 @@ const own = css`
   [part='group-label'] {
     padding-block: var(--_option-padding-block);
     padding-inline: var(--_padding-inline);
-    color: var(--gs-combobox-group-label-fg, var(--gs-color-text-subtle));
-    font-size: var(--gs-font-size-sm);
-    font-weight: var(--gs-font-weight-strong);
+    color: var(--sta-combobox-group-label-fg, var(--sta-color-text-subtle));
+    font-size: var(--sta-font-size-sm);
+    font-weight: var(--sta-font-weight-strong);
   }
 
   [part~='option'] {
@@ -181,8 +193,8 @@ const own = css`
 
   /* The active option: a solid highlight in the action colors, 3:1 or more against the list. */
   [part~='option-active'] {
-    background-color: var(--gs-combobox-option-bg-active, var(--gs-color-action-bg));
-    color: var(--gs-combobox-option-fg-active, var(--gs-color-action-fg));
+    background-color: var(--sta-combobox-option-bg-active, var(--sta-color-action-bg));
+    color: var(--sta-combobox-option-fg-active, var(--sta-color-action-fg));
   }
 
   [part~='option-disabled'] {
@@ -204,10 +216,10 @@ const own = css`
   /* System colors are set only as token values (CLAUDE.md section 4). */
   @media (forced-colors: active) {
     :host {
-      --gs-combobox-option-bg-active: Highlight;
-      --gs-combobox-option-fg-active: HighlightText;
-      --gs-combobox-listbox-border-color: CanvasText;
-      --gs-combobox-listbox-shadow: none;
+      --sta-combobox-option-bg-active: Highlight;
+      --sta-combobox-option-fg-active: HighlightText;
+      --sta-combobox-listbox-border-color: CanvasText;
+      --sta-combobox-listbox-shadow: none;
     }
 
     /* Set directly, not through a token (CLAUDE.md 5, forced colors row). */

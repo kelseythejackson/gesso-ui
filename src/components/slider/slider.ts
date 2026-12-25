@@ -23,13 +23,13 @@ import { styles } from './slider.styles.js';
 import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 /** A slider's orientation (spec, decision H). */
-export type GsSliderOrientation = 'horizontal' | 'vertical';
+export type StaSliderOrientation = 'horizontal' | 'vertical';
 
 /**
  * A slider for choosing a number within a range, that takes part in forms. Implements the
  * WAI-ARIA APG Slider pattern with a native `<input type="range">` in its shadow root, adding
  * Page Up / Page Down, the same arrow directions in every browser, value text, and a look that
- * follows Gesso's tokens.
+ * follows Staple's tokens.
  *
  * @summary Slider. Spec: src/components/slider/slider.spec.md
  *
@@ -70,28 +70,28 @@ export type GsSliderOrientation = 'horizontal' | 'vertical';
  * @csspart error - The error message, under the hint; hidden while there is no error.
  * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
- * @cssprop --gs-slider-track-size - Track thickness. Falls back to `--gs-space-1`.
- * @cssprop --gs-slider-track-bg - Unfilled part of the track. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--gs-color-border`.
- * @cssprop --gs-slider-fill - Filled part, from the minimum to the thumb (3:1 against the track). Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-slider-thumb-size - Thumb diameter. Falls back to `--gs-control-size`.
- * @cssprop --gs-slider-thumb-bg - Thumb. Falls back to `--gs-color-surface`.
- * @cssprop --gs-slider-thumb-border-color - Thumb edge (3:1). Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-slider-thumb-border-width - Thumb edge width. Falls back to `--gs-scale-border-width-2`.
- * @cssprop --gs-slider-min-size - The slider's block size: a 24px target around the thumb. Falls back to `--gs-target-size-min`.
- * @cssprop --gs-slider-min-inline-size - Shortest horizontal track. Falls back to `--gs-size-meter`.
- * @cssprop --gs-slider-vertical-block-size - Length of a vertical track. Falls back to `--gs-size-meter`.
- * @cssprop --gs-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--gs-space-2`.
- * @cssprop --gs-slider-value-fg - Visible value. Falls back to `--gs-color-text`.
- * @cssprop --gs-slider-hint-fg - Hint and adornments. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-slider-fg-disabled - Disabled track edge, fill, thumb edge, and text. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-slider-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-slider-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-slider-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-slider-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --sta-slider-track-size - Track thickness. Falls back to `--sta-space-1`.
+ * @cssprop --sta-slider-track-bg - Unfilled part of the track. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--sta-color-border`.
+ * @cssprop --sta-slider-fill - Filled part, from the minimum to the thumb (3:1 against the track). Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-slider-thumb-size - Thumb diameter. Falls back to `--sta-control-size`.
+ * @cssprop --sta-slider-thumb-bg - Thumb. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-slider-thumb-border-color - Thumb edge (3:1). Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-slider-thumb-border-width - Thumb edge width. Falls back to `--sta-scale-border-width-2`.
+ * @cssprop --sta-slider-min-size - The slider's block size: a 24px target around the thumb. Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-slider-min-inline-size - Shortest horizontal track. Falls back to `--sta-size-meter`.
+ * @cssprop --sta-slider-vertical-block-size - Length of a vertical track. Falls back to `--sta-size-meter`.
+ * @cssprop --sta-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--sta-space-2`.
+ * @cssprop --sta-slider-value-fg - Visible value. Falls back to `--sta-color-text`.
+ * @cssprop --sta-slider-hint-fg - Hint and adornments. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-slider-fg-disabled - Disabled track edge, fill, thumb edge, and text. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-slider-focus-ring-color - Focus ring color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-slider-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-slider-focus-ring-offset - Focus ring offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-slider-error-fg - The error message and its icon. Falls back to `--sta-color-danger-icon`.
  */
-@customElement('gs-slider')
-export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
+@customElement('sta-slider')
+export class StaSlider extends FieldMixin(FormControlMixin(LitElement)) {
   static override styles = [fieldMessageStyles, styles];
 
   /** Focus goes to the inner native input (the thumb): one tab stop, no host `tabindex`. */
@@ -118,7 +118,7 @@ export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
     undefined;
 
   /** `horizontal` (default) or `vertical`, the minimum at the bottom (decision H). */
-  @property({ reflect: true, useDefault: true }) orientation: GsSliderOrientation = 'horizontal';
+  @property({ reflect: true, useDefault: true }) orientation: StaSliderOrientation = 'horizontal';
 
   /** Words for the current value: read instead of the number, and shown (decision E). */
   @property({ attribute: 'value-text' }) valueText?: string;
@@ -174,7 +174,7 @@ export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
     return this.renderRoot?.querySelector<HTMLInputElement>('[part="input"]') ?? null;
   }
 
-  /** @internal The element a `<gs-tooltip>` describes (description controller). */
+  /** @internal The element a `<sta-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.input;
   }
@@ -264,7 +264,7 @@ export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
 
   /**
    * The inner `change` stops at the shadow root; re-dispatch it on the host (decision J), only
-   * after an `input`: after Gesso sets the range's value (Page keys, arrows in right-to-left),
+   * after an `input`: after Staple sets the range's value (Page keys, arrows in right-to-left),
    * Firefox fires a native `change` with no `input` on the next key that changes nothing
    * (measured 2026-11-30; CLAUDE.md section 5, Slider row).
    */
@@ -359,6 +359,6 @@ export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-slider': GsSlider;
+    'sta-slider': StaSlider;
   }
 }

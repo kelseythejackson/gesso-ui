@@ -1,15 +1,15 @@
 // Angular, as the docs teach it: `CUSTOM_ELEMENTS_SCHEMA`, `[prop]` bindings (properties), and
-// `(event)` for every event, Gesso's own included. Standalone and zoneless, compiled at run time
+// `(event)` for every event, Staple's own included. Standalone and zoneless, compiled at run time
 // (JIT: the compiler is in the bundle), so no Angular CLI is needed.
 
 import '@angular/compiler';
-import 'gesso-ui/input';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/select';
-import 'gesso-ui/slider';
-import 'gesso-ui/button';
-import 'gesso-ui/disclosure';
-import 'gesso-ui/dialog';
+import 'staple-ui/input';
+import 'staple-ui/checkbox';
+import 'staple-ui/select';
+import 'staple-ui/slider';
+import 'staple-ui/button';
+import 'staple-ui/disclosure';
+import 'staple-ui/dialog';
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
@@ -28,34 +28,41 @@ let events: string[] = [];
 const update = (patch: Partial<State>) => s.update((current) => ({ ...current, ...patch }));
 
 @Component({
-  selector: 'gs-framework-test-app',
+  selector: 'sta-framework-test-app',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: ` <form id="form">
-      <gs-input name="email" label="Email" [value]="s().email" (input)="onEmail($event)"></gs-input>
-      <gs-checkbox name="terms" [checked]="s().terms" (change)="onTerms($event)">Terms</gs-checkbox>
-      <gs-select name="size" label="Size" [value]="s().size" (change)="onSize($event)">
+      <sta-input
+        name="email"
+        label="Email"
+        [value]="s().email"
+        (input)="onEmail($event)"
+      ></sta-input>
+      <sta-checkbox name="terms" [checked]="s().terms" (change)="onTerms($event)"
+        >Terms</sta-checkbox
+      >
+      <sta-select name="size" label="Size" [value]="s().size" (change)="onSize($event)">
         @for (size of s().sizes; track size) {
-          <gs-option [value]="size">{{ size.toUpperCase() }}</gs-option>
+          <sta-option [value]="size">{{ size.toUpperCase() }}</sta-option>
         }
-      </gs-select>
-      <gs-slider
+      </sta-select>
+      <sta-slider
         name="volume"
         label="Volume"
         [value]="s().volume"
         [valueFormatter]="formatVolume"
-      ></gs-slider>
-      <gs-button type="submit" [disabled]="s().disabled">Save</gs-button>
+      ></sta-slider>
+      <sta-button type="submit" [disabled]="s().disabled">Save</sta-button>
     </form>
-    <gs-disclosure
+    <sta-disclosure
       label="Details"
       [open]="s().open"
-      (gs-open)="onOpen($event)"
-      (gs-close)="onOpen($event)"
+      (sta-open)="onOpen($event)"
+      (sta-close)="onOpen($event)"
     >
       <p>Body</p>
-    </gs-disclosure>
+    </sta-disclosure>
     @if (s().dialog) {
-      <gs-dialog open label="Hello"><p>Dialog body</p></gs-dialog>
+      <sta-dialog open label="Hello"><p>Dialog body</p></sta-dialog>
     }`,
 })
 class TestApp {
@@ -84,7 +91,7 @@ export const mount: Mount = async (container, log) => {
   events = log;
 
   // The host element the app renders into; Angular replaces nothing outside it.
-  const host = document.createElement('gs-framework-test-app');
+  const host = document.createElement('sta-framework-test-app');
   container.append(host);
   const appRef = await bootstrapApplication(TestApp, {
     providers: [provideZonelessChangeDetection()],

@@ -9,7 +9,7 @@ import {
   type Rgba,
 } from './color.js';
 
-// The color model of gs-color-picker (color-picker.spec.md, decisions E, F, I, and the
+// The color model of sta-color-picker (color-picker.spec.md, decisions E, F, I, and the
 // serialization rules). Parsing is compared with what the engine itself computes for the same
 // text, read back as `rgb()` from `getComputedStyle()`, wherever the engine serializes sRGB.
 

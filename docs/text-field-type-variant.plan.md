@@ -13,20 +13,20 @@ Scale system, and a Variant attribute mechanism.
 - **Framework:** Lit 3.3, TypeScript strict, open shadow DOM, form-associated custom elements
   through `ElementInternals` (CLAUDE.md section 2). No framework wrappers. Framework typings come
   from `custom-elements.json` (`docs/framework-types.spec.md`).
-- **Theming:** three tiers of CSS custom properties, all `--gs-` prefixed: global (raw
+- **Theming:** three tiers of CSS custom properties, all `--sta-` prefixed: global (raw
   values), semantic (roles), component (hooks, unset by default). Components read component
   tokens with a semantic fallback. `::part()` comes second; selectors that reach into shadow roots
   are never used (CLAUDE.md section 4, `docs/guides/theming.md`).
-- **Utilities:** plain CSS classes `gs-<utility>[--<modifier>][@<bp>]` in `src/utilities/`, with
+- **Utilities:** plain CSS classes `sta-<utility>[--<modifier>][@<bp>]` in `src/utilities/`, with
   breakpoints `sm` 40em, `md` 48em, `lg` 64em, `xl` 80em (`utilities.spec.md`).
 - **Starting point.** All three features are partly built already, so this plan covers what is
   missing and doesn't rebuild what exists:
 
-| Feature    | Already in the repository                                                                                                                                                                                                                                                                                                                         | Missing                                                                                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Text Field | `<gs-input>` (backlog 15): text, email, url, tel, password, search; label, hint, error; required, minlength, maxlength, pattern, placeholder, readonly, disabled; user-invalid timing; password reveal; search clear; implicit submission. `<gs-spinbutton>` covers `number`. Shared field code: `TextFieldMixin` in `src/internal/text-field.ts` | Multi-line (Textarea, backlog 31), a character count (Input decision G: "later"), field variants, Stage 9 results (autofill decides the exception)                 |
-| Type Scale | Size, line-height, letter-spacing, and weight tokens (`--gs-font-size-xs`…`3xl`, `--gs-line-height-*`, `--gs-letter-spacing-*`, `--gs-font-weight-*`); utilities `gs-text--*`, `gs-leading--*`, `gs-tracking--*`, `gs-weight--*` with breakpoints; `gs-prose` heading sizes                                                                       | **Roles** (display, headline, title, body, label, caption) that bundle the four properties; display sizes; fluid sizes; a rule for which component parts use roles |
-| Variant    | One component has a `variant`: Alert (`info`, `success`, `warning`, `danger`), with an unknown value falling back to `info`                                                                                                                                                                                                                       | A library-wide naming rule and vocabulary, a shared converter, typing and docs rules, and an evolution policy; the field variants (outlined, filled, underlined)   |
+| Feature    | Already in the repository                                                                                                                                                                                                                                                                                                                           | Missing                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Text Field | `<sta-input>` (backlog 15): text, email, url, tel, password, search; label, hint, error; required, minlength, maxlength, pattern, placeholder, readonly, disabled; user-invalid timing; password reveal; search clear; implicit submission. `<sta-spinbutton>` covers `number`. Shared field code: `TextFieldMixin` in `src/internal/text-field.ts` | Multi-line (Textarea, backlog 31), a character count (Input decision G: "later"), field variants, Stage 9 results (autofill decides the exception)                 |
+| Type Scale | Size, line-height, letter-spacing, and weight tokens (`--sta-font-size-xs`…`3xl`, `--sta-line-height-*`, `--sta-letter-spacing-*`, `--sta-font-weight-*`); utilities `sta-text--*`, `sta-leading--*`, `sta-tracking--*`, `sta-weight--*` with breakpoints; `sta-prose` heading sizes                                                                | **Roles** (display, headline, title, body, label, caption) that bundle the four properties; display sizes; fluid sizes; a rule for which component parts use roles |
+| Variant    | One component has a `variant`: Alert (`info`, `success`, `warning`, `danger`), with an unknown value falling back to `info`                                                                                                                                                                                                                         | A library-wide naming rule and vocabulary, a shared converter, typing and docs rules, and an evolution policy; the field variants (outlined, filled, underlined)   |
 
 ## Conflicts with CLAUDE.md, flagged before planning
 
@@ -36,21 +36,21 @@ questions).
 
 1. **A new Text Field element would duplicate Input.** Input already does everything the request
    lists except multi-line, character count, and variants. **Recommended:** no
-   `<gs-text-field>`; "Text Field" names the family Input, Textarea, and Spinbutton, which
+   `<sta-text-field>`; "Text Field" names the family Input, Textarea, and Spinbutton, which
    share `TextFieldMixin`.
 2. **`number` is out of Input's scope** (Input spec, Scope: "Spinbutton owns numeric entry and
    its keys"). **Recommended:** keep it that way; docs send `number` to Spinbutton.
-3. **Token names without the `gs-` prefix** (the request's example `--type-body-md-size`).
-   CLAUDE.md sections 2 and 4 require `--gs-`. **Recommended:**
-   `--gs-type-body-md-font-size`.
+3. **Token names without the `sta-` prefix** (the request's example `--type-body-md-size`).
+   CLAUDE.md sections 2 and 4 require `--sta-`. **Recommended:**
+   `--sta-type-body-md-font-size`.
 4. **Components "inherit font from the page"** (CLAUDE.md section 4). Applying a type scale to
    components overrides that. Input already does so for one property: its field font size
-   falls back to `--gs-font-size-md` (1rem), so iOS Safari doesn't zoom. **Recommended:**
+   falls back to `--sta-font-size-md` (1rem), so iOS Safari doesn't zoom. **Recommended:**
    control text keeps inheriting; only secondary text parts (hint, error, caption-like parts)
    read role tokens. This needs a one-line amendment to section 4 (Open question 4).
-5. **Sizes.** Input reviewer decision H chose "one size, like every Gesso component". Combining
+5. **Sizes.** Input reviewer decision H chose "one size, like every Staple component". Combining
    sizes with variants would reverse that. **Recommended:** variants only; sizes stay a token
-   matter (`--gs-input-padding-block`, …). If sizes come later, they get their own `size`
+   matter (`--sta-input-padding-block`, …). If sizes come later, they get their own `size`
    attribute.
 
 ---
@@ -61,8 +61,8 @@ questions).
 
 | Request                                 | Covered by                                                   | Work in this plan                           |
 | --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------- |
-| text, email, password, search, url, tel | `<gs-input type>`                                            | Field variants (section 3); character count |
-| number                                  | `<gs-spinbutton>`                                            | Field variants                              |
+| text, email, password, search, url, tel | `<sta-input type>`                                           | Field variants (section 3); character count |
+| number                                  | `<sta-spinbutton>`                                           | Field variants                              |
 | Multi-line                              | Textarea (backlog 31, not started)                           | New component, through all ten stages       |
 | Date, time, file                        | Native elements; Date Picker (46) and File Upload (44) later | None                                        |
 
@@ -72,14 +72,14 @@ Every state is already styled once, in `src/internal/text-field.styles.ts` (shar
 Spinbutton, and Combobox), from private `--_*` properties that each component maps from its own
 tokens. Variants (section 3) only change those properties, so they never multiply state rules.
 
-| State     | Trigger                                                                  | Shown by                                                                                                         | Exposed as                                                 |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Default   | —                                                                        | Border `--gs-input-border-color` → `--gs-color-border` (3:1)                                                     | —                                                          |
-| Hover     | Pointer over the field, on devices that hover; not disabled or read-only | `--gs-input-border-color-hover` (default: the action color)                                                      | `:hover` on `part="field"` inside `@media (hover: hover)`  |
-| Focus     | Focus in the inner `<input>`                                             | The field draws the ring from `--gs-input-focus-ring-*` (`:has()`), 3:1; Highlight in forced colors              | Focus on the inner input                                   |
-| Disabled  | `disabled`, or an ancestor `<fieldset disabled>`                         | `--gs-input-bg-disabled` / `-fg-disabled`; not focusable; not submitted                                          | `:state(disabled)` (covers the fieldset case)              |
-| Read-only | `readonly`                                                               | `--gs-input-bg-readonly` (raised surface); focusable, selectable, submitted, no hover change                     | `[readonly]` on the host                                   |
-| Error     | User-invalid (decision D), or an author's `error` text (shown at once)   | `--gs-input-border-color-invalid`, error icon (`part="error-icon"`), message (`part="error"`); never color alone | `:state(user-invalid)`; `aria-invalid="true"` on the input |
+| State     | Trigger                                                                  | Shown by                                                                                                          | Exposed as                                                 |
+| --------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Default   | —                                                                        | Border `--sta-input-border-color` → `--sta-color-border` (3:1)                                                    | —                                                          |
+| Hover     | Pointer over the field, on devices that hover; not disabled or read-only | `--sta-input-border-color-hover` (default: the action color)                                                      | `:hover` on `part="field"` inside `@media (hover: hover)`  |
+| Focus     | Focus in the inner `<input>`                                             | The field draws the ring from `--sta-input-focus-ring-*` (`:has()`), 3:1; Highlight in forced colors              | Focus on the inner input                                   |
+| Disabled  | `disabled`, or an ancestor `<fieldset disabled>`                         | `--sta-input-bg-disabled` / `-fg-disabled`; not focusable; not submitted                                          | `:state(disabled)` (covers the fieldset case)              |
+| Read-only | `readonly`                                                               | `--sta-input-bg-readonly` (raised surface); focusable, selectable, submitted, no hover change                     | `[readonly]` on the host                                   |
+| Error     | User-invalid (decision D), or an author's `error` text (shown at once)   | `--sta-input-border-color-invalid`, error icon (`part="error-icon"`), message (`part="error"`); never color alone | `:state(user-invalid)`; `aria-invalid="true"` on the input |
 
 Textarea adds the same six, plus a resize handle that keeps the 24×24 target size.
 
@@ -123,7 +123,7 @@ No APG pattern exists for a text field; the native element is the reference (CLA
 - **Keyboard:** native editing keys; Enter follows HTML implicit submission (Input decision I;
   Textarea inserts a newline and never submits); Escape clears a search field when it has text
   (decision F). Textarea: Tab moves focus and never inserts a tab character.
-- **Target size and zoom:** field at least `--gs-target-size-min`; font never below 1rem
+- **Target size and zoom:** field at least `--sta-target-size-min`; font never below 1rem
   (iOS zoom); reflows at 320 CSS px.
 - **Forced colors:** every variant draws a visible boundary in `FieldText` / `ButtonBorder`;
   invalid uses the icon plus a thicker border, not color.
@@ -131,23 +131,23 @@ No APG pattern exists for a text field; the native element is the reference (CLA
 ### 1.5 Public API additions
 
 Events stay native-shaped: `input` passes through from the inner control (composed), `change`
-is re-dispatched on the host (decision J). No `gs-` events.
+is re-dispatched on the host (decision J). No `sta-` events.
 
-| Kind         | Name                                                                                                                                         | Applies to                                                 |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Attribute    | `variant`, `show-count`, `count-label`                                                                                                       | Input, Textarea; `variant` also on Spinbutton and Combobox |
-| Part         | `count`                                                                                                                                      | Input, Textarea                                            |
-| Custom state | `:state(at-limit)` when the value length equals `maxlength`                                                                                  | Input, Textarea                                            |
-| Tokens       | `--gs-<field>-count-fg`, `--gs-<field>-filled-bg`, `--gs-<field>-underline-width`                                                            | per component; section 3.4 for the variant tokens          |
-| Locale term  | `characterCount` → `"{count} of {max} characters"` (screen reader) and `"{count} / {max}"` (visible)                                         | `src/internal/localize.ts`                                 |
-| Textarea     | `gs-textarea`, class `GsTextarea`; slots `label`, `hint`; parts `base`, `label`, `field`, `textarea`, `hint`, `error`, `error-icon`, `count` | new                                                        |
+| Kind         | Name                                                                                                                                           | Applies to                                                 |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Attribute    | `variant`, `show-count`, `count-label`                                                                                                         | Input, Textarea; `variant` also on Spinbutton and Combobox |
+| Part         | `count`                                                                                                                                        | Input, Textarea                                            |
+| Custom state | `:state(at-limit)` when the value length equals `maxlength`                                                                                    | Input, Textarea                                            |
+| Tokens       | `--sta-<field>-count-fg`, `--sta-<field>-filled-bg`, `--sta-<field>-underline-width`                                                           | per component; section 3.4 for the variant tokens          |
+| Locale term  | `characterCount` → `"{count} of {max} characters"` (screen reader) and `"{count} / {max}"` (visible)                                           | `src/internal/localize.ts`                                 |
+| Textarea     | `sta-textarea`, class `StaTextarea`; slots `label`, `hint`; parts `base`, `label`, `field`, `textarea`, `hint`, `error`, `error-icon`, `count` | new                                                        |
 
 ### 1.6 Files and naming
 
 ```
 src/
   components/textarea/            # new, backlog 31; full ten stages
-    textarea.ts                   # GsTextarea extends TextFieldMixin(FormControl(LitElement))
+    textarea.ts                   # StaTextarea extends TextFieldMixin(FormControl(LitElement))
     textarea.styles.ts
     textarea.test.ts
     textarea.spec.md              # Stage 1 must name the gap over native <textarea>
@@ -190,7 +190,7 @@ in `rem`, so it follows the user's text size and 200% zoom.
 | `label-sm`    | 0.875rem (14px)             | 1.25        | 600    | normal         | Compact labels, tabs in toolbars                       |
 | `caption`     | 0.75rem (12px)              | 1.4         | 400    | wide           | Non-essential metadata only (timestamps); never errors |
 
-Rules: weights resolve through `--gs-font-weight-normal` / `-strong`, so a theme that changes
+Rules: weights resolve through `--sta-font-weight-normal` / `-strong`, so a theme that changes
 weights changes the roles too. `caption` is never used for information a user must read to
 complete a task (errors, prices, legal text).
 
@@ -199,32 +199,32 @@ complete a task (errors, prices, legal text).
 Three tiers, as for color:
 
 ```css
-/* Global: new raw steps only (existing: --gs-scale-font-12 … -32, leading 120/150/175) */
---gs-scale-font-22: 1.375rem;
---gs-scale-font-28: 1.75rem;
---gs-scale-font-36: 2.25rem;
---gs-scale-font-40: 2.5rem;
---gs-scale-font-48: 3rem;
---gs-scale-leading-110: 1.1;
---gs-scale-leading-125: 1.25;
---gs-scale-leading-130: 1.3;
---gs-scale-leading-140: 1.4;
+/* Global: new raw steps only (existing: --sta-scale-font-12 … -32, leading 120/150/175) */
+--sta-scale-font-22: 1.375rem;
+--sta-scale-font-28: 1.75rem;
+--sta-scale-font-36: 2.25rem;
+--sta-scale-font-40: 2.5rem;
+--sta-scale-font-48: 3rem;
+--sta-scale-leading-110: 1.1;
+--sta-scale-leading-125: 1.25;
+--sta-scale-leading-130: 1.3;
+--sta-scale-leading-140: 1.4;
 
-/* Semantic: one set of four per role, --gs-type-<role>-<property> */
---gs-type-body-md-font-size: var(--gs-font-size-md);
---gs-type-body-md-line-height: var(--gs-line-height-normal);
---gs-type-body-md-font-weight: var(--gs-font-weight-normal);
---gs-type-body-md-letter-spacing: var(--gs-letter-spacing-normal);
+/* Semantic: one set of four per role, --sta-type-<role>-<property> */
+--sta-type-body-md-font-size: var(--sta-font-size-md);
+--sta-type-body-md-line-height: var(--sta-line-height-normal);
+--sta-type-body-md-font-weight: var(--sta-font-weight-normal);
+--sta-type-body-md-letter-spacing: var(--sta-letter-spacing-normal);
 
 /* Component: unset hooks, read with a role fallback (section 2.4) */
-font-size: var(--gs-input-hint-font-size, var(--gs-type-body-sm-font-size));
+font-size: var(--sta-input-hint-font-size, var(--sta-type-body-sm-font-size));
 ```
 
-- Role tokens point at the existing `--gs-font-size-*` steps where one exists, so the
+- Role tokens point at the existing `--sta-font-size-*` steps where one exists, so the
   current utilities and the roles can't drift apart.
 - No `font` shorthand token: the shorthand resets `font-family` and other properties, which
   breaks "inherit the page's font".
-- Families stay the page's (`--gs-font-family-code` stays the only family token).
+- Families stay the page's (`--sta-font-family-code` stays the only family token).
 - 13 roles × 4 properties = 52 semantic tokens. The token reference page (`/theming/tokens/`)
   generates a role table with a live sample of each.
 
@@ -234,10 +234,10 @@ font-size: var(--gs-input-hint-font-size, var(--gs-type-body-sm-font-size));
 `rem` minimum and maximum and a `rem + vw` preferred value:
 
 ```css
---gs-type-display-lg-font-size: clamp(
-  var(--gs-scale-font-36),
+--sta-type-display-lg-font-size: clamp(
+  var(--sta-scale-font-36),
   1.5rem + 2.5vw,
-  var(--gs-scale-font-48)
+  var(--sta-scale-font-48)
 );
 ```
 
@@ -248,21 +248,21 @@ font-size: var(--gs-input-hint-font-size, var(--gs-type-body-sm-font-size));
 - Body, label, and caption roles are fixed: reading sizes shouldn't change with the window.
 - Stepped alternative (Open question 5): redefine the role tokens inside `@media (min-width: 48em)`.
   Simpler to read, jumps at the breakpoint. Utilities already allow stepped choices per element
-  (`gs-type--headline-md gs-type--headline-lg@md`).
+  (`sta-type--headline-md sta-type--headline-lg@md`).
 
 ### 2.4 How the scale is applied
 
 Three routes, in order of preference:
 
 1. **Utility classes** (page content). New in `src/utilities/style.css`:
-   `gs-type--<role>` sets all four properties from the role tokens, with `@sm`…`@xl` variants
-   like the other text utilities. `gs-prose` headings move to roles (`h1` → `headline-lg`,
+   `sta-type--<role>` sets all four properties from the role tokens, with `@sm`…`@xl` variants
+   like the other text utilities. `sta-prose` headings move to roles (`h1` → `headline-lg`,
    `h2` → `headline-md`, `h3` → `headline-sm`, `h4` → `title-md`, `h5`/`h6` → `title-sm`), which
    is a visible change and needs a changeset.
 
    ```html
-   <h1 class="gs-type--headline-lg">Account settings</h1>
-   <p class="gs-type--body-sm gs-fg--subtle">Last saved 2 minutes ago</p>
+   <h1 class="sta-type--headline-lg">Account settings</h1>
+   <p class="sta-type--body-sm sta-fg--subtle">Last saved 2 minutes ago</p>
    ```
 
 2. **Component tokens** (inside components). A part whose text has a fixed role reads a
@@ -275,7 +275,7 @@ Three routes, in order of preference:
    | Hints, character count                                            | `body-sm`                                |
    | Error messages                                                    | `body-sm` (never `caption`)              |
    | Tooltip text                                                      | `body-sm`                                |
-   | Dialog and Alert Dialog title (if Gesso draws it)                 | none: the author's heading keeps its own |
+   | Dialog and Alert Dialog title (if Staple draws it)                | none: the author's heading keeps its own |
    | Button, Checkbox, Switch, Tabs labels                             | inherit (no change)                      |
 
 3. **A shared CSS helper** (internal, not exported): `src/internal/type-role.ts` exports
@@ -313,7 +313,7 @@ Generalize Alert's pattern into `src/internal/variant.ts`:
 
 ```ts
 export const FIELD_VARIANTS = ['outlined', 'filled', 'underlined'] as const;
-export type GsFieldVariant = (typeof FIELD_VARIANTS)[number];
+export type StaFieldVariant = (typeof FIELD_VARIANTS)[number];
 
 /** Attribute converter: an unknown value reads as the default, warned once per page per tag. */
 export function variantConverter<T extends string>(values: readonly T[], fallback: T, tag: string) {
@@ -328,8 +328,8 @@ export function variantConverter<T extends string>(values: readonly T[], fallbac
 ```ts
 // input.ts
 /** `outlined` (default), `filled`, or `underlined`. Appearance only. */
-@property({ reflect: true, converter: variantConverter(FIELD_VARIANTS, 'outlined', 'gs-input') })
-variant: GsFieldVariant = 'outlined';
+@property({ reflect: true, converter: variantConverter(FIELD_VARIANTS, 'outlined', 'sta-input') })
+variant: StaFieldVariant = 'outlined';
 ```
 
 - **Reflects** (it is used for styling; CLAUDE.md section 6).
@@ -354,11 +354,11 @@ variant: GsFieldVariant = 'outlined';
   disabled distinct from read-only.
 - **Field variants, specifically:**
 
-  | Variant      | Boundary                                                             | Background                  | Notes                                                                                                                               |
-  | ------------ | -------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-  | `outlined`   | Full border, `--gs-color-border` (3:1)                               | `--gs-color-surface`        | Current look                                                                                                                        |
-  | `filled`     | Block-end border, `--gs-color-border` (3:1)                          | `--gs-color-surface-raised` | The fill alone is far under 3:1 against the page, so the block-end border is what meets 1.4.11                                      |
-  | `underlined` | Block-end border only, thicker (`--gs-<field>-underline-width`, 2px) | transparent                 | Padding-inline 0; less recognizable as a field in usability research (**verify**); docs recommend it for dense, familiar forms only |
+  | Variant      | Boundary                                                              | Background                   | Notes                                                                                                                               |
+  | ------------ | --------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+  | `outlined`   | Full border, `--sta-color-border` (3:1)                               | `--sta-color-surface`        | Current look                                                                                                                        |
+  | `filled`     | Block-end border, `--sta-color-border` (3:1)                          | `--sta-color-surface-raised` | The fill alone is far under 3:1 against the page, so the block-end border is what meets 1.4.11                                      |
+  | `underlined` | Block-end border only, thicker (`--sta-<field>-underline-width`, 2px) | transparent                  | Padding-inline 0; less recognizable as a field in usability research (**verify**); docs recommend it for dense, familiar forms only |
 
 - **Sizes:** none (Input decision H). If the team adds sizes, `size` is a separate attribute
   and a separate token block; variant blocks never set padding or font size, only color,
@@ -366,18 +366,18 @@ variant: GsFieldVariant = 'outlined';
 
 ### 3.4 Tokens
 
-Each variant sets existing component tokens where they fit (`--gs-input-bg`,
-`--gs-input-border-width`, `--gs-input-radius`), plus three new ones per field
-component: `--gs-<field>-filled-bg`, `--gs-<field>-underline-width`,
-`--gs-<field>-underline-color`. Authors can restyle a variant with these without `::part()`.
+Each variant sets existing component tokens where they fit (`--sta-input-bg`,
+`--sta-input-border-width`, `--sta-input-radius`), plus three new ones per field
+component: `--sta-<field>-filled-bg`, `--sta-<field>-underline-width`,
+`--sta-<field>-underline-color`. Authors can restyle a variant with these without `::part()`.
 
 ### 3.5 TypeScript and documentation
 
 - **Types:** a `const` array and a union derived from it (above), exported from `src/index.ts`
-  (`GsFieldVariant`, like `GsAlertVariant`). Shared vocabularies share one type.
+  (`StaFieldVariant`, like `StaAlertVariant`). Shared vocabularies share one type.
 - **JSDoc:** the property's comment lists the values and the default; the manifest records
-  `type: GsFieldVariant`. `scripts/build-types.mjs` already emits `"variant"?:
-GsAlertVariant` into the framework typings; **check** that the VS Code and JetBrains data
+  `type: StaFieldVariant`. `scripts/build-types.mjs` already emits `"variant"?:
+StaAlertVariant` into the framework typings; **check** that the VS Code and JetBrains data
   expand the alias into the value list (editors show values only if they are written out). If
   not, the generator resolves aliases from the `.d.ts` files.
 - **Docs:** every docs page with a variant has a "Variants" section with one example per value
@@ -386,13 +386,13 @@ GsAlertVariant` into the framework typings; **check** that the VS Code and JetBr
 
 ### 3.6 Adding variants without breaking consumers
 
-| Change                                 | Semver | Rule                                                                                                                                   |
-| -------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Add a value                            | Minor  | Older Gesso versions fall back to the default for it (the converter), so markup written for the new version still works on the old one |
-| Change a variant's look (same meaning) | Minor  | Changeset says what changed visually; contrast rechecked                                                                               |
-| Change the default                     | Major  | Every page without the attribute changes                                                                                               |
-| Rename or remove a value               | Major  | First a minor release that accepts both names (the old one maps to the new and warns once); remove the old name in the next major      |
-| Rename the attribute                   | Major  | Same two-step path                                                                                                                     |
+| Change                                 | Semver | Rule                                                                                                                                    |
+| -------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a value                            | Minor  | Older Staple versions fall back to the default for it (the converter), so markup written for the new version still works on the old one |
+| Change a variant's look (same meaning) | Minor  | Changeset says what changed visually; contrast rechecked                                                                                |
+| Change the default                     | Major  | Every page without the attribute changes                                                                                                |
+| Rename or remove a value               | Major  | First a minor release that accepts both names (the old one maps to the new and warns once); remove the old name in the next major       |
+| Rename the attribute                   | Major  | Same two-step path                                                                                                                      |
 
 TypeScript note: widening a union is source-compatible for code that passes values, but breaks
 an exhaustive `switch` over the type with `never` checks. The changeset says so.
@@ -406,14 +406,14 @@ padding). Pure color changes stay tokens and classes in the consumer's own desig
 
 ## 4. Roadmap
 
-| Phase                         | Work                                                                                                                                                                             | Depends on | Done when                                                                                       |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| **0. Decisions**              | Answer the open questions below; amend CLAUDE.md sections 4 and 6 (type roles in components, variant rules); add backlog rows                                                    | —          | Reviewer approval recorded in this file                                                         |
-| **1. MVP: variant mechanism** | `src/internal/variant.ts`; move Alert onto it with no API change; variant blocks in `text-field.styles.ts`; `variant` on Input (all three values)                                | Phase 0    | Input variants pass the state × variant test matrix; Alert's tests unchanged and green          |
-| **1. MVP: type roles**        | Global steps, 52 role tokens, `gs-type--<role>` utilities with breakpoints, token reference table                                                                                | Phase 0    | Utilities' computed-style tests pass; tokens documented; no component changes yet               |
-| **2. Field family**           | `variant` on Spinbutton and Combobox; character count in `text-field.ts` (Input decision G); Input's and Spinbutton's labels, hints, and errors read role tokens                 | Phase 1    | Count announcement checked in Stage 9; no visual change at default tokens except where intended |
-| **3. Textarea**               | Backlog 31 through all ten stages, built on `TextFieldMixin`, `text-field.styles.ts`, and the count                                                                              | Phase 2    | CLAUDE.md section 8 checklist complete                                                          |
-| **4. Spread**                 | Roles in the other components' secondary text (table in 2.4); `gs-prose` on roles; fluid display/headline; Select's trigger adopts field variants; emphasis variants if approved | Phases 1–3 | Changesets for each visible change; Stage 9 for zoom and reflow                                 |
+| Phase                         | Work                                                                                                                                                                              | Depends on | Done when                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| **0. Decisions**              | Answer the open questions below; amend CLAUDE.md sections 4 and 6 (type roles in components, variant rules); add backlog rows                                                     | —          | Reviewer approval recorded in this file                                                         |
+| **1. MVP: variant mechanism** | `src/internal/variant.ts`; move Alert onto it with no API change; variant blocks in `text-field.styles.ts`; `variant` on Input (all three values)                                 | Phase 0    | Input variants pass the state × variant test matrix; Alert's tests unchanged and green          |
+| **1. MVP: type roles**        | Global steps, 52 role tokens, `sta-type--<role>` utilities with breakpoints, token reference table                                                                                | Phase 0    | Utilities' computed-style tests pass; tokens documented; no component changes yet               |
+| **2. Field family**           | `variant` on Spinbutton and Combobox; character count in `text-field.ts` (Input decision G); Input's and Spinbutton's labels, hints, and errors read role tokens                  | Phase 1    | Count announcement checked in Stage 9; no visual change at default tokens except where intended |
+| **3. Textarea**               | Backlog 31 through all ten stages, built on `TextFieldMixin`, `text-field.styles.ts`, and the count                                                                               | Phase 2    | CLAUDE.md section 8 checklist complete                                                          |
+| **4. Spread**                 | Roles in the other components' secondary text (table in 2.4); `sta-prose` on roles; fluid display/headline; Select's trigger adopts field variants; emphasis variants if approved | Phases 1–3 | Changesets for each visible change; Stage 9 for zoom and reflow                                 |
 
 Phase 1's two tracks are independent and can run in parallel.
 
@@ -428,13 +428,13 @@ Phase 1's two tracks are independent and can run in parallel.
     `fieldset disabled`; reset restores the default value; the count's text, `:state(at-limit)`,
     and the announcement's timing (a `statusTick`-style hook, as Combobox); IME composition never
     triggers a count announcement mid-word.
-  - Type: each `gs-type--<role>` sets four computed values; breakpoint variants at the four
+  - Type: each `sta-type--<role>` sets four computed values; breakpoint variants at the four
     widths; the fluid sizes at 320, 640, 1280, and 1920 px viewports equal the clamp ends;
-    role tokens follow a theme override of `--gs-font-weight-strong`.
+    role tokens follow a theme override of `--sta-font-weight-strong`.
   - Set motion durations to `0s` in color assertions (CLAUDE.md section 5, testing row).
 - **Accessibility (automated):** axe for every state × variant in light, dark, and RTL; CDP in
   Chromium for name, role, description (hint + error + count), required, and invalid. Contrast
-  is computed in tests for each variant's boundary against `--gs-color-surface` (3:1) and
+  is computed in tests for each variant's boundary against `--sta-color-surface` (3:1) and
   each role's text against its background (4.5:1).
 - **Visual regression (new to the repository):** Playwright screenshots of the docs examples
   (`site/`) per variant, state, theme, and RTL, in all three engines, compared to stored
@@ -447,7 +447,7 @@ Phase 1's two tracks are independent and can run in parallel.
 
 ## 6. Open questions
 
-1. **Text Field naming.** Confirm no `<gs-text-field>`: "Text Field" is the Input, Textarea,
+1. **Text Field naming.** Confirm no `<sta-text-field>`: "Text Field" is the Input, Textarea,
    and Spinbutton family. (Recommended: confirm.)
 2. **Textarea `autogrow`.** `field-sizing: content` is not in every target engine (**verify**
    current Safari and Firefox). Ship it only where supported, add a script fallback, or leave it
@@ -480,8 +480,8 @@ Phase 1's two tracks are independent and can run in parallel.
 
 Approved as drafted on 2026-12-01: each decision is the plan's recommended option.
 
-- **Conflicts 1–5:** resolved as recommended. No `<gs-text-field>`; `number` stays with
-  Spinbutton; tokens are `--gs-type-<role>-<property>`; CLAUDE.md section 4 amended (below);
+- **Conflicts 1–5:** resolved as recommended. No `<sta-text-field>`; `number` stays with
+  Spinbutton; tokens are `--sta-type-<role>-<property>`; CLAUDE.md section 4 amended (below);
   one size per component (Input decision H) stands.
 - **1. Text Field naming.** "Text Field" is the Input, Textarea, and Spinbutton family. No new
   element.
@@ -512,14 +512,14 @@ shared foundations, Follow-ups).
   warning per page per element) with unit tests. Alert moved onto it with no API change; an
   unknown variant now also warns.
 - **Field variants on Input:** `variant` (`outlined`, `filled`, `underlined`), tokens
-  `--gs-input-filled-bg` and `--gs-input-underline-width`, semantic
-  `--gs-border-width-strong`. The shared field draws through `--_field-*` properties;
-  `textFieldVariantStyles` holds the variant blocks. `--gs-<field>-underline-color` (section
+  `--sta-input-filled-bg` and `--sta-input-underline-width`, semantic
+  `--sta-border-width-strong`. The shared field draws through `--_field-*` properties;
+  `textFieldVariantStyles` holds the variant blocks. `--sta-<field>-underline-color` (section
   3.4) was dropped: the bottom edge is the field's border, already colored by the border tokens.
   Details: `input.spec.md`, "Later changes (2026-12-01)".
 - **Type roles:** global steps (font 22, 28, 36, 40, 48; four fluid sizes; leading 110, 125,
-  130, 140), 52 role tokens, `gs-type--<role>` with breakpoint variants. The role table on the
-  token reference page is left for phase 4 with `gs-prose`; roles are listed in the utilities
+  130, 140), 52 role tokens, `sta-type--<role>` with breakpoint variants. The role table on the
+  token reference page is left for phase 4 with `sta-prose`; roles are listed in the utilities
   page and `docs/guides/theming.md` section 8.
 - **Found:** role tokens follow a semantic step only when it is overridden on `:root` (`var()`
   resolves where the role is declared); section 2.1's "a theme that changes weights changes the

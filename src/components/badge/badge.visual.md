@@ -1,29 +1,29 @@
-# `gs-badge` visual specification
+# `sta-badge` visual specification
 
-**Status:** Approved 2026-12-07, before Stage 3 (no code yet). Mockup in Figma: Gesso, page
+**Status:** Approved 2026-12-07, before Stage 3 (no code yet). Mockup in Figma: Staple, page
 "Badge – spec mockup" (rows 00 local components, 01 tones, fills, and where badges sit, 02 corner
 placement, counts, and slots, 03 attention motion, 04 theme and forced colors, 05 anatomy,
 right-to-left, and zoom, then a Summary).
 **Inputs:** the approved API in `badge.spec.md` (decisions I–N, with B–E, G, H carried over;
 approved 2026-12-07) and `src/tokens/tokens.css` (values resolved in headless Chromium through
-Playwright on 2026-12-07, `[data-gs-theme='light']` and `[data-gs-theme='dark']` subtrees;
+Playwright on 2026-12-07, `[data-sta-theme='light']` and `[data-sta-theme='dark']` subtrees;
 script: the session scratchpad, `badge-tokens.mjs`).
 **Approval:** Kelsey Jackson, 2026-12-07, in chat: "Approve 1–3" (open items 1–3, recorded as `badge.spec.md` amendments V1–V3; assumptions accepted).
 
 ## Assumptions (confirm)
 
-| #   | Assumption                                                                                                                                                                                                                                                                                                    | Why                                                                             |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 1   | Brand colors are Gesso's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                                                                                 | `docs/decisions.md`                                                             |
-| 2   | Font: the page's own (components inherit it). The mockup uses **SF Pro**; the right-to-left sample uses Noto Sans Arabic (SF Arabic isn't in the file).                                                                                                                                                       | CLAUDE.md section 4                                                             |
-| 3   | Target devices: desktop and tablet with a pointer, phones with touch. A badge has no layout of its own to change; it follows its container.                                                                                                                                                                   | CLAUDE.md section 2                                                             |
-| 4   | `tokens.css` wins over the Figma "Default style / 3 Loft" variables where they differ (recorded in `tag.visual.md`, assumption 4). The mockup's colors are drawn from `tokens.css` and not bound to Loft variables.                                                                                           | `docs/decisions.md`                                                             |
-| 5   | Info has no solid tone in `tokens.css`, so `solid` and `dot` with `variant="info"` use `--gs-color-info-border` with `--gs-color-text-inverse` text (6.43:1 light, 8.34:1 dark), as the spec's token table says.                                                                                              | `badge.spec.md`, Tokens                                                         |
-| 6   | Soft badges have no visible edge (the border stays transparent): their tint is only 1.09–1.25:1 against the page, but the text carries the meaning (6.26:1 or more), and a visible edge is what makes a Tag. A badge reads as a label, a tag as an object.                                                    | Computed contrast, 6.1; `tag.spec.md` amendment V2                              |
-| 7   | **Long text wraps** instead of running out of its container, and the corners are half the one-line height (9.75px) instead of `--gs-radius-full`, so wrapped text doesn't run into round ends (Tag's built rule). One line still looks like a pill; counts never wrap. **New, needs approval** (open item 1). | WCAG 1.4.10 at 320px; the earlier "Badge – structure explorations" page, row 01 |
-| 8   | **A corner badge draws a 2px outline in the page color** (`--gs-color-surface`), so it separates from what it overlaps: danger on a primary button is 1.08:1 (light) and 1.44:1 (dark) without it. **New, needs approval** (open item 2).                                                                     | Computed contrast, 6.1                                                          |
-| 9   | **The attention ring sits 2px outside the badge** (`--gs-focus-ring-offset`), not on its edge. On its edge it overlaps a solid badge of the same color and the reduced-motion fade, which doesn't scale, can't be seen. **New, needs approval** (open item 3).                                                | Drawn in row 03                                                                 |
-| 10  | The earlier "Badge – structure explorations" page (Figma) used 44px buttons and a hollow ring for "offline". The approved spec supersedes both: Gesso buttons are 40px (`size="m"`), and a dot has one shape, its meaning carried by text.                                                                    | `badge.spec.md`                                                                 |
+| #   | Assumption                                                                                                                                                                                                                                                                                                     | Why                                                                             |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 1   | Brand colors are Staple's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                                                                                 | `docs/decisions.md`                                                             |
+| 2   | Font: the page's own (components inherit it). The mockup uses **SF Pro**; the right-to-left sample uses Noto Sans Arabic (SF Arabic isn't in the file).                                                                                                                                                        | CLAUDE.md section 4                                                             |
+| 3   | Target devices: desktop and tablet with a pointer, phones with touch. A badge has no layout of its own to change; it follows its container.                                                                                                                                                                    | CLAUDE.md section 2                                                             |
+| 4   | `tokens.css` wins over the Figma "Default style / 3 Loft" variables where they differ (recorded in `tag.visual.md`, assumption 4). The mockup's colors are drawn from `tokens.css` and not bound to Loft variables.                                                                                            | `docs/decisions.md`                                                             |
+| 5   | Info has no solid tone in `tokens.css`, so `solid` and `dot` with `variant="info"` use `--sta-color-info-border` with `--sta-color-text-inverse` text (6.43:1 light, 8.34:1 dark), as the spec's token table says.                                                                                             | `badge.spec.md`, Tokens                                                         |
+| 6   | Soft badges have no visible edge (the border stays transparent): their tint is only 1.09–1.25:1 against the page, but the text carries the meaning (6.26:1 or more), and a visible edge is what makes a Tag. A badge reads as a label, a tag as an object.                                                     | Computed contrast, 6.1; `tag.spec.md` amendment V2                              |
+| 7   | **Long text wraps** instead of running out of its container, and the corners are half the one-line height (9.75px) instead of `--sta-radius-full`, so wrapped text doesn't run into round ends (Tag's built rule). One line still looks like a pill; counts never wrap. **New, needs approval** (open item 1). | WCAG 1.4.10 at 320px; the earlier "Badge – structure explorations" page, row 01 |
+| 8   | **A corner badge draws a 2px outline in the page color** (`--sta-color-surface`), so it separates from what it overlaps: danger on a primary button is 1.08:1 (light) and 1.44:1 (dark) without it. **New, needs approval** (open item 2).                                                                     | Computed contrast, 6.1                                                          |
+| 9   | **The attention ring sits 2px outside the badge** (`--sta-focus-ring-offset`), not on its edge. On its edge it overlaps a solid badge of the same color and the reduced-motion fade, which doesn't scale, can't be seen. **New, needs approval** (open item 3).                                                | Drawn in row 03                                                                 |
+| 10  | The earlier "Badge – structure explorations" page (Figma) used 44px buttons and a hollow ring for "offline". The approved spec supersedes both: Staple buttons are 40px (`size="m"`), and a dot has one shape, its meaning carried by text.                                                                    | `badge.spec.md`                                                                 |
 
 ## 1. Component overview
 
@@ -38,28 +38,28 @@ script: the session scratchpad, `badge-tokens.mjs`).
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-| Role           | Token                                                | Light                                                    | Dark                                                     | Used for                           |
-| -------------- | ---------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------- |
-| Neutral soft   | `--gs-color-surface-hover` / `-text`                 | `#e9ebeb` / `#18201c`                                    | `#262b29` / `#e9ebeb`                                    | No `variant`                       |
-| Info soft      | `--gs-color-info-bg` / `-fg`                         | `#ecf2fa` / `#1f4a85`                                    | `#18253a` / `#b5ccf0`                                    | `variant="info"`                   |
-| Success soft   | `--gs-color-success-bg` / `-fg`                      | `#e8f6ef` / `#055a41`                                    | `#12291f` / `#9eddbf`                                    | `variant="success"`                |
-| Warning soft   | `--gs-color-warning-bg` / `-fg`                      | `#fdf4e3` / `#714700`                                    | `#2e2411` / `#f0cb7a`                                    | `variant="warning"`                |
-| Danger soft    | `--gs-color-danger-bg` / `-fg`                       | `#fcefee` / `#a8281f`                                    | `#3a1b19` / `#ff958d`                                    | `variant="danger"`                 |
-| Neutral solid  | `--gs-color-neutral-solid-bg` / `-fg`                | `#1d2120` / `#ffffff`                                    | `#e9ebeb` / `#141716`                                    | `solid`, `dot`                     |
-| Info solid     | `--gs-color-info-border` / `--gs-color-text-inverse` | `#2a5ea8` / `#ffffff`                                    | `#8fb2e8` / `#141716`                                    | `solid`, `dot` (assumption 5)      |
-| Success solid  | `--gs-color-success-solid-bg` / `-fg`                | `#047857` / `#ffffff`                                    | `#4cc79a` / `#141716`                                    | `solid`, `dot`                     |
-| Warning solid  | `--gs-color-warning-solid-bg` / `-fg`                | `#966000` / `#ffffff`                                    | `#e5b550` / `#141716`                                    | `solid`, `dot`                     |
-| Danger solid   | `--gs-color-danger-solid-bg` / `-fg`                 | `#c93a31` / `#ffffff`                                    | `#ee6b62` / `#141716`                                    | `solid`, `dot`                     |
-| Ring           | `--gs-color-border`; tone `-<tone>-border`           | `#848b8e`; tones `#2a5ea8` `#047857` `#966000` `#c93a31` | `#737b78`; tones `#8fb2e8` `#4cc79a` `#e5b550` `#ee6b62` | `attention`                        |
-| Corner outline | `--gs-color-surface`                                 | `#ffffff`                                                | `#141716`                                                | `corner` (open item 2)             |
-| Page (context) | `--gs-color-surface` / `-surface-raised`             | `#ffffff` / `#f3f4f4`                                    | `#141716` / `#1d2120`                                    | Behind badges                      |
-| Focus          | —                                                    | —                                                        | —                                                        | Not used: a badge is never focused |
+| Role           | Token                                                  | Light                                                    | Dark                                                     | Used for                           |
+| -------------- | ------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------- |
+| Neutral soft   | `--sta-color-surface-hover` / `-text`                  | `#e9ebeb` / `#18201c`                                    | `#262b29` / `#e9ebeb`                                    | No `variant`                       |
+| Info soft      | `--sta-color-info-bg` / `-fg`                          | `#ecf2fa` / `#1f4a85`                                    | `#18253a` / `#b5ccf0`                                    | `variant="info"`                   |
+| Success soft   | `--sta-color-success-bg` / `-fg`                       | `#e8f6ef` / `#055a41`                                    | `#12291f` / `#9eddbf`                                    | `variant="success"`                |
+| Warning soft   | `--sta-color-warning-bg` / `-fg`                       | `#fdf4e3` / `#714700`                                    | `#2e2411` / `#f0cb7a`                                    | `variant="warning"`                |
+| Danger soft    | `--sta-color-danger-bg` / `-fg`                        | `#fcefee` / `#a8281f`                                    | `#3a1b19` / `#ff958d`                                    | `variant="danger"`                 |
+| Neutral solid  | `--sta-color-neutral-solid-bg` / `-fg`                 | `#1d2120` / `#ffffff`                                    | `#e9ebeb` / `#141716`                                    | `solid`, `dot`                     |
+| Info solid     | `--sta-color-info-border` / `--sta-color-text-inverse` | `#2a5ea8` / `#ffffff`                                    | `#8fb2e8` / `#141716`                                    | `solid`, `dot` (assumption 5)      |
+| Success solid  | `--sta-color-success-solid-bg` / `-fg`                 | `#047857` / `#ffffff`                                    | `#4cc79a` / `#141716`                                    | `solid`, `dot`                     |
+| Warning solid  | `--sta-color-warning-solid-bg` / `-fg`                 | `#966000` / `#ffffff`                                    | `#e5b550` / `#141716`                                    | `solid`, `dot`                     |
+| Danger solid   | `--sta-color-danger-solid-bg` / `-fg`                  | `#c93a31` / `#ffffff`                                    | `#ee6b62` / `#141716`                                    | `solid`, `dot`                     |
+| Ring           | `--sta-color-border`; tone `-<tone>-border`            | `#848b8e`; tones `#2a5ea8` `#047857` `#966000` `#c93a31` | `#737b78`; tones `#8fb2e8` `#4cc79a` `#e5b550` `#ee6b62` | `attention`                        |
+| Corner outline | `--sta-color-surface`                                  | `#ffffff`                                                | `#141716`                                                | `corner` (open item 2)             |
+| Page (context) | `--sta-color-surface` / `-surface-raised`              | `#ffffff` / `#f3f4f4`                                    | `#141716` / `#1d2120`                                    | Behind badges                      |
+| Focus          | —                                                      | —                                                        | —                                                        | Not used: a badge is never focused |
 
 ### 2.2 Typography
 
-| Role     | Used for           | Token prefix           | Size            | Weight | Line height   | Letter spacing |
-| -------- | ------------------ | ---------------------- | --------------- | ------ | ------------- | -------------- |
-| Label sm | Badge text, counts | `--gs-type-label-sm-*` | 0.875rem (14px) | 500    | 1.25 (17.5px) | normal         |
+| Role     | Used for           | Token prefix            | Size            | Weight | Line height   | Letter spacing |
+| -------- | ------------------ | ----------------------- | --------------- | ------ | ------------- | -------------- |
+| Label sm | Badge text, counts | `--sta-type-label-sm-*` | 0.875rem (14px) | 500    | 1.25 (17.5px) | normal         |
 
 Counts use tabular digits (`font-variant-numeric: tabular-nums`), so "11" and "99" are the same
 width. The badge sets its own line height from the role, so a page's body line height doesn't
@@ -67,22 +67,22 @@ make it, or the button it sits in, taller (CLAUDE.md section 5, "Button (sizes)"
 
 ### 2.3 Spacing
 
-| Token                    | Value | Where                                                                                          |
-| ------------------------ | ----- | ---------------------------------------------------------------------------------------------- |
-| `--gs-space-1`           | 4px   | Inline padding (inside the 1px edge); gap between a slotted icon and the text; bounce distance |
-| `--gs-space-2`           | 8px   | Dot diameter                                                                                   |
-| `--gs-focus-ring-offset` | 2px   | Ring offset outside the badge (open item 3)                                                    |
-| —                        | 0     | Block padding: one line (17.5px) plus the 1px edge each side is 19.5px                         |
+| Token                     | Value | Where                                                                                          |
+| ------------------------- | ----- | ---------------------------------------------------------------------------------------------- |
+| `--sta-space-1`           | 4px   | Inline padding (inside the 1px edge); gap between a slotted icon and the text; bounce distance |
+| `--sta-space-2`           | 8px   | Dot diameter                                                                                   |
+| `--sta-focus-ring-offset` | 2px   | Ring offset outside the badge (open item 3)                                                    |
+| —                         | 0     | Block padding: one line (17.5px) plus the 1px edge each side is 19.5px                         |
 
 ### 2.4 Radius, borders, shadows, elevation
 
 | Item           | Token                                  | Value            | Where                                                       |
 | -------------- | -------------------------------------- | ---------------- | ----------------------------------------------------------- |
 | Badge radius   | half the one-line height (open item 1) | 9.75px           | `base`: a pill on one line, rounded corners when text wraps |
-| Dot radius     | `--gs-radius-full`                     | 9999px           | `base` with `dot`                                           |
-| Edge           | `--gs-border-width`                    | 1px, transparent | `base`; drawn only in forced colors                         |
-| Ring           | 2 × `--gs-border-width`                | 2px              | `ring`                                                      |
-| Corner outline | 2 × `--gs-border-width`                | 2px              | `base` with `corner` (open item 2)                          |
+| Dot radius     | `--sta-radius-full`                    | 9999px           | `base` with `dot`                                           |
+| Edge           | `--sta-border-width`                   | 1px, transparent | `base`; drawn only in forced colors                         |
+| Ring           | 2 × `--sta-border-width`               | 2px              | `ring`                                                      |
+| Corner outline | 2 × `--sta-border-width`               | 2px              | `base` with `corner` (open item 2)                          |
 | Minimum size   | the one-line height plus the edges     | 19.5 × 19.5px    | One character is a circle                                   |
 
 Elevation: none. A badge is flat text; no shadow (also avoids the forced-colors shadow defect,
@@ -116,7 +116,7 @@ A badge isn't interactive, so it has no hover, focus, active, or disabled state.
 | Hover, focus, active, disabled | None of its own                                                               | —                                                                 | Not interactive                                 |
 | Loading, error                 | None of its own                                                               | —                                                                 | A tone is not a validity state                  |
 
-Motion: `--gs-motion-duration-loop` (1.5s) × 3 with `--gs-motion-easing`; bounce comes down
+Motion: `--sta-motion-duration-loop` (1.5s) × 3 with `--sta-motion-easing`; bounce comes down
 with `ease-in` and rests for the last third of each run. Reduced motion swaps both for the ring
 fade (`docs/guides/theming.md` section 5, second exception).
 
@@ -141,7 +141,7 @@ No breakpoints or container queries: a badge is inline content with `max-inline-
 | Solid                             | The tone's solid pair                                                           | `solid`                                                           |
 | Dot                               | 8px solid circle, text hidden                                                   | `dot`                                                             |
 | Corner                            | Absolute on the containing block's corner, outline                              | `corner`                                                          |
-| Light / dark                      | Token values                                                                    | `data-gs-theme`, `prefers-color-scheme`                           |
+| Light / dark                      | Token values                                                                    | `data-sta-theme`, `prefers-color-scheme`                          |
 | Density                           | Padding, gap, type (never below the label-sm role in docs)                      | Component tokens; no `size` attribute                             |
 | Right-to-left                     | The badge follows text at the inline end; the corner mirrors to the top-left    | Logical properties; `:host(:dir(rtl))` for the corner `translate` |
 | Forced colors                     | `Canvas` badge, `CanvasText` text and edge; dot `CanvasText`; ring `CanvasText` | `@media (forced-colors: active)` after the variant blocks         |
@@ -219,40 +219,40 @@ None: a badge is never focused. A badge inside a control doesn't change the cont
 
 ## 7. Theming hooks
 
-| Custom property                                                            | Fallback                                                                       | Controls                     |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------- |
-| `--gs-badge-bg`                                                            | `--gs-color-surface-hover`; tones `-<tone>-bg`; `solid` / `dot` the solid pair | Fill                         |
-| `--gs-badge-fg`                                                            | `--gs-color-text`; tones `-<tone>-fg`; `solid` the solid pair                  | Text                         |
-| `--gs-badge-border-color`                                                  | `transparent`                                                                  | Edge                         |
-| `--gs-badge-border-width`                                                  | `--gs-border-width`                                                            | Edge                         |
-| `--gs-badge-radius`                                                        | half the one-line height (open item 1; was `--gs-radius-full`)                 | Corners                      |
-| `--gs-badge-padding-inline`                                                | `--gs-space-1`                                                                 | Inline padding               |
-| `--gs-badge-gap`                                                           | `--gs-space-1`                                                                 | Icon to text                 |
-| `--gs-badge-font-size` (`-line-height`, `-font-weight`, `-letter-spacing`) | `--gs-type-label-sm-*`                                                         | Text                         |
-| `--gs-badge-dot-size`                                                      | `--gs-space-2`                                                                 | Dot                          |
-| `--gs-badge-pulse-color`                                                   | `--gs-color-border`; tones `-<tone>-border`                                    | Ring                         |
-| `--gs-badge-bounce-distance`                                               | `--gs-space-1`                                                                 | Hop                          |
-| `--gs-badge-ring-offset` (new)                                             | `--gs-focus-ring-offset`                                                       | Ring gap (open item 3)       |
-| `--gs-badge-corner-outline-color` (new)                                    | `--gs-color-surface`                                                           | Corner outline (open item 2) |
-| `--gs-badge-corner-outline-width` (new)                                    | 2 × `--gs-border-width`                                                        | Corner outline (open item 2) |
+| Custom property                                                             | Fallback                                                                        | Controls                     |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------- |
+| `--sta-badge-bg`                                                            | `--sta-color-surface-hover`; tones `-<tone>-bg`; `solid` / `dot` the solid pair | Fill                         |
+| `--sta-badge-fg`                                                            | `--sta-color-text`; tones `-<tone>-fg`; `solid` the solid pair                  | Text                         |
+| `--sta-badge-border-color`                                                  | `transparent`                                                                   | Edge                         |
+| `--sta-badge-border-width`                                                  | `--sta-border-width`                                                            | Edge                         |
+| `--sta-badge-radius`                                                        | half the one-line height (open item 1; was `--sta-radius-full`)                 | Corners                      |
+| `--sta-badge-padding-inline`                                                | `--sta-space-1`                                                                 | Inline padding               |
+| `--sta-badge-gap`                                                           | `--sta-space-1`                                                                 | Icon to text                 |
+| `--sta-badge-font-size` (`-line-height`, `-font-weight`, `-letter-spacing`) | `--sta-type-label-sm-*`                                                         | Text                         |
+| `--sta-badge-dot-size`                                                      | `--sta-space-2`                                                                 | Dot                          |
+| `--sta-badge-pulse-color`                                                   | `--sta-color-border`; tones `-<tone>-border`                                    | Ring                         |
+| `--sta-badge-bounce-distance`                                               | `--sta-space-1`                                                                 | Hop                          |
+| `--sta-badge-ring-offset` (new)                                             | `--sta-focus-ring-offset`                                                       | Ring gap (open item 3)       |
+| `--sta-badge-corner-outline-color` (new)                                    | `--sta-color-surface`                                                           | Corner outline (open item 2) |
+| `--sta-badge-corner-outline-width` (new)                                    | 2 × `--sta-border-width`                                                        | Corner outline (open item 2) |
 
 Parts for `::part()`: `base`, `ring`. States for `:state()`: `empty`, `capped`.
 
 ## 8. Open items for the reviewer
 
 1. **Long text wraps (amends the spec's radius fallback).** A status longer than its container
-   wraps inside the badge (`max-inline-size: 100%`), and `--gs-badge-radius` falls back to half
-   the one-line height (9.75px) instead of `--gs-radius-full`, so one line is still a pill and
+   wraps inside the badge (`max-inline-size: 100%`), and `--sta-badge-radius` falls back to half
+   the one-line height (9.75px) instead of `--sta-radius-full`, so one line is still a pill and
    wrapped text has rounded corners. Counts don't wrap. Recommendation: adopt (WCAG 1.4.10 at
    320px). Alternative: never wrap and let long statuses overflow or truncate, which hides text.
 2. **Corner outline (new tokens).** A `corner` badge draws a 2px outline in the page color
-   (`--gs-badge-corner-outline-color` → `--gs-color-surface`,
-   `--gs-badge-corner-outline-width` → 2 × `--gs-border-width`), drawn with `outline`, not
+   (`--sta-badge-corner-outline-color` → `--sta-color-surface`,
+   `--sta-badge-corner-outline-width` → 2 × `--sta-border-width`), drawn with `outline`, not
    a shadow, so forced colors keep it. Without it, danger on a primary button is 1.08:1 / 1.44:1.
    Recommendation: adopt. Alternative: no outline, and the docs warn against corner badges on
    filled controls of a similar color.
-3. **Ring offset (new token).** The attention ring sits `--gs-badge-ring-offset` (→
-   `--gs-focus-ring-offset`, 2px) outside the badge, as a focus ring does, instead of on its
+3. **Ring offset (new token).** The attention ring sits `--sta-badge-ring-offset` (→
+   `--sta-focus-ring-offset`, 2px) outside the badge, as a focus ring does, instead of on its
    edge. Recommendation: adopt; on the edge, the reduced-motion fade is invisible on solid badges.
    Alternative: keep the ring on the edge and scale it under reduced motion too, which breaks
    "nothing scales".

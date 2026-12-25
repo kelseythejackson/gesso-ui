@@ -1,1 +1,1 @@
-import type {} from 'gesso-ui/vue';
+import type {} from 'staple-ui/vue';

@@ -3,7 +3,7 @@
   has one) and `on` + the event's name for listeners.
 -->
 <script lang="ts">
-  import type {} from 'gesso-ui/svelte';
+  import type {} from 'staple-ui/svelte';
   import { formatVolume, initialState, type State } from '../contract';
 
   let { events }: { events: string[] } = $props();
@@ -24,7 +24,7 @@
 </script>
 
 <form id="form">
-  <gs-input
+  <sta-input
     name="email"
     label="Email"
     value={s.email}
@@ -32,16 +32,16 @@
       events.push('input:email');
       s.email = (e.target as Target).value as string;
     }}
-  ></gs-input>
-  <gs-checkbox
+  ></sta-input>
+  <sta-checkbox
     name="terms"
     checked={s.terms}
     onchange={(e) => {
       events.push('change:terms');
       s.terms = (e.target as Target).checked as boolean;
-    }}>Terms</gs-checkbox
+    }}>Terms</sta-checkbox
   >
-  <gs-select
+  <sta-select
     name="size"
     label="Size"
     value={s.size}
@@ -51,15 +51,15 @@
     }}
   >
     {#each s.sizes as size (size)}
-      <gs-option value={size}>{size.toUpperCase()}</gs-option>
+      <sta-option value={size}>{size.toUpperCase()}</sta-option>
     {/each}
-  </gs-select>
-  <gs-slider name="volume" label="Volume" value={s.volume} valueFormatter={formatVolume}></gs-slider>
-  <gs-button type="submit" disabled={s.disabled}>Save</gs-button>
+  </sta-select>
+  <sta-slider name="volume" label="Volume" value={s.volume} valueFormatter={formatVolume}></sta-slider>
+  <sta-button type="submit" disabled={s.disabled}>Save</sta-button>
 </form>
-<gs-disclosure label="Details" open={s.open} ongs-open={onOpen} ongs-close={onOpen}>
+<sta-disclosure label="Details" open={s.open} onsta-open={onOpen} onsta-close={onOpen}>
   <p>Body</p>
-</gs-disclosure>
+</sta-disclosure>
 {#if s.dialog}
-  <gs-dialog open label="Hello"><p>Dialog body</p></gs-dialog>
+  <sta-dialog open label="Hello"><p>Dialog body</p></sta-dialog>
 {/if}

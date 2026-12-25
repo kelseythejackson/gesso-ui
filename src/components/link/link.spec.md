@@ -1,4 +1,4 @@
-# `gs-link` specification
+# `sta-link` specification
 
 **Status:** Stage 8 done 2026-12-01 (documentation); Stage 9 plan and test page written 2026-12-01, manual pass pending (human tester); Stage 10 dry run done 2026-12-01, CLAUDE.md diff applied
 **Approval:** Kelsey Jackson, 2026-12-01, in chat: "Approve as drafted" (decisions A–H, each the
@@ -35,7 +35,7 @@ links in one sentence (script: the session scratchpad, `link-probe.mjs`):
     as opening in a new window and copying the address.
   - Not for production; test with assistive technology first.
 
-## What exists (measured, and in Gesso)
+## What exists (measured, and in Staple)
 
 - **A native `<a href>` already has the role, name, keyboard behavior, and every browser
   feature:** Enter, the context menu, a new tab or window on modifier-click and middle-click,
@@ -58,16 +58,16 @@ links in one sentence (script: the session scratchpad, `link-probe.mjs`):
   - Not measured, for Stage 9: the context menu, the status bar, dragging, and `:visited` on a
     shadow `<a>` (`getComputedStyle()` hides visited colors, so this can't be tested
     automatically).
-- **In Gesso already:**
-  - Tokens: `--gs-color-link` and `--gs-color-link-visited`, documented at 8.39:1 and
+- **In Staple already:**
+  - Tokens: `--sta-color-link` and `--sta-color-link-visited`, documented at 8.39:1 and
     12.42:1 on the light surface, and 8.97:1 and 5.84:1 on the dark one.
-  - Utilities: `.gs-prose a` styles links inside prose (link color, underline, visited color,
-    a focus ring), and `.gs-fg--link` sets the link color.
+  - Utilities: `.sta-prose a` styles links inside prose (link color, underline, visited color,
+    a focus ring), and `.sta-fg--link` sets the link color.
   - Breadcrumb's items use Model S, with `aria-current="page"` on the current page.
 
 ## The gap over a native link
 
-Styling alone isn't a gap: a utility class (`.gs-prose a` today, or a `.gs-link` class) gives a
+Styling alone isn't a gap: a utility class (`.sta-prose a` today, or a `.sta-link` class) gives a
 native link the tokens' colors, the focus ring, and the visited color with no JavaScript and no
 shadow DOM. What a native link doesn't do, and a component could:
 
@@ -80,7 +80,7 @@ shadow DOM. What a native link doesn't do, and a component could:
 | Consistent styling outside prose      | Browser defaults, and different focus rings per engine                         | The same tokens and ring anywhere, with parts and component tokens. A utility class can do this too, so this alone doesn't justify a component |
 
 If Stage 2 decides these behaviors aren't worth a component, the alternative is to drop it: add a
-`.gs-link` utility class (with `--current`, `--external`, and `--new-tab` modifiers and documented
+`.sta-link` utility class (with `--current`, `--external`, and `--new-tab` modifiers and documented
 hidden-text markup) and close the backlog row.
 
 ## Roles, states, and properties
@@ -113,10 +113,10 @@ A native link does both already. A component adds no keys.
 
 | Source (section 5 row or "new")                | Difficulty                                                                                                                                                       | Mitigation (Stage 2 decides)                                                                                                                                                                    |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| new: whether to build it (CLAUDE.md section 1) | Styling is a utility class's job; only behaviors justify a component                                                                                             | Decision A: build it for the behaviors in "The gap", or drop it for a `.gs-link` utility                                                                                                        |
-| new: model                                     | Model S isn't in `document.links` and isn't a link without JavaScript (measured); Model W keeps the author's link but means Gesso writes attributes on it        | Model W (as Table wraps the author's `<table>`), writing only `aria-current` and the new-tab description, with approval as Table's decision C; or Model S (as Breadcrumb), accepting the losses |
+| new: whether to build it (CLAUDE.md section 1) | Styling is a utility class's job; only behaviors justify a component                                                                                             | Decision A: build it for the behaviors in "The gap", or drop it for a `.sta-link` utility                                                                                                       |
+| new: model                                     | Model S isn't in `document.links` and isn't a link without JavaScript (measured); Model W keeps the author's link but means Staple writes attributes on it       | Model W (as Table wraps the author's `<table>`), writing only `aria-current` and the new-tab description, with approval as Table's decision C; or Model S (as Breadcrumb), accepting the losses |
 | All (IDREFs across shadow boundaries)          | A "new tab" description in the shadow root can't be referenced by `aria-describedby` from the light-DOM `<a>`                                                    | Hidden text inside the `<a>` (light DOM, so it is part of the name, as most sites do), or element reflection (`ariaDescribedByElements`) from the `<a>` to a light-DOM element; Stage 2         |
-| new: `:visited` and privacy                    | Browsers limit `:visited` to color properties and hide it from `getComputedStyle()`; whether `::slotted(a:visited)` and a shadow `a:visited` apply is unmeasured | Color only, from `--gs-color-link-visited`; check by eye in Stage 6 and Stage 9                                                                                                                 |
+| new: `:visited` and privacy                    | Browsers limit `:visited` to color properties and hide it from `getComputedStyle()`; whether `::slotted(a:visited)` and a shadow `a:visited` apply is unmeasured | Color only, from `--sta-color-link-visited`; check by eye in Stage 6 and Stage 9                                                                                                                |
 | new: current-page matching                     | Trailing slashes, query strings, hashes, and section pages ("is /docs/ current on /docs/link/?") vary by site                                                    | Opt-in (`current="auto"`) with an exact-path rule, plus `current="page"` set by hand; Stage 2                                                                                                   |
 | new: built-in text                             | "(opens in a new tab)" and download text are English                                                                                                             | Attributes to override, as Carousel's labels; or the locale registry from the competitive review, if it comes first                                                                             |
 | new: Breadcrumb                                | Breadcrumb's items are Model S today, so they have Model S's losses                                                                                              | Out of scope here; if Model W is chosen, a follow-up decides whether Breadcrumb's items move to it                                                                                              |
@@ -133,7 +133,7 @@ A native link does both already. A component adds no keys.
 
 ## Questions for Stage 2
 
-- A. Build it, or drop it for a `.gs-link` utility.
+- A. Build it, or drop it for a `.sta-link` utility.
 - B. Model: W (wrap the author's `<a>`) or S (shadow `<a>`).
 - C. Which behaviors: new tab, external, current page (automatic and manual), download details.
 - D. How the "new tab" and download text is exposed (hidden text in the link, or a description).
@@ -148,12 +148,12 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 - **A. Build it or drop it.** **Build it, for the behaviors a native link lacks: telling people
   that a link opens a new tab, marking the current page, and describing downloads.** Styling comes
   with it, but isn't the reason.
-  - Alternative: drop it. Add a `.gs-link` utility class (with `--current`, `--external`, and
+  - Alternative: drop it. Add a `.sta-link` utility class (with `--current`, `--external`, and
     `--new-tab` modifiers and documented hidden-text markup) and close the backlog row.
-- **B. Model.** **Model W: `<gs-link>` wraps the author's own `<a href>`**, its one direct
+- **B. Model.** **Model W: `<sta-link>` wraps the author's own `<a href>`**, its one direct
   element child. The link stays native, light DOM, in `document.links`, and works before (or
   without) JavaScript, as measured.
-  - Gesso writes only what decisions C and D name onto that `<a>`. This is the same kind of
+  - Staple writes only what decisions C and D name onto that `<a>`. This is the same kind of
     exception as Table's decision C, and needs your approval.
   - With no `<a href>` child, or more than one, the element does nothing extra and warns once in
     the console (as Card warns about a missing heading).
@@ -161,7 +161,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
     link.
 - **C. Behaviors.**
   - **New tab:** **automatic when the `<a>` has `target="_blank"`** (or any target other than
-    `_self`, `_parent`, `_top`): a visible icon and the hint "(opens in a new tab)". Gesso doesn't
+    `_self`, `_parent`, `_top`): a visible icon and the hint "(opens in a new tab)". Staple doesn't
     write `rel`; browsers already treat `_blank` as `noopener`.
   - **External:** **`external` on the host** adds an "external site" icon and hint. Not
     automatic, since "external" depends on the site.
@@ -173,18 +173,18 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
     `checkCurrent()`.
   - **Download:** **when the `<a>` has `download`, the hint is "(download)", plus the host's
     `file-info` text when set ("PDF, 2 MB").**
-- **D. How the hints are exposed.** **Gesso appends one `<span data-gs-link-hint>` as the
+- **D. How the hints are exposed.** **Staple appends one `<span data-sta-link-hint>` as the
   `<a>`'s last child: an `aria-hidden` icon and visually hidden hint text.** The hint is then part
   of the link's name in every engine and every screen reader (with no ID reference across trees),
   is read in links lists, and the icon sits inside the link's underline and click area. It is
-  styled by one zero-specificity stylesheet adopted into the link's root, as Table does. Gesso
+  styled by one zero-specificity stylesheet adopted into the link's root, as Table does. Staple
   removes the span when no hint applies.
   - Alternative: `aria-description` on the `<a>` (less markup, but read later or not at all by some
     screen readers, and not in links lists).
 - **E. Look.**
   - **Underlined always** (color is never the only cue, WCAG 1.4.1), with token thickness and
     offset. Hover thickens the underline.
-  - **Visited:** `--gs-link-color-visited`, color only, as browsers allow.
+  - **Visited:** `--sta-link-color-visited`, color only, as browsers allow.
   - **Current:** the current color and strong weight, still underlined, plus `aria-current`.
   - **Focus:** the focus ring tokens through `::slotted(a:focus-visible)` (measured to work in all
     three engines).
@@ -195,8 +195,8 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   competitive review is built later, these fall back to it.
 - **G. Breadcrumb.** **Out of this build.** Once Link ships, a follow-up decides whether Breadcrumb's
   items move to Model W (they would gain `document.links` and the no-script link).
-- **H. Names, parts, tokens.** **`<gs-link>` (class `GsLink`); part `base` (the wrapper
-  around the slot); the `--gs-link-*` tokens below.** The hint span is light DOM, so it has no
+- **H. Names, parts, tokens.** **`<sta-link>` (class `StaLink`); part `base` (the wrapper
+  around the slot); the `--sta-link-*` tokens below.** The hint span is light DOM, so it has no
   part; it takes the link's color.
 
 ### Deviations from APG
@@ -211,16 +211,16 @@ text as a mismatch and replaces the server HTML with a client render of the whol
 production too (measured 2026-12-14, `docs/server-rendering.md`).
 
 - **Approved (2026-12-14): an author may write the hint themselves.** A direct child of the `<a>`
-  with `data-gs-link-hint` is the author's hint. While one is there, Gesso writes no hint of its
+  with `data-sta-link-hint` is the author's hint. While one is there, Staple writes no hint of its
   own (and removes one it wrote), and never changes or removes the author's, even on disconnect.
-  `aria-current` is still Gesso's (decision C). Removing the author's hint brings Gesso's back.
+  `aria-current` is still Staple's (decision C). Removing the author's hint brings Staple's back.
 - The hint keeps decision D's accessibility: text inside the `<a>`, so it is part of the link's
-  name and in links lists. What it says is the author's: Gesso doesn't check it against `target`,
+  name and in links lists. What it says is the author's: Staple doesn't check it against `target`,
   `external`, or `download`.
-- The `gs-link-hint` utility class (`style.css`) gives it Gesso's look with a `<gs-icon>` child
+- The `sta-link-hint` utility class (`style.css`) gives it Staple's look with a `<sta-icon>` child
   (`new-tab`, `external`, or `download`): Link's icon tokens, the same gap, no wrap.
 - Measured: React 19 hydrates the docs example written this way with no mismatch and no client
-  render; a utility test compares the author's icon with Gesso's in size and gap.
+  render; a utility test compares the author's icon with Staple's in size and gap.
 - Alternatives not taken: keep decision D and render server links only in the browser (A); move the
   hint out of the link's text into a description (C), which leaves links lists and depends on
   screen readers reading a description on a plain link.
@@ -230,14 +230,14 @@ production too (measured 2026-12-14, `docs/server-rendering.md`).
 ```html
 <p>
   Read the
-  <gs-link><a href="/docs/">documentation</a></gs-link
-  >, the <gs-link><a href="https://github.com/example/gesso" target="_blank">source</a></gs-link
+  <sta-link><a href="/docs/">documentation</a></sta-link
+  >, the <sta-link><a href="https://github.com/example/staple" target="_blank">source</a></sta-link
   >, or the
-  <gs-link file-info="PDF, 2 MB"><a href="/guide.pdf" download>printable guide</a></gs-link
+  <sta-link file-info="PDF, 2 MB"><a href="/guide.pdf" download>printable guide</a></sta-link
   >.
 </p>
 <nav aria-label="Docs">
-  <gs-link current="auto"><a href="/docs/link/">Link</a></gs-link>
+  <sta-link current="auto"><a href="/docs/link/">Link</a></sta-link>
 </nav>
 ```
 
@@ -266,17 +266,17 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
 
 ### Tokens
 
-| Token                                               | Fallback                  | Used for                               |
-| --------------------------------------------------- | ------------------------- | -------------------------------------- |
-| `--gs-link-color`                                   | `--gs-color-link`         | Link text and underline                |
-| `--gs-link-color-visited`                           | `--gs-color-link-visited` | Visited links (color only)             |
-| `--gs-link-color-hover`                             | `--gs-color-link`         | Hovered links                          |
-| `--gs-link-color-current`                           | `--gs-color-text`         | The current page's link                |
-| `--gs-link-underline-thickness`                     | `--gs-border-width`       | The underline                          |
-| `--gs-link-underline-thickness-hover`               | `--gs-focus-ring-width`   | The underline on hover                 |
-| `--gs-link-underline-offset`                        | `--gs-space-1`            | The underline's distance from the text |
-| `--gs-link-icon-size`                               | `1em`, from a size token  | The new-tab, external, download icons  |
-| `--gs-link-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`       | Keyboard focus                         |
+| Token                                                | Fallback                   | Used for                               |
+| ---------------------------------------------------- | -------------------------- | -------------------------------------- |
+| `--sta-link-color`                                   | `--sta-color-link`         | Link text and underline                |
+| `--sta-link-color-visited`                           | `--sta-color-link-visited` | Visited links (color only)             |
+| `--sta-link-color-hover`                             | `--sta-color-link`         | Hovered links                          |
+| `--sta-link-color-current`                           | `--sta-color-text`         | The current page's link                |
+| `--sta-link-underline-thickness`                     | `--sta-border-width`       | The underline                          |
+| `--sta-link-underline-thickness-hover`               | `--sta-focus-ring-width`   | The underline on hover                 |
+| `--sta-link-underline-offset`                        | `--sta-space-1`            | The underline's distance from the text |
+| `--sta-link-icon-size`                               | `1em`, from a size token   | The new-tab, external, download icons  |
+| `--sta-link-focus-ring-color` / `-width` / `-offset` | `--sta-focus-ring-*`       | Keyboard focus                         |
 
 ### Semantics
 
@@ -296,12 +296,12 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
 ## Stage 3 results (2026-12-01)
 
 - **Files:**
-  - `link.ts`: `GsLink`, registered as `gs-link`, with `GsLinkCurrent` for
+  - `link.ts`: `StaLink`, registered as `sta-link`, with `StaLinkCurrent` for
     `current`'s values.
   - `link.styles.ts`: structure only. The host and its `base` part are inline, so the link sits
     in running text as a native one does.
   - `link.test.ts`: one smoke test.
-  - Exports: from `src/index.ts` (`GsLink` and `GsLinkCurrent`), and as `gesso-ui/link` in
+  - Exports: from `src/index.ts` (`StaLink` and `StaLinkCurrent`), and as `staple-ui/link` in
     `package.json`.
 - **Class:** every property in the API is typed, with JSDoc for the manifest:
   - `current` (reflected), `external` (reflected), `fileInfo` (`file-info`), and the three
@@ -313,7 +313,7 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
 - **Checks:**
   - Typecheck, ESLint, and Prettier are clean.
   - `npm run build` emits `dist/components/link/`.
-  - The manifest lists `gs-link` with 6 attributes, 1 part, and the public `link` and
+  - The manifest lists `sta-link` with 6 attributes, 1 part, and the public `link` and
     `checkCurrent()`.
   - The smoke test passes in Chromium, Firefox, and WebKit. It covers:
     - registration;
@@ -327,7 +327,7 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
 - **The link (B):** the author's native `<a href>`, untouched except for the two writes below.
   The host has no role and no `role` / `aria-*` attributes (tested). A `MutationObserver` on the
   host (its children, and the `<a>`'s `href`, `target`, `download`, and `aria-current`)
-  re-syncs; Gesso's own writes are dropped from its queue so they don't loop.
+  re-syncs; Staple's own writes are dropped from its queue so they don't loop.
 - **`aria-current` (C):**
   - `current` passes `aria-current`'s values on as they are (`page`, `step`, `location`,
     `date`, `time`, `true`); other values set nothing.
@@ -335,25 +335,25 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
     trailing slash, the query, and the hash ignored). It is re-checked on connect, on any
     attribute change, on `popstate` and `hashchange`, and by `checkCurrent()` (for `pushState`
     routing).
-  - Gesso removes only the `aria-current` it wrote: an author's own value on the `<a>`, with no
+  - Staple removes only the `aria-current` it wrote: an author's own value on the `<a>`, with no
     `current` on the host, is left alone.
 - **The hint (C, D):**
   - New tab from `target` (any target but `_self`, `_parent`, `_top`), external from `external`,
     and a download from `download`, with `file-info` added as "(PDF, 2 MB)". The texts are
     read in that order, from the three label attributes.
-  - One `<span data-gs-link-hint>` is appended as the `<a>`'s last child: one `aria-hidden`
+  - One `<span data-sta-link-hint>` is appended as the `<a>`'s last child: one `aria-hidden`
     icon (the most specific: download, then external, then new tab) and the visually hidden
     text. It is kept last when the author adds content, and removed when no hint applies.
   - **Styled through CSSOM properties (`element.style`), not an adopted stylesheet** (decision D
     named Table's adopted sheet). The visually hidden text must win over any author rule, as
-    the `gs-visually-hidden` utility does with `!important`, and inline styles do. Writing them
+    the `sta-visually-hidden` utility does with `!important`, and inline styles do. Writing them
     through `element.style` is allowed under a Content Security Policy that blocks `style`
     attributes. The icon still reads its size and gap from tokens.
-  - **Two tokens added:** the semantic `--gs-size-icon-inline` (0.875em) and
-    `--gs-space-icon-inline` (0.25em) in `tokens.css`, so the icon scales with the link's
-    text; and the component token `--gs-link-icon-gap`, which wasn't in the approved token
+  - **Two tokens added:** the semantic `--sta-size-icon-inline` (0.875em) and
+    `--sta-space-icon-inline` (0.25em) in `tokens.css`, so the icon scales with the link's
+    text; and the component token `--sta-link-icon-gap`, which wasn't in the approved token
     table.
-- **Replacing or removing:** a replaced `<a>` gets Gesso's writes taken back and the new one gets
+- **Replacing or removing:** a replaced `<a>` gets Staple's writes taken back and the new one gets
   them; disconnecting takes them back. With no `<a>` or more than one, nothing is written and a
   console warning is logged once per page.
 - **Chromium's tree, through CDP** (`cdp-link.mjs` in the session scratchpad):
@@ -379,7 +379,7 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
 ## Stage 5 results (2026-12-01)
 
 - **No code changes.** The link is the author's native `<a>`, so every key in the pattern is the
-  browser's own; Gesso adds no keys and moves no focus (decisions A, B).
+  browser's own; Staple adds no keys and moves no focus (decisions A, B).
 - **Tests:** 4 new (16 in all), passing in Chromium, Firefox, and WebKit, three runs in a row. One
   per row of the keyboard table that can be automated, against a native link in the same engine:
   - **Tab:** the wrapped link is a Tab stop exactly when a native link is, and the hint adds no
@@ -391,7 +391,7 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
     from a test. Checked in Stage 9 against a native link.
 - **Focus rules (tested):**
   - A click on the hint's icon follows the link, since the icon is inside the `<a>`.
-  - Focus stays on the link while Gesso adds or removes the hint and `aria-current` (the
+  - Focus stays on the link while Staple adds or removes the hint and `aria-current` (the
     target removed, then `current`, `external`, and `download` added while it has focus).
 - **Checks:** typecheck, ESLint, and Prettier are clean.
 
@@ -415,7 +415,7 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
   each sync from the `<a>`'s computed direction); the download arrow points down and doesn't.
 - **Not drawn under the icon:** the underline stops before the icon (an inline SVG takes no text
   decoration), which matches how most sites show these icons.
-- **Tokens:** 12 `--gs-link-*`, all documented with `@cssprop`, matching the styles and the
+- **Tokens:** 12 `--sta-link-*`, all documented with `@cssprop`, matching the styles and the
   hint's inline styles (checked by script). Two more than the approved table: `-icon-gap`
   (Stage 4) and the hover thickness listed under its own name.
 - **Contrast** (tested in light and dark): the link color is at least 4.5:1 on the surface; the
@@ -428,7 +428,7 @@ rtl}.png`, each with a plain link, a new-tab link, an external link, a download,
 - **Tests:** 6 styling tests (22 in all), passing in Chromium, Firefox, and WebKit, twice in a row.
   They cover:
   - the link color with contrast in both schemes, the underline, and the color token;
-  - the page's own CSS winning over Gesso's;
+  - the page's own CSS winning over Staple's;
   - hover thickness, and the current page's color, weight, and underline;
   - the focus ring and its contrast;
   - the icon scaling with the text (28px at 32px text) and mirroring in right-to-left, except the
@@ -474,10 +474,10 @@ rtl}.png`, each with a plain link, a new-tab link, an external link, a download,
 ## Stage 8 results (2026-12-01)
 
 - **JSDoc:** every attribute, property, method, slot, part, and token is documented (a manifest
-  check found nothing undocumented). The manifest lists `gs-link` with 6 attributes, 1 part,
+  check found nothing undocumented). The manifest lists `sta-link` with 6 attributes, 1 part,
   12 tokens, the read-only `link`, and `checkCurrent()`.
 - **`link.docs.md`:**
-  - **Usage:** one `<a href>` inside; what Gesso writes and what stays the author's.
+  - **Usage:** one `<a href>` inside; what Staple writes and what stays the author's.
   - **Link or a plain `<a>`?** The prose utility for links that only need the look, Link for the
     hints and the current page, and a Button for actions on the page.
   - **8 runnable examples:** default; opens in a new tab; another site; downloads with
@@ -494,8 +494,8 @@ rtl}.png`, each with a plain link, a new-tab link, an external link, a download,
     since `auto` ignores the hash. It is now the snippet above.
   - The right-to-left example read English hints in an Arabic sentence, against the page's own
     advice; it now sets Arabic labels.
-  - The current-page example used class names that don't exist (`gs-cluster--gap-4`); it now
-    uses `gs-cluster gs-gap--4 gs-reset-list`.
+  - The current-page example used class names that don't exist (`sta-cluster--gap-4`); it now
+    uses `sta-cluster sta-gap--4 sta-reset-list`.
 - **Site:**
   - a Navigation entry ("Link") before Breadcrumb in `site/src/data/components.mjs` (summary, no
     keys of its own, semantics), removed from the planned list;
@@ -529,10 +529,10 @@ Checks run:
 | Spec links the APG pattern; deviations listed with reasons                          | Met             | The APG Link pattern and its examples; decisions A–H approved; no deviations (the pattern recommends a native link). Stage 1 named the gap over a native `<a>`, as CLAUDE.md section 1 requires |
 | Semantics follow the placement rule; no unnecessary ARIA                            | Met             | The author's native `<a>`, wrapped; only `aria-current` and the hint are written onto it (approved B, D). Nothing on the host (tested). Section 3.3 now names this wrapping case                |
 | Every APG key is implemented and tested                                             | Met             | Enter and Tab are the native link's, tested with real keys against a native baseline. Shift + F10 opens the browser's menu, which tests can't reach: Stage 9                                    |
-| Focus is visible, never lost, and restored where required                           | Met             | The focus ring (tested, with contrast); focus stays on the link while Gesso writes to it. Nothing opens or closes                                                                               |
+| Focus is visible, never lost, and restored where required                           | Met             | The focus ring (tested, with contrast); focus stays on the link while Staple writes to it. Nothing opens or closes                                                                              |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met             | 2 axe runs covering plain, new tab, external, download, current, right-to-left, `auto`, overridden labels, an author's `aria-current`, and no link                                              |
 | Screen reader results recorded for the full matrix                                  | **Open**        | Stage 9: the plan and `demos/link-example.html` are ready, and every result cell is empty. The pass settles the hint in links lists, visited announcements, and `aria-current` from `auto`      |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | 12 `--gs-link-*` tokens and 2 new semantic tokens, documented and matching the styles; 1 part; forced colors and RTL tested; nothing animates                                                   |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | 12 `--sta-link-*` tokens and 2 new semantic tokens, documented and matching the styles; 1 part; forced colors and RTL tested; nothing animates                                                  |
 | Works in plain HTML with no framework; form behavior tested                         | Met             | Not form-associated. The examples run in plain HTML, and the link works before (or without) JavaScript (measured in Stage 1; the no-JavaScript check is in Stage 9)                             |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met             | Nothing undocumented in the manifest; 8 examples cover every hint, the current page, translated labels, RTL, and tokens, plus a router snippet                                                  |
 | No breaking change without a changelog entry                                        | Met             | A new component; `.changeset/link.md` (minor). The two new semantic tokens are additive                                                                                                         |
@@ -552,8 +552,8 @@ Checks run:
 
 - the hint styled through `element.style` rather than an adopted stylesheet (decision D said
   Table's adopted sheet);
-- the three tokens outside the approved table (`--gs-link-icon-gap`, and the semantic
-  `--gs-size-icon-inline` and `--gs-space-icon-inline`);
+- the three tokens outside the approved table (`--sta-link-icon-gap`, and the semantic
+  `--sta-size-icon-inline` and `--sta-space-icon-inline`);
 - the follow-up on Breadcrumb's items, which have a shadow link's losses today.
 
 ## Screen reader results
@@ -579,7 +579,7 @@ which cannot run screen readers. Every "Actual" and "Result" cell is for the hum
 
 ### How to read "Expected"
 
-The link is the author's native `<a href>`; Gesso adds hidden hint text inside it (so it is part of
+The link is the author's native `<a href>`; Staple adds hidden hint text inside it (so it is part of
 the link's name) and `aria-current`. Chromium's names were checked through CDP (Stage 4). A row
 passes when these are conveyed:
 

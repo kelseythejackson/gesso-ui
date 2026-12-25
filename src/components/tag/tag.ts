@@ -7,7 +7,7 @@ import { warnUnknownVariant } from '../../internal/variant.js';
 import { tagItem, tagLabel } from './tag-item.js';
 import { actAfterClick } from '../../internal/activation.js';
 import { styles } from './tag.styles.js';
-// Registers `<gs-tag-group>` with the tag, so `gesso-ui/tag` defines both (tag.spec.md,
+// Registers `<sta-tag-group>` with the tag, so `staple-ui/tag` defines both (tag.spec.md,
 // decision A). The group doesn't import this module back: it finds tags through `tag-item.ts`.
 import './tag-group.js';
 
@@ -15,10 +15,10 @@ import './tag-group.js';
 export const TAG_VARIANTS = ['info', 'success', 'warning', 'danger'] as const;
 
 /** `info`, `success`, `warning`, or `danger`; `undefined` (no attribute) is neutral. */
-export type GsTagVariant = (typeof TAG_VARIANTS)[number];
+export type StaTagVariant = (typeof TAG_VARIANTS)[number];
 
-/** Detail of `gs-remove`. */
-export interface GsTagRemoveEventDetail {
+/** Detail of `sta-remove`. */
+export interface StaTagRemoveEventDetail {
   /** The tag's `value`. */
   value: string;
 }
@@ -28,14 +28,14 @@ export interface GsTagRemoveEventDetail {
  * reflected); an unknown value reads as neutral and warns once per page (CLAUDE.md section 6,
  * Variants). `variantConverter()` needs a named fallback value, and neutral has none.
  */
-const variantAttribute: ComplexAttributeConverter<GsTagVariant | undefined> = {
-  fromAttribute(value: string | null): GsTagVariant | undefined {
+const variantAttribute: ComplexAttributeConverter<StaTagVariant | undefined> = {
+  fromAttribute(value: string | null): StaTagVariant | undefined {
     if (value === null) return undefined;
-    if ((TAG_VARIANTS as readonly string[]).includes(value)) return value as GsTagVariant;
-    warnUnknownVariant('gs-tag', value, TAG_VARIANTS, 'neutral');
+    if ((TAG_VARIANTS as readonly string[]).includes(value)) return value as StaTagVariant;
+    warnUnknownVariant('sta-tag', value, TAG_VARIANTS, 'neutral');
     return undefined;
   },
-  toAttribute(value: GsTagVariant | undefined): string | null {
+  toAttribute(value: StaTagVariant | undefined): string | null {
     return value ?? null;
   },
 };
@@ -55,12 +55,12 @@ function setTagRole(internals: ElementInternals, inGroup: boolean): void {
 const warned = { empty: false };
 
 /**
- * Fires `gs-remove` on `tag`. A module-level helper so the manifest analyzer records the event
+ * Fires `sta-remove` on `tag`. A module-level helper so the manifest analyzer records the event
  * from `@fires` rather than an unnamed one (CLAUDE.md section 5, docs tooling).
  */
 function dispatchRemove(tag: HTMLElement, value: string): void {
   tag.dispatchEvent(
-    new CustomEvent<GsTagRemoveEventDetail>('gs-remove', {
+    new CustomEvent<StaTagRemoveEventDetail>('sta-remove', {
       bubbles: true,
       composed: true,
       detail: { value },
@@ -70,8 +70,8 @@ function dispatchRemove(tag: HTMLElement, value: string): void {
 
 /**
  * A short label for a value, with an optional remove button. Put tags in a
- * `<gs-tag-group>`, which makes them a named list and moves focus when one is removed. The tag
- * doesn't remove itself: it fires `gs-remove`, and the page removes it (tag.spec.md,
+ * `<sta-tag-group>`, which makes them a named list and moves focus when one is removed. The tag
+ * doesn't remove itself: it fires `sta-remove`, and the page removes it (tag.spec.md,
  * decision B). There is no WAI-ARIA APG pattern for tags (tag.spec.md, Deviations).
  *
  * @summary Tag. Spec: src/components/tag/tag.spec.md
@@ -79,10 +79,10 @@ function dispatchRemove(tag: HTMLElement, value: string): void {
  * @attr {boolean} removable - Shows the remove button. Reflects.
  * @attr {boolean} disabled - Disables the remove button and dims the tag. Reflects.
  * @attr {'info' | 'success' | 'warning' | 'danger'} variant - Tone, appearance only. No attribute is neutral. An unknown value reads as neutral and logs one warning per page. Reflects.
- * @attr {string} value - An identifier for the page, sent in `gs-remove`'s detail. Not shown or announced.
+ * @attr {string} value - An identifier for the page, sent in `sta-remove`'s detail. Not shown or announced.
  * @attr {string} remove-label - The remove button's whole accessible name, overriding the `removeTag` term ("Remove Apples") for this tag.
  *
- * @fires {CustomEvent<GsTagRemoveEventDetail>} gs-remove - The user activated the remove button (after `click`, unless `click` was canceled). Not cancelable: the page removes the tag in response.
+ * @fires {CustomEvent<StaTagRemoveEventDetail>} sta-remove - The user activated the remove button (after `click`, unless `click` was canceled). Not cancelable: the page removes the tag in response.
  *
  * @slot - The tag's text: short, plain text with no interactive content.
  * @slot start - A decorative icon or small avatar before the text.
@@ -93,31 +93,31 @@ function dispatchRemove(tag: HTMLElement, value: string): void {
  * @csspart remove - The remove button.
  * @csspart remove-icon - The × inside the remove button.
  *
- * @cssprop --gs-tag-bg - Background. Falls back to `--gs-color-surface-raised`, or the variant's `--gs-color-<tone>-bg`; `Canvas` in forced colors.
- * @cssprop --gs-tag-fg - Text and ×. Falls back to `--gs-color-text`, or the variant's `--gs-color-<tone>-fg`; `CanvasText` in forced colors.
- * @cssprop --gs-tag-border-color - Edge. Falls back to `--gs-color-border`, or the variant's `--gs-color-<tone>-border`; `CanvasText` in forced colors.
- * @cssprop --gs-tag-border-width - Edge width. Falls back to `--gs-border-width`.
- * @cssprop --gs-tag-radius - Corners. Falls back to half of `--gs-tag-min-block-size` (12px): a pill on one line, a rounded box when the text wraps.
- * @cssprop --gs-tag-min-block-size - Minimum height. Falls back to `--gs-size-control-xs` (24px).
- * @cssprop --gs-tag-padding-inline - Inline padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-tag-gap - Space between the icon, the text, and the remove button. Falls back to `--gs-space-1`.
- * @cssprop --gs-tag-font-size - Text size. Falls back to `--gs-type-label-sm-font-size`.
- * @cssprop --gs-tag-line-height - Text line height. Falls back to `--gs-type-label-sm-line-height`.
- * @cssprop --gs-tag-font-weight - Text weight. Falls back to `--gs-type-label-sm-font-weight`.
- * @cssprop --gs-tag-letter-spacing - Text letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.
- * @cssprop --gs-tag-remove-color - The ×. Falls back to `--gs-tag-fg`; `ButtonText` in forced colors.
- * @cssprop --gs-tag-remove-bg-hover - The remove button's circle on hover and while pressed. Falls back to `--gs-tag-fg`; `Highlight` in forced colors.
- * @cssprop --gs-tag-remove-color-hover - The × on hover and while pressed. Falls back to `--gs-tag-bg`; `HighlightText` in forced colors.
- * @cssprop --gs-tag-remove-radius - The remove button's corners. Falls back to `--gs-radius-full`.
- * @cssprop --gs-tag-remove-size - The remove button's size, never below 24px. Falls back to `--gs-size-control-xs`.
- * @cssprop --gs-tag-disabled-bg - Disabled background. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-tag-disabled-fg - Disabled text and edge. Falls back to `--gs-color-disabled-fg`; `GrayText` in forced colors.
- * @cssprop --gs-tag-focus-ring-color - The remove button's focus ring. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-tag-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-tag-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-tag-bg - Background. Falls back to `--sta-color-surface-raised`, or the variant's `--sta-color-<tone>-bg`; `Canvas` in forced colors.
+ * @cssprop --sta-tag-fg - Text and ×. Falls back to `--sta-color-text`, or the variant's `--sta-color-<tone>-fg`; `CanvasText` in forced colors.
+ * @cssprop --sta-tag-border-color - Edge. Falls back to `--sta-color-border`, or the variant's `--sta-color-<tone>-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-tag-border-width - Edge width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-tag-radius - Corners. Falls back to half of `--sta-tag-min-block-size` (12px): a pill on one line, a rounded box when the text wraps.
+ * @cssprop --sta-tag-min-block-size - Minimum height. Falls back to `--sta-size-control-xs` (24px).
+ * @cssprop --sta-tag-padding-inline - Inline padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-tag-gap - Space between the icon, the text, and the remove button. Falls back to `--sta-space-1`.
+ * @cssprop --sta-tag-font-size - Text size. Falls back to `--sta-type-label-sm-font-size`.
+ * @cssprop --sta-tag-line-height - Text line height. Falls back to `--sta-type-label-sm-line-height`.
+ * @cssprop --sta-tag-font-weight - Text weight. Falls back to `--sta-type-label-sm-font-weight`.
+ * @cssprop --sta-tag-letter-spacing - Text letter spacing. Falls back to `--sta-type-label-sm-letter-spacing`.
+ * @cssprop --sta-tag-remove-color - The ×. Falls back to `--sta-tag-fg`; `ButtonText` in forced colors.
+ * @cssprop --sta-tag-remove-bg-hover - The remove button's circle on hover and while pressed. Falls back to `--sta-tag-fg`; `Highlight` in forced colors.
+ * @cssprop --sta-tag-remove-color-hover - The × on hover and while pressed. Falls back to `--sta-tag-bg`; `HighlightText` in forced colors.
+ * @cssprop --sta-tag-remove-radius - The remove button's corners. Falls back to `--sta-radius-full`.
+ * @cssprop --sta-tag-remove-size - The remove button's size, never below 24px. Falls back to `--sta-size-control-xs`.
+ * @cssprop --sta-tag-disabled-bg - Disabled background. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-tag-disabled-fg - Disabled text and edge. Falls back to `--sta-color-disabled-fg`; `GrayText` in forced colors.
+ * @cssprop --sta-tag-focus-ring-color - The remove button's focus ring. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-tag-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-tag-focus-ring-offset - Focus ring offset. Falls back to `--sta-focus-ring-offset`.
  */
-@customElement('gs-tag')
-export class GsTag extends LitElement {
+@customElement('sta-tag')
+export class StaTag extends LitElement {
   static override styles = styles;
 
   static override shadowRootOptions: ShadowRootInit = {
@@ -147,9 +147,9 @@ export class GsTag extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /** Tone, appearance only: `info`, `success`, `warning`, `danger`, or `undefined` (neutral). */
-  @property({ reflect: true, converter: variantAttribute }) variant: GsTagVariant | undefined;
+  @property({ reflect: true, converter: variantAttribute }) variant: StaTagVariant | undefined;
 
-  /** An identifier for the page, sent in `gs-remove`'s detail. Not shown or announced. */
+  /** An identifier for the page, sent in `sta-remove`'s detail. Not shown or announced. */
   @property() value = '';
 
   /**
@@ -172,7 +172,7 @@ export class GsTag extends LitElement {
     super.connectedCallback();
     // A tag in a group is one of its list items (tag.spec.md, Roles; Stage 4 results: the tag
     // reads its parent itself, as the group can upgrade before its tags do).
-    const inGroup = this.parentElement?.localName === 'gs-tag-group';
+    const inGroup = this.parentElement?.localName === 'sta-tag-group';
     setTagRole(this.internals, inGroup);
     if (inGroup) this.internals.states.add('in-group');
     else this.internals.states.delete('in-group');
@@ -197,7 +197,7 @@ export class GsTag extends LitElement {
     if (this.text === '' && !warned.empty) {
       warned.empty = true;
       console.warn(
-        '<gs-tag>: a tag has no text. Its remove button is named "Remove" alone; give every tag a short label.',
+        '<sta-tag>: a tag has no text. Its remove button is named "Remove" alone; give every tag a short label.',
       );
     }
   }
@@ -221,7 +221,7 @@ export class GsTag extends LitElement {
   }
 
   /**
-   * Enter, Space, and clicks reach here as the native button's `click`. `gs-remove` fires once
+   * Enter, Space, and clicks reach here as the native button's `click`. `sta-remove` fires once
    * the click has reached the page's listeners, unless one canceled it (tag.spec.md, Keyboard;
    * CLAUDE.md section 5, Button click row). The page removes the tag (decision B).
    */
@@ -259,9 +259,9 @@ export class GsTag extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-tag': GsTag;
+    'sta-tag': StaTag;
   }
   interface HTMLElementEventMap {
-    'gs-remove': CustomEvent<GsTagRemoveEventDetail>;
+    'sta-remove': CustomEvent<StaTagRemoveEventDetail>;
   }
 }

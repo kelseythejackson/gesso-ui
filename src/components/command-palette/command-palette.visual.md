@@ -1,6 +1,6 @@
-# `gs-command-palette` visual specification
+# `sta-command-palette` visual specification
 
-**Status:** Draft 2026-12-08, before Stage 3 (no code yet). Mockup in Figma: Gesso, page
+**Status:** Draft 2026-12-08, before Stage 3 (no code yet). Mockup in Figma: Staple, page
 "Command Palette – spec mockup" (rows 00 local components, 01 states, 02 item states, 03 theme and
 forced colors, 04 narrow and right-to-left, 05 anatomy, then a Summary). Page node `401:2` in file
 `3k4cr3KEEKRXvJGkdKIYk5`. The forced-colors and right-to-left drawings are detached, recolored or
@@ -9,7 +9,7 @@ mirrored copies (illustrative system colors; Arabic strings in Noto Sans Arabic)
 **Inputs:** the approved API in `command-palette.spec.md` (decisions A–N, approved 2026-12-08),
 Combobox's and Dialog's built styles (`combobox.styles.ts`, `dialog.styles.ts`, which the palette
 reuses), and `src/tokens/tokens.css` (values resolved in headless Chromium through Playwright on
-2026-12-08, `[data-gs-theme='light']` and `[data-gs-theme='dark']` subtrees; script in the
+2026-12-08, `[data-sta-theme='light']` and `[data-sta-theme='dark']` subtrees; script in the
 session scratchpad, `palette-tokens.mjs`, not in the repository).
 **Approval:** Kelsey Jackson, 2026-12-08, in chat: "Approve 1–3" (open items 1–3 as recommended;
 recorded in `command-palette.spec.md` as amendments V1–V3). Item 5 applied; items 4 and 6 are follow-ups.
@@ -18,15 +18,15 @@ recorded in `command-palette.spec.md` as amendments V1–V3). Item 5 applied; it
 
 | #   | Assumption                                                                                                                                                                                                                                                                            | Why                                                           |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1   | Brand colors are Gesso's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                                                         | `docs/decisions.md`                                           |
-| 2   | Font: the page's own. The mockup uses **SF Pro**, as every Gesso mockup does.                                                                                                                                                                                                         | CLAUDE.md section 4                                           |
+| 1   | Brand colors are Staple's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                                                        | `docs/decisions.md`                                           |
+| 2   | Font: the page's own. The mockup uses **SF Pro**, as every Staple mockup does.                                                                                                                                                                                                        | CLAUDE.md section 4                                           |
 | 3   | Target devices: desktop and tablet with a keyboard (the main use), phones with touch (opened from a visible button). One layout; only the width changes.                                                                                                                              | Spec use cases; CLAUDE.md section 2                           |
 | 4   | `tokens.css` wins over the Figma "Default style / 3 Loft" variables where they differ (recorded in `file-upload.visual.md`, `tag.visual.md`, `drawer.visual.md`). No layers on the mockup page are bound to Loft variables.                                                           | `docs/decisions.md`                                           |
 | 5   | The field is Combobox's field (the shared text field: 1px `border` edge, `radius-control`, 40px tall, 16px text) without the Open button; the list items are Combobox's options (padding, active background and bar, hover outline, group headings) with the item slots added.        | Spec decisions B, C; "Tokens" (fallbacks to Input / Combobox) |
 | 6   | The field always has focus while the palette is open, so its focus ring is always drawn. It isn't hidden: the caret alone isn't a reliable focus indicator (WCAG 2.4.7).                                                                                                              | CLAUDE.md 3.5                                                 |
-| 7   | Inside the box: 12px (`--gs-space-3`) padding around the field, the list, and the footer; the list is separated from the field by the padding only, and the footer by a 1px `border-subtle` line. **New, needs approval** as a token: see open item 2.                                | Keeps the field's ring clear of the box edge                  |
+| 7   | Inside the box: 12px (`--sta-space-3`) padding around the field, the list, and the footer; the list is separated from the field by the padding only, and the footer by a 1px `border-subtle` line. **New, needs approval** as a token: see open item 2.                               | Keeps the field's ring clear of the box edge                  |
 | 8   | Items: the `start` icon (16px), then the name with its description under it, then the `end` shortcut at the inline end, vertically centered. The mockup draws `<kbd>` hints as authors would style them (a `border-subtle` box, 14px subtle text); the palette doesn't style `<kbd>`. | Spec item slots; authors own slotted markup                   |
-| 9   | Loading line: 3px (`--gs-indicator-width`), `action-bg`, the width of the list, sliding over `--gs-motion-duration-loop` (1.5s); under reduced motion it pulses in opacity instead (Progress's rule).                                                                                 | Spec decision H; `progress.visual.md` rule                    |
+| 9   | Loading line: 3px (`--sta-indicator-width`), `action-bg`, the width of the list, sliding over `--sta-motion-duration-loop` (1.5s); under reduced motion it pulses in opacity instead (Progress's rule).                                                                               | Spec decision H; `progress.visual.md` rule                    |
 | 10  | The examples: an app's "Commands" palette (groups Files and View, icons, descriptions, shortcuts, one disabled item), a "go to page" palette with server results (loading), and no matches.                                                                                           | Spec use cases                                                |
 
 ## 1. Component overview
@@ -36,73 +36,73 @@ recorded in `command-palette.spec.md` as amendments V1–V3). Item 5 applied; it
 | Purpose        | A modal search field over a filtered list of commands; Enter or a click runs the highlighted one                                                                                                                                   |
 | Primary users  | Keyboard users (opened by the page's shortcut, typing, arrows, Enter, Escape), screen reader users (a named modal dialog with a combobox and a results status), pointer and touch users (a visible button opens it; click an item) |
 | Where it lives | Anywhere in the DOM; drawn in the top layer over a dimmed page, centered on the inline axis, a fixed distance from the top                                                                                                         |
-| Not            | A form field (`gs-combobox`, `gs-select`), a menu from a button (`gs-menu-button`), a site search that submits (`gs-input type="search"`)                                                                                          |
+| Not            | A form field (`sta-combobox`, `sta-select`), a menu from a button (`sta-menu-button`), a site search that submits (`sta-input type="search"`)                                                                                      |
 
 ## 2. Visual style guide
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-| Role                            | Token                            | Light                 | Dark                  | Used for                                                                       |
-| ------------------------------- | -------------------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------------ |
-| Neutral surface                 | `--gs-color-surface`             | `#ffffff`             | `#141716`             | Box (`dialog`), field background                                               |
-| Neutral text                    | `--gs-color-text`                | `#18201c`             | `#e9ebeb`             | Typed text, item names, icons                                                  |
-| Secondary text                  | `--gs-color-text-subtle`         | `#535c58`             | `#a3aca8`             | Placeholder, descriptions, shortcut hints, group headings, empty state, footer |
-| Neutral edge                    | `--gs-color-border`              | `#848b8e`             | `#737b78`             | Field edge, box edge (amendment V1), hover outline on items                    |
-| Subtle edge                     | `--gs-color-border-subtle`       | `#daddde`             | `#2e3331`             | Footer divider; `<kbd>` boxes in the mockup                                    |
-| Selected (active item)          | `--gs-color-selected-bg` / `-fg` | `#e3f3ec` / `#055a41` | `#173328` / `#9eddbf` | Active item background and name                                                |
-| Primary (action)                | `--gs-color-action-bg`           | `#047857`             | `#4cc79a`             | Active item's bar; loading line                                                |
-| Focus                           | `--gs-focus-ring-color`          | `#047857`             | `#4cc79a`             | Field ring                                                                     |
-| Disabled                        | `--gs-color-disabled-fg`         | `#5f6764`             | `#848b8e`             | Disabled items (with `cursor: default`, never active)                          |
-| Backdrop                        | `--gs-color-backdrop`            | `#141716` at 40%      | `#141716` at 65%      | `::backdrop`; over a `surface` page it reads `#a1a2a2` light, `#141716` dark   |
-| Accent, success, warning, error | —                                | —                     | —                     | Not used (no tones, no `variant`)                                              |
+| Role                            | Token                             | Light                 | Dark                  | Used for                                                                       |
+| ------------------------------- | --------------------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------------ |
+| Neutral surface                 | `--sta-color-surface`             | `#ffffff`             | `#141716`             | Box (`dialog`), field background                                               |
+| Neutral text                    | `--sta-color-text`                | `#18201c`             | `#e9ebeb`             | Typed text, item names, icons                                                  |
+| Secondary text                  | `--sta-color-text-subtle`         | `#535c58`             | `#a3aca8`             | Placeholder, descriptions, shortcut hints, group headings, empty state, footer |
+| Neutral edge                    | `--sta-color-border`              | `#848b8e`             | `#737b78`             | Field edge, box edge (amendment V1), hover outline on items                    |
+| Subtle edge                     | `--sta-color-border-subtle`       | `#daddde`             | `#2e3331`             | Footer divider; `<kbd>` boxes in the mockup                                    |
+| Selected (active item)          | `--sta-color-selected-bg` / `-fg` | `#e3f3ec` / `#055a41` | `#173328` / `#9eddbf` | Active item background and name                                                |
+| Primary (action)                | `--sta-color-action-bg`           | `#047857`             | `#4cc79a`             | Active item's bar; loading line                                                |
+| Focus                           | `--sta-focus-ring-color`          | `#047857`             | `#4cc79a`             | Field ring                                                                     |
+| Disabled                        | `--sta-color-disabled-fg`         | `#5f6764`             | `#848b8e`             | Disabled items (with `cursor: default`, never active)                          |
+| Backdrop                        | `--sta-color-backdrop`            | `#141716` at 40%      | `#141716` at 65%      | `::backdrop`; over a `surface` page it reads `#a1a2a2` light, `#141716` dark   |
+| Accent, success, warning, error | —                                 | —                     | —                     | Not used (no tones, no `variant`)                                              |
 
 ### 2.2 Typography
 
-| Role       | Used for                          | Token prefix                                                      | Size            | Weight | Line height   | Letter spacing |
-| ---------- | --------------------------------- | ----------------------------------------------------------------- | --------------- | ------ | ------------- | -------------- |
-| Field      | Typed text, placeholder           | Input's field (`--gs-font-size-md`)                               | 1rem (16px)     | 400    | inherited     | inherited      |
-| Inherited  | Item names                        | — (page font)                                                     | 1rem in mockup  | 400    | 1.5 in mockup | 0              |
-| Body small | Descriptions, empty state, footer | `--gs-command-palette-item-description-*` → `--gs-type-body-sm-*` | 0.875rem (14px) | 400    | 1.5 (21px)    | 0              |
-| Label      | Group headings                    | Combobox's (`--gs-font-size-sm`, `--gs-font-weight-strong`)       | 0.875rem (14px) | 600    | inherited     | 0              |
+| Role       | Used for                          | Token prefix                                                        | Size            | Weight | Line height   | Letter spacing |
+| ---------- | --------------------------------- | ------------------------------------------------------------------- | --------------- | ------ | ------------- | -------------- |
+| Field      | Typed text, placeholder           | Input's field (`--sta-font-size-md`)                                | 1rem (16px)     | 400    | inherited     | inherited      |
+| Inherited  | Item names                        | — (page font)                                                       | 1rem in mockup  | 400    | 1.5 in mockup | 0              |
+| Body small | Descriptions, empty state, footer | `--sta-command-palette-item-description-*` → `--sta-type-body-sm-*` | 0.875rem (14px) | 400    | 1.5 (21px)    | 0              |
+| Label      | Group headings                    | Combobox's (`--sta-font-size-sm`, `--sta-font-weight-strong`)       | 0.875rem (14px) | 600    | inherited     | 0              |
 
 Field text never goes below 1rem (iOS zoom; CLAUDE.md 4).
 
 ### 2.3 Spacing
 
-| Token          | Value | Where                                                                                        |
-| -------------- | ----- | -------------------------------------------------------------------------------------------- |
-| `--gs-space-1` | 4px   | Field block padding (as Combobox); gap between a name and its description is 0 (line height) |
-| `--gs-space-2` | 8px   | Item block padding; footer block padding                                                     |
-| `--gs-space-3` | 12px  | Box padding (assumption 7); item inline padding; gap between `start`, text, and `end`        |
-| `--gs-space-6` | 24px  | Empty state's block padding                                                                  |
-| `--gs-space-8` | 32px  | Box offset from the viewport's block start (`--gs-command-palette-offset-block-start`)       |
-| `--gs-space-4` | 16px  | Minimum margin to the viewport's inline edges (Dialog's rule)                                |
+| Token           | Value | Where                                                                                        |
+| --------------- | ----- | -------------------------------------------------------------------------------------------- |
+| `--sta-space-1` | 4px   | Field block padding (as Combobox); gap between a name and its description is 0 (line height) |
+| `--sta-space-2` | 8px   | Item block padding; footer block padding                                                     |
+| `--sta-space-3` | 12px  | Box padding (assumption 7); item inline padding; gap between `start`, text, and `end`        |
+| `--sta-space-6` | 24px  | Empty state's block padding                                                                  |
+| `--sta-space-8` | 32px  | Box offset from the viewport's block start (`--sta-command-palette-offset-block-start`)      |
+| `--sta-space-4` | 16px  | Minimum margin to the viewport's inline edges (Dialog's rule)                                |
 
 ### 2.4 Radius, borders, shadows, elevation
 
-| Item          | Token                                                                       | Value                                                                                | Where                       |
-| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------- |
-| Box corners   | `--gs-command-palette-radius` → `--gs-dialog-radius` → `--gs-radius-popup`  | 12px                                                                                 | `dialog`                    |
-| Box edge      | `--gs-command-palette-border-color` (amendment V1)                          | 1px, `border`                                                                        | `dialog`                    |
-| Field corners | Input's → `--gs-radius-control`                                             | 10px                                                                                 | `field`                     |
-| Field edge    | Input's → `--gs-border-width`, `--gs-color-border`                          | 1px                                                                                  | `field`                     |
-| Item corners  | Combobox's (`--_radius`, the field's)                                       | 10px                                                                                 | Active and hovered items    |
-| Footer line   | `--gs-border-width`, `--gs-color-border-subtle`                             | 1px                                                                                  | `footer`'s block-start edge |
-| Shadow        | `--gs-command-palette-shadow` → Dialog's → `--gs-shadow-raised`             | light `0 1px 2px / 8%, 0 10px 28px / 16%`; dark `0 1px 2px / 40%, 0 10px 28px / 60%` | `dialog`                    |
-| Width         | `--gs-command-palette-inline-size` → `--gs-size-dialog`                     | 512px; never more than the viewport minus 32px                                       | `dialog`                    |
-| List height   | `--gs-command-palette-listbox-max-block-size` → `--gs-popup-max-block-size` | 320px, then it scrolls                                                               | `listbox`                   |
+| Item          | Token                                                                         | Value                                                                                | Where                       |
+| ------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------- |
+| Box corners   | `--sta-command-palette-radius` → `--sta-dialog-radius` → `--sta-radius-popup` | 12px                                                                                 | `dialog`                    |
+| Box edge      | `--sta-command-palette-border-color` (amendment V1)                           | 1px, `border`                                                                        | `dialog`                    |
+| Field corners | Input's → `--sta-radius-control`                                              | 10px                                                                                 | `field`                     |
+| Field edge    | Input's → `--sta-border-width`, `--sta-color-border`                          | 1px                                                                                  | `field`                     |
+| Item corners  | Combobox's (`--_radius`, the field's)                                         | 10px                                                                                 | Active and hovered items    |
+| Footer line   | `--sta-border-width`, `--sta-color-border-subtle`                             | 1px                                                                                  | `footer`'s block-start edge |
+| Shadow        | `--sta-command-palette-shadow` → Dialog's → `--sta-shadow-raised`             | light `0 1px 2px / 8%, 0 10px 28px / 16%`; dark `0 1px 2px / 40%, 0 10px 28px / 60%` | `dialog`                    |
+| Width         | `--sta-command-palette-inline-size` → `--sta-size-dialog`                     | 512px; never more than the viewport minus 32px                                       | `dialog`                    |
+| List height   | `--sta-command-palette-listbox-max-block-size` → `--sta-popup-max-block-size` | 320px, then it scrolls                                                               | `listbox`                   |
 
-Elevation: raised, Gesso's highest (as Dialog). Only the box's bottom edge moves as results
+Elevation: raised, Staple's highest (as Dialog). Only the box's bottom edge moves as results
 change (the top is fixed, spec "dialog height jumping").
 
 ### 2.5 Iconography
 
-| Icon                  | Where              | Size                        | Color                                          |
-| --------------------- | ------------------ | --------------------------- | ---------------------------------------------- |
-| Search (author's)     | Field `start` slot | 16×16 (`--gs-control-size`) | `currentColor` (subtle in the mockup)          |
-| Item icons (author's) | Item `start` slot  | 16×16                       | `currentColor` (text; selected-fg when active) |
+| Icon                  | Where              | Size                         | Color                                          |
+| --------------------- | ------------------ | ---------------------------- | ---------------------------------------------- |
+| Search (author's)     | Field `start` slot | 16×16 (`--sta-control-size`) | `currentColor` (subtle in the mockup)          |
+| Item icons (author's) | Item `start` slot  | 16×16                        | `currentColor` (text; selected-fg when active) |
 
-The palette draws no icon of its own (no Open button, no close button: decision E). Gesso's icon
+The palette draws no icon of its own (no Open button, no close button: decision E). Staple's icon
 set has no search icon; see open item 4.
 
 ## 3. Component states
@@ -125,9 +125,9 @@ set has no search icon; see open item 4.
 | With label shown      | —                                  | `show-label`: the label above the field  | —                                                                                                    | Hidden by default                               |
 
 Motion: opening and closing are instant (Dialog). The loading line slides across over
-`--gs-command-palette-motion-duration` → `--gs-motion-duration-loop` (1.5s, linear,
+`--sta-command-palette-motion-duration` → `--sta-motion-duration-loop` (1.5s, linear,
 looping); under `prefers-reduced-motion: reduce` it stays still and fades in opacity instead.
-Items don't animate when filtered. The field's edge eases over `--gs-motion-duration-short`
+Items don't animate when filtered. The field's edge eases over `--sta-motion-duration-short`
 (120ms), 0s under reduced motion (the shared text field).
 
 ## 4. Layout and variants
@@ -147,14 +147,14 @@ On a phone the on-screen keyboard takes the lower half; the list's cap (320px) a
 
 ### 4.2 Variants
 
-| Variant       | What changes                                                                                                                                                        | How                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Light / dark  | Token values                                                                                                                                                        | `data-gs-theme`, `prefers-color-scheme`            |
-| Density       | Item padding, box padding                                                                                                                                           | `--gs-command-palette-item-padding-*`, open item 2 |
-| Right-to-left | Icons at the inline start (right), hints at the inline end (left), the active bar on the right; author's `<kbd>` keeps its own direction                            | Logical properties                                 |
-| Forced colors | `Canvas` box with a `CanvasText` edge; active item `Highlight` / `HighlightText` (bar `HighlightText`, `forced-color-adjust: none`); no shadow; disabled `GrayText` | `@media (forced-colors: active)`                   |
-| 200% zoom     | 1024px box at 200%, then the 32px rule; list cap doubles                                                                                                            | rem-based tokens                                   |
-| `variant`     | None                                                                                                                                                                | —                                                  |
+| Variant       | What changes                                                                                                                                                        | How                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Light / dark  | Token values                                                                                                                                                        | `data-sta-theme`, `prefers-color-scheme`            |
+| Density       | Item padding, box padding                                                                                                                                           | `--sta-command-palette-item-padding-*`, open item 2 |
+| Right-to-left | Icons at the inline start (right), hints at the inline end (left), the active bar on the right; author's `<kbd>` keeps its own direction                            | Logical properties                                  |
+| Forced colors | `Canvas` box with a `CanvasText` edge; active item `Highlight` / `HighlightText` (bar `HighlightText`, `forced-color-adjust: none`); no shadow; disabled `GrayText` | `@media (forced-colors: active)`                    |
+| 200% zoom     | 1024px box at 200%, then the 32px rule; list cap doubles                                                                                                            | rem-based tokens                                    |
+| `variant`     | None                                                                                                                                                                | —                                                   |
 
 ## 5. Wireframe
 
@@ -237,7 +237,7 @@ Right-to-left: icon and bar at the inline start (right), hints at the inline end
 
 ### 6.2 Focus indicator
 
-- Field: the shared text field's ring, `outline: 2px solid` from `--gs-focus-ring-color`
+- Field: the shared text field's ring, `outline: 2px solid` from `--sta-focus-ring-color`
   (through Input's and Combobox's ring tokens), 2px offset, on the `field` while the input has
   focus: always while open (assumption 6). 5.48:1 light, 8.54:1 dark on the box.
 - The active item is not focus (DOM focus stays in the field); it's shown by the tint and bar.
@@ -246,11 +246,11 @@ Right-to-left: icon and bar at the inline start (right), hints at the inline end
 
 ### 6.3 Targets
 
-| Target                   | Size                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------ |
-| Item                     | Full list width × at least 40px (8 + 24 + 8) for one line; minimum 24px (`--gs-target-size-min`) |
-| Field                    | Full width × 40px (`--gs-size-control-min`)                                                      |
-| Backdrop (light dismiss) | At least 16px beside the box on each inline side; everything below it                            |
+| Target                   | Size                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------- |
+| Item                     | Full list width × at least 40px (8 + 24 + 8) for one line; minimum 24px (`--sta-target-size-min`) |
+| Field                    | Full width × 40px (`--sta-size-control-min`)                                                      |
+| Backdrop (light dismiss) | At least 16px beside the box on each inline side; everything below it                             |
 
 ### 6.4 Also
 
@@ -263,26 +263,26 @@ Right-to-left: icon and bar at the inline start (right), hints at the inline end
 
 ## 7. Theming hooks
 
-| Custom property                                                    | Fallback                                                            | Controls                        |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------- | ------------------------------- |
-| `--gs-command-palette-bg`, `-fg`                                   | `--gs-dialog-bg` / `-fg` → `surface` / `text`                       | Box                             |
-| `--gs-command-palette-radius`                                      | `--gs-dialog-radius` → `--gs-radius-popup`                          | Box corners                     |
-| `--gs-command-palette-shadow`                                      | `--gs-dialog-shadow` → `--gs-shadow-raised`                         | Elevation                       |
-| `--gs-command-palette-border-color`                                | `--gs-dialog-border-color` → **`--gs-color-border`** (amendment V1) | Box edge                        |
-| `--gs-command-palette-backdrop`                                    | `--gs-dialog-backdrop` → `--gs-color-backdrop`                      | `::backdrop`                    |
-| `--gs-command-palette-inline-size`                                 | `--gs-size-dialog`                                                  | Width                           |
-| `--gs-command-palette-offset-block-start`                          | `--gs-space-8`                                                      | Distance from the top           |
-| `--gs-command-palette-padding` **(new, amendment V2)**             | `--gs-space-3`                                                      | Box padding                     |
-| `--gs-command-palette-listbox-max-block-size`                      | `--gs-popup-max-block-size`                                         | List cap                        |
-| `--gs-command-palette-field-*`                                     | `--gs-input-*` → semantic                                           | Field                           |
-| `--gs-command-palette-item-padding-block`, `-inline`               | `--gs-space-2` / `--gs-space-3`                                     | Item spacing                    |
-| `--gs-command-palette-item-bg-active`, `-fg-active`                | `--gs-color-selected-bg` / `-fg`                                    | Active item                     |
-| `--gs-command-palette-item-indicator-color`, `-width`              | `--gs-color-action-bg` / `--gs-indicator-width`                     | Active bar                      |
-| `--gs-command-palette-item-description-font-size`, `-line-height`  | `--gs-type-body-sm-*`                                               | Descriptions                    |
-| `--gs-command-palette-item-description-fg` **(new, amendment V3)** | `--gs-color-text-subtle`                                            | Descriptions and the `end` hint |
-| `--gs-command-palette-group-label-fg`                              | `--gs-color-text-subtle`                                            | Group headings                  |
-| `--gs-command-palette-empty-fg`                                    | `--gs-color-text-subtle`                                            | Empty state                     |
-| `--gs-command-palette-motion-duration`                             | `--gs-motion-duration-loop`                                         | Loading line                    |
+| Custom property                                                     | Fallback                                                              | Controls                        |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------- |
+| `--sta-command-palette-bg`, `-fg`                                   | `--sta-dialog-bg` / `-fg` → `surface` / `text`                        | Box                             |
+| `--sta-command-palette-radius`                                      | `--sta-dialog-radius` → `--sta-radius-popup`                          | Box corners                     |
+| `--sta-command-palette-shadow`                                      | `--sta-dialog-shadow` → `--sta-shadow-raised`                         | Elevation                       |
+| `--sta-command-palette-border-color`                                | `--sta-dialog-border-color` → **`--sta-color-border`** (amendment V1) | Box edge                        |
+| `--sta-command-palette-backdrop`                                    | `--sta-dialog-backdrop` → `--sta-color-backdrop`                      | `::backdrop`                    |
+| `--sta-command-palette-inline-size`                                 | `--sta-size-dialog`                                                   | Width                           |
+| `--sta-command-palette-offset-block-start`                          | `--sta-space-8`                                                       | Distance from the top           |
+| `--sta-command-palette-padding` **(new, amendment V2)**             | `--sta-space-3`                                                       | Box padding                     |
+| `--sta-command-palette-listbox-max-block-size`                      | `--sta-popup-max-block-size`                                          | List cap                        |
+| `--sta-command-palette-field-*`                                     | `--sta-input-*` → semantic                                            | Field                           |
+| `--sta-command-palette-item-padding-block`, `-inline`               | `--sta-space-2` / `--sta-space-3`                                     | Item spacing                    |
+| `--sta-command-palette-item-bg-active`, `-fg-active`                | `--sta-color-selected-bg` / `-fg`                                     | Active item                     |
+| `--sta-command-palette-item-indicator-color`, `-width`              | `--sta-color-action-bg` / `--sta-indicator-width`                     | Active bar                      |
+| `--sta-command-palette-item-description-font-size`, `-line-height`  | `--sta-type-body-sm-*`                                                | Descriptions                    |
+| `--sta-command-palette-item-description-fg` **(new, amendment V3)** | `--sta-color-text-subtle`                                             | Descriptions and the `end` hint |
+| `--sta-command-palette-group-label-fg`                              | `--sta-color-text-subtle`                                             | Group headings                  |
+| `--sta-command-palette-empty-fg`                                    | `--sta-color-text-subtle`                                             | Empty state                     |
+| `--sta-command-palette-motion-duration`                             | `--sta-motion-duration-loop`                                          | Loading line                    |
 
 Parts for `::part()`: `dialog`, `base`, `label`, `field`, `start`, `input`, `listbox`, `empty`,
 `progress`, `footer`, `status`; item `base`, `start`, `label`, `description`, `end`; group `base`,
@@ -293,22 +293,22 @@ Parts for `::part()`: `dialog`, `base`, `label`, `field`, `start`, `input`, `lis
 
 1. **Box edge by default (approved 2026-12-08; spec amendment V1).** In dark, the box is 1.00:1 against the
    dimmed page, the same finding as Drawer's (amendment V1 there). Recommendation:
-   `--gs-command-palette-border-color` falls back to Dialog's, then to `--gs-color-border`
+   `--sta-command-palette-border-color` falls back to Dialog's, then to `--sta-color-border`
    (not Dialog's `transparent`): 4.15:1 in dark. No new semantic token. Alternative: leave the
    edge transparent, as Dialog today.
 2. **Box padding token (approved 2026-12-08; spec amendment V2).** The spec names no padding for the box; the mockup
-   uses 12px (`--gs-space-3`) around the field, list, and footer (Dialog's 24px wastes width
-   around a list). Recommendation: add `--gs-command-palette-padding` → `--gs-space-3`.
+   uses 12px (`--sta-space-3`) around the field, list, and footer (Dialog's 24px wastes width
+   around a list). Recommendation: add `--sta-command-palette-padding` → `--sta-space-3`.
 3. **Description and hint color token (approved 2026-12-08; spec amendment V3).** The spec gives descriptions a size
    token but no color; the `end` hint shares it. Recommendation: add
-   `--gs-command-palette-item-description-fg` → `--gs-color-text-subtle`, used by the
+   `--sta-command-palette-item-description-fg` → `--sta-color-text-subtle`, used by the
    `description` and `end` parts; on the active item they stay subtle (6.02:1 / 5.86:1).
 4. **Search icon (follow-up, outside this component).** The palette draws no icon, but every
-   example puts a search glass in the `start` slot, and Gesso's icon set has none. Recommendation:
+   example puts a search glass in the `start` slot, and Staple's icon set has none. Recommendation:
    add `search` to `ICON_NAMES` as a separate Icon amendment; until then the docs use an inline
    SVG in the house style.
 5. **Spec example fix (applied 2026-12-08).** The spec's API example used
-   `<gs-icon name="folder">`, which isn't a built-in name; it now uses `upload`, as the mockup's
+   `<sta-icon name="folder">`, which isn't a built-in name; it now uses `upload`, as the mockup's
    "Open file" does.
 6. Follow-up: re-sync the Figma Loft variables from `tokens.css` (assumption 4; also open in the
    other visual specs).
@@ -317,4 +317,4 @@ Parts for `::part()`: `dialog`, `base`, `label`, `field`, `start`, `input`, `lis
 
 The active item is a solid highlight in the action colors (`action-bg` with `action-fg` text,
 description and hint included) instead of `selected-bg` with a 3px `action-bg` bar; the
-`--gs-command-palette-item-indicator-*` tokens are removed. See the spec's amendment.
+`--sta-command-palette-item-indicator-*` tokens are removed. See the spec's amendment.

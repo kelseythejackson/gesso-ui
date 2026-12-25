@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -57,8 +57,8 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="gs-width--md">
-          <gs-multi-thumb-slider
+        <div class="sta-width--md">
+          <sta-multi-thumb-slider
             id="price-range"
             name="price"
             max="400"
@@ -68,7 +68,7 @@
             hint="Before taxes."
             label="Price per night"
           >
-          </gs-multi-thumb-slider>
+          </sta-multi-thumb-slider>
         </div>
 
         <script>
@@ -77,8 +77,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: gap</h2>
-        <div class="gs-width--md">
-          <gs-multi-thumb-slider
+        <div class="sta-width--md">
+          <sta-multi-thumb-slider
             min="1"
             max="14"
             min-gap="1"
@@ -89,13 +89,13 @@
             hint="Nights from today."
             label="Stay"
           >
-          </gs-multi-thumb-slider>
+          </sta-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-multi-thumb-slider
+        <div class="sta-stack sta-width--md">
+          <sta-multi-thumb-slider
             id="age-range"
             min="18"
             max="90"
@@ -103,7 +103,7 @@
             upper-value="40"
             label="Age"
           >
-          </gs-multi-thumb-slider>
+          </sta-multi-thumb-slider>
           <p id="age-result" style="margin: 0">Showing people aged 25 to 40.</p>
         </div>
 
@@ -117,8 +117,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form class="gs-stack gs-width--md" id="filter-form">
-          <gs-multi-thumb-slider
+        <form class="sta-stack sta-width--md" id="filter-form">
+          <sta-multi-thumb-slider
             lower-name="min_price"
             upper-name="max_price"
             max="400"
@@ -127,10 +127,10 @@
             upper-value="300"
             label="Price"
           >
-          </gs-multi-thumb-slider>
-          <div class="gs-cluster">
-            <gs-button type="submit">Apply</gs-button>
-            <gs-button type="reset">Reset</gs-button>
+          </sta-multi-thumb-slider>
+          <div class="sta-cluster">
+            <sta-button type="submit">Apply</sta-button>
+            <sta-button type="reset">Reset</sta-button>
           </div>
           <output id="filter-output"></output>
         </form>
@@ -145,8 +145,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: adornments</h2>
-        <div class="gs-width--md">
-          <gs-multi-thumb-slider
+        <div class="sta-width--md">
+          <sta-multi-thumb-slider
             max="10"
             lower-value="2"
             upper-value="8"
@@ -155,53 +155,53 @@
           >
             <span slot="start" aria-hidden="true">Mild</span>
             <span slot="end" aria-hidden="true">Hot</span>
-          </gs-multi-thumb-slider>
+          </sta-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="gs-width--md">
-          <gs-multi-thumb-slider
+        <div class="sta-width--md">
+          <sta-multi-thumb-slider
             disabled
             lower-value="20"
             upper-value="60"
             hint="Pick a delivery date first."
             label="Delivery window"
           >
-          </gs-multi-thumb-slider>
+          </sta-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="gs-width--md" dir="rtl" lang="ar">
-          <gs-multi-thumb-slider
+        <div class="sta-width--md" dir="rtl" lang="ar">
+          <sta-multi-thumb-slider
             lower-value="20"
             upper-value="60"
             lower-label="الحد الأدنى"
             upper-label="الحد الأقصى"
             label="السعر"
           >
-          </gs-multi-thumb-slider>
+          </sta-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .chunky-range {
-            --gs-multi-thumb-slider-track-size: var(--gs-space-2);
-            --gs-multi-thumb-slider-thumb-size: var(--gs-target-size-min);
-            --gs-multi-thumb-slider-fill: var(--gs-color-blue-600);
-            --gs-multi-thumb-slider-thumb-border-color: var(--gs-color-blue-600);
+            --sta-multi-thumb-slider-track-size: var(--sta-space-2);
+            --sta-multi-thumb-slider-thumb-size: var(--sta-target-size-min);
+            --sta-multi-thumb-slider-fill: var(--sta-color-blue-600);
+            --sta-multi-thumb-slider-thumb-border-color: var(--sta-color-blue-600);
           }
         </style>
-        <div class="gs-width--md">
-          <gs-multi-thumb-slider
+        <div class="sta-width--md">
+          <sta-multi-thumb-slider
             class="chunky-range"
             lower-value="30"
             upper-value="80"
             label="Target range"
           >
-          </gs-multi-thumb-slider>
+          </sta-multi-thumb-slider>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

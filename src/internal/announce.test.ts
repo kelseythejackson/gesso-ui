@@ -5,7 +5,7 @@ import * as root from '../index.js';
 import * as entry from '../announce.js';
 import { announce, clearAnnouncements } from './announce.js';
 import '../components/dialog/dialog.js';
-import type { GsDialog } from '../components/dialog/dialog.js';
+import type { StaDialog } from '../components/dialog/dialog.js';
 import { deepActiveElement } from './roving-tabindex.js';
 
 // docs/format-and-announce.spec.md, Part 2. No test can hear an announcement (CLAUDE.md section 5,
@@ -19,11 +19,11 @@ const frames = (n = 2) =>
     step(n);
   });
 
-const container = () => document.querySelector<HTMLElement>('[data-gs-announcer]');
+const container = () => document.querySelector<HTMLElement>('[data-sta-announcer]');
 const status = () => container()!.querySelector<HTMLElement>('[role="status"]')!;
 const alert = () => container()!.querySelector<HTMLElement>('[role="alert"]')!;
 
-describe('gesso-ui/announce', () => {
+describe('staple-ui/announce', () => {
   // Must run first: the announcer is one per page.
   it('creates nothing until the first call', async () => {
     await expect(container() === null).to.equal(true);
@@ -75,7 +75,8 @@ describe('gesso-ui/announce', () => {
       ).to.equal('absolute 1px 1px hidden inset(50%)');
       // Page CSS can't undo it: inline styles beat author rules without !important.
       const sheet = document.createElement('style');
-      sheet.textContent = '[data-gs-announcer] { position: static; width: auto; clip-path: none; }';
+      sheet.textContent =
+        '[data-sta-announcer] { position: static; width: auto; clip-path: none; }';
       document.head.append(sheet);
       try {
         const after = getComputedStyle(container()!);
@@ -90,14 +91,14 @@ describe('gesso-ui/announce', () => {
     it('keeps one container, reused by every call', async () => {
       await announce('One');
       await announce('Two', { politeness: 'assertive' });
-      await expect(document.querySelectorAll('[data-gs-announcer]').length).to.equal(1);
+      await expect(document.querySelectorAll('[data-sta-announcer]').length).to.equal(1);
     });
 
     it('makes a new container when the page removed it', async () => {
       await announce('One');
       container()!.remove();
       await announce('Two');
-      await expect(document.querySelectorAll('[data-gs-announcer]').length).to.equal(1);
+      await expect(document.querySelectorAll('[data-sta-announcer]').length).to.equal(1);
       await expect(status().textContent).to.equal('Two');
     });
   });
@@ -218,11 +219,13 @@ describe('gesso-ui/announce', () => {
         const p = doc.createElement('p');
         doc.body.append(p);
         await announce('Enregistré', { lang: p, clearAfter: 0 });
-        const region = doc.querySelector('[data-gs-announcer] [role="status"]');
+        const region = doc.querySelector('[data-sta-announcer] [role="status"]');
         await expect(`${region?.textContent}|${region?.getAttribute('lang')}`).to.equal(
           'Enregistré|fr',
         );
-        await expect(document.querySelector('[data-gs-announcer]')?.textContent ?? '').to.equal('');
+        await expect(document.querySelector('[data-sta-announcer]')?.textContent ?? '').to.equal(
+          '',
+        );
       } finally {
         frame.remove();
       }
@@ -237,7 +240,9 @@ describe('gesso-ui/announce', () => {
         const p = frame.contentDocument!.createElement('p');
         frame.contentDocument!.body.append(p);
         await announce('Enregistré', { lang: p, clearAfter: 0 });
-        const region = frame.contentDocument!.querySelector('[data-gs-announcer] [role="status"]')!;
+        const region = frame.contentDocument!.querySelector(
+          '[data-sta-announcer] [role="status"]',
+        )!;
         await expect(region.textContent).to.equal('Enregistré');
         clearAnnouncements();
         await expect(region.textContent).to.equal('');
@@ -275,9 +280,9 @@ describe('gesso-ui/announce', () => {
   });
 
   describe('modal dialogs (decision K)', () => {
-    it('moves into an open Gesso dialog through its layer slot, emptied, and back after', async () => {
-      const dialog = await fixture<GsDialog>(
-        html`<gs-dialog label="Settings"><p>Body</p></gs-dialog>`,
+    it('moves into an open Staple dialog through its layer slot, emptied, and back after', async () => {
+      const dialog = await fixture<StaDialog>(
+        html`<sta-dialog label="Settings"><p>Body</p></sta-dialog>`,
       );
       await announce('Before', { clearAfter: 0 });
       dialog.show();
@@ -299,8 +304,8 @@ describe('gesso-ui/announce', () => {
     });
 
     it("doesn't change the dialog's body", async () => {
-      const dialog = await fixture<GsDialog>(
-        html`<gs-dialog label="Settings"><p>Body</p></gs-dialog>`,
+      const dialog = await fixture<StaDialog>(
+        html`<sta-dialog label="Settings"><p>Body</p></sta-dialog>`,
       );
       dialog.show();
       await dialog.updateComplete;
@@ -372,16 +377,16 @@ describe('gesso-ui/announce', () => {
       await expect(document.activeElement === input).to.equal(true);
     });
 
-    it("moving into and out of a Gesso dialog doesn't move focus", async () => {
+    it("moving into and out of a Staple dialog doesn't move focus", async () => {
       const wrapper = await fixture<HTMLElement>(
         html`<div>
           <button id="invoker">Open</button>
-          <gs-dialog label="Settings"><button id="inside">Inside</button></gs-dialog>
+          <sta-dialog label="Settings"><button id="inside">Inside</button></sta-dialog>
         </div>`,
       );
       const invoker = wrapper.querySelector<HTMLButtonElement>('#invoker')!;
       const inside = wrapper.querySelector<HTMLButtonElement>('#inside')!;
-      const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
+      const dialog = wrapper.querySelector<StaDialog>('sta-dialog')!;
       // The container exists before the dialog opens, so opening moves it.
       await announce('Ready');
       invoker.focus();
@@ -430,7 +435,7 @@ describe('gesso-ui/announce', () => {
       await announce('Failed', { politeness: 'assertive', clearAfter: 0 });
       const sheet = document.createElement('style');
       sheet.textContent = `
-        div:empty, [role='status'], [role='alert'], [data-gs-announcer] { display: none; }
+        div:empty, [role='status'], [role='alert'], [data-sta-announcer] { display: none; }
         div { visibility: hidden; }`;
       document.head.append(sheet);
       try {
@@ -464,8 +469,8 @@ describe('gesso-ui/announce', () => {
     });
 
     it("a long message doesn't change a dialog's size or scrolling", async () => {
-      const dialog = await fixture<GsDialog>(
-        html`<gs-dialog label="Settings"><p>Body</p></gs-dialog>`,
+      const dialog = await fixture<StaDialog>(
+        html`<sta-dialog label="Settings"><p>Body</p></sta-dialog>`,
       );
       dialog.show();
       await dialog.updateComplete;
@@ -503,8 +508,8 @@ describe('gesso-ui/announce', () => {
     });
 
     it('passes inside a modal dialog', async () => {
-      const dialog = await fixture<GsDialog>(
-        html`<gs-dialog label="Settings"><p>Body</p></gs-dialog>`,
+      const dialog = await fixture<StaDialog>(
+        html`<sta-dialog label="Settings"><p>Body</p></sta-dialog>`,
       );
       dialog.show();
       await dialog.updateComplete;

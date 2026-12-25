@@ -1,6 +1,6 @@
 # Window Splitter
 
-`<gs-window-splitter>` puts two panes side by side, or one above the other, with a splitter
+`<sta-window-splitter>` puts two panes side by side, or one above the other, with a splitter
 between them that people move to resize them: a table of contents beside a chapter, a file list
 above an editor, an inspector beside a canvas. It implements the
 [WAI-ARIA APG Window Splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/):
@@ -11,25 +11,25 @@ Specification and design decisions: [`window-splitter.spec.md`](./window-splitte
 
 ```html
 <!-- example: hero -->
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 16rem; overflow: hidden">
-  <gs-window-splitter labelledby="hero-folders" value="30" min="20" max="50">
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 16rem; overflow: hidden">
+  <sta-window-splitter labelledby="hero-folders" value="30" min="20" max="50">
     <nav
       slot="primary"
       aria-labelledby="hero-folders"
-      class="gs-stack gs-gap--2"
+      class="sta-stack sta-gap--2"
       style="padding: 1rem"
     >
       <h3 id="hero-folders">Folders</h3>
-      <a href="#" class="gs-split" aria-current="page"><span>Inbox</span><span>4</span></a>
-      <a href="#" class="gs-split"><span>Bookings</span><span>12</span></a>
+      <a href="#" class="sta-split" aria-current="page"><span>Inbox</span><span>4</span></a>
+      <a href="#" class="sta-split"><span>Bookings</span><span>12</span></a>
       <a href="#">Invoices</a>
       <a href="#">Harbour notices</a>
     </nav>
-    <article slot="secondary" class="gs-stack gs-gap--2" style="padding: 1rem">
-      <div class="gs-cluster gs-gap--2 gs-align--center">
-        <gs-avatar initials="GH"></gs-avatar>
+    <article slot="secondary" class="sta-stack sta-gap--2" style="padding: 1rem">
+      <div class="sta-cluster sta-gap--2 sta-align--center">
+        <sta-avatar initials="GH"></sta-avatar>
         <span>Grace Hopper</span>
-        <span class="gs-fg--subtle gs-text--sm">Today, 09:12</span>
+        <span class="sta-fg--subtle sta-text--sm">Today, 09:12</span>
       </div>
       <h3>Lamp posts on pontoon C</h3>
       <p>
@@ -37,7 +37,7 @@ Specification and design decisions: [`window-splitter.spec.md`](./window-splitte
         everyone who reported them.
       </p>
     </article>
-  </gs-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -46,15 +46,15 @@ Specification and design decisions: [`window-splitter.spec.md`](./window-splitte
 With a bundler:
 
 ```js
-import 'gesso-ui/window-splitter'; // registers <gs-window-splitter>
+import 'staple-ui/window-splitter'; // registers <sta-window-splitter>
 ```
 
 ```html
 <div style="block-size: 20rem">
-  <gs-window-splitter labelledby="toc-title" value="30">
+  <sta-window-splitter labelledby="toc-title" value="30">
     <nav slot="primary"><h2 id="toc-title">Contents</h2></nav>
     <article slot="secondary">…</article>
-  </gs-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -83,12 +83,12 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: default -->
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 16rem; overflow: hidden">
-  <gs-window-splitter labelledby="chapters-title" value="30" min="15" max="60">
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 16rem; overflow: hidden">
+  <sta-window-splitter labelledby="chapters-title" value="30" min="15" max="60">
     <nav
       slot="primary"
       aria-labelledby="chapters-title"
-      class="gs-stack gs-gap--2"
+      class="sta-stack sta-gap--2"
       style="padding: 1rem"
     >
       <h3 id="chapters-title" style="margin: 0">Contents</h3>
@@ -96,14 +96,14 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
       <a href="#">2. The river</a>
       <a href="#">3. Home</a>
     </nav>
-    <article slot="secondary" class="gs-max-width--measure" style="padding: 1rem">
+    <article slot="secondary" class="sta-max-width--measure" style="padding: 1rem">
       <h3 style="margin-block-start: 0">1. Beginnings</h3>
       <p>
         Drag the line, or tab to it and use the arrow keys. Enter, or a click on the line, collapses
         the contents; do it again to bring them back.
       </p>
     </article>
-  </gs-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -117,19 +117,19 @@ with Up and Down.
 
 ```html
 <!-- example: horizontal -->
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 18rem; overflow: hidden">
-  <gs-window-splitter label="Files" orientation="horizontal" value="40">
-    <ul slot="primary" class="gs-reset-list gs-stack gs-gap--1" style="padding: 1rem">
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 18rem; overflow: hidden">
+  <sta-window-splitter label="Files" orientation="horizontal" value="40">
+    <ul slot="primary" class="sta-reset-list sta-stack sta-gap--1" style="padding: 1rem">
       <li><strong>berths.html</strong></li>
       <li>tides.css</li>
       <li>booking.js</li>
     </ul>
     <pre slot="secondary" style="margin: 0; padding: 1rem">
 &lt;h1&gt;Berths&lt;/h1&gt;
-&lt;gs-feed label="Free berths"&gt;
-  &lt;gs-card&gt;…&lt;/gs-card&gt;
-&lt;/gs-feed&gt;</pre>
-  </gs-window-splitter>
+&lt;sta-feed label="Free berths"&gt;
+  &lt;sta-card&gt;…&lt;/sta-card&gt;
+&lt;/sta-feed&gt;</pre>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -141,40 +141,40 @@ so Left makes an end pane bigger.
 
 ```html
 <!-- example: end -->
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 16rem; overflow: hidden">
-  <gs-window-splitter labelledby="inspector-title" primary-position="end" value="35">
-    <div slot="secondary" class="gs-stack gs-gap--2" style="padding: 1rem">
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 16rem; overflow: hidden">
+  <sta-window-splitter labelledby="inspector-title" primary-position="end" value="35">
+    <div slot="secondary" class="sta-stack sta-gap--2" style="padding: 1rem">
       <strong>Pontoon C</strong>
-      <ul class="gs-grid gs-grid--cols-3 gs-gap--2 gs-reset-list" role="list">
-        <li class="gs-border gs-rounded--md" style="padding: 0.5rem">C11</li>
-        <li class="gs-border gs-border--strong gs-rounded--md" style="padding: 0.5rem">
+      <ul class="sta-grid sta-grid--cols-3 sta-gap--2 sta-reset-list" role="list">
+        <li class="sta-border sta-rounded--md" style="padding: 0.5rem">C11</li>
+        <li class="sta-border sta-border--strong sta-rounded--md" style="padding: 0.5rem">
           <strong>C12</strong>
         </li>
-        <li class="gs-border gs-rounded--md" style="padding: 0.5rem">C13</li>
-        <li class="gs-border gs-rounded--md" style="padding: 0.5rem">C14</li>
-        <li class="gs-border gs-rounded--md" style="padding: 0.5rem">C15</li>
-        <li class="gs-border gs-rounded--md" style="padding: 0.5rem">C16</li>
+        <li class="sta-border sta-rounded--md" style="padding: 0.5rem">C13</li>
+        <li class="sta-border sta-rounded--md" style="padding: 0.5rem">C14</li>
+        <li class="sta-border sta-rounded--md" style="padding: 0.5rem">C15</li>
+        <li class="sta-border sta-rounded--md" style="padding: 0.5rem">C16</li>
       </ul>
     </div>
-    <aside slot="primary" class="gs-stack gs-gap--2" style="padding: 1rem">
+    <aside slot="primary" class="sta-stack sta-gap--2" style="padding: 1rem">
       <h3 id="inspector-title">Inspector</h3>
       <strong>Berth C12</strong>
-      <dl class="gs-stack gs-gap--1 gs-text--sm">
-        <div class="gs-split">
+      <dl class="sta-stack sta-gap--1 sta-text--sm">
+        <div class="sta-split">
           <dt>Length</dt>
           <dd>12 m</dd>
         </div>
-        <div class="gs-split">
+        <div class="sta-split">
           <dt>Power</dt>
           <dd>16 A</dd>
         </div>
-        <div class="gs-split">
+        <div class="sta-split">
           <dt>Status</dt>
           <dd>Booked</dd>
         </div>
       </dl>
     </aside>
-  </gs-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -185,46 +185,49 @@ arrow keys. Start it collapsed with `collapsed`.
 
 ```html
 <!-- example: fixed -->
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 14rem; overflow: hidden">
-  <gs-window-splitter label="Filters" fixed collapsed value="30">
-    <div slot="primary" class="gs-stack gs-gap--2" style="padding: 1rem">
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 14rem; overflow: hidden">
+  <sta-window-splitter label="Filters" fixed collapsed value="30">
+    <div slot="primary" class="sta-stack sta-gap--2" style="padding: 1rem">
       <strong>Filters</strong>
-      <gs-checkbox checked>Shore power</gs-checkbox>
-      <gs-checkbox>Water</gs-checkbox>
+      <sta-checkbox checked>Shore power</sta-checkbox>
+      <sta-checkbox>Water</sta-checkbox>
     </div>
-    <div slot="secondary" class="gs-stack gs-gap--2" style="padding: 1rem">
-      <span class="gs-fg--subtle gs-text--sm">24 berths free tonight · filters hidden</span>
-      <ul class="gs-reset-list gs-stack gs-gap--1">
-        <li class="gs-split">
-          <span>Berth B12</span><span class="gs-fg--subtle gs-text--sm">10 m · power</span>
+    <div slot="secondary" class="sta-stack sta-gap--2" style="padding: 1rem">
+      <span class="sta-fg--subtle sta-text--sm">24 berths free tonight · filters hidden</span>
+      <ul class="sta-reset-list sta-stack sta-gap--1">
+        <li class="sta-split">
+          <span>Berth B12</span><span class="sta-fg--subtle sta-text--sm">10 m · power</span>
         </li>
-        <li class="gs-split">
-          <span>Berth C12</span><span class="gs-fg--subtle gs-text--sm">12 m · power, water</span>
+        <li class="sta-split">
+          <span>Berth C12</span><span class="sta-fg--subtle sta-text--sm">12 m · power, water</span>
         </li>
-        <li class="gs-split">
-          <span>Berth D4</span><span class="gs-fg--subtle gs-text--sm">8 m</span>
+        <li class="sta-split">
+          <span>Berth D4</span><span class="sta-fg--subtle sta-text--sm">8 m</span>
         </li>
       </ul>
-      <p class="gs-fg--subtle gs-text--sm">Select the line at the start to show the filters.</p>
+      <p class="sta-fg--subtle sta-text--sm">Select the line at the start to show the filters.</p>
     </div>
-  </gs-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
 ### Words for the value and remembering it
 
-`valueFormatter` gives screen readers words instead of the number. `gs-resize` fires as the
+`valueFormatter` gives screen readers words instead of the number. `sta-resize` fires as the
 user moves the splitter, collapses, or restores the pane, with `{ value, collapsed }` in its
 detail: save it, and set `value` and `collapsed` again next time.
 
 ```html
 <!-- example: events -->
-<div class="gs-width--full gs-stack gs-gap--2">
-  <div class="gs-width--full gs-border gs-rounded--md" style="block-size: 12rem; overflow: hidden">
-    <gs-window-splitter id="saved-splitter" label="Sidebar" value="25">
+<div class="sta-width--full sta-stack sta-gap--2">
+  <div
+    class="sta-width--full sta-border sta-rounded--md"
+    style="block-size: 12rem; overflow: hidden"
+  >
+    <sta-window-splitter id="saved-splitter" label="Sidebar" value="25">
       <div slot="primary" style="padding: 1rem">Sidebar</div>
       <div slot="secondary" style="padding: 1rem">Main</div>
-    </gs-window-splitter>
+    </sta-window-splitter>
   </div>
   <p id="saved-size" style="margin: 0">Sidebar: 25%</p>
 </div>
@@ -233,7 +236,7 @@ detail: save it, and set `value` and `collapsed` again next time.
   const savedSplitter = document.querySelector('#saved-splitter');
   savedSplitter.valueFormatter = (value, collapsed) =>
     collapsed ? 'Collapsed' : `${Math.round(value)} percent`;
-  savedSplitter.addEventListener('gs-resize', (event) => {
+  savedSplitter.addEventListener('sta-resize', (event) => {
     const { value, collapsed } = event.detail;
     document.querySelector('#saved-size').textContent = collapsed
       ? 'Sidebar: collapsed'
@@ -249,29 +252,29 @@ A pane can hold another splitter, for three panes or more.
 
 ```html
 <!-- example: nested -->
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 18rem; overflow: hidden">
-  <gs-window-splitter label="Pages" value="25">
-    <nav slot="primary" aria-label="Pages" class="gs-stack gs-gap--2" style="padding: 1rem">
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 18rem; overflow: hidden">
+  <sta-window-splitter label="Pages" value="25">
+    <nav slot="primary" aria-label="Pages" class="sta-stack sta-gap--2" style="padding: 1rem">
       <strong>Pages</strong>
       <a href="#">Home</a>
       <a href="#" aria-current="page">Berths</a>
       <a href="#">Weather</a>
     </nav>
-    <gs-window-splitter slot="secondary" label="Preview" orientation="horizontal" value="55">
-      <div slot="primary" class="gs-stack gs-gap--2" style="padding: 1rem">
-        <span class="gs-fg--subtle gs-text--sm">Editor</span>
+    <sta-window-splitter slot="secondary" label="Preview" orientation="horizontal" value="55">
+      <div slot="primary" class="sta-stack sta-gap--2" style="padding: 1rem">
+        <span class="sta-fg--subtle sta-text--sm">Editor</span>
         <pre style="margin: 0">
 # Berths
 
 24 berths free tonight.</pre>
       </div>
-      <div slot="secondary" class="gs-stack gs-gap--2" style="padding: 1rem">
-        <span class="gs-fg--subtle gs-text--sm">Preview</span>
-        <strong class="gs-text--lg">Berths</strong>
+      <div slot="secondary" class="sta-stack sta-gap--2" style="padding: 1rem">
+        <span class="sta-fg--subtle sta-text--sm">Preview</span>
+        <strong class="sta-text--lg">Berths</strong>
         <p>24 berths free tonight.</p>
       </div>
-    </gs-window-splitter>
-  </gs-window-splitter>
+    </sta-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -279,11 +282,11 @@ A pane can hold another splitter, for three panes or more.
 
 ```html
 <!-- example: disabled -->
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 10rem; overflow: hidden">
-  <gs-window-splitter label="Sidebar" value="30" disabled>
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 10rem; overflow: hidden">
+  <sta-window-splitter label="Sidebar" value="30" disabled>
     <div slot="primary" style="padding: 1rem">Sidebar</div>
     <div slot="secondary" style="padding: 1rem">The layout is locked while editing.</div>
-  </gs-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -293,16 +296,16 @@ A pane can hold another splitter, for three panes or more.
 <!-- example: theming -->
 <style>
   .bold-splitter {
-    --gs-window-splitter-line-width: var(--gs-scale-border-width-2);
-    --gs-window-splitter-line-color: var(--gs-color-text-subtle);
-    --gs-window-splitter-size: var(--gs-space-8);
+    --sta-window-splitter-line-width: var(--sta-scale-border-width-2);
+    --sta-window-splitter-line-color: var(--sta-color-text-subtle);
+    --sta-window-splitter-size: var(--sta-space-8);
   }
 </style>
-<div class="gs-width--full gs-border gs-rounded--md" style="block-size: 10rem; overflow: hidden">
-  <gs-window-splitter class="bold-splitter" label="Sidebar" value="30">
+<div class="sta-width--full sta-border sta-rounded--md" style="block-size: 10rem; overflow: hidden">
+  <sta-window-splitter class="bold-splitter" label="Sidebar" value="30">
     <div slot="primary" style="padding: 1rem">Sidebar</div>
     <div slot="secondary" style="padding: 1rem">Main</div>
-  </gs-window-splitter>
+  </sta-window-splitter>
 </div>
 ```
 
@@ -344,7 +347,7 @@ complete reference. Summary:
 | `disabled`        | `disabled`         | `boolean`  | `false`      | Can't be focused or moved.                                 |
 
 Methods: `collapse()`, `expand()`, `toggle(force?)` (no events). Read-only: `valueText`. Event:
-`gs-resize` with `{ value, collapsed }`, on every change the user makes. Slots: `primary`,
+`sta-resize` with `{ value, collapsed }`, on every change the user makes. Slots: `primary`,
 `secondary`.
 
 ## Accessibility notes
@@ -366,7 +369,7 @@ Methods: `collapse()`, `expand()`, `toggle(force?)` (no events). Read-only: `val
 - **Two panes per splitter**: nest splitters for more.
 - **Sizes in percent**, not pixels; a pane's minimum in pixels needs your own CSS on the pane.
 - **No F6** to move between panes (browsers use it for the address bar).
-- **Sizes aren't remembered**: save `gs-resize`'s detail yourself.
+- **Sizes aren't remembered**: save `sta-resize`'s detail yourself.
 - **Screen reader support for splitters varies**; APG has no example of this pattern yet.
 
 ## Do and don't

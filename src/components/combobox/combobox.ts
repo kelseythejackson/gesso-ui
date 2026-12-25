@@ -13,21 +13,21 @@ import { ariaTarget } from '../../internal/describedby-controller.js';
 import { scrollOptionIntoView } from '../../internal/listbox-model.js';
 import { caretAtEdge, toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { optionalString, TextFieldMixin } from '../../internal/text-field.js';
-import { GsOption, OPTION_CHANGE_EVENT, optionText } from '../select/option.js';
-import { GsOptionGroup, OPTION_GROUP_CHANGE_EVENT } from '../listbox/option-group.js';
+import { StaOption, OPTION_CHANGE_EVENT, optionText } from '../select/option.js';
+import { StaOptionGroup, OPTION_GROUP_CHANGE_EVENT } from '../listbox/option-group.js';
 import { styles } from './combobox.styles.js';
 
-export { GsOption, GsOptionGroup };
+export { StaOption, StaOptionGroup };
 
-/** Values accepted by `GsCombobox.completion` (decision B). */
-export type GsComboboxCompletion = 'list' | 'both' | 'none';
+/** Values accepted by `StaCombobox.completion` (decision B). */
+export type StaComboboxCompletion = 'list' | 'both' | 'none';
 
 /** A filter: whether an option with this text matches what the user typed (decision C). */
-export type GsComboboxFilter = (optionText: string, typedText: string) => boolean;
+export type StaComboboxFilter = (optionText: string, typedText: string) => boolean;
 
-/** Detail of the combobox's `gs-select` event: the option the user accepted (decision M). */
-export interface GsComboboxSelectEventDetail {
-  option: GsOption;
+/** Detail of the combobox's `sta-select` event: the option the user accepted (decision M). */
+export interface StaComboboxSelectEventDetail {
+  option: StaOption;
 }
 
 /**
@@ -41,10 +41,10 @@ function dispatchChange(host: HTMLElement): void {
   host.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** Dispatches `gs-select` for an accepted option (decision M). */
-function dispatchSelect(host: HTMLElement, option: GsOption): void {
+/** Dispatches `sta-select` for an accepted option (decision M). */
+function dispatchSelect(host: HTMLElement, option: StaOption): void {
   host.dispatchEvent(
-    new CustomEvent<GsComboboxSelectEventDetail>('gs-select', {
+    new CustomEvent<StaComboboxSelectEventDetail>('sta-select', {
       detail: { option },
       bubbles: true,
       composed: true,
@@ -57,13 +57,13 @@ function dispatchSelect(host: HTMLElement, option: GsOption): void {
  * Package-internal test hook: speaks the pending results status at once (as Carousel's
  * `rotationTick`). Not public API.
  */
-export const statusTick = Symbol('gesso.combobox.statusTick');
+export const statusTick = Symbol('staple.combobox.statusTick');
 
 /** How long typing must pause before the results status speaks (decision J). */
 export const STATUS_DELAY = 1000;
 
 /** Accepted values for `completion`; anything else reads as `list`. */
-function toCompletion(value: unknown): GsComboboxCompletion {
+function toCompletion(value: unknown): StaComboboxCompletion {
   return value === 'both' || value === 'none' ? value : 'list';
 }
 
@@ -77,21 +77,21 @@ const collator = new Intl.Collator(undefined, { sensitivity: 'base', usage: 'sea
 export { startsWithMatch };
 
 /** Disabled by its own `disabled` or by a disabled group around it (as Listbox). */
-function optionDisabled(option: GsOption): boolean {
+function optionDisabled(option: StaOption): boolean {
   const parent = option.parentElement;
-  return option.disabled || (parent instanceof GsOptionGroup && parent.disabled);
+  return option.disabled || (parent instanceof StaOptionGroup && parent.disabled);
 }
 
 /**
- * The options of a combobox: its `gs-option` children and those of its `gs-option-group`
+ * The options of a combobox: its `sta-option` children and those of its `sta-option-group`
  * children, in tree order (as Listbox).
  */
-function optionsOf(host: Element): GsOption[] {
-  const options: GsOption[] = [];
+function optionsOf(host: Element): StaOption[] {
+  const options: StaOption[] = [];
   for (const child of host.children) {
-    if (child instanceof GsOption) options.push(child);
-    else if (child instanceof GsOptionGroup) {
-      for (const inner of child.children) if (inner instanceof GsOption) options.push(inner);
+    if (child instanceof StaOption) options.push(child);
+    else if (child instanceof StaOptionGroup) {
+      for (const inner of child.children) if (inner instanceof StaOption) options.push(inner);
     }
   }
   return options;
@@ -101,12 +101,12 @@ function optionsOf(host: Element): GsOption[] {
  * A text field with a list of suggestions that filters as the user types. Takes part in forms.
  * Implements the WAI-ARIA APG Combobox pattern (editable, with a listbox popup): the native input
  * with the combobox role, its label, the Open button, and the listbox with its options are all in
- * the shadow root, linked by same-tree IDs (combobox.spec.md decision A). The `gs-option` and
- * `gs-option-group` children are data, mirrored into the list.
+ * the shadow root, linked by same-tree IDs (combobox.spec.md decision A). The `sta-option` and
+ * `sta-option-group` children are data, mirrored into the list.
  *
  * @summary Combobox. Spec: src/components/combobox/combobox.spec.md
  *
- * @slot - `gs-option` and `gs-option-group` elements. Data only: hidden and mirrored into the list.
+ * @slot - `sta-option` and `sta-option-group` elements. Data only: hidden and mirrored into the list.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the field and the list.
  * @slot hint - For markup; wins over the `hint` attribute. Describes the field.
  * @slot start - Leading adornment inside the field (a search icon).
@@ -129,19 +129,19 @@ function optionsOf(host: Element): GsOption[] {
  * @attr {string} error - Error message shown under the field and read with it; the form won't submit while it is set.
  * @attr {boolean} open - Whether the list is shown. Reflects.
  * @prop {string} value - The field's text. Setting it fires no events.
- * @prop {GsComboboxFilter | null} filter - Replaces the built-in filter; `null` shows the options as given.
+ * @prop {StaComboboxFilter | null} filter - Replaces the built-in filter; `null` shows the options as given.
  * @prop {(count: number) => string} resultsFormatter - The words of the results status. Default: the locale's `suggestions` term ("5 suggestions" in English).
- * @prop {GsOption[]} options - The options, in tree order (grouped ones included). Read-only.
- * @prop {GsOption | null} selectedOption - The option whose text is exactly the field's text (the one the user accepted first), or `null`. The form gets its `value`. Read-only.
- * @prop {GsOption[]} matchingOptions - The options that match the field's text now (all of them with `completion="none"`, `filter = null`, or an empty field). Read-only.
+ * @prop {StaOption[]} options - The options, in tree order (grouped ones included). Read-only.
+ * @prop {StaOption | null} selectedOption - The option whose text is exactly the field's text (the one the user accepted first), or `null`. The form gets its `value`. Read-only.
+ * @prop {StaOption[]} matchingOptions - The options that match the field's text now (all of them with `completion="none"`, `filter = null`, or an empty field). Read-only.
  *
  * @fires {Event} input - The text changed as the user typed (from the inner input), or an option was accepted. Native-shaped `Event`.
  * @fires {Event} change - An option was accepted, or focus left after an edit. Native-shaped `Event` (bubbles, not composed).
- * @fires {CustomEvent<GsComboboxSelectEventDetail>} gs-select - The user accepted an option (key, click, or leaving the field), after `input` and `change`. `detail: { option }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close the list. Cancelable, except when focus is leaving. `detail: { open: false }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the list. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the list. `detail: { open: false }`.
+ * @fires {CustomEvent<StaComboboxSelectEventDetail>} sta-select - The user accepted an option (key, click, or leaving the field), after `input` and `change`. `detail: { option }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - The user is about to close the list. Cancelable, except when focus is leaving. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The user opened the list. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The user closed the list. `detail: { open: false }`.
  *
  * @csspart base - Root: label, field, hint, error, and the list.
  * @csspart label - The `<label>` around the `label` slot.
@@ -159,44 +159,44 @@ function optionsOf(host: Element): GsOption[] {
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * @cssprop --gs-combobox-bg - Field background. Falls back to `--gs-input-bg`, then `--gs-color-surface`.
- * @cssprop --gs-combobox-fg - Typed text and label. Falls back to `--gs-input-fg`, then `--gs-color-text`.
- * @cssprop --gs-combobox-placeholder-fg - Placeholder text. Falls back to `--gs-input-placeholder-fg`, then `--gs-color-text-subtle`.
- * @cssprop --gs-combobox-border-color - Field edge (3:1 against the page). Falls back to `--gs-input-border-color`, then `--gs-color-border`.
- * @cssprop --gs-combobox-border-color-hover - Field edge on hover and while the list is open; hovered option outline. Falls back to `--gs-input-border-color-hover`, then `--gs-color-action-bg`.
- * @cssprop --gs-combobox-border-color-invalid - Field edge when invalid. Falls back to `--gs-input-border-color-invalid`, then `--gs-color-danger-border`.
- * @cssprop --gs-combobox-border-width - Field and list edge width. Falls back to `--gs-input-border-width`, then `--gs-border-width`.
- * @cssprop --gs-combobox-radius - Field and option corners. Falls back to `--gs-input-radius`, then `--gs-radius-control`.
- * @cssprop --gs-combobox-padding-inline - Field and option inline padding. Falls back to `--gs-input-padding-inline`, then `--gs-space-3`.
- * @cssprop --gs-combobox-padding-block - Field and option block padding. Falls back to `--gs-input-padding-block`, then `--gs-space-1` for the field and `--gs-space-2` for options.
- * @cssprop --gs-combobox-min-size - Minimum field height, Open button, and option height. Falls back to `--gs-input-min-size`, then `--gs-size-control-min` (40px) for the field and `--gs-target-size-min` (24 × 24) for the button and options.
- * @cssprop --gs-combobox-font-size - Typed text; never below 16px. Falls back to `--gs-input-font-size`, then `--gs-font-size-md`.
- * @cssprop --gs-combobox-icon-size - The chevron and error icon. Falls back to `--gs-input-icon-size`, then `--gs-control-size`.
- * @cssprop --gs-combobox-gap - Space between label, field, hint, and error. Falls back to `--gs-input-gap`, then `--gs-space-2`.
- * @cssprop --gs-combobox-hint-fg - Hint text and the adornment. Falls back to `--gs-input-hint-fg`, then `--gs-color-text-subtle`.
- * @cssprop --gs-combobox-error-fg - Error text and icon. Falls back to `--gs-input-error-fg`, then `--gs-color-danger-icon`.
- * @cssprop --gs-combobox-bg-disabled - Disabled field background. Falls back to `--gs-input-bg-disabled`, then `--gs-color-disabled-bg`.
- * @cssprop --gs-combobox-fg-disabled - Disabled text and edge; disabled options. Falls back to `--gs-input-fg-disabled`, then `--gs-color-disabled-fg`.
- * @cssprop --gs-combobox-bg-readonly - Read-only field background. Falls back to `--gs-input-bg-readonly`, then `--gs-color-surface-raised`.
- * @cssprop --gs-combobox-button-fg - The Open button's chevron. Falls back to `--gs-input-fg`, then `--gs-color-text`.
- * @cssprop --gs-combobox-button-bg-hover - The Open button on hover. Falls back to `--gs-input-button-bg-hover`, then `--gs-color-surface-hover`.
- * @cssprop --gs-combobox-focus-ring-color - Focus ring color. Falls back to `--gs-input-focus-ring-color`, then `--gs-focus-ring-color`.
- * @cssprop --gs-combobox-focus-ring-width - Focus ring width. Falls back to `--gs-input-focus-ring-width`, then `--gs-focus-ring-width`.
- * @cssprop --gs-combobox-focus-ring-offset - Focus ring offset. Falls back to `--gs-input-focus-ring-offset`, then `--gs-focus-ring-offset`.
- * @cssprop --gs-combobox-listbox-bg - List background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-combobox-listbox-border-color - List edge; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
- * @cssprop --gs-combobox-listbox-radius - List corners. Falls back to `--gs-radius-popup`.
- * @cssprop --gs-combobox-listbox-padding - Space between the list edge and the options. Falls back to `--gs-space-1`.
- * @cssprop --gs-combobox-listbox-shadow - List elevation; none in forced colors. Falls back to `--gs-shadow-raised`.
- * @cssprop --gs-combobox-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--gs-popup-max-block-size`.
- * @cssprop --gs-combobox-motion-duration - Fade and scale as the list opens and closes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
- * @cssprop --gs-combobox-listbox-offset - Gap between the field and the list. Falls back to `--gs-space-1`.
- * @cssprop --gs-combobox-option-bg-active - Active option background; Highlight in forced colors. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-combobox-option-fg-active - Active option text; HighlightText in forced colors. Falls back to `--gs-color-action-fg`.
- * @cssprop --gs-combobox-group-label-fg - Group heading text. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --sta-combobox-bg - Field background. Falls back to `--sta-input-bg`, then `--sta-color-surface`.
+ * @cssprop --sta-combobox-fg - Typed text and label. Falls back to `--sta-input-fg`, then `--sta-color-text`.
+ * @cssprop --sta-combobox-placeholder-fg - Placeholder text. Falls back to `--sta-input-placeholder-fg`, then `--sta-color-text-subtle`.
+ * @cssprop --sta-combobox-border-color - Field edge (3:1 against the page). Falls back to `--sta-input-border-color`, then `--sta-color-border`.
+ * @cssprop --sta-combobox-border-color-hover - Field edge on hover and while the list is open; hovered option outline. Falls back to `--sta-input-border-color-hover`, then `--sta-color-action-bg`.
+ * @cssprop --sta-combobox-border-color-invalid - Field edge when invalid. Falls back to `--sta-input-border-color-invalid`, then `--sta-color-danger-border`.
+ * @cssprop --sta-combobox-border-width - Field and list edge width. Falls back to `--sta-input-border-width`, then `--sta-border-width`.
+ * @cssprop --sta-combobox-radius - Field and option corners. Falls back to `--sta-input-radius`, then `--sta-radius-control`.
+ * @cssprop --sta-combobox-padding-inline - Field and option inline padding. Falls back to `--sta-input-padding-inline`, then `--sta-space-3`.
+ * @cssprop --sta-combobox-padding-block - Field and option block padding. Falls back to `--sta-input-padding-block`, then `--sta-space-1` for the field and `--sta-space-2` for options.
+ * @cssprop --sta-combobox-min-size - Minimum field height, Open button, and option height. Falls back to `--sta-input-min-size`, then `--sta-size-control-min` (40px) for the field and `--sta-target-size-min` (24 × 24) for the button and options.
+ * @cssprop --sta-combobox-font-size - Typed text; never below 16px. Falls back to `--sta-input-font-size`, then `--sta-font-size-md`.
+ * @cssprop --sta-combobox-icon-size - The chevron and error icon. Falls back to `--sta-input-icon-size`, then `--sta-control-size`.
+ * @cssprop --sta-combobox-gap - Space between label, field, hint, and error. Falls back to `--sta-input-gap`, then `--sta-space-2`.
+ * @cssprop --sta-combobox-hint-fg - Hint text and the adornment. Falls back to `--sta-input-hint-fg`, then `--sta-color-text-subtle`.
+ * @cssprop --sta-combobox-error-fg - Error text and icon. Falls back to `--sta-input-error-fg`, then `--sta-color-danger-icon`.
+ * @cssprop --sta-combobox-bg-disabled - Disabled field background. Falls back to `--sta-input-bg-disabled`, then `--sta-color-disabled-bg`.
+ * @cssprop --sta-combobox-fg-disabled - Disabled text and edge; disabled options. Falls back to `--sta-input-fg-disabled`, then `--sta-color-disabled-fg`.
+ * @cssprop --sta-combobox-bg-readonly - Read-only field background. Falls back to `--sta-input-bg-readonly`, then `--sta-color-surface-raised`.
+ * @cssprop --sta-combobox-button-fg - The Open button's chevron. Falls back to `--sta-input-fg`, then `--sta-color-text`.
+ * @cssprop --sta-combobox-button-bg-hover - The Open button on hover. Falls back to `--sta-input-button-bg-hover`, then `--sta-color-surface-hover`.
+ * @cssprop --sta-combobox-focus-ring-color - Focus ring color. Falls back to `--sta-input-focus-ring-color`, then `--sta-focus-ring-color`.
+ * @cssprop --sta-combobox-focus-ring-width - Focus ring width. Falls back to `--sta-input-focus-ring-width`, then `--sta-focus-ring-width`.
+ * @cssprop --sta-combobox-focus-ring-offset - Focus ring offset. Falls back to `--sta-input-focus-ring-offset`, then `--sta-focus-ring-offset`.
+ * @cssprop --sta-combobox-listbox-bg - List background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-combobox-listbox-border-color - List edge; CanvasText in forced colors. Falls back to `--sta-color-border-subtle`.
+ * @cssprop --sta-combobox-listbox-radius - List corners. Falls back to `--sta-radius-popup`.
+ * @cssprop --sta-combobox-listbox-padding - Space between the list edge and the options. Falls back to `--sta-space-1`.
+ * @cssprop --sta-combobox-listbox-shadow - List elevation; none in forced colors. Falls back to `--sta-shadow-raised`.
+ * @cssprop --sta-combobox-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--sta-popup-max-block-size`.
+ * @cssprop --sta-combobox-motion-duration - Fade and scale as the list opens and closes. Falls back to `--sta-motion-duration-short` (0s under reduced motion).
+ * @cssprop --sta-combobox-listbox-offset - Gap between the field and the list. Falls back to `--sta-space-1`.
+ * @cssprop --sta-combobox-option-bg-active - Active option background; Highlight in forced colors. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-combobox-option-fg-active - Active option text; HighlightText in forced colors. Falls back to `--sta-color-action-fg`.
+ * @cssprop --sta-combobox-group-label-fg - Group heading text. Falls back to `--sta-color-text-subtle`.
  */
-@customElement('gs-combobox')
-export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixin(LitElement))) {
+@customElement('sta-combobox')
+export class StaCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixin(LitElement))) {
   static override styles = [anchoredPopupStyles, ...styles];
 
   /** Focus goes to the inner input, the first focusable shadow element (CLAUDE.md 5). */
@@ -205,14 +205,14 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
     delegatesFocus: true,
   };
 
-  private completionValue: GsComboboxCompletion = 'list';
+  private completionValue: StaComboboxCompletion = 'list';
 
   /** `list` (default), `both`, or `none` (decision B); other values read as `list`. */
   @property({ reflect: true, useDefault: true })
-  get completion(): GsComboboxCompletion {
+  get completion(): StaComboboxCompletion {
     return this.completionValue;
   }
-  set completion(value: GsComboboxCompletion) {
+  set completion(value: StaComboboxCompletion) {
     const old = this.completionValue;
     this.completionValue = toCompletion(value);
     this.requestUpdate('completion', old);
@@ -234,7 +234,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
   @property({ attribute: 'value', converter: optionalString, reflect: true }) defaultValue = '';
 
   /** Replaces the built-in filter; `null` shows the options as given (decision C). */
-  @property({ attribute: false }) filter: GsComboboxFilter | null | undefined = undefined;
+  @property({ attribute: false }) filter: StaComboboxFilter | null | undefined = undefined;
 
   /** The words of the results status (decision J). */
   @property({ attribute: false }) resultsFormatter?: (count: number) => string;
@@ -253,10 +253,10 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
    * The active option (`aria-activedescendant`), kept as an element so it survives the list being
    * filtered or changed. Moved by keys in Stage 5.
    */
-  protected activeOption: GsOption | null = null;
+  protected activeOption: StaOption | null = null;
 
   /** The option the user last accepted, preferred when several have the field's text (D). */
-  private acceptedOption: GsOption | null = null;
+  private acceptedOption: StaOption | null = null;
 
   /**
    * The text the user typed, which filters the list; with inline completion (`both`) the field
@@ -295,7 +295,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
   }
 
   /** The options, in tree order (grouped ones included). */
-  get options(): GsOption[] {
+  get options(): StaOption[] {
     return optionsOf(this);
   }
 
@@ -303,7 +303,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
    * The option whose text is exactly the field's text (the one the user accepted, if it still
    * is), or `null` (decision D). Its `value` is what the form gets.
    */
-  get selectedOption(): GsOption | null {
+  get selectedOption(): StaOption | null {
     const text = this.value;
     if (text === '') return null;
     const accepted = this.acceptedOption;
@@ -316,7 +316,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
    * `completion="none"`, with `filter = null`, or with nothing typed; otherwise those the filter
    * accepts. Disabled options are listed (and skipped by the keys).
    */
-  get matchingOptions(): GsOption[] {
+  get matchingOptions(): StaOption[] {
     const options = this.options;
     const typed = this.typed ?? this.value;
     if (this.completion === 'none' || this.filter === null || typed === '') return options;
@@ -324,7 +324,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
     return options.filter((o) => test(optionText(o), typed));
   }
 
-  /** @internal The element a `<gs-tooltip>` describes: the input. */
+  /** @internal The element a `<sta-tooltip>` describes: the input. */
   [ariaTarget](): Element | null {
     return this.fieldInput;
   }
@@ -435,12 +435,12 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
   }
 
   /** The enabled options in the list now, in order: what the arrows move through. */
-  private get navigable(): GsOption[] {
+  private get navigable(): StaOption[] {
     return this.matchingOptions.filter((o) => !optionDisabled(o));
   }
 
   /** Makes `option` active (or none); `auto` marks automatic selection (decision B). */
-  private setActive(option: GsOption | null, auto = false): void {
+  private setActive(option: StaOption | null, auto = false): void {
     this.activeOption = option;
     this.autoActive = option !== null && auto;
     this.requestUpdate();
@@ -452,7 +452,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
   }
 
   /**
-   * Opens as a user action (cancelable `gs-before-open`). Returns whether it is open. Never
+   * Opens as a user action (cancelable `sta-before-open`). Returns whether it is open. Never
    * opens while disabled, read-only, or with nothing to show.
    */
   private userOpen(): boolean {
@@ -506,9 +506,9 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
 
   /**
    * Accepts `option` (decision M): the field gets its text, the list closes, then `input` and
-   * `change` (when the text changed) and `gs-select`. Caret at the end while focused.
+   * `change` (when the text changed) and `sta-select`. Caret at the end while focused.
    */
-  private accept(option: GsOption, leaving = false): void {
+  private accept(option: StaOption, leaving = false): void {
     if (optionDisabled(option)) return;
     this.userClose(leaving, () => {
       const text = optionText(option);
@@ -613,7 +613,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
   };
 
   /** The next or previous navigable option from the active one, wrapping (decision G). */
-  private step(dir: 1 | -1): GsOption | null {
+  private step(dir: 1 | -1): StaOption | null {
     const list = this.navigable;
     if (list.length === 0) return null;
     const at = this.activeOption ? list.indexOf(this.activeOption) : -1;
@@ -834,7 +834,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
   }
 
   /** One mirrored option. `index` is its place in `options`, for its same-tree ID. */
-  private renderOption(option: GsOption, index: number): TemplateResult {
+  private renderOption(option: StaOption, index: number): TemplateResult {
     const active = option === this.activeOption;
     const disabled = optionDisabled(option);
     const parts = ['option', active ? 'option-active' : '', disabled ? 'option-disabled' : '']
@@ -858,12 +858,12 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
     const items: TemplateResult[] = [];
     let groupIndex = 0;
     for (const child of this.children) {
-      if (child instanceof GsOption) {
+      if (child instanceof StaOption) {
         if (matching.has(child)) items.push(this.renderOption(child, options.indexOf(child)));
-      } else if (child instanceof GsOptionGroup) {
+      } else if (child instanceof StaOptionGroup) {
         const id = `group-label-${groupIndex++}`;
         const shown = [...child.children].filter(
-          (c): c is GsOption => c instanceof GsOption && matching.has(c),
+          (c): c is StaOption => c instanceof StaOption && matching.has(c),
         );
         if (shown.length === 0) continue;
         items.push(
@@ -955,6 +955,6 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-combobox': GsCombobox;
+    'sta-combobox': StaCombobox;
   }
 }

@@ -13,20 +13,20 @@ function setTabRole(internals: ElementInternals): void {
 }
 
 /**
- * @internal Package-internal: `GsTabs` links a tab to its panel through this symbol, so the
+ * @internal Package-internal: `StaTabs` links a tab to its panel through this symbol, so the
  * tab's `ElementInternals` stay private (tabs.spec.md, Semantics placement).
  */
-export const linkPanel = Symbol('gesso.tabs.linkPanel');
+export const linkPanel = Symbol('staple.tabs.linkPanel');
 
 /**
  * @internal Package-internal: applies the tab's ARIA states and custom states now, without
- * waiting for Lit's render, so `gs-select` listeners see them (tabs.spec.md, decision B).
+ * waiting for Lit's render, so `sta-select` listeners see them (tabs.spec.md, decision B).
  */
-export const applyTabState = Symbol('gesso.tabs.applyTabState');
+export const applyTabState = Symbol('staple.tabs.applyTabState');
 
 /**
- * One tab of a `<gs-tabs>`: the control that selects its panel. Place it in the tabs'
- * `tab` slot. Its role (`tab`) and states are set through `ElementInternals`; `<gs-tabs>`
+ * One tab of a `<sta-tabs>`: the control that selects its panel. Place it in the tabs'
+ * `tab` slot. Its role (`tab`) and states are set through `ElementInternals`; `<sta-tabs>`
  * links it to its panel and manages its `tabindex` (one Tab stop for the whole tablist).
  *
  * @summary Tab. Spec: src/components/tabs/tabs.spec.md
@@ -37,23 +37,23 @@ export const applyTabState = Symbol('gesso.tabs.applyTabState');
  *
  * @csspart base - The tab's content: the label and the start and end adornments.
  *
- * @cssprop --gs-tab-fg - Unselected tab text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-tab-fg-selected - Selected tab text. Falls back to `--gs-color-text`.
- * @cssprop --gs-tab-font-weight - Label weight, the same for every tab so selecting one moves nothing. Falls back to `--gs-font-weight-medium`.
- * @cssprop --gs-tab-bg-hover - Background of an unselected tab on hover. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-tab-bg-selected - The selected tab's background (the raised key). Falls back to `--gs-color-surface-key`.
- * @cssprop --gs-tab-shadow-selected - The selected tab's key shadow. Falls back to `--gs-shadow-control`; none in forced colors.
- * @cssprop --gs-tab-indicator-color - The selected tab's edge (3:1 against the track). Falls back to `--gs-color-border`; `Highlight` in forced colors.
- * @cssprop --gs-tab-indicator-width - Width of every tab's edge (transparent unless selected). Falls back to `--gs-border-width`; `--gs-border-width-strong` in forced colors.
- * @cssprop --gs-tab-padding-block - Block padding. Falls back to `--gs-space-0`: the track's 40px minimum (`--gs-size-control-min`) sets the height, and the tabs stretch to fill it.
- * @cssprop --gs-tab-padding-inline - Inline padding. Falls back to `--gs-space-3`.
- * @cssprop --gs-tab-radius - Corner radius. Falls back to `--gs-radius-tab`.
- * @cssprop --gs-tab-fg-disabled - Disabled tab text. Falls back to `--gs-color-disabled-fg`; `GrayText` in forced colors.
- * @cssprop --gs-tab-min-size - Minimum block and inline size (24×24 CSS px target). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-tab-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --sta-tab-fg - Unselected tab text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-tab-fg-selected - Selected tab text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-tab-font-weight - Label weight, the same for every tab so selecting one moves nothing. Falls back to `--sta-font-weight-medium`.
+ * @cssprop --sta-tab-bg-hover - Background of an unselected tab on hover. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-tab-bg-selected - The selected tab's background (the raised key). Falls back to `--sta-color-surface-key`.
+ * @cssprop --sta-tab-shadow-selected - The selected tab's key shadow. Falls back to `--sta-shadow-control`; none in forced colors.
+ * @cssprop --sta-tab-indicator-color - The selected tab's edge (3:1 against the track). Falls back to `--sta-color-border`; `Highlight` in forced colors.
+ * @cssprop --sta-tab-indicator-width - Width of every tab's edge (transparent unless selected). Falls back to `--sta-border-width`; `--sta-border-width-strong` in forced colors.
+ * @cssprop --sta-tab-padding-block - Block padding. Falls back to `--sta-space-0`: the track's 40px minimum (`--sta-size-control-min`) sets the height, and the tabs stretch to fill it.
+ * @cssprop --sta-tab-padding-inline - Inline padding. Falls back to `--sta-space-3`.
+ * @cssprop --sta-tab-radius - Corner radius. Falls back to `--sta-radius-tab`.
+ * @cssprop --sta-tab-fg-disabled - Disabled tab text. Falls back to `--sta-color-disabled-fg`; `GrayText` in forced colors.
+ * @cssprop --sta-tab-min-size - Minimum block and inline size (24×24 CSS px target). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-tab-focus-ring-color - Focus outline color. Falls back to `--sta-focus-ring-color`.
  */
-@customElement('gs-tab')
-export class GsTab extends LitElement {
+@customElement('sta-tab')
+export class StaTab extends LitElement {
   static override styles = tabStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -105,6 +105,6 @@ export class GsTab extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-tab': GsTab;
+    'sta-tab': StaTab;
   }
 }

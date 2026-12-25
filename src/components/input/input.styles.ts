@@ -2,7 +2,7 @@ import { css } from 'lit';
 import { textFieldStyles, textFieldVariantStyles } from '../../internal/text-field.styles.js';
 
 /**
- * Styles for gs-input. The field's layout, states, focus, forced colors, and motion are the
+ * Styles for sta-input. The field's layout, states, focus, forced colors, and motion are the
  * shared text field's (`src/internal/text-field.styles.ts`, shared with Spinbutton); this file
  * maps Input's tokens onto it, each with a semantic fallback from src/tokens/tokens.css
  * (CLAUDE.md section 4), and adds what only Input has: hiding the engines' own search and
@@ -10,35 +10,35 @@ import { textFieldStyles, textFieldVariantStyles } from '../../internal/text-fie
  */
 const tokens = css`
   :host {
-    --_gap: var(--gs-input-gap, var(--gs-space-2));
-    --_fg: var(--gs-input-fg, var(--gs-color-text));
-    --_bg: var(--gs-input-bg, var(--gs-color-surface));
-    --_bg-readonly: var(--gs-input-bg-readonly, var(--gs-color-surface-raised));
-    --_bg-disabled: var(--gs-input-bg-disabled, var(--gs-color-disabled-bg));
-    --_fg-disabled: var(--gs-input-fg-disabled, var(--gs-color-disabled-fg));
-    --_placeholder-fg: var(--gs-input-placeholder-fg, var(--gs-color-text-subtle));
-    --_hint-fg: var(--gs-input-hint-fg, var(--gs-color-text-subtle));
-    --_error-fg: var(--gs-input-error-fg, var(--gs-color-danger-icon));
-    --_border-width: var(--gs-input-border-width, var(--gs-border-width));
-    --_border-color: var(--gs-input-border-color, var(--gs-color-border));
-    --_border-color-hover: var(--gs-input-border-color-hover, var(--gs-color-action-bg));
-    --_border-color-invalid: var(--gs-input-border-color-invalid, var(--gs-color-danger-border));
-    --_radius: var(--gs-input-radius, var(--gs-radius-control));
+    --_gap: var(--sta-input-gap, var(--sta-space-2));
+    --_fg: var(--sta-input-fg, var(--sta-color-text));
+    --_bg: var(--sta-input-bg, var(--sta-color-surface));
+    --_bg-readonly: var(--sta-input-bg-readonly, var(--sta-color-surface-raised));
+    --_bg-disabled: var(--sta-input-bg-disabled, var(--sta-color-disabled-bg));
+    --_fg-disabled: var(--sta-input-fg-disabled, var(--sta-color-disabled-fg));
+    --_placeholder-fg: var(--sta-input-placeholder-fg, var(--sta-color-text-subtle));
+    --_hint-fg: var(--sta-input-hint-fg, var(--sta-color-text-subtle));
+    --_error-fg: var(--sta-input-error-fg, var(--sta-color-danger-icon));
+    --_border-width: var(--sta-input-border-width, var(--sta-border-width));
+    --_border-color: var(--sta-input-border-color, var(--sta-color-border));
+    --_border-color-hover: var(--sta-input-border-color-hover, var(--sta-color-action-bg));
+    --_border-color-invalid: var(--sta-input-border-color-invalid, var(--sta-color-danger-border));
+    --_radius: var(--sta-input-radius, var(--sta-radius-control));
     /* The buttons inside the field (clear, show password, step) are 6px buttons until a theme
        sets the field's own radius; then they follow it. */
-    --_button-radius: var(--gs-input-radius, var(--gs-radius-button));
-    --_padding-inline: var(--gs-input-padding-inline, var(--gs-space-3));
-    --_padding-block: var(--gs-input-padding-block, var(--gs-space-1));
-    --_min-size: var(--gs-input-min-size, var(--gs-target-size-min));
-    --_control-min-size: var(--gs-input-min-size, var(--gs-size-control-min));
-    --_font-size: var(--gs-input-font-size, var(--gs-font-size-md));
-    --_icon-size: var(--gs-input-icon-size, var(--gs-control-size));
-    --_button-bg-hover: var(--gs-input-button-bg-hover, var(--gs-color-surface-hover));
-    --_ring-color: var(--gs-input-focus-ring-color, var(--gs-focus-ring-color));
-    --_ring-width: var(--gs-input-focus-ring-width, var(--gs-focus-ring-width));
-    --_ring-offset: var(--gs-input-focus-ring-offset, var(--gs-focus-ring-offset));
-    --_filled-bg: var(--gs-input-filled-bg, var(--gs-color-surface-raised));
-    --_underline-width: var(--gs-input-underline-width, var(--gs-border-width-strong));
+    --_button-radius: var(--sta-input-radius, var(--sta-radius-button));
+    --_padding-inline: var(--sta-input-padding-inline, var(--sta-space-3));
+    --_padding-block: var(--sta-input-padding-block, var(--sta-space-1));
+    --_min-size: var(--sta-input-min-size, var(--sta-target-size-min));
+    --_control-min-size: var(--sta-input-min-size, var(--sta-size-control-min));
+    --_font-size: var(--sta-input-font-size, var(--sta-font-size-md));
+    --_icon-size: var(--sta-input-icon-size, var(--sta-control-size));
+    --_button-bg-hover: var(--sta-input-button-bg-hover, var(--sta-color-surface-hover));
+    --_ring-color: var(--sta-input-focus-ring-color, var(--sta-focus-ring-color));
+    --_ring-width: var(--sta-input-focus-ring-width, var(--sta-focus-ring-width));
+    --_ring-offset: var(--sta-input-focus-ring-offset, var(--sta-focus-ring-offset));
+    --_filled-bg: var(--sta-input-filled-bg, var(--sta-color-surface-raised));
+    --_underline-width: var(--sta-input-underline-width, var(--sta-border-width-strong));
   }
 `;
 
@@ -57,7 +57,7 @@ const own = css`
 
   [part='clear-button'],
   [part='reveal-button'] {
-    margin-inline-end: calc(-1 * var(--gs-space-1));
+    margin-inline-end: calc(-1 * var(--sta-space-1));
   }
 
   [part='reveal-button'][aria-pressed='true'] {

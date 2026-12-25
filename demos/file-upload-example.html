@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -66,25 +66,25 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-gs-theme', e.target.value),
+            document.documentElement.setAttribute('data-sta-theme', e.target.value),
           );
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-default">
         <h2 class="stage9-label" id="ex-default">Example: default</h2>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload
             name="photo"
             label="Profile photo"
             hint="A square PNG or JPG works best."
             accept="image/png,image/jpeg"
-          ></gs-file-upload>
+          ></sta-file-upload>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-limits">
         <h2 class="stage9-label" id="ex-limits">Example: limits</h2>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload
             id="limits-upload"
             name="documents"
             label="Documents"
@@ -93,12 +93,12 @@
             max-file-size="10000000"
             max-files="3"
             multiple
-          ></gs-file-upload>
-          <p id="limits-log" class="gs-text--sm"></p>
+          ></sta-file-upload>
+          <p id="limits-log" class="sta-text--sm"></p>
         </div>
 
         <script>
-          document.querySelector('#limits-upload').addEventListener('gs-reject', (event) => {
+          document.querySelector('#limits-upload').addEventListener('sta-reject', (event) => {
             const reasons = event.detail.rejected.map(
               ({ file, reason }) => `${file.name} (${reason})`,
             );
@@ -108,15 +108,15 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-required">
         <h2 class="stage9-label" id="ex-required">Example: required</h2>
-        <form class="gs-stack gs-width--full" id="cv-form" novalidate>
-          <gs-file-upload
-            class="gs-width--full"
+        <form class="sta-stack sta-width--full" id="cv-form" novalidate>
+          <sta-file-upload
+            class="sta-width--full"
             name="cv"
             label="Your CV"
             accept=".pdf"
             required
-          ></gs-file-upload>
-          <gs-button type="submit" variant="primary">Apply</gs-button>
+          ></sta-file-upload>
+          <sta-button type="submit" variant="primary">Apply</sta-button>
           <p id="cv-status" role="status"></p>
         </form>
 
@@ -131,24 +131,24 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-error">
         <h2 class="stage9-label" id="ex-error">Example: error</h2>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload
             name="receipt"
             label="Receipt"
             error="That file couldn't be read. Try a PDF or a photo."
-          ></gs-file-upload>
+          ></sta-file-upload>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-uploading">
         <h2 class="stage9-label" id="ex-uploading">Example: uploading</h2>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload
             id="instant-upload"
             label="Photos"
             multiple
             accept="image/*"
-          ></gs-file-upload>
-          <gs-progress id="instant-progress" label="Uploading" max="100" hidden></gs-progress>
+          ></sta-file-upload>
+          <sta-progress id="instant-progress" label="Uploading" max="100" hidden></sta-progress>
         </div>
 
         <script>
@@ -170,14 +170,14 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-previews">
         <h2 class="stage9-label" id="ex-previews">Example: previews</h2>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload
             id="preview-upload"
             label="Photos"
             multiple
             accept="image/*"
-          ></gs-file-upload>
-          <div id="previews" class="gs-cluster gs-gap--2"></div>
+          ></sta-file-upload>
+          <div id="previews" class="sta-cluster sta-gap--2"></div>
         </div>
 
         <script>
@@ -203,11 +203,11 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-words">
         <h2 class="stage9-label" id="ex-words">Example: words</h2>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload id="words-upload" label="Evidence" multiple accept=".pdf">
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload id="words-upload" label="Evidence" multiple accept=".pdf">
             <span slot="button">Add evidence</span>
             <span slot="drop-text">Drag PDFs here</span>
-          </gs-file-upload>
+          </sta-file-upload>
         </div>
 
         <script>
@@ -224,8 +224,8 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-disabled">
         <h2 class="stage9-label" id="ex-disabled">Example: disabled</h2>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload id="disabled-upload" label="Signed contract" disabled></gs-file-upload>
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload id="disabled-upload" label="Signed contract" disabled></sta-file-upload>
         </div>
 
         <script>
@@ -236,13 +236,13 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-narrow">
         <h2 class="stage9-label" id="ex-narrow">Example: narrow</h2>
-        <div class="gs-stack" style="max-inline-size: 20rem">
-          <gs-file-upload
+        <div class="sta-stack" style="max-inline-size: 20rem">
+          <sta-file-upload
             label="Receipts"
             hint="Photos or PDFs, up to 10 MB."
             accept="image/*,.pdf"
             multiple
-          ></gs-file-upload>
+          ></sta-file-upload>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-button-only">
@@ -251,7 +251,7 @@
           .button-only::part(drop-zone) {
             display: flex;
             flex-wrap: wrap;
-            gap: var(--gs-space-2);
+            gap: var(--sta-space-2);
             border: none;
             background: none;
           }
@@ -263,18 +263,18 @@
             flex-basis: 100%;
           }
         </style>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload
             class="button-only"
             label="Logo"
             accept="image/svg+xml,.svg"
-          ></gs-file-upload>
+          ></sta-file-upload>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-rtl">
         <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
-        <div class="gs-stack gs-width--full" dir="rtl" lang="ar">
-          <gs-file-upload label="المرفقات" multiple></gs-file-upload>
+        <div class="sta-stack sta-width--full" dir="rtl" lang="ar">
+          <sta-file-upload label="المرفقات" multiple></sta-file-upload>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-theming">
@@ -286,45 +286,45 @@
             --lilac-on-accent: light-dark(#ffffff, #1b1433);
 
             /* The panel: a dashed 2px violet edge, round corners, a lilac fill */
-            --gs-file-upload-zone-bg: light-dark(#f1ecff, #221a3d);
-            --gs-file-upload-zone-bg-dragover: light-dark(#e2d8ff, #2e2352);
-            --gs-file-upload-zone-border-color: light-dark(#7c5ce0, #9b82f0);
-            --gs-file-upload-zone-border-color-hover: var(--lilac-accent);
-            --gs-file-upload-zone-border-color-dragover: var(--lilac-accent);
-            --gs-file-upload-zone-border-width: var(--gs-border-width-strong);
-            --gs-file-upload-zone-border-style: dashed;
-            --gs-file-upload-zone-radius: 1.25rem;
+            --sta-file-upload-zone-bg: light-dark(#f1ecff, #221a3d);
+            --sta-file-upload-zone-bg-dragover: light-dark(#e2d8ff, #2e2352);
+            --sta-file-upload-zone-border-color: light-dark(#7c5ce0, #9b82f0);
+            --sta-file-upload-zone-border-color-hover: var(--lilac-accent);
+            --sta-file-upload-zone-border-color-dragover: var(--lilac-accent);
+            --sta-file-upload-zone-border-width: var(--sta-border-width-strong);
+            --sta-file-upload-zone-border-style: dashed;
+            --sta-file-upload-zone-radius: 1.25rem;
 
             /* The icon, the file rows, and their type tiles */
-            --gs-file-upload-icon-bg: light-dark(#7c5ce0, #b9a4ff);
-            --gs-file-upload-icon-color: var(--lilac-on-accent);
-            --gs-file-upload-item-divider-color: light-dark(#dcd2fa, #3a2f63);
-            --gs-file-upload-type-bg: light-dark(#e2d8ff, #3a2f63);
-            --gs-file-upload-type-color: light-dark(#4a2fa8, #d9ceff);
-            --gs-file-upload-file-size-color: light-dark(#5c5280, #b3a9d6);
+            --sta-file-upload-icon-bg: light-dark(#7c5ce0, #b9a4ff);
+            --sta-file-upload-icon-color: var(--lilac-on-accent);
+            --sta-file-upload-item-divider-color: light-dark(#dcd2fa, #3a2f63);
+            --sta-file-upload-type-bg: light-dark(#e2d8ff, #3a2f63);
+            --sta-file-upload-type-color: light-dark(#4a2fa8, #d9ceff);
+            --sta-file-upload-file-size-color: light-dark(#5c5280, #b3a9d6);
 
             /* "Choose files" reads Button's tokens: a pill in the accent color */
-            --gs-button-bg: var(--lilac-accent);
-            --gs-button-bg-hover: light-dark(#4a2fa8, #cbbaff);
-            --gs-button-bg-active: light-dark(#3d2590, #ddd0ff);
-            --gs-button-fg: var(--lilac-on-accent);
-            --gs-button-radius: var(--gs-radius-full);
-            --gs-button-focus-ring-color: var(--lilac-accent);
+            --sta-button-bg: var(--lilac-accent);
+            --sta-button-bg-hover: light-dark(#4a2fa8, #cbbaff);
+            --sta-button-bg-active: light-dark(#3d2590, #ddd0ff);
+            --sta-button-fg: var(--lilac-on-accent);
+            --sta-button-radius: var(--sta-radius-full);
+            --sta-button-focus-ring-color: var(--lilac-accent);
           }
 
           /* The tiles' corners have no token, so they're styled through parts. */
           .lilac-upload::part(icon),
           .lilac-upload::part(file-type) {
-            border-radius: var(--gs-radius-full);
+            border-radius: var(--sta-radius-full);
           }
         </style>
-        <div class="gs-stack gs-width--full">
-          <gs-file-upload
+        <div class="sta-stack sta-width--full">
+          <sta-file-upload
             class="lilac-upload"
             label="Attachments"
             hint="PDF or PNG, up to 10 MB each."
             multiple
-          ></gs-file-upload>
+          ></sta-file-upload>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-native">

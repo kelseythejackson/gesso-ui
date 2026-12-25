@@ -1,4 +1,4 @@
-# `gs-file-upload` specification
+# `sta-file-upload` specification
 
 **Status:** Approved 2026-12-05 (Stage 2); visual direction B approved 2026-12-05 (decision K,
 `file-upload.visual.md`); Stage 3 (scaffold) done 2026-12-05; Stage 4 (semantics) done
@@ -36,8 +36,8 @@ decides (decision A).
 
 |                 |                                                                                                                               |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Element         | `gs-file-upload` (no sub-elements)                                                                                            |
-| Class           | `GsFileUpload`                                                                                                                |
+| Element         | `sta-file-upload` (no sub-elements)                                                                                           |
+| Class           | `StaFileUpload`                                                                                                               |
 | APG pattern     | None: parts follow [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/), a native list, and Copy Button's status region |
 | Native element  | `<input type="file">` (HTML calls it the File Upload state); the gap is below                                                 |
 | Form-associated | Yes                                                                                                                           |
@@ -46,14 +46,14 @@ decides (decision A).
 **Purpose.** A form field for choosing one or more files: a labeled "Choose files" button, an
 area files can be dropped on, the list of chosen files with a way to remove each one, limits on
 type, size, and count that are checked as files arrive, and the same label, hint, error, and
-validity as every other Gesso field.
+validity as every other Staple field.
 
 **Use cases**
 
 - An attachment field in a support form (several files, each removable before sending).
 - A profile photo (one image, `accept="image/*"`, a size limit).
 - A document upload step where the page sends each file itself on `change` and shows its own
-  progress (`<gs-progress>`), reading `files`.
+  progress (`<sta-progress>`), reading `files`.
 
 **Non-goals**
 
@@ -75,7 +75,7 @@ validity as every other Gesso field.
   list of native buttons is); no keyboard "drop" (the button is the keyboard and single-pointer way
   to add files, WCAG 2.1.1 and 2.5.7).
 
-## What exists (measured, and in Gesso)
+## What exists (measured, and in Staple)
 
 - **A native file input already has** the button role (Chromium: `button "Photo"` with
   `value=cat.png` once chosen, named by its `<label>`; **measured**), a picker opened by click,
@@ -110,7 +110,7 @@ validity as every other Gesso field.
 - **Platform features (measured):** `showPicker()`, `webkitdirectory`, `::file-selector-button`,
   the `DataTransfer` constructor, and `ElementInternals.states` exist in all three engines;
   `capture` is not a reflected property in desktop engines (it is honored on mobile, **verify**).
-- **In Gesso already:** form association and validity (`FormAssociatedMixin`,
+- **In Staple already:** form association and validity (`FormAssociatedMixin`,
   `FormControlMixin`, with Select's hidden-native-control pattern: `validationTarget()` and
   `validationAnchor()`); the label, hint, error, and user-invalid rules (`TextFieldMixin`); Button's
   styles and activation rule (`button.styles.ts`, `src/internal/activation.ts`); Copy Button's
@@ -118,14 +118,14 @@ validity as every other Gesso field.
 
 ## The gap over a native file input
 
-| Gap                            | Native                                                                                           | What Gesso adds                                                                                                                           |
+| Gap                            | Native                                                                                           | What Staple adds                                                                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Removing one file              | Impossible: the only way to drop one file is to clear the field and pick again                   | A list of chosen files with a "Remove <name>" button each, and focus kept after removal                                                   |
 | Adding more files              | A second pick replaces the first                                                                 | With `multiple`, a second pick or drop adds to the list (duplicates skipped)                                                              |
 | A drop area that says so       | Drops onto the small input work in some engines (**verify**); nothing tells people they can drop | A visible drop area with its own text and a drag-over state                                                                               |
 | Limits checked as files arrive | `accept` isn't enforced (measured); no size or count limit                                       | `accept`, `max-file-size`, and `max-files` checked on pick and drop; files that fail are not added, and the reason is shown and announced |
 | Text in the page's language    | "Choose File" / "No file chosen" come from the browser's language, not the page's                | Locale terms, with per-element overrides                                                                                                  |
-| Label, hint, error wired up    | Authors write the label, hint, error, and `aria-describedby` by hand                             | Input's: the same `label`, `hint`, `error`, and user-invalid timing as every Gesso field                                                  |
+| Label, hint, error wired up    | Authors write the label, hint, error, and `aria-describedby` by hand                             | Input's: the same `label`, `hint`, `error`, and user-invalid timing as every Staple field                                                 |
 | A consistent look              | `::file-selector-button` styles the button only; the file name text and layout differ by engine  | Button's look for the trigger, tokens for the area and the list                                                                           |
 | Announcements                  | A pick or drop changes nothing that a screen reader reads until focus returns to the input       | A polite status: "2 files added", "report.pdf removed", "notes.txt wasn't added: not an accepted file type"                               |
 
@@ -161,7 +161,7 @@ Nothing is written as `role` or `aria-*` on the host.
 ## Keyboard
 
 There's no APG keyboard table; these are the native button keys, all provided by the shadow
-`<button>`s. Gesso adds no keys.
+`<button>`s. Staple adds no keys.
 
 | Key                             | Action                                                  | Provided natively?      | Test                                                                                      |
 | ------------------------------- | ------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
@@ -223,7 +223,7 @@ There's no APG keyboard table; these are the native button keys, all provided by
   `<label for>` focuses and activates it (host forwarding) but does not name it, as Checkbox and
   Select (until Reference Target ships).
 - Cross-tree relationships: none inside the component (everything in one shadow root). A
-  `<gs-tooltip>` describes the trigger through the description controller (outward reference,
+  `<sta-tooltip>` describes the trigger through the description controller (outward reference,
   allowed).
 
 ## API
@@ -267,25 +267,25 @@ reflected properties).
 Native events: the inner input's `input` is stopped at the shadow root (decision F); `click`,
 `focus`, `blur`, and `keydown` from the buttons pass through.
 
-| Event       | Type / detail                                | Bubbles | Composed | Cancelable | Fired when                                                                                       |
-| ----------- | -------------------------------------------- | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| `input`     | `Event`                                      | yes     | yes      | no         | After the user adds (pick or drop) or removes files, before `change`                             |
-| `change`    | `Event`                                      | yes     | no       | no         | Right after `input`                                                                              |
-| `cancel`    | `Event`                                      | yes     | no       | no         | The user closed the picker without choosing (native `cancel` on a file input, re-dispatched)     |
-| `gs-reject` | `CustomEvent<GsFileUploadRejectEventDetail>` | yes     | yes      | no         | A pick or drop had files that weren't added; fired after `input` / `change` if others were added |
+| Event        | Type / detail                                 | Bubbles | Composed | Cancelable | Fired when                                                                                       |
+| ------------ | --------------------------------------------- | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| `input`      | `Event`                                       | yes     | yes      | no         | After the user adds (pick or drop) or removes files, before `change`                             |
+| `change`     | `Event`                                       | yes     | no       | no         | Right after `input`                                                                              |
+| `cancel`     | `Event`                                       | yes     | no       | no         | The user closed the picker without choosing (native `cancel` on a file input, re-dispatched)     |
+| `sta-reject` | `CustomEvent<StaFileUploadRejectEventDetail>` | yes     | yes      | no         | A pick or drop had files that weren't added; fired after `input` / `change` if others were added |
 
 ```ts
 export const FILE_REJECT_REASONS = ['type', 'size', 'count'] as const;
-export type GsFileRejectReason = (typeof FILE_REJECT_REASONS)[number];
+export type StaFileRejectReason = (typeof FILE_REJECT_REASONS)[number];
 
-export interface GsFileUploadRejectEventDetail {
+export interface StaFileUploadRejectEventDetail {
   /** Each file that wasn't added, and why. */
-  rejected: Array<{ file: File; reason: GsFileRejectReason }>;
+  rejected: Array<{ file: File; reason: StaFileRejectReason }>;
 }
 
 declare global {
   interface HTMLElementEventMap {
-    'gs-reject': CustomEvent<GsFileUploadRejectEventDetail>;
+    'sta-reject': CustomEvent<StaFileUploadRejectEventDetail>;
   }
 }
 ```
@@ -337,38 +337,38 @@ No default slot: there's no primary content beyond these.
 
 ### Tokens
 
-| Component token                                                                  | Semantic fallback                                 | Used for                                                                                                      | Forced-colors value |
-| -------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `--gs-file-upload-min-inline-size`                                               | `--gs-size-file-upload` (20rem, new global token) | Narrowest width when nothing gives it one, capped at the container (added 2026-12-05, Stage 8)                | —                   |
-| `--gs-file-upload-gap`                                                           | `--gs-space-2`                                    | Space between label, panel, and error                                                                         | —                   |
-| `--gs-file-upload-zone-bg`                                                       | `--gs-color-surface`                              | Panel background                                                                                              | `Canvas`            |
-| `--gs-file-upload-zone-bg-dragover`                                              | `--gs-color-selected-bg`                          | Panel background while dragging over                                                                          | `Canvas`            |
-| `--gs-file-upload-zone-border-color`                                             | `--gs-color-border`                               | Panel border (3:1 against the surface)                                                                        | `ButtonText`        |
-| `--gs-file-upload-zone-border-color-hover`                                       | `--gs-color-action-bg`                            | Panel border under the pointer (as `--gs-input-border-color-hover`)                                           | `Highlight`         |
-| `--gs-file-upload-zone-border-color-dragover`                                    | `--gs-color-action-bg`                            | Panel border while dragging over                                                                              | `Highlight`         |
-| `--gs-file-upload-zone-border-width`                                             | `--gs-border-width`                               | Border; `--gs-border-width-strong` while dragging over and when user-invalid, so neither state is color alone | —                   |
-| `--gs-file-upload-zone-border-style`                                             | `solid` (a keyword, not a raw value)              | Border style                                                                                                  | —                   |
-| `--gs-file-upload-zone-radius`                                                   | `--gs-radius-box`                                 | Panel corners                                                                                                 | —                   |
-| `--gs-file-upload-zone-padding-block` / `-inline`                                | `--gs-space-4` / `--gs-space-4`                   | Header padding (compact: `--gs-space-2` / `--gs-space-3`)                                                     | —                   |
-| `--gs-file-upload-icon-bg`                                                       | `--gs-color-selected-bg`                          | Icon tile (surface while dragging over)                                                                       | `Canvas`            |
-| `--gs-file-upload-icon-color`                                                    | `--gs-color-selected-fg`                          | Upload icon                                                                                                   | `CanvasText`        |
-| `--gs-file-upload-icon-tile-size`                                                | `--gs-size-control-min` (40px)                    | Icon tile (compact: `--gs-size-control-sm`, 32px)                                                             | —                   |
-| `--gs-file-upload-icon-size`                                                     | `--gs-scale-size-24` (24px)                       | Upload icon (compact: 20px, **verify** a token)                                                               | —                   |
-| `--gs-file-upload-drop-text-color`                                               | `--gs-color-text`                                 | Status line                                                                                                   | `CanvasText`        |
-| `--gs-file-upload-drop-text-color-dragover`                                      | `--gs-color-selected-fg`                          | Status line while dragging over                                                                               | `CanvasText`        |
-| `--gs-file-upload-item-divider-color`                                            | `--gs-color-border-subtle`                        | Divider above each row (decorative)                                                                           | `CanvasText`        |
-| `--gs-file-upload-item-padding-block` / `-inline`                                | `--gs-space-2` / `--gs-space-4`                   | Row padding (compact: `--gs-space-1` / `--gs-space-3`)                                                        | —                   |
-| `--gs-file-upload-type-bg`                                                       | `--gs-color-surface-raised`                       | Extension tile                                                                                                | `Canvas`            |
-| `--gs-file-upload-type-color`                                                    | `--gs-color-text-subtle`                          | Extension text (caption role, semibold)                                                                       | `CanvasText`        |
-| `--gs-file-upload-file-size-color`                                               | `--gs-color-text-subtle`                          | Size text                                                                                                     | `CanvasText`        |
-| `--gs-file-upload-file-size-font-size` (and line height, weight, letter spacing) | `--gs-type-caption-*`                             | Size text (section 4, secondary text roles)                                                                   | —                   |
-| `--gs-file-upload-hint-font-size` (and line height, weight, letter spacing)      | `--gs-type-body-sm-*`                             | Hint (section 4, secondary text roles; added in Stage 6)                                                      | —                   |
-| `--gs-file-upload-error-font-size` (and line height, weight, letter spacing)     | `--gs-type-body-sm-*`                             | Error and rejection rows (added in Stage 6)                                                                   | —                   |
-| `--gs-file-upload-rejection-bg`                                                  | `--gs-color-danger-bg`                            | Rejection rows                                                                                                | `Canvas`            |
+| Component token                                                                   | Semantic fallback                                  | Used for                                                                                                       | Forced-colors value |
+| --------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `--sta-file-upload-min-inline-size`                                               | `--sta-size-file-upload` (20rem, new global token) | Narrowest width when nothing gives it one, capped at the container (added 2026-12-05, Stage 8)                 | —                   |
+| `--sta-file-upload-gap`                                                           | `--sta-space-2`                                    | Space between label, panel, and error                                                                          | —                   |
+| `--sta-file-upload-zone-bg`                                                       | `--sta-color-surface`                              | Panel background                                                                                               | `Canvas`            |
+| `--sta-file-upload-zone-bg-dragover`                                              | `--sta-color-selected-bg`                          | Panel background while dragging over                                                                           | `Canvas`            |
+| `--sta-file-upload-zone-border-color`                                             | `--sta-color-border`                               | Panel border (3:1 against the surface)                                                                         | `ButtonText`        |
+| `--sta-file-upload-zone-border-color-hover`                                       | `--sta-color-action-bg`                            | Panel border under the pointer (as `--sta-input-border-color-hover`)                                           | `Highlight`         |
+| `--sta-file-upload-zone-border-color-dragover`                                    | `--sta-color-action-bg`                            | Panel border while dragging over                                                                               | `Highlight`         |
+| `--sta-file-upload-zone-border-width`                                             | `--sta-border-width`                               | Border; `--sta-border-width-strong` while dragging over and when user-invalid, so neither state is color alone | —                   |
+| `--sta-file-upload-zone-border-style`                                             | `solid` (a keyword, not a raw value)               | Border style                                                                                                   | —                   |
+| `--sta-file-upload-zone-radius`                                                   | `--sta-radius-box`                                 | Panel corners                                                                                                  | —                   |
+| `--sta-file-upload-zone-padding-block` / `-inline`                                | `--sta-space-4` / `--sta-space-4`                  | Header padding (compact: `--sta-space-2` / `--sta-space-3`)                                                    | —                   |
+| `--sta-file-upload-icon-bg`                                                       | `--sta-color-selected-bg`                          | Icon tile (surface while dragging over)                                                                        | `Canvas`            |
+| `--sta-file-upload-icon-color`                                                    | `--sta-color-selected-fg`                          | Upload icon                                                                                                    | `CanvasText`        |
+| `--sta-file-upload-icon-tile-size`                                                | `--sta-size-control-min` (40px)                    | Icon tile (compact: `--sta-size-control-sm`, 32px)                                                             | —                   |
+| `--sta-file-upload-icon-size`                                                     | `--sta-scale-size-24` (24px)                       | Upload icon (compact: 20px, **verify** a token)                                                                | —                   |
+| `--sta-file-upload-drop-text-color`                                               | `--sta-color-text`                                 | Status line                                                                                                    | `CanvasText`        |
+| `--sta-file-upload-drop-text-color-dragover`                                      | `--sta-color-selected-fg`                          | Status line while dragging over                                                                                | `CanvasText`        |
+| `--sta-file-upload-item-divider-color`                                            | `--sta-color-border-subtle`                        | Divider above each row (decorative)                                                                            | `CanvasText`        |
+| `--sta-file-upload-item-padding-block` / `-inline`                                | `--sta-space-2` / `--sta-space-4`                  | Row padding (compact: `--sta-space-1` / `--sta-space-3`)                                                       | —                   |
+| `--sta-file-upload-type-bg`                                                       | `--sta-color-surface-raised`                       | Extension tile                                                                                                 | `Canvas`            |
+| `--sta-file-upload-type-color`                                                    | `--sta-color-text-subtle`                          | Extension text (caption role, semibold)                                                                        | `CanvasText`        |
+| `--sta-file-upload-file-size-color`                                               | `--sta-color-text-subtle`                          | Size text                                                                                                      | `CanvasText`        |
+| `--sta-file-upload-file-size-font-size` (and line height, weight, letter spacing) | `--sta-type-caption-*`                             | Size text (section 4, secondary text roles)                                                                    | —                   |
+| `--sta-file-upload-hint-font-size` (and line height, weight, letter spacing)      | `--sta-type-body-sm-*`                             | Hint (section 4, secondary text roles; added in Stage 6)                                                       | —                   |
+| `--sta-file-upload-error-font-size` (and line height, weight, letter spacing)     | `--sta-type-body-sm-*`                             | Error and rejection rows (added in Stage 6)                                                                    | —                   |
+| `--sta-file-upload-rejection-bg`                                                  | `--sta-color-danger-bg`                            | Rejection rows                                                                                                 | `Canvas`            |
 
 The trigger is Button's `primary` variant and reads Button's tokens (decision K); the label, hint,
 and error read the shared field tokens; the remove button is a 24×24 minimum
-(`--gs-size-control-xs`, 24px). Density (compact) is a set of
+(`--sta-size-control-xs`, 24px). Density (compact) is a set of
 these tokens, not an attribute; it never shrinks the button or the remove targets.
 
 ### Built-in text
@@ -448,21 +448,21 @@ The formatter properties read `undefined` until set; their JSDoc names the term 
 - Platform features: form-associated custom elements, `ElementInternals.states`, the
   `DataTransfer` constructor, settable `input.files`, `showPicker()` (all measured present in the
   three engines); `HTMLInputElement` `cancel` event (**verify** in WebKit).
-- Before definition: the host is empty (no light-DOM fallback). The docs show `gs-defined`, and
+- Before definition: the host is empty (no light-DOM fallback). The docs show `sta-defined`, and
   recommend a native `<input type="file">` inside a plain form where the page must work without
   JavaScript.
 - Without JavaScript: nothing; this is a script-built control. (A light-DOM fallback input slot
   was considered: decision B's alternative.)
 - Known engine differences: Safari's Tab order (match native); headless Firefox's Space / Enter on
   a native file input (Stage 9); the picker's own UI and its "All files" option differ by OS and
-  are not Gesso's.
+  are not Staple's.
 
 ## Considered and left out
 
 | Feature                            | Why not                                                                                                                                                                     |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Uploading (`action`, request hook) | Every page sends files its own way (auth, chunking, signed URLs); a built-in request is the largest API and the most likely to be wrong. The page reads `files` on `change` |
-| Per-file status and progress       | Belongs with uploading; the docs show a page-built list with `<gs-progress>`. A later minor could add a status per file (decision H)                                        |
+| Per-file status and progress       | Belongs with uploading; the docs show a page-built list with `<sta-progress>`. A later minor could add a status per file (decision H)                                       |
 | Image previews / thumbnails        | Object URLs to create and revoke, large images to decode, and names for each preview; a docs recipe instead (decision I)                                                    |
 | Folder choice (`webkitdirectory`)  | Dropped folders need entry traversal (`webkitGetAsEntry`), and the list becomes a tree; its own Stage 1 later                                                               |
 | Paste to add files                 | Not native on a file input; a paste listener on a button is unexpected. **verify** demand                                                                                   |
@@ -492,26 +492,26 @@ alternatives are kept for the record.
    `placeholder`, and `autocomplete` attributes that do nothing (an audit would flag them).
 5. **E. Limits.** Recommendation: check `accept`, `max-file-size`, and `max-files` on pick and drop;
    refuse whole files that fail (never add them), list them in `[part=rejections]` until the next
-   change, announce them, and fire `gs-reject`. With `multiple`, a second pick adds; a file with
+   change, announce them, and fire `sta-reject`. With `multiple`, a second pick adds; a file with
    the same name, size, and `lastModified` as a chosen one is skipped (announced, not a refusal).
    Without `multiple`, a new pick replaces; dropping several files refuses them all (reason
    `count`). Changing a limit later doesn't re-check chosen files. Alternative: add every file and
    make the field invalid until the user removes the bad ones (more like native validity, but a
    form can't submit while one bad file sits among good ones).
 6. **F. Events.** Recommendation: native-shaped `input` / `change` on the host (section 6),
-   `cancel` re-dispatched, `gs-reject` for refusals; the inner input's `input` stopped.
-   Alternative: also a `gs-add` / `gs-remove` pair with the files in `detail` (the page can
+   `cancel` re-dispatched, `sta-reject` for refusals; the inner input's `input` stopped.
+   Alternative: also a `sta-add` / `sta-remove` pair with the files in `detail` (the page can
    diff `files` today; add them later if asked, a minor change).
 7. **G. Empty submission.** Recommendation: submit one empty `File` as native does (measured in all
    three engines), so a server that expects the field sees it. Alternative: submit nothing (simpler).
 8. **H. Uploading and progress.** Recommendation: out of scope; the docs show uploading on
-   `change` with `<gs-progress>`. Alternative: a per-file `status` API now (`setFileStatus(file,
+   `change` with `<sta-progress>`. Alternative: a per-file `status` API now (`setFileStatus(file,
 { progress, error })`), which fixes a model before any page has used the component.
 9. **I. Previews.** Recommendation: left out, docs recipe. Alternative: an `image-preview` attribute
    with object URLs managed by the component.
-10. **J. Name.** Recommendation: keep `gs-file-upload`, the backlog's and docs site's name and
+10. **J. Name.** Recommendation: keep `sta-file-upload`, the backlog's and docs site's name and
     HTML's own name for the state ("File Upload state"), although it doesn't upload. Alternative:
-    `gs-file-input` (closer to what it does), renaming the backlog row and site entry before any
+    `sta-file-input` (closer to what it does), renaming the backlog row and site entry before any
     code exists.
 
 11. **K. Visual direction.** Chosen 2026-12-05: direction B, "panel" (`file-upload.visual.md`,
@@ -567,7 +567,7 @@ main
   reads a directly referenced hidden element), so browse mode doesn't read it twice.
 - **Amended:** no `aria-required`. axe refused it on the button, and a native
   `<label>Photo <input type="file" required></label>` measured in Chromium exposes `button "Photo"
-invalid=true` with no required state (and invalid from page load, which Gesso avoids). A needed
+invalid=true` with no required state (and invalid from page load, which Staple avoids). A needed
   file is announced through the error after a submit attempt; the docs will tell authors to mark
   the label.
 - Firefox and WebKit trees are Stage 9 checks (CLAUDE.md section 5, All (testing)); their DOM,
@@ -593,7 +593,7 @@ Chromium, Firefox, and WebKit (60 tests in the file; 31 new):
   Nothing opens while disabled. `showPicker()` calls the hidden input's.
 - **Picking** adds the inner input's files under the limits (decision E): `accept` (matched by the
   exported `acceptsFile()`, unit-tested), `max-file-size`, `max-files` (one without `multiple`).
-  Refused files are listed in `[part=rejections]`, announced, and reported by `gs-reject` after
+  Refused files are listed in `[part=rejections]`, announced, and reported by `sta-reject` after
   `input` and `change`; a file already chosen is skipped and announced, firing nothing. The inner
   input's own `input` and `change` stop at the shadow root, its `cancel` is re-dispatched on the
   host, and its `files` are reset to the host's at the next sync, so a refused pick leaves nothing
@@ -626,7 +626,7 @@ the Figma mockup. 19 styling tests (79 in the file) pass in Chromium, Firefox, a
   reach the edges with no margins. Narrow (a container query on the host, under 30rem): the button
   moves under the status line and fills the width. With no hint, the status line centers on the
   icon. Long names wrap (tested at 20rem with a 120-character name).
-  Added in Stage 8: a minimum width (`--gs-file-upload-min-inline-size`, 20rem, never wider
+  Added in Stage 8: a minimum width (`--sta-file-upload-min-inline-size`, 20rem, never wider
   than the container), because inline-size containment gave the host no width of its own and a
   centered flex column on the docs site drew it 0px wide (tested).
 - **States:** hover (action edge, on devices that hover), drag-over (selected fill, a strong action
@@ -635,7 +635,7 @@ the Figma mockup. 19 styling tests (79 in the file) pass in Chromium, Firefox, a
   edge is the border plus an outline just inside it, so the content doesn't move (tested).
 - **Type:** the label and status line use the label role's weight and line height; the hint, the
   error, and the rejections read body-sm through new component tokens
-  (`--gs-file-upload-hint-*`, `--gs-file-upload-error-*`, added under CLAUDE.md section 4's
+  (`--sta-file-upload-hint-*`, `--sta-file-upload-error-*`, added under CLAUDE.md section 4's
   rule for secondary text); sizes and extension tiles read the caption role; names inherit (never
   below 1rem).
 - **Targets:** "Choose files" 40px tall; remove buttons 24×24; rows at least 40px.
@@ -652,7 +652,7 @@ the Figma mockup. 19 styling tests (79 in the file) pass in Chromium, Firefox, a
   motion (tested).
 
 Differences from `file-upload.visual.md` (recorded there): the trigger has no shadow (Button became
-flat with `--gs-button-shadow` as a hook); the strong edge is drawn as border plus outline; the
+flat with `--sta-button-shadow` as a hook); the strong edge is drawn as border plus outline; the
 extension tile is a minimum size with inline padding, so it grows for longer extensions (open
 item 2); the compact icon stays 24px (open item 1).
 
@@ -674,7 +674,7 @@ brackets):
 | Focus: `focus()`, `<label for>`, after removal, after a drop, panel click                                                                                                                     | [keyboard and focus], [dropping]                               |
 | Properties and attributes: defaults, converters, reflection (and none for the limits), `files`, `value`, limits at their boundary, `max-files` without `multiple`, no re-check after a change | [scaffold], [properties and attributes]                        |
 | Methods: `showPicker()` (disabled, enabled), `checkValidity()`, `reportValidity()`, `setCustomValidity()` with `error` winning                                                                | [methods]                                                      |
-| Events: `input`, `change`, `cancel`, `gs-reject` (order, shape, current state, none from code or reset); canceled and stopped clicks                                                          | [picking], [events], [keyboard and focus]                      |
+| Events: `input`, `change`, `cancel`, `sta-reject` (order, shape, current state, none from code or reset); canceled and stopped clicks                                                         | [picking], [events], [keyboard and focus]                      |
 | Slots: `label`, `hint`, `button`, `drop-text`                                                                                                                                                 | [semantics], [properties and attributes]                       |
 | Parts: all 17 rendered                                                                                                                                                                        | [properties and attributes]                                    |
 | Custom states: `disabled`, `dragover`, `has-files`, `user-invalid`                                                                                                                            | [semantics], [dropping], [styling]                             |
@@ -691,8 +691,8 @@ a real Windows theme, and the Firefox and WebKit accessibility trees.
 Done 2026-12-05.
 
 - `file-upload.docs.md`: usage, when to choose a native `<input type="file">` instead, plain-HTML
-  setup, and twelve runnable examples (default; limits with a `gs-reject` log; required in a
-  form; error; uploading with `gs-progress`; image previews from object URLs; own words through
+  setup, and twelve runnable examples (default; limits with a `sta-reject` log; required in a
+  form; error; uploading with `sta-progress`; image previews from object URLs; own words through
   slots and formatters; disabled; narrow; button only, through parts; right-to-left; theming),
   then accessibility notes, known limits, and do and don't.
 - Docs site: File Upload moved from planned to Form controls (`site/src/data/components.mjs`),
@@ -704,7 +704,7 @@ Done 2026-12-05.
   console errors: the limits example logs and lists a rejected file, the words example announces
   its own text, the upload reaches 100% and reads "Uploaded", the preview shows an image, and the
   disabled and button-only examples hold the files set by script.
-- Later the same day: every example fills the example frame (`gs-width--full`; the "required"
+- Later the same day: every example fills the example frame (`sta-width--full`; the "required"
   field also needs it, as the site's example forms center their children), and "Theming with
   tokens" became the Lilac theme (chosen from five iterations on the Figma page "File Upload –
   theming explorations"): a dashed 2px edge, round corners, and a pill button from tokens, with
@@ -720,18 +720,18 @@ replace the manual pass below: Playwright drives a file chooser without showing 
 can't cancel one, can't drag from the desktop, and its forced-colors emulation doesn't force
 colors.
 
-| Check                                                                     | Chromium                         | Firefox                        | WebKit                                                                                       |
-| ------------------------------------------------------------------------- | -------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
-| 12 examples render, light and dark, no console errors                     | Pass                             | Pass                           | Pass                                                                                         |
-| Enter, Space, and a click on "Choose files" open the file chooser         | Pass (single without `multiple`) | Pass                           | Pass                                                                                         |
-| Picking a file: listed, "Replace file", status "1 file added"             | Pass                             | Pass                           | Pass                                                                                         |
-| A `.txt` in "limits": refused, listed with its reason, `gs-reject` logged | Pass                             | Pass                           | Pass                                                                                         |
-| Submitting "required" empty: user-invalid, focused, the engine's message  | Pass ("Please select a file.")   | Pass ("Please select a file.") | Pass ("Select a file")                                                                       |
-| Enter on "Remove a.pdf" of two: one left, focus on "Remove b.pdf"         | Pass                             | Pass                           | Pass                                                                                         |
-| Tab from "Start here": one stop per enabled field, disabled skipped       | Pass (11 fields, then native)    | Pass                           | No buttons are Tab stops, as for the native file input and native buttons (Safari's default) |
-| Reduced motion: the panel's transition is 0s                              | Pass                             | Pass                           | Pass                                                                                         |
-| 320px wide: nothing overflows; the button moves under the status line     | Pass                             | Pass                           | Pass                                                                                         |
-| 640px wide (200% zoom of 1280): nothing overflows                         | Pass                             | Pass                           | Pass                                                                                         |
+| Check                                                                      | Chromium                         | Firefox                        | WebKit                                                                                       |
+| -------------------------------------------------------------------------- | -------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| 12 examples render, light and dark, no console errors                      | Pass                             | Pass                           | Pass                                                                                         |
+| Enter, Space, and a click on "Choose files" open the file chooser          | Pass (single without `multiple`) | Pass                           | Pass                                                                                         |
+| Picking a file: listed, "Replace file", status "1 file added"              | Pass                             | Pass                           | Pass                                                                                         |
+| A `.txt` in "limits": refused, listed with its reason, `sta-reject` logged | Pass                             | Pass                           | Pass                                                                                         |
+| Submitting "required" empty: user-invalid, focused, the engine's message   | Pass ("Please select a file.")   | Pass ("Please select a file.") | Pass ("Select a file")                                                                       |
+| Enter on "Remove a.pdf" of two: one left, focus on "Remove b.pdf"          | Pass                             | Pass                           | Pass                                                                                         |
+| Tab from "Start here": one stop per enabled field, disabled skipped        | Pass (11 fields, then native)    | Pass                           | No buttons are Tab stops, as for the native file input and native buttons (Safari's default) |
+| Reduced motion: the panel's transition is 0s                               | Pass                             | Pass                           | Pass                                                                                         |
+| 320px wide: nothing overflows; the button moves under the status line      | Pass                             | Pass                           | Pass                                                                                         |
+| 640px wide (200% zoom of 1280): nothing overflows                          | Pass                             | Pass                           | Pass                                                                                         |
 
 Chromium's tree (CDP): each "Choose files" is a `button` named "<label> Choose file(s)" (or the
 `button` slot's text, "Evidence Add evidence") and described by the hint, then the selection ("No

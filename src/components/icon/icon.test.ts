@@ -3,7 +3,7 @@ import { expect, fixture, fixtureCleanup, oneEvent } from '@open-wc/testing';
 import { emulateMedia } from '@web/test-runner-commands';
 import {
   ICON_NAMES,
-  GsIcon,
+  StaIcon,
   registerIconLibrary,
   resetIconWarnings,
   unregisterIconLibrary,
@@ -13,8 +13,8 @@ import '../button/button.js';
 /** Plain filler buttons, styled from tokens: Playwright's Linux WebKit draws a native button in a
  * dark scheme as white on light gray, which fails axe (CLAUDE.md section 5, Linux). */
 const FILLER_BUTTONS = `button {
-  color: var(--gs-color-text, CanvasText);
-  background: var(--gs-color-surface, Canvas);
+  color: var(--sta-color-text, CanvasText);
+  background: var(--sta-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
@@ -27,10 +27,10 @@ function fillerButtonStyle(): HTMLStyleElement {
 // Tests for icon.spec.md (API, decisions A–K, amendments V1–V4) and icon.visual.md. Assertions
 // compare strings, numbers, or booleans, never DOM nodes (CLAUDE.md section 5).
 
-const internalsOf = (el: GsIcon): ElementInternals =>
+const internalsOf = (el: StaIcon): ElementInternals =>
   (el as unknown as { internals: ElementInternals }).internals;
 
-const svgPart = (el: GsIcon): SVGSVGElement | null =>
+const svgPart = (el: StaIcon): SVGSVGElement | null =>
   el.shadowRoot!.querySelector<SVGSVGElement>('[part="svg"]');
 
 /** `role` and `aria-*` attributes on an element, joined. */
@@ -65,36 +65,36 @@ let unique = 0;
 const fresh = (body: string, attrs = ''): string => `${svgUrl(body, attrs)}#${++unique}`;
 
 /** Waits for the icon's next `load` or `error`. */
-const settled = (el: GsIcon): Promise<string> =>
+const settled = (el: StaIcon): Promise<string> =>
   Promise.race([oneEvent(el, 'load'), oneEvent(el, 'error')]).then((e) => e.type);
 
-describe('gs-icon', () => {
+describe('sta-icon', () => {
   beforeEach(() => resetIconWarnings());
 
   it('registers and renders its base part', async () => {
-    const el = await fixture<GsIcon>(html`<gs-icon name="check"></gs-icon>`);
-    await expect(el instanceof GsIcon).to.equal(true);
-    await expect(customElements.get('gs-icon') === GsIcon).to.equal(true);
+    const el = await fixture<StaIcon>(html`<sta-icon name="check"></sta-icon>`);
+    await expect(el instanceof StaIcon).to.equal(true);
+    await expect(customElements.get('sta-icon') === StaIcon).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="base"]') !== null).to.equal(true);
   });
 
   describe('Roles, states, and properties (Stage 4)', () => {
     it('Role (decorative): no role and no name without label', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="check"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon name="check"></sta-icon>`);
       await expect(internalsOf(el).role).to.equal(null);
       await expect(internalsOf(el).ariaLabel).to.equal(null);
       await expect(el.matches(':state(labeled)')).to.equal(false);
     });
 
     it('Role (named): img, named by label, on the host through ElementInternals', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="warning" label="Warning"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon name="warning" label="Warning"></sta-icon>`);
       await expect(internalsOf(el).role).to.equal('img');
       await expect(internalsOf(el).ariaLabel).to.equal('Warning');
       await expect(el.matches(':state(labeled)')).to.equal(true);
     });
 
     it('Name: whitespace is trimmed, and a blank label is decorative', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="info" label="  Note "></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon name="info" label="  Note "></sta-icon>`);
       await expect(internalsOf(el).ariaLabel).to.equal('Note');
       el.label = '   ';
       await el.updateComplete;
@@ -103,7 +103,7 @@ describe('gs-icon', () => {
     });
 
     it('Name: follows label as it changes and is removed', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="close"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon name="close"></sta-icon>`);
       el.setAttribute('label', 'Close');
       await el.updateComplete;
       await expect(`${internalsOf(el).role} ${internalsOf(el).ariaLabel}`).to.equal('img Close');
@@ -116,13 +116,15 @@ describe('gs-icon', () => {
     });
 
     it('never writes role or aria-* attributes on the host or base', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="check" label="Done" mirror></gs-icon>`);
+      const el = await fixture<StaIcon>(
+        html`<sta-icon name="check" label="Done" mirror></sta-icon>`,
+      );
       await expect(ariaAttributes(el)).to.equal('');
       await expect(ariaAttributes(el.shadowRoot!.querySelector('[part="base"]')!)).to.equal('');
     });
 
     it('Drawing: every built-in renders a hidden, unfocusable svg part', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       const missing: string[] = [];
       for (const name of ICON_NAMES) {
         el.name = name;
@@ -143,14 +145,14 @@ describe('gs-icon', () => {
     });
 
     it('takes no focus', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="check" label="Done"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon name="check" label="Done"></sta-icon>`);
       el.focus();
       await expect(document.activeElement === el).to.equal(false);
       await expect(el.shadowRoot!.querySelectorAll('[tabindex]').length).to.equal(0);
     });
 
     it('a built-in name renders in the same update and fires no load', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       let loads = 0;
       el.addEventListener('load', () => (loads += 1));
       el.name = 'plus';
@@ -160,7 +162,7 @@ describe('gs-icon', () => {
     });
 
     it('an unknown built-in name draws nothing, fires error, and warns once', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       const seen = await warnings(async () => {
         const error = oneEvent(el, 'error');
         el.name = 'not-an-icon';
@@ -179,7 +181,7 @@ describe('gs-icon', () => {
 
   describe('src (Stage 4)', () => {
     it('fetches, draws, and fires a non-bubbling load', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       const load = oneEvent(el, 'load');
       el.src = fresh('<path d="M2 2h12v12H2z"/>');
       await el.updateComplete;
@@ -196,7 +198,7 @@ describe('gs-icon', () => {
     });
 
     it('sanitizes: scripts, handlers, styles, foreign content, titles, and outside links go', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       const load = oneEvent(el, 'load');
       el.src = fresh(
         '<title>Secret</title><desc>d</desc><script>window.__iconRan = true</script>' +
@@ -224,7 +226,7 @@ describe('gs-icon', () => {
     });
 
     it('a file that is not SVG, or has nothing left, fires error and draws nothing', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       for (const src of [
         `data:text/plain,${encodeURIComponent('not svg')}#${++unique}`,
         `data:text/html,${encodeURIComponent('<p>hi</p>')}#${++unique}`,
@@ -240,7 +242,7 @@ describe('gs-icon', () => {
     });
 
     it('the latest source wins', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       const types: string[] = [];
       el.addEventListener('load', () => types.push('load'));
       el.addEventListener('error', () => types.push('error'));
@@ -261,10 +263,10 @@ describe('gs-icon', () => {
         );
       const wrap = await fixture<HTMLElement>(
         html`<div>
-          <gs-icon src=${gradient('red')}></gs-icon><gs-icon src=${gradient('blue')}></gs-icon>
+          <sta-icon src=${gradient('red')}></sta-icon><sta-icon src=${gradient('blue')}></sta-icon>
         </div>`,
       );
-      const icons = [...wrap.querySelectorAll('gs-icon')];
+      const icons = [...wrap.querySelectorAll('sta-icon')];
       await Promise.all(icons.map((i) => (svgPart(i) ? Promise.resolve() : oneEvent(i, 'load'))));
       await Promise.all(icons.map((i) => i.updateComplete));
       const resolved = icons.map((i) =>
@@ -285,7 +287,7 @@ describe('gs-icon', () => {
         resolve: (name) => (name === 'box' ? svgUrl('<rect width="9" height="9"/>') : undefined),
         mutate: (svg) => svg.setAttribute('data-mutated', ''),
       });
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       const load = oneEvent(el, 'load');
       el.library = 'test';
       el.name = 'box';
@@ -298,7 +300,7 @@ describe('gs-icon', () => {
     });
 
     it('waits, empty, for a library registered later, then draws', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon library="late" name="dot"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon library="late" name="dot"></sta-icon>`);
       await expect(svgPart(el)).to.equal(null);
       await expect(el.matches(':state(error)')).to.equal(false);
       const load = oneEvent(el, 'load');
@@ -312,14 +314,14 @@ describe('gs-icon', () => {
     });
 
     it('a library name never falls back to the built-in set', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon library="late" name="check"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon library="late" name="check"></sta-icon>`);
       await expect(svgPart(el)).to.equal(null);
     });
 
-    it('"gesso" is reserved', async () => {
+    it('"staple" is reserved', async () => {
       let message = '';
       try {
-        registerIconLibrary('gesso', { resolve: () => undefined });
+        registerIconLibrary('staple', { resolve: () => undefined });
       } catch (e) {
         message = (e as Error).message;
       }
@@ -330,10 +332,10 @@ describe('gs-icon', () => {
   describe('slot (Stage 4)', () => {
     it('a child svg wins, is shown through the slot, and is left untouched', async () => {
       const seen = await warnings(async () => {
-        const el = await fixture<GsIcon>(
-          html`<gs-icon name="check" label="Gear"
+        const el = await fixture<StaIcon>(
+          html`<sta-icon name="check" label="Gear"
             ><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /></svg
-          ></gs-icon>`,
+          ></sta-icon>`,
         );
         await el.updateComplete;
         const svg = el.querySelector('svg')!;
@@ -348,7 +350,7 @@ describe('gs-icon', () => {
 
     it('other content is ignored with one warning', async () => {
       const seen = await warnings(async () => {
-        const el = await fixture<GsIcon>(html`<gs-icon name="check">text <b>bold</b></gs-icon>`);
+        const el = await fixture<StaIcon>(html`<sta-icon name="check">text <b>bold</b></sta-icon>`);
         await expect(el.shadowRoot!.querySelector('slot')!.assignedNodes().length).to.equal(0);
         await expect(svgPart(el) !== null).to.equal(true);
       });
@@ -357,7 +359,7 @@ describe('gs-icon', () => {
 
     it('an svg added or removed later switches the source', async () => {
       await warnings(async () => {
-        const el = await fixture<GsIcon>(html`<gs-icon name="check"></gs-icon>`);
+        const el = await fixture<StaIcon>(html`<sta-icon name="check"></sta-icon>`);
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         el.append(svg);
         await new Promise((r) => setTimeout(r));
@@ -401,14 +403,14 @@ describe('gs-icon', () => {
       );
 
     /** Sets `src` and waits for `load` or `error`. */
-    async function loadSrc(el: GsIcon, src: string): Promise<string> {
+    async function loadSrc(el: StaIcon, src: string): Promise<string> {
       const result = settled(el);
       el.src = src;
       return result;
     }
 
     it('defaults: string properties undefined, mirror false, no attributes written', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       await expect([el.name, el.library, el.src, el.label].join('|')).to.equal('|||');
       await expect(`${el.name} ${el.library} ${el.src} ${el.label}`).to.equal(
         'undefined undefined undefined undefined',
@@ -424,15 +426,15 @@ describe('gs-icon', () => {
     });
 
     it('attributes set the properties; author attributes are kept as written', async () => {
-      const el = await fixture<GsIcon>(
-        html`<gs-icon name="check" label=" Done " mirror></gs-icon>`,
+      const el = await fixture<StaIcon>(
+        html`<sta-icon name="check" label=" Done " mirror></sta-icon>`,
       );
       await expect(`${el.name}|${el.label}|${el.mirror}`).to.equal('check| Done |true');
       await expect(el.getAttribute('label')).to.equal(' Done ');
     });
 
     it('mirror reflects, and removing the attribute clears it', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="arrow-end"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon name="arrow-end"></sta-icon>`);
       el.mirror = true;
       await el.updateComplete;
       await expect(el.hasAttribute('mirror')).to.equal(true);
@@ -442,10 +444,10 @@ describe('gs-icon', () => {
     });
 
     it('removed attributes read undefined, not null', async () => {
-      let el = document.createElement('gs-icon');
+      let el = document.createElement('sta-icon');
       await warnings(async () => {
-        el = await fixture<GsIcon>(
-          html`<gs-icon name="a" library="b" src="c" label="d"></gs-icon>`,
+        el = await fixture<StaIcon>(
+          html`<sta-icon name="a" library="b" src="c" label="d"></sta-icon>`,
         );
         for (const name of ['name', 'library', 'src', 'label']) el.removeAttribute(name);
         await el.updateComplete;
@@ -456,7 +458,7 @@ describe('gs-icon', () => {
     });
 
     it('removing name leaves an empty icon, not an error', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon name="check"></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon name="check"></sta-icon>`);
       el.removeAttribute('name');
       await el.updateComplete;
       await expect(el.name === undefined).to.equal(true);
@@ -467,8 +469,8 @@ describe('gs-icon', () => {
     it('src wins over name (with one warning per page); removing src shows name', async () => {
       const seen = await warnings(async () => {
         const els = await Promise.all([
-          fixture<GsIcon>(html`<gs-icon name="check"></gs-icon>`),
-          fixture<GsIcon>(html`<gs-icon name="check"></gs-icon>`),
+          fixture<StaIcon>(html`<sta-icon name="check"></sta-icon>`),
+          fixture<StaIcon>(html`<sta-icon name="check"></sta-icon>`),
         ]);
         for (const el of els) {
           await expect(await loadSrc(el, fresh('<circle cx="8" cy="8" r="3"/>'))).to.equal('load');
@@ -484,7 +486,7 @@ describe('gs-icon', () => {
     });
 
     it('error from src: Event, not bubbling, not composed, not cancelable', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       const error = oneEvent(el, 'error');
       el.src = `data:text/plain,nope#${++unique}`;
       const event = await error;
@@ -504,7 +506,7 @@ describe('gs-icon', () => {
         async (calls) => {
           const base = `https://icons.example/${++unique}`;
           const els = await Promise.all(
-            [0, 1].map(() => fixture<GsIcon>(html`<gs-icon></gs-icon>`)),
+            [0, 1].map(() => fixture<StaIcon>(html`<sta-icon></sta-icon>`)),
           );
           const results: string[] = [];
           for (const name of ['ok', 'missing', 'server', 'offline']) {
@@ -527,7 +529,7 @@ describe('gs-icon', () => {
             release = () => resolve(svgResponse());
           }),
         async () => {
-          const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+          const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
           const parent = el.parentElement!;
           let loads = 0;
           el.addEventListener('load', () => (loads += 1));
@@ -547,7 +549,7 @@ describe('gs-icon', () => {
     });
 
     it('a move after loading keeps the drawing and fires no second load', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       await loadSrc(el, fresh('<path d="M4 4h4"/>'));
       let loads = 0;
       el.addEventListener('load', () => (loads += 1));
@@ -563,7 +565,7 @@ describe('gs-icon', () => {
     it('library: registering again replaces it, and icons resolve again', async () => {
       registerIconLibrary('swap', { resolve: () => svgUrl('<circle cx="8" cy="8" r="2"/>') });
       try {
-        const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+        const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
         const first = oneEvent(el, 'load');
         el.library = 'swap';
         el.name = 'x';
@@ -590,7 +592,7 @@ describe('gs-icon', () => {
         },
       });
       try {
-        const el = await fixture<GsIcon>(html`<gs-icon library="throws"></gs-icon>`);
+        const el = await fixture<StaIcon>(html`<sta-icon library="throws"></sta-icon>`);
         for (const name of ['bad', 'good']) {
           const result = settled(el);
           el.name = name;
@@ -604,8 +606,8 @@ describe('gs-icon', () => {
     it('library: one warning when it is still unregistered a second after load', async function () {
       this.timeout(5000);
       const seen = await warnings(async () => {
-        await fixture<GsIcon>(html`<gs-icon library="never" name="a"></gs-icon>`);
-        await fixture<GsIcon>(html`<gs-icon library="never" name="b"></gs-icon>`);
+        await fixture<StaIcon>(html`<sta-icon library="never" name="a"></sta-icon>`);
+        await fixture<StaIcon>(html`<sta-icon library="never" name="b"></sta-icon>`);
         await new Promise((r) => setTimeout(r, 1200));
       });
       await expect(seen.filter((w) => w.includes('"never"')).length).to.equal(1);
@@ -613,17 +615,17 @@ describe('gs-icon', () => {
 
     it('whitespace around a slotted svg is not a warning', async () => {
       const seen = await warnings(async () => {
-        await fixture<GsIcon>(
-          html`<gs-icon>
+        await fixture<StaIcon>(
+          html`<sta-icon>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4" /></svg>
-          </gs-icon>`,
+          </sta-icon>`,
         );
       });
       await expect(seen.length).to.equal(0);
     });
 
     it('sanitizes javascript: and data: in any attribute', async () => {
-      const el = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const el = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       await loadSrc(
         el,
         fresh(
@@ -639,13 +641,13 @@ describe('gs-icon', () => {
 
     it('parts: base always; svg for built-in and src icons, not for a slot or an empty icon', async () => {
       const els = await Promise.all([
-        fixture<GsIcon>(html`<gs-icon name="check"></gs-icon>`),
-        fixture<GsIcon>(html`<gs-icon></gs-icon>`),
-        fixture<GsIcon>(
-          html`<gs-icon><svg viewBox="0 0 16 16" aria-hidden="true"></svg></gs-icon>`,
+        fixture<StaIcon>(html`<sta-icon name="check"></sta-icon>`),
+        fixture<StaIcon>(html`<sta-icon></sta-icon>`),
+        fixture<StaIcon>(
+          html`<sta-icon><svg viewBox="0 0 16 16" aria-hidden="true"></svg></sta-icon>`,
         ),
       ]);
-      const src = await fixture<GsIcon>(html`<gs-icon></gs-icon>`);
+      const src = await fixture<StaIcon>(html`<sta-icon></sta-icon>`);
       await loadSrc(src, fresh('<path d="M6 6h1"/>'));
       await src.updateComplete;
       const parts = [...els, src].map((el) =>
@@ -658,7 +660,7 @@ describe('gs-icon', () => {
   describe('styling (Stage 6)', () => {
     // tokens.css for the whole block (sizes come from tokens), and one icon stays connected so
     // WebKit re-evaluates the shared sheet's media (CLAUDE.md section 5).
-    let keeper: GsIcon;
+    let keeper: StaIcon;
     before(async () => {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -666,7 +668,7 @@ describe('gs-icon', () => {
       const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
       document.head.append(link);
       await loaded;
-      keeper = document.createElement('gs-icon');
+      keeper = document.createElement('sta-icon');
       document.body.append(keeper);
     });
 
@@ -678,11 +680,11 @@ describe('gs-icon', () => {
     });
 
     /** Renders markup in a wrapper and returns its icons, rendered. */
-    async function icons(markup: string, style = ''): Promise<GsIcon[]> {
+    async function icons(markup: string, style = ''): Promise<StaIcon[]> {
       const wrap = await fixture<HTMLElement>(html`<div></div>`);
       wrap.setAttribute('style', style);
       wrap.innerHTML = markup;
-      const found = [...wrap.querySelectorAll('gs-icon')];
+      const found = [...wrap.querySelectorAll('sta-icon')];
       await Promise.all(found.map((i) => i.updateComplete));
       return found;
     }
@@ -691,7 +693,7 @@ describe('gs-icon', () => {
       const r = node.getBoundingClientRect();
       return `${Math.round(r.width)}x${Math.round(r.height)}`;
     };
-    const base = (el: GsIcon): HTMLElement =>
+    const base = (el: StaIcon): HTMLElement =>
       el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
 
     function resolveColor(value: string, inside: Element = document.body): string {
@@ -705,19 +707,19 @@ describe('gs-icon', () => {
 
     it('size: 1em of the text, the drawing filling the box', async () => {
       const [a, b, c] = await icons(
-        `<gs-icon name="check"></gs-icon>
-         <span style="font-size: 24px"><gs-icon name="check"></gs-icon></span>
-         <span style="font-size: 12px"><gs-icon name="check"></gs-icon></span>`,
+        `<sta-icon name="check"></sta-icon>
+         <span style="font-size: 24px"><sta-icon name="check"></sta-icon></span>
+         <span style="font-size: 12px"><sta-icon name="check"></sta-icon></span>`,
         'font-size: 16px',
       );
       await expect([a, b, c].map(box).join()).to.equal('16x16,24x24,12x12');
       await expect([a, b, c].map((i) => box(svgPart(i)!)).join()).to.equal('16x16,24x24,12x12');
     });
 
-    it('--gs-icon-size sets the size; --gs-size-icon is its fallback', async () => {
+    it('--sta-icon-size sets the size; --sta-size-icon is its fallback', async () => {
       const [a, b] = await icons(
-        `<gs-icon name="plus" style="--gs-icon-size: 2rem"></gs-icon>
-         <span style="--gs-size-icon: 20px"><gs-icon name="plus"></gs-icon></span>`,
+        `<sta-icon name="plus" style="--sta-icon-size: 2rem"></sta-icon>
+         <span style="--sta-size-icon: 20px"><sta-icon name="plus"></sta-icon></span>`,
         'font-size: 16px',
       );
       await expect(`${box(a)} ${box(b)}`).to.equal('32x32 20x20');
@@ -725,7 +727,7 @@ describe('gs-icon', () => {
 
     it('is never squeezed in a narrow row', async () => {
       const [el] = await icons(
-        `<div style="display: flex; inline-size: 60px"><gs-icon name="info"></gs-icon
+        `<div style="display: flex; inline-size: 60px"><sta-icon name="info"></sta-icon
          ><span style="flex: none; inline-size: 200px">A long line of text</span></div>`,
         'font-size: 16px',
       );
@@ -734,8 +736,8 @@ describe('gs-icon', () => {
 
     it('sits at -0.125em from the baseline (amendment V4); the token overrides it', async () => {
       const [a, b] = await icons(
-        `<gs-icon name="info"></gs-icon>
-         <gs-icon name="info" style="--gs-icon-vertical-align: middle"></gs-icon>`,
+        `<sta-icon name="info"></sta-icon>
+         <sta-icon name="info" style="--sta-icon-vertical-align: middle"></sta-icon>`,
         'font-size: 16px',
       );
       await expect(getComputedStyle(a).verticalAlign).to.equal('-2px');
@@ -743,10 +745,10 @@ describe('gs-icon', () => {
     });
 
     it('a loading, failed, or empty icon keeps its box', async () => {
-      let found: GsIcon[] = [];
+      let found: StaIcon[] = [];
       await warnings(async () => {
         found = await icons(
-          `<gs-icon name="not-an-icon"></gs-icon><gs-icon></gs-icon>`,
+          `<sta-icon name="not-an-icon"></sta-icon><sta-icon></sta-icon>`,
           'font-size: 16px',
         );
       });
@@ -756,31 +758,31 @@ describe('gs-icon', () => {
 
     it('a slotted svg fills the box', async () => {
       const [el] = await icons(
-        `<gs-icon><svg viewBox="0 0 16 16" width="100" height="100" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></gs-icon>`,
+        `<sta-icon><svg viewBox="0 0 16 16" width="100" height="100" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></sta-icon>`,
         'font-size: 16px',
       );
       await expect(box(el.querySelector('svg')!)).to.equal('16x16');
     });
 
-    it('color: currentColor, or --gs-icon-color', async () => {
+    it('color: currentColor, or --sta-icon-color', async () => {
       const [a, b] = await icons(
-        `<gs-icon name="check"></gs-icon>
-         <gs-icon name="check" style="--gs-icon-color: rgb(0, 0, 255)"></gs-icon>`,
+        `<sta-icon name="check"></sta-icon>
+         <sta-icon name="check" style="--sta-icon-color: rgb(0, 0, 255)"></sta-icon>`,
         'color: rgb(200, 0, 0)',
       );
       await expect(getComputedStyle(svgPart(a)!).stroke).to.equal('rgb(200, 0, 0)');
       await expect(getComputedStyle(svgPart(b)!).stroke).to.equal('rgb(0, 0, 255)');
     });
 
-    it('stroke: built-ins read --gs-icon-stroke-width; files keep their own', async () => {
+    it('stroke: built-ins read --sta-icon-stroke-width; files keep their own', async () => {
       const [a, b] = await icons(
-        `<gs-icon name="check"></gs-icon>
-         <gs-icon name="check" style="--gs-icon-stroke-width: 2"></gs-icon>`,
+        `<sta-icon name="check"></sta-icon>
+         <sta-icon name="check" style="--sta-icon-stroke-width: 2"></sta-icon>`,
       );
       await expect(getComputedStyle(svgPart(a)!).strokeWidth).to.equal('1.5px');
       await expect(getComputedStyle(svgPart(b)!).strokeWidth).to.equal('2px');
-      const el = document.createElement('gs-icon');
-      el.style.setProperty('--gs-icon-stroke-width', '2');
+      const el = document.createElement('sta-icon');
+      el.style.setProperty('--sta-icon-stroke-width', '2');
       const load = oneEvent(el, 'load');
       el.src = fresh('<path d="M2 2h9"/>', ' stroke="currentColor" stroke-width="3"');
       a.parentElement!.append(el);
@@ -791,13 +793,13 @@ describe('gs-icon', () => {
 
     it('right-to-left: directional built-ins and mirror flip; others do not', async () => {
       const els = await icons(
-        `<span dir="rtl"><gs-icon name="chevron-end"></gs-icon
-         ><gs-icon name="new-tab"></gs-icon
-         ><gs-icon name="play"></gs-icon
-         ><gs-icon name="check" mirror></gs-icon
-         ><gs-icon mirror><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h9"/></svg></gs-icon
-         ></span><gs-icon name="chevron-end"></gs-icon
-         ><gs-icon name="check" mirror></gs-icon>`,
+        `<span dir="rtl"><sta-icon name="chevron-end"></sta-icon
+         ><sta-icon name="new-tab"></sta-icon
+         ><sta-icon name="play"></sta-icon
+         ><sta-icon name="check" mirror></sta-icon
+         ><sta-icon mirror><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h9"/></svg></sta-icon
+         ></span><sta-icon name="chevron-end"></sta-icon
+         ><sta-icon name="check" mirror></sta-icon>`,
       );
       const flips = els.map((el) => getComputedStyle(base(el)).scale);
       await expect(flips.join('|')).to.equal('-1 1|-1 1|none|-1 1|-1 1|none|none');
@@ -806,7 +808,7 @@ describe('gs-icon', () => {
     });
 
     it('right-to-left: a name change updates the flip and the state', async () => {
-      const [el] = await icons(`<span dir="rtl"><gs-icon name="check"></gs-icon></span>`);
+      const [el] = await icons(`<span dir="rtl"><sta-icon name="check"></sta-icon></span>`);
       await expect(el.matches(':state(mirrored)')).to.equal(false);
       el.name = 'arrow-start';
       await el.updateComplete;
@@ -815,7 +817,7 @@ describe('gs-icon', () => {
     });
 
     it('honors hidden', async () => {
-      const [el] = await icons(`<gs-icon name="check" hidden></gs-icon>`);
+      const [el] = await icons(`<sta-icon name="check" hidden></sta-icon>`);
       await expect(getComputedStyle(el).display).to.equal('none');
     });
 
@@ -823,8 +825,8 @@ describe('gs-icon', () => {
       await emulateMedia({ forcedColors: 'active' }).catch(() => undefined);
       if (!matchMedia('(forced-colors: active)').matches) this.skip();
       const [a, b] = await icons(
-        `<gs-icon name="warning"></gs-icon>
-         <button><gs-icon name="close"></gs-icon> Close</button>`,
+        `<sta-icon name="warning"></sta-icon>
+         <button><sta-icon name="close"></sta-icon> Close</button>`,
         'color: rgb(200, 0, 0)',
       );
       // WebKit's emulation keeps author colors (CLAUDE.md section 5, forced colors).
@@ -837,27 +839,27 @@ describe('gs-icon', () => {
     for (const theme of ['light', 'dark']) {
       it(`axe, styled, ${theme}: every state, in context colors, right-to-left`, async function () {
         this.timeout(10000);
-        let els: GsIcon[] = [];
+        let els: StaIcon[] = [];
         await warnings(async () => {
           els = await icons(
-            `<p>Saved <gs-icon name="check"></gs-icon> and
-           <gs-icon name="info" label="Note" style="color: var(--gs-color-info-icon)"></gs-icon>
-           <gs-icon name="warning" label="Warning" style="color: var(--gs-color-warning-icon)"></gs-icon>
-           <gs-icon name="danger" label="Error" style="color: var(--gs-color-danger-icon)"></gs-icon>
-           <gs-icon name="success" label="Done" style="color: var(--gs-color-success-icon)"></gs-icon>
-           <gs-icon name="not-an-icon" label="Broken"></gs-icon>
-           <gs-icon library="never-${theme}" name="x" label="Waiting"></gs-icon>
-           <gs-icon label="Gear"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></gs-icon>
-           <a href="#a">Docs <gs-icon name="external"></gs-icon></a></p>
-           <p dir="rtl" lang="ar">التالي <gs-icon name="chevron-end" label="التالي"></gs-icon></p>
-           <button>Download <gs-icon name="download"></gs-icon></button>
-           <gs-button label="More actions"><gs-icon name="more"></gs-icon></gs-button>
-           <gs-button><gs-icon name="close" label="Close"></gs-icon></gs-button>`,
-            'background: var(--gs-color-surface); color: var(--gs-color-text); padding: 16px',
+            `<p>Saved <sta-icon name="check"></sta-icon> and
+           <sta-icon name="info" label="Note" style="color: var(--sta-color-info-icon)"></sta-icon>
+           <sta-icon name="warning" label="Warning" style="color: var(--sta-color-warning-icon)"></sta-icon>
+           <sta-icon name="danger" label="Error" style="color: var(--sta-color-danger-icon)"></sta-icon>
+           <sta-icon name="success" label="Done" style="color: var(--sta-color-success-icon)"></sta-icon>
+           <sta-icon name="not-an-icon" label="Broken"></sta-icon>
+           <sta-icon library="never-${theme}" name="x" label="Waiting"></sta-icon>
+           <sta-icon label="Gear"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></sta-icon>
+           <a href="#a">Docs <sta-icon name="external"></sta-icon></a></p>
+           <p dir="rtl" lang="ar">التالي <sta-icon name="chevron-end" label="التالي"></sta-icon></p>
+           <button>Download <sta-icon name="download"></sta-icon></button>
+           <sta-button label="More actions"><sta-icon name="more"></sta-icon></sta-button>
+           <sta-button><sta-icon name="close" label="Close"></sta-icon></sta-button>`,
+            'background: var(--sta-color-surface); color: var(--sta-color-text); padding: 16px',
           );
         });
         const wrapper = els[0].closest('div')!;
-        wrapper.setAttribute('data-gs-theme', theme);
+        wrapper.setAttribute('data-sta-theme', theme);
         wrapper.append(fillerButtonStyle());
         await Promise.all(els.map((el) => el.updateComplete));
         await expect(wrapper).to.be.accessible();
@@ -865,7 +867,7 @@ describe('gs-icon', () => {
     }
 
     it('nothing moves: no transitions or animations', async () => {
-      const [el] = await icons(`<gs-icon name="check"></gs-icon>`);
+      const [el] = await icons(`<sta-icon name="check"></sta-icon>`);
       const styles = [el, base(el), svgPart(el)!].map((n) => getComputedStyle(n));
       await expect(styles.map((c) => `${c.transitionDuration}/${c.animationName}`).join()).to.equal(
         '0s/none,0s/none,0s/none',
@@ -877,15 +879,15 @@ describe('gs-icon', () => {
     it('passes: decorative with text, named alone in a button, in a paragraph, slotted', async () => {
       const wrap = await fixture<HTMLElement>(
         html`<div>
-          <button><gs-icon name="check"></gs-icon> Save</button>
-          <button><gs-icon name="close" label="Close"></gs-icon></button>
-          <p>Status <gs-icon name="warning" label="Warning"></gs-icon> done</p>
+          <button><sta-icon name="check"></sta-icon> Save</button>
+          <button><sta-icon name="close" label="Close"></sta-icon></button>
+          <p>Status <sta-icon name="warning" label="Warning"></sta-icon> done</p>
           <button>
-            <gs-icon label="Settings"
+            <sta-icon label="Settings"
               ><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /></svg
-            ></gs-icon>
+            ></sta-icon>
           </button>
-          <gs-button><gs-icon name="close" label="Close dialog"></gs-icon></gs-button>
+          <sta-button><sta-icon name="close" label="Close dialog"></sta-icon></sta-button>
         </div>`,
       );
       await expect(wrap).to.be.accessible();
@@ -894,14 +896,14 @@ describe('gs-icon', () => {
     it('axe reads the host role and name from internals (decision B, amended)', async () => {
       const wrap = await fixture<HTMLElement>(
         html`<div>
-          <button><gs-icon name="close" label="Close"></gs-icon></button>
+          <button><sta-icon name="close" label="Close"></sta-icon></button>
         </div>`,
       );
       await expect(wrap).to.be.accessible();
       const axe = (window as unknown as { axe: AxeLike }).axe;
       axe.setup(document);
       try {
-        const role = axe.commons.aria.getRole(wrap.querySelector('gs-icon')!);
+        const role = axe.commons.aria.getRole(wrap.querySelector('sta-icon')!);
         const name = axe.commons.text.accessibleTextVirtual(
           axe.utils.getNodeFromTree(wrap.querySelector('button')!),
         );

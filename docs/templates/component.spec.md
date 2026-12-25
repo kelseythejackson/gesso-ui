@@ -1,4 +1,4 @@
-# `gs-<name>` specification
+# `sta-<name>` specification
 
 <!--
 Template for src/components/<name>/<name>.spec.md (CLAUDE.md sections 2 and 7).
@@ -92,7 +92,7 @@ needs JSDoc (@attr, @fires, @slot, @csspart, @cssprop); undocumented API is priv
 ### Events
 
 <!-- Native composed events pass through and are not listed as custom events. Custom events:
-gs-<verb>, CustomEvent, bubbles + composed, user action only. -->
+sta-<verb>, CustomEvent, bubbles + composed, user action only. -->
 
 | Event | Detail type | Cancelable | Fired when |
 | ----- | ----------- | ---------- | ---------- |
@@ -115,7 +115,7 @@ gs-<verb>, CustomEvent, bubbles + composed, user action only. -->
 
 ### Tokens
 
-<!-- Component tokens (--gs-<name>-<property>) and the semantic token each falls back to.
+<!-- Component tokens (--sta-<name>-<property>) and the semantic token each falls back to.
 No raw values (CLAUDE.md section 4). Include forced-colors values where set. -->
 
 | Component token | Semantic fallback | Used for |

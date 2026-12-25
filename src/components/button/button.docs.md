@@ -1,6 +1,6 @@
 # Button
 
-`<gs-button>` performs an action, submits or resets a form, or toggles a pressed state. It
+`<sta-button>` performs an action, submits or resets a form, or toggles a pressed state. It
 implements the [WAI-ARIA APG Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 with a native `<button>` inside its shadow root, so the browser provides the button role,
 keyboard activation (Enter and Space), focus, and the disabled state.
@@ -9,9 +9,9 @@ Specification and design decisions: [`button.spec.md`](./button.spec.md).
 
 ```html
 <!-- example: hero -->
-<form class="gs-cluster gs-align--end" onsubmit="event.preventDefault()">
-  <gs-input label="Display name" value="Ada Moreno" name="display-name"></gs-input>
-  <gs-button variant="primary" type="submit">Save changes</gs-button>
+<form class="sta-cluster sta-align--end" onsubmit="event.preventDefault()">
+  <sta-input label="Display name" value="Ada Moreno" name="display-name"></sta-input>
+  <sta-button variant="primary" type="submit">Save changes</sta-button>
 </form>
 ```
 
@@ -20,11 +20,11 @@ Specification and design decisions: [`button.spec.md`](./button.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui'; // registers <gs-button>
+import 'staple-ui'; // registers <sta-button>
 ```
 
 ```html
-<gs-button>Save</gs-button>
+<sta-button>Save</sta-button>
 ```
 
 ### Plain HTML setup
@@ -42,12 +42,12 @@ cue, so say what the button does in its label ("Delete project", not "OK").
 
 ```html
 <!-- example: variants -->
-<div class="gs-cluster">
-  <gs-button>Save draft</gs-button>
-  <gs-button variant="primary">Publish</gs-button>
-  <gs-button variant="success">Mark as paid</gs-button>
-  <gs-button variant="warning">Retry upload</gs-button>
-  <gs-button variant="danger">Delete project</gs-button>
+<div class="sta-cluster">
+  <sta-button>Save draft</sta-button>
+  <sta-button variant="primary">Publish</sta-button>
+  <sta-button variant="success">Mark as paid</sta-button>
+  <sta-button variant="warning">Retry upload</sta-button>
+  <sta-button variant="danger">Delete project</sta-button>
 </div>
 ```
 
@@ -60,12 +60,12 @@ stays at the 24px minimum target; use it only where space is tight.
 
 ```html
 <!-- example: sizes -->
-<div class="gs-cluster">
-  <gs-button size="xs">Extra small</gs-button>
-  <gs-button size="s">Small</gs-button>
-  <gs-button>Medium</gs-button>
-  <gs-button size="l">Large</gs-button>
-  <gs-button size="xl">Extra large</gs-button>
+<div class="sta-cluster">
+  <sta-button size="xs">Extra small</sta-button>
+  <sta-button size="s">Small</sta-button>
+  <sta-button>Medium</sta-button>
+  <sta-button size="l">Large</sta-button>
+  <sta-button size="xl">Extra large</sta-button>
 </div>
 ```
 
@@ -75,13 +75,13 @@ stays at the 24px minimum target; use it only where space is tight.
 
 ```html
 <!-- example: pill -->
-<div class="gs-cluster">
-  <gs-avatar initials="AM"></gs-avatar>
-  <div class="gs-stack gs-gap--0">
+<div class="sta-cluster">
+  <sta-avatar initials="AM"></sta-avatar>
+  <div class="sta-stack sta-gap--0">
     <strong>Ada Moreno</strong>
-    <span class="gs-fg--subtle gs-text--sm">Harbour master, Westhaven</span>
+    <span class="sta-fg--subtle sta-text--sm">Harbour master, Westhaven</span>
   </div>
-  <gs-button pill>Follow</gs-button>
+  <sta-button pill>Follow</sta-button>
 </div>
 ```
 
@@ -93,18 +93,18 @@ with `aria-hidden="true"`.
 ```html
 <!-- example: icon-only -->
 <div
-  class="gs-split gs-nowrap gs-align--start gs-border gs-rounded--md gs-width--full"
+  class="sta-split sta-nowrap sta-align--start sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Berth B12 is booked</strong>
-    <span class="gs-fg--subtle">Arrive after 14:00 and check in at the harbour office.</span>
+    <span class="sta-fg--subtle">Arrive after 14:00 and check in at the harbour office.</span>
   </div>
-  <gs-button label="Close" size="s">
+  <sta-button label="Close" size="s">
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
       <path d="M3.3 2.3 8 7l4.7-4.7 1 1L9 8l4.7 4.7-1 1L8 9l-4.7 4.7-1-1L7 8 2.3 3.3z" />
     </svg>
-  </gs-button>
+  </sta-button>
 </div>
 ```
 
@@ -115,8 +115,8 @@ meaningful text in a slot (such as a count) is part of the accessible name.
 
 ```html
 <!-- example: slots -->
-<div class="gs-cluster">
-  <gs-button>
+<div class="sta-cluster">
+  <sta-button>
     <svg
       slot="start"
       aria-hidden="true"
@@ -131,28 +131,28 @@ meaningful text in a slot (such as a count) is part of the accessible name.
       <path d="M8 3v10M3 8h10" />
     </svg>
     New message
-  </gs-button>
-  <gs-button>
+  </sta-button>
+  <sta-button>
     Inbox
-    <gs-badge slot="end" count="3" label="3 unread"></gs-badge>
-  </gs-button>
+    <sta-badge slot="end" count="3" label="3 unread"></sta-badge>
+  </sta-button>
 </div>
 ```
 
 ### Toggle button
 
 Add `toggle` to make a two-state button. Activation flips `pressed` and fires
-`gs-toggle`. Keep the label the same in both states ("Mute", not "Mute"/"Unmute"); the
+`sta-toggle`. Keep the label the same in both states ("Mute", not "Mute"/"Unmute"); the
 pressed state is announced separately.
 
 ```html
 <!-- example: toggle -->
-<div class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
+<div class="sta-stack sta-gap--2 sta-border sta-rounded--md" style="padding: 1rem 1.25rem">
   <strong>Morning tide</strong>
-  <span class="gs-fg--subtle gs-text--sm">Harbour sounds · 1:24 / 3:42</span>
-  <gs-progress label="Played" hide-label value="38" max="100"></gs-progress>
-  <div class="gs-cluster">
-    <gs-button toggle id="mute">
+  <span class="sta-fg--subtle sta-text--sm">Harbour sounds · 1:24 / 3:42</span>
+  <sta-progress label="Played" hide-label value="38" max="100"></sta-progress>
+  <div class="sta-cluster">
+    <sta-button toggle id="mute">
       <svg
         slot="start"
         aria-hidden="true"
@@ -167,18 +167,18 @@ pressed state is announced separately.
         <path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" />
       </svg>
       Mute
-    </gs-button>
-    <span id="status" class="gs-fg--subtle">Sound on</span>
+    </sta-button>
+    <span id="status" class="sta-fg--subtle">Sound on</span>
   </div>
 </div>
 <script>
-  document.querySelector('#mute').addEventListener('gs-toggle', (event) => {
+  document.querySelector('#mute').addEventListener('sta-toggle', (event) => {
     document.querySelector('#status').textContent = event.detail.pressed ? 'Muted' : 'Sound on';
   });
 </script>
 ```
 
-Setting `pressed` in code updates the state but does not fire `gs-toggle`.
+Setting `pressed` in code updates the state but does not fire `sta-toggle`.
 
 Inside a [Toolbar](/components/toolbar/), a button with no `variant` is quiet: no fill until
 hovered, icons in the subtle text color, and a pressed toggle in the solid action color.
@@ -187,7 +187,7 @@ hovered, icons in the subtle text color, and a pressed toggle in the solid actio
 
 ```html
 <!-- example: toggle-disabled -->
-<gs-button toggle pressed disabled>Bold</gs-button>
+<sta-button toggle pressed disabled>Bold</sta-button>
 ```
 
 ### Plain action
@@ -196,15 +196,15 @@ hovered, icons in the subtle text color, and a pressed toggle in the solid actio
 
 ```html
 <!-- example: default -->
-<div class="gs-stack gs-gap--2">
-  <div class="gs-cluster">
-    <div class="gs-stack gs-gap--0">
+<div class="sta-stack sta-gap--2">
+  <div class="sta-cluster">
+    <div class="sta-stack sta-gap--0">
       <strong>Mooring line, 12 m</strong>
-      <span class="gs-fg--subtle">€48.00</span>
+      <span class="sta-fg--subtle">€48.00</span>
     </div>
-    <gs-button id="add-line">Add to basket</gs-button>
+    <sta-button id="add-line">Add to basket</sta-button>
   </div>
-  <p id="basket" class="gs-fg--subtle" style="margin: 0">Basket: empty</p>
+  <p id="basket" class="sta-fg--subtle" style="margin: 0">Basket: empty</p>
 </div>
 <script>
   let items = 0;
@@ -223,11 +223,11 @@ enable it as soon as the reason goes away.
 
 ```html
 <!-- example: disabled -->
-<div class="gs-stack gs-gap--2">
-  <gs-checkbox id="accept-terms">I accept the berth terms</gs-checkbox>
-  <div class="gs-cluster">
-    <gs-button id="book-berth" variant="primary" disabled>Book berth</gs-button>
-    <span id="book-reason" class="gs-fg--subtle">Accept the terms to book.</span>
+<div class="sta-stack sta-gap--2">
+  <sta-checkbox id="accept-terms">I accept the berth terms</sta-checkbox>
+  <div class="sta-cluster">
+    <sta-button id="book-berth" variant="primary" disabled>Book berth</sta-button>
+    <span id="book-reason" class="sta-fg--subtle">Accept the terms to book.</span>
   </div>
 </div>
 <script>
@@ -250,11 +250,11 @@ native buttons. Buttons inside the fieldset's first `<legend>` stay enabled.
   <fieldset disabled>
     <legend>Shipping</legend>
     <div
-      class="gs-flex gs-flex--column gs-flex--row@md gs-align--end gs-justify--between gs-gap--4"
+      class="sta-flex sta-flex--column sta-flex--row@md sta-align--end sta-justify--between sta-gap--4"
       style="inline-size: 100%"
     >
-      <gs-input name="address" autocomplete="street-address" label="Address"></gs-input>
-      <gs-button type="submit">Ship</gs-button>
+      <sta-input name="address" autocomplete="street-address" label="Address"></sta-input>
+      <sta-button type="submit">Ship</sta-button>
     </div>
   </fieldset>
 </form>
@@ -268,13 +268,13 @@ Set component tokens on the element or any ancestor. See `docs/guides/theming.md
 <!-- example: theming-tokens -->
 <style>
   .brand {
-    --gs-button-bg: #4338ca;
-    --gs-button-bg-hover: #3730a3;
-    --gs-button-bg-active: #312e81;
-    --gs-button-fg: #ffffff;
+    --sta-button-bg: #4338ca;
+    --sta-button-bg-hover: #3730a3;
+    --sta-button-bg-active: #312e81;
+    --sta-button-fg: #ffffff;
   }
 </style>
-<gs-button class="brand">Upgrade</gs-button>
+<sta-button class="brand">Upgrade</sta-button>
 ```
 
 When you change colors, check that text still meets 4.5:1 against every background you set.
@@ -286,12 +286,12 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  gs-button.caps::part(label) {
+  sta-button.caps::part(label) {
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 </style>
-<gs-button class="caps">Continue</gs-button>
+<sta-button class="caps">Continue</sta-button>
 ```
 
 ## API
@@ -317,15 +317,15 @@ complete reference. Summary:
 
 ### Events
 
-| Event       | Detail                 | Fired when                                                               |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `gs-toggle` | `{ pressed: boolean }` | The user activates a `toggle` button. Bubbles, composed, not cancelable. |
+| Event        | Detail                 | Fired when                                                               |
+| ------------ | ---------------------- | ------------------------------------------------------------------------ |
+| `sta-toggle` | `{ pressed: boolean }` | The user activates a `toggle` button. Bubbles, composed, not cancelable. |
 
 Native `click`, `focus`, `blur`, and `keydown` pass through unchanged. `click` does not reach
 listeners while the button is disabled. As on a native button, `preventDefault()` on `click`
 cancels the toggle and the form action, and `el.click()` (or an external `<label for>`)
 activates the button. Page `click` listeners run before the toggle, so they read the old
-`pressed`; `gs-toggle` comes after it.
+`pressed`; `sta-toggle` comes after it.
 
 ### Slots
 
@@ -346,32 +346,32 @@ activates the button. Page `click` listeners run before the toggle, so they read
 
 ### CSS custom properties
 
-| Token                              | Falls back to                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------------- |
-| `--gs-button-bg`                   | the variant's `--gs-color-<tone>-solid-bg` (`--gs-color-action-bg` for primary)       |
-| `--gs-button-bg-hover`             | the variant's `-solid-bg-hover`                                                       |
-| `--gs-button-bg-active`            | the variant's `-solid-bg-pressed`                                                     |
-| `--gs-button-bg-pressed`           | the variant's `-solid-bg-pressed`                                                     |
-| `--gs-button-fg`                   | the variant's `-solid-fg`                                                             |
-| `--gs-button-fg-pressed`           | `--gs-button-fg`, then the variant's text color (`--gs-color-action-fg` in a toolbar) |
-| `--gs-button-bg-disabled`          | `--gs-color-disabled-bg`                                                              |
-| `--gs-button-fg-disabled`          | `--gs-color-disabled-fg`                                                              |
-| `--gs-button-padding-block`        | `--gs-space-1` (none at `xs`)                                                         |
-| `--gs-button-padding-inline`       | the size's (`--gs-space-4` at `m`)                                                    |
-| `--gs-button-gap`                  | the size's (`--gs-space-2` at `m`)                                                    |
-| `--gs-button-font-size`            | the size's (`--gs-font-size-xs` to `-xl`; the page's at `m`)                          |
-| `--gs-button-line-height`          | `--gs-type-label-md-line-height` (1.25), not the page's                               |
-| `--gs-button-radius`               | `--gs-radius-button`                                                                  |
-| `--gs-button-font-weight`          | `--gs-font-weight-medium`                                                             |
-| `--gs-button-border-width`         | `--gs-border-width`                                                                   |
-| `--gs-button-border-color`         | `transparent`                                                                         |
-| `--gs-button-border-color-pressed` | the variant's text color                                                              |
-| `--gs-button-focus-ring-color`     | `--gs-focus-ring-color`                                                               |
-| `--gs-button-focus-ring-width`     | `--gs-focus-ring-width`                                                               |
-| `--gs-button-focus-ring-offset`    | `--gs-focus-ring-offset`                                                              |
-| `--gs-button-min-size`             | the size's (`--gs-size-control-xs` to `-xl`; `--gs-size-control-min` at `m`)          |
-| `--gs-button-shadow`               | `none`                                                                                |
-| `--gs-button-shadow-active`        | `none`                                                                                |
+| Token                               | Falls back to                                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------------- |
+| `--sta-button-bg`                   | the variant's `--sta-color-<tone>-solid-bg` (`--sta-color-action-bg` for primary)       |
+| `--sta-button-bg-hover`             | the variant's `-solid-bg-hover`                                                         |
+| `--sta-button-bg-active`            | the variant's `-solid-bg-pressed`                                                       |
+| `--sta-button-bg-pressed`           | the variant's `-solid-bg-pressed`                                                       |
+| `--sta-button-fg`                   | the variant's `-solid-fg`                                                               |
+| `--sta-button-fg-pressed`           | `--sta-button-fg`, then the variant's text color (`--sta-color-action-fg` in a toolbar) |
+| `--sta-button-bg-disabled`          | `--sta-color-disabled-bg`                                                               |
+| `--sta-button-fg-disabled`          | `--sta-color-disabled-fg`                                                               |
+| `--sta-button-padding-block`        | `--sta-space-1` (none at `xs`)                                                          |
+| `--sta-button-padding-inline`       | the size's (`--sta-space-4` at `m`)                                                     |
+| `--sta-button-gap`                  | the size's (`--sta-space-2` at `m`)                                                     |
+| `--sta-button-font-size`            | the size's (`--sta-font-size-xs` to `-xl`; the page's at `m`)                           |
+| `--sta-button-line-height`          | `--sta-type-label-md-line-height` (1.25), not the page's                                |
+| `--sta-button-radius`               | `--sta-radius-button`                                                                   |
+| `--sta-button-font-weight`          | `--sta-font-weight-medium`                                                              |
+| `--sta-button-border-width`         | `--sta-border-width`                                                                    |
+| `--sta-button-border-color`         | `transparent`                                                                           |
+| `--sta-button-border-color-pressed` | the variant's text color                                                                |
+| `--sta-button-focus-ring-color`     | `--sta-focus-ring-color`                                                                |
+| `--sta-button-focus-ring-width`     | `--sta-focus-ring-width`                                                                |
+| `--sta-button-focus-ring-offset`    | `--sta-focus-ring-offset`                                                               |
+| `--sta-button-min-size`             | the size's (`--sta-size-control-xs` to `-xl`; `--sta-size-control-min` at `m`)          |
+| `--sta-button-shadow`               | `none`                                                                                  |
+| `--sta-button-shadow-active`        | `none`                                                                                  |
 
 ## Accessibility notes
 
@@ -379,9 +379,9 @@ activates the button. Page `click` listeners run before the toggle, so they read
   keys are added.
 - **Accessible name:** the slotted content, or `label` when set. `label` replaces the content
   name, so use it for icon-only buttons, not to add extra words. An `aria-label` or
-  `aria-labelledby` attribute on `<gs-button>` itself is not used; use `label`.
-- **Descriptions:** an `aria-describedby` on `<gs-button>` is not forwarded. Use
-  `<gs-tooltip>`, which describes the inner button.
+  `aria-labelledby` attribute on `<sta-button>` itself is not used; use `label`.
+- **Descriptions:** an `aria-describedby` on `<sta-button>` is not forwarded. Use
+  `<sta-tooltip>`, which describes the inner button.
 - **Toggle buttons:** keep the label constant; screen readers announce "pressed" / "not
   pressed" (exact wording varies by screen reader).
 - **Disabled buttons leave the tab order.** If a focused button becomes disabled, browsers may
@@ -390,28 +390,28 @@ activates the button. Page `click` listeners run before the toggle, so they read
   into it; closing a dialog returns focus to the button that opened it; a button that does not
   change context (Apply, Recalculate) keeps focus.
 - **Safari:** by default, Safari leaves buttons out of the Tab order and does not focus them on
-  click. `<gs-button>` behaves exactly like a native `<button>` in this respect.
+  click. `<sta-button>` behaves exactly like a native `<button>` in this respect.
 - **Forced colors** (e.g. Windows Contrast themes): the button gets a visible border, pressed
   toggles use the system highlight color, disabled text uses `GrayText`, and any theme shadow is
   removed.
 - **Flat by default.** Hover, pressed, and disabled each change the background, and a pressed
   toggle adds an inner ring, so no state depends on a shadow. A theme can add one with
-  `--gs-button-shadow` and `--gs-button-shadow-active`.
-- **Size:** at least 40px tall by default (`--gs-size-control-min`), so buttons line up with
-  text fields and selects. If you lower `--gs-button-min-size`, keep it at 24×24 CSS px or
+  `--sta-button-shadow` and `--sta-button-shadow-active`.
+- **Size:** at least 40px tall by default (`--sta-size-control-min`), so buttons line up with
+  text fields and selects. If you lower `--sta-button-min-size`, keep it at 24×24 CSS px or
   more (WCAG 2.5.8).
 - **Reduced motion:** color changes are instant instead of easing.
 
 ## Form notes and known limits
 
-- `event.submitter` is `null` when a `<gs-button>` submits a form; read the button's
+- `event.submitter` is `null` when a `<sta-button>` submits a form; read the button's
   `name`/`value` from the form data instead.
 - `formaction`, `formmethod`, `formenctype`, `formnovalidate`, and `formtarget` are not
   supported. Neither are `popovertarget`, `command`, or `commandfor`.
 - **Pressing Enter in a native text field** submits a form only when the form has a native
-  submit button (or a single field, depending on the browser). Gesso's text-entry components
-  (Input, Spinbutton, Combobox) submit through `<gs-button type="submit">` themselves.
-- A `click` listener on `window` added before the page loads Gesso runs before the button acts,
+  submit button (or a single field, depending on the browser). Staple's text-entry components
+  (Input, Spinbutton, Combobox) submit through `<sta-button type="submit">` themselves.
+- A `click` listener on `window` added before the page loads Staple runs before the button acts,
   so its `preventDefault()` still cancels; one added later on `window` runs after, too late to
   cancel. Listeners on the button or any ancestor element always run in time.
 
@@ -420,9 +420,9 @@ activates the button. Page `click` listeners run before the toggle, so they read
 | Do                                                               | Don't                                                         |
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |
 | Use `type="submit"` for buttons that submit a form.              | Rely on a default submit type; it is `"button"`.              |
-| Use `label` for icon-only buttons and `aria-hidden` on the icon. | Put `aria-label` on `<gs-button>`; it is not forwarded.       |
+| Use `label` for icon-only buttons and `aria-hidden` on the icon. | Put `aria-label` on `<sta-button>`; it is not forwarded.      |
 | Keep a toggle's label the same when it is pressed.               | Change "Mute" to "Unmute" and also use `toggle`.              |
-| Use a link (`<a href>`) to navigate.                             | Use `<gs-button>` to go to another page.                      |
+| Use a link (`<a href>`) to navigate.                             | Use `<sta-button>` to go to another page.                     |
 | Move focus before disabling a focused button.                    | Disable the focused button and leave focus on the page body.  |
 | Theme with tokens, then `::part`.                                | Style internals with selectors that pierce the shadow root.   |
 | Check text contrast after changing color tokens.                 | Set background tokens without checking the text against them. |

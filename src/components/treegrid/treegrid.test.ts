@@ -2,40 +2,40 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
-import { GsTreegrid, GsTreegridCell, GsTreegridRow } from './treegrid.js';
-import type { GsTreegridActivateEventDetail } from './treegrid.js';
+import { StaTreegrid, StaTreegridCell, StaTreegridRow } from './treegrid.js';
+import type { StaTreegridActivateEventDetail } from './treegrid.js';
 import '../button/button.js';
 import '../switch/switch.js';
 
 /** Renders markup in a wrapper and returns its first treegrid, rendered with its rows and cells. */
-async function treegrid(markup: string): Promise<GsTreegrid> {
+async function treegrid(markup: string): Promise<StaTreegrid> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-treegrid')!;
+  const el = wrapper.querySelector('sta-treegrid')!;
   await el.updateComplete;
-  for (const row of el.querySelectorAll('gs-treegrid-row')) await row.updateComplete;
-  for (const cell of el.querySelectorAll('gs-treegrid-cell')) await cell.updateComplete;
+  for (const row of el.querySelectorAll('sta-treegrid-row')) await row.updateComplete;
+  for (const cell of el.querySelectorAll('sta-treegrid-cell')) await cell.updateComplete;
   return el;
 }
 
-const INBOX = `<gs-treegrid label="Inbox">
-  <gs-treegrid-row id="head" header>
-    <gs-treegrid-cell>Subject</gs-treegrid-cell>
-    <gs-treegrid-cell>From</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row id="thread" open>
-    <gs-treegrid-cell id="subject" row-header>Treegrids are awesome</gs-treegrid-cell>
-    <gs-treegrid-cell><a href="mailto:ana@example.com">Ana</a></gs-treegrid-cell>
-    <gs-treegrid-row id="reply">
-      <gs-treegrid-cell row-header>Re: Treegrids are awesome</gs-treegrid-cell>
-      <gs-treegrid-cell>Ben</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row id="older" branch>
-    <gs-treegrid-cell row-header>Older thread</gs-treegrid-cell>
-    <gs-treegrid-cell>Cy</gs-treegrid-cell>
-  </gs-treegrid-row>
-</gs-treegrid>`;
+const INBOX = `<sta-treegrid label="Inbox">
+  <sta-treegrid-row id="head" header>
+    <sta-treegrid-cell>Subject</sta-treegrid-cell>
+    <sta-treegrid-cell>From</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row id="thread" open>
+    <sta-treegrid-cell id="subject" row-header>Treegrids are awesome</sta-treegrid-cell>
+    <sta-treegrid-cell><a href="mailto:ana@example.com">Ana</a></sta-treegrid-cell>
+    <sta-treegrid-row id="reply">
+      <sta-treegrid-cell row-header>Re: Treegrids are awesome</sta-treegrid-cell>
+      <sta-treegrid-cell>Ben</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row id="older" branch>
+    <sta-treegrid-cell row-header>Older thread</sta-treegrid-cell>
+    <sta-treegrid-cell>Cy</sta-treegrid-cell>
+  </sta-treegrid-row>
+</sta-treegrid>`;
 
 // Sizes come from tokens: load them for the whole file (CLAUDE.md section 5, testing row).
 before(async () => {
@@ -47,19 +47,19 @@ before(async () => {
   await loaded;
 });
 
-describe('gs-treegrid', () => {
+describe('sta-treegrid', () => {
   it('registers its elements, finds rows in tree order, assigns cells and child rows, and has the approved defaults', async () => {
     const el = await treegrid(INBOX);
-    await expect(customElements.get('gs-treegrid') === GsTreegrid).to.equal(true);
-    await expect(customElements.get('gs-treegrid-row') === GsTreegridRow).to.equal(true);
-    await expect(customElements.get('gs-treegrid-cell') === GsTreegridCell).to.equal(true);
+    await expect(customElements.get('sta-treegrid') === StaTreegrid).to.equal(true);
+    await expect(customElements.get('sta-treegrid-row') === StaTreegridRow).to.equal(true);
+    await expect(customElements.get('sta-treegrid-cell') === StaTreegridCell).to.equal(true);
 
     // Body rows in tree order; the header row is left out (decision J).
     await expect(el.rows.map((r) => r.id).join()).to.equal('thread,reply,older');
     await expect(el.visibleRows.map((r) => r.id).join()).to.equal('thread,reply,older');
 
     // Cells go to the shadow row, child rows to the group (decision B).
-    const thread = el.querySelector<GsTreegridRow>('#thread')!;
+    const thread = el.querySelector<StaTreegridRow>('#thread')!;
     const root = thread.shadowRoot!;
     const cellSlot = root.querySelector<HTMLSlotElement>('[part="row"] slot')!;
     const rowSlot = root.querySelector<HTMLSlotElement>('[part="group"] slot')!;
@@ -74,14 +74,14 @@ describe('gs-treegrid', () => {
 
     // Levels, parents, and cells.
     await expect(thread.level).to.equal(1);
-    await expect(el.querySelector<GsTreegridRow>('#reply')!.level).to.equal(2);
+    await expect(el.querySelector<StaTreegridRow>('#reply')!.level).to.equal(2);
     await expect(thread.isParent).to.equal(true);
-    await expect(el.querySelector<GsTreegridRow>('#older')!.isParent).to.equal(true);
-    await expect(el.querySelector<GsTreegridRow>('#reply')!.isParent).to.equal(false);
-    await expect(el.querySelector<GsTreegridRow>('#head')!.isParent).to.equal(false);
+    await expect(el.querySelector<StaTreegridRow>('#older')!.isParent).to.equal(true);
+    await expect(el.querySelector<StaTreegridRow>('#reply')!.isParent).to.equal(false);
+    await expect(el.querySelector<StaTreegridRow>('#head')!.isParent).to.equal(false);
     await expect(thread.cells.length).to.equal(2);
     await expect(thread.rows.length).to.equal(1);
-    await expect(el.querySelector<GsTreegridCell>('#subject')!.rowHeader).to.equal(true);
+    await expect(el.querySelector<StaTreegridCell>('#subject')!.rowHeader).to.equal(true);
 
     // Defaults; `selection` falls back to none.
     await expect(el.selection).to.equal('none');
@@ -91,7 +91,7 @@ describe('gs-treegrid', () => {
     el.selection = 'multiple';
     await el.updateComplete;
     await expect(el.getAttribute('selection')).to.equal('multiple');
-    const reply = el.querySelector<GsTreegridRow>('#reply')!;
+    const reply = el.querySelector<StaTreegridRow>('#reply')!;
     for (const key of ['open', 'selected', 'disabled', 'branch', 'busy', 'header'] as const) {
       await expect(reply[key]).to.equal(false);
     }
@@ -103,30 +103,30 @@ describe('gs-treegrid', () => {
     await expect(root.querySelector('[part="group"]')!.hasAttribute('hidden')).to.equal(true);
     el.expandAll();
     await thread.updateComplete;
-    await expect(thread.open && el.querySelector<GsTreegridRow>('#older')!.open).to.equal(true);
+    await expect(thread.open && el.querySelector<StaTreegridRow>('#older')!.open).to.equal(true);
     await expect(root.querySelector('[part="group"]')!.hasAttribute('hidden')).to.equal(false);
 
     // Columns line up across levels (decision K, subgrid).
     const left = (sel: string) => Math.round(el.querySelector(sel)!.getBoundingClientRect().left);
-    await expect(left('#reply > gs-treegrid-cell:nth-of-type(2)')).to.equal(
-      left('#thread > gs-treegrid-cell:nth-of-type(2)'),
+    await expect(left('#reply > sta-treegrid-cell:nth-of-type(2)')).to.equal(
+      left('#thread > sta-treegrid-cell:nth-of-type(2)'),
     );
   });
 });
 
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
-const rowOf = (el: GsTreegrid, id: string) => el.querySelector<GsTreegridRow>(`#${id}`)!;
+const rowOf = (el: StaTreegrid, id: string) => el.querySelector<StaTreegridRow>(`#${id}`)!;
 /** The shadow element carrying a row's `row` role and states (decision B). */
-const shadowRow = (row: GsTreegridRow) => row.shadowRoot!.querySelector('[part="row"]')!;
+const shadowRow = (row: StaTreegridRow) => row.shadowRoot!.querySelector('[part="row"]')!;
 /** Settles a treegrid after a change: its update, then every row's and cell's. */
-async function settle(el: GsTreegrid) {
+async function settle(el: StaTreegrid) {
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
-  for (const row of el.querySelectorAll('gs-treegrid-row')) await row.updateComplete;
-  for (const cell of el.querySelectorAll('gs-treegrid-cell')) await cell.updateComplete;
+  for (const row of el.querySelectorAll('sta-treegrid-row')) await row.updateComplete;
+  for (const cell of el.querySelectorAll('sta-treegrid-cell')) await cell.updateComplete;
 }
 /** "id:level/pos/size:expanded:selected" for each body row, from its shadow row. */
-const states = (el: GsTreegrid) =>
+const states = (el: StaTreegrid) =>
   el.rows
     .map((r) => {
       const s = shadowRow(r);
@@ -135,7 +135,7 @@ const states = (el: GsTreegrid) =>
     })
     .join(' ');
 
-describe('gs-treegrid axe', () => {
+describe('sta-treegrid axe', () => {
   it('passes axe: none, single with a selection, multiple, a closed branch, disabled and busy rows, labelledby', async () => {
     const cases: [string, string][] = [
       ['no selection', INBOX],
@@ -166,12 +166,12 @@ describe('gs-treegrid axe', () => {
 });
 
 // One test per row of the spec's "Roles, states, and properties" table.
-describe('gs-treegrid roles, states, and properties table', () => {
+describe('sta-treegrid roles, states, and properties table', () => {
   it('Treegrid: role treegrid through internals; never role or aria-* attributes on any host', async () => {
     const el = await treegrid(INBOX.replace('label="Inbox"', 'label="Inbox" selection="multiple"'));
     await settle(el);
     await expect(internalsOf(el).role).to.equal('treegrid');
-    const hosts = [el, ...el.querySelectorAll('gs-treegrid-row, gs-treegrid-cell')];
+    const hosts = [el, ...el.querySelectorAll('sta-treegrid-row, sta-treegrid-cell')];
     const sprouted = hosts.flatMap((h) =>
       h.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-')),
     );
@@ -195,7 +195,7 @@ describe('gs-treegrid roles, states, and properties table', () => {
   it('Row: role row on the shadow row; the row host has no role (decision B)', async () => {
     const el = await treegrid(INBOX);
     await settle(el);
-    for (const row of el.querySelectorAll('gs-treegrid-row')) {
+    for (const row of el.querySelectorAll('sta-treegrid-row')) {
       await expect(shadowRow(row).getAttribute('role'), row.id).to.equal('row');
       await expect(internalsOf(row).role ?? null, row.id).to.equal(null);
     }
@@ -320,9 +320,9 @@ describe('gs-treegrid roles, states, and properties table', () => {
     const el = await treegrid(INBOX);
     await settle(el);
     const reply = rowOf(el, 'reply');
-    const child = document.createElement('gs-treegrid-row');
+    const child = document.createElement('sta-treegrid-row');
     child.innerHTML =
-      '<gs-treegrid-cell>New</gs-treegrid-cell><gs-treegrid-cell>Dee</gs-treegrid-cell>';
+      '<sta-treegrid-cell>New</sta-treegrid-cell><sta-treegrid-cell>Dee</sta-treegrid-cell>';
     reply.append(child);
     await settle(el);
     await reply.updateComplete;
@@ -335,60 +335,60 @@ describe('gs-treegrid roles, states, and properties table', () => {
 });
 
 // Keyboard and focus (Stage 5): a header row, three columns, a closed branch, widgets in cells.
-const MAIL = (attrs = '') => `<gs-treegrid label="Mail" ${attrs}>
-  <gs-treegrid-row id="head" header>
-    <gs-treegrid-cell>Subject</gs-treegrid-cell>
-    <gs-treegrid-cell>From</gs-treegrid-cell>
-    <gs-treegrid-cell>Actions</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row id="a" open>
-    <gs-treegrid-cell>Alpha</gs-treegrid-cell>
-    <gs-treegrid-cell><a id="a-link" href="#ana">Ana</a></gs-treegrid-cell>
-    <gs-treegrid-cell><button id="a-reply">Reply</button> <button id="a-archive">Archive</button></gs-treegrid-cell>
-    <gs-treegrid-row id="a1">
-      <gs-treegrid-cell>Alpha one</gs-treegrid-cell>
-      <gs-treegrid-cell>Ben</gs-treegrid-cell>
-      <gs-treegrid-cell><button id="a1-reply">Reply</button></gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row id="a2">
-      <gs-treegrid-cell>Alpha two</gs-treegrid-cell>
-      <gs-treegrid-cell>Cy</gs-treegrid-cell>
-      <gs-treegrid-cell></gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row id="b">
-    <gs-treegrid-cell>Bravo</gs-treegrid-cell>
-    <gs-treegrid-cell>Di</gs-treegrid-cell>
-    <gs-treegrid-cell></gs-treegrid-cell>
-    <gs-treegrid-row id="b1">
-      <gs-treegrid-cell>Bravo one</gs-treegrid-cell>
-      <gs-treegrid-cell>Ed</gs-treegrid-cell>
-      <gs-treegrid-cell></gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row id="c">
-    <gs-treegrid-cell>Charlie</gs-treegrid-cell>
-    <gs-treegrid-cell>Flo</gs-treegrid-cell>
-    <gs-treegrid-cell></gs-treegrid-cell>
-  </gs-treegrid-row>
-</gs-treegrid>`;
+const MAIL = (attrs = '') => `<sta-treegrid label="Mail" ${attrs}>
+  <sta-treegrid-row id="head" header>
+    <sta-treegrid-cell>Subject</sta-treegrid-cell>
+    <sta-treegrid-cell>From</sta-treegrid-cell>
+    <sta-treegrid-cell>Actions</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row id="a" open>
+    <sta-treegrid-cell>Alpha</sta-treegrid-cell>
+    <sta-treegrid-cell><a id="a-link" href="#ana">Ana</a></sta-treegrid-cell>
+    <sta-treegrid-cell><button id="a-reply">Reply</button> <button id="a-archive">Archive</button></sta-treegrid-cell>
+    <sta-treegrid-row id="a1">
+      <sta-treegrid-cell>Alpha one</sta-treegrid-cell>
+      <sta-treegrid-cell>Ben</sta-treegrid-cell>
+      <sta-treegrid-cell><button id="a1-reply">Reply</button></sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row id="a2">
+      <sta-treegrid-cell>Alpha two</sta-treegrid-cell>
+      <sta-treegrid-cell>Cy</sta-treegrid-cell>
+      <sta-treegrid-cell></sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row id="b">
+    <sta-treegrid-cell>Bravo</sta-treegrid-cell>
+    <sta-treegrid-cell>Di</sta-treegrid-cell>
+    <sta-treegrid-cell></sta-treegrid-cell>
+    <sta-treegrid-row id="b1">
+      <sta-treegrid-cell>Bravo one</sta-treegrid-cell>
+      <sta-treegrid-cell>Ed</sta-treegrid-cell>
+      <sta-treegrid-cell></sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row id="c">
+    <sta-treegrid-cell>Charlie</sta-treegrid-cell>
+    <sta-treegrid-cell>Flo</sta-treegrid-cell>
+    <sta-treegrid-cell></sta-treegrid-cell>
+  </sta-treegrid-row>
+</sta-treegrid>`;
 
 /** Where focus is: `row:<id>`, `cell:<row id>:<column>`, a widget's id, or the element's id. */
 function focused(): string {
   const active = deepActiveElement();
   if (!active) return 'none';
   const root = active.getRootNode();
-  if (root instanceof ShadowRoot && root.host instanceof GsTreegridRow) {
+  if (root instanceof ShadowRoot && root.host instanceof StaTreegridRow) {
     return `row:${root.host.id}`;
   }
-  if (active instanceof GsTreegridCell) {
-    const row = active.parentElement as GsTreegridRow;
+  if (active instanceof StaTreegridCell) {
+    const row = active.parentElement as StaTreegridRow;
     return `cell:${row.id}:${row.cells.indexOf(active)}`;
   }
   return active.id || document.activeElement?.id || active.localName;
 }
 /** Presses each key and returns where focus is after each. */
-async function press(el: GsTreegrid, keys: string[]): Promise<string> {
+async function press(el: StaTreegrid, keys: string[]): Promise<string> {
   const out: string[] = [];
   for (const key of keys) {
     await sendKeys({ press: key });
@@ -398,7 +398,7 @@ async function press(el: GsTreegrid, keys: string[]): Promise<string> {
   return out.join(' ');
 }
 /** Tabs into the treegrid from an input placed before it. */
-async function enter(el: GsTreegrid) {
+async function enter(el: StaTreegrid) {
   const before = document.createElement('input');
   before.setAttribute('aria-label', 'before');
   el.before(before);
@@ -407,21 +407,21 @@ async function enter(el: GsTreegrid) {
   before.remove();
   await settle(el);
 }
-const openIds = (el: GsTreegrid) =>
+const openIds = (el: StaTreegrid) =>
   el.rows
     .filter((r) => r.open)
     .map((r) => r.id)
     .join(',') || '∅';
-const selectedIds = (el: GsTreegrid) => el.selectedRows.map((r) => r.id).join(',') || '∅';
-function log(el: GsTreegrid): string[] {
+const selectedIds = (el: StaTreegrid) => el.selectedRows.map((r) => r.id).join(',') || '∅';
+function log(el: StaTreegrid): string[] {
   const out: string[] = [];
-  el.addEventListener('gs-open', (e) => out.push(`open:${(e.target as HTMLElement).id}`));
-  el.addEventListener('gs-close', (e) => out.push(`close:${(e.target as HTMLElement).id}`));
-  el.addEventListener('gs-select', (e) =>
-    out.push(`select:${(e as unknown as CustomEvent<{ row: GsTreegridRow }>).detail.row.id}`),
+  el.addEventListener('sta-open', (e) => out.push(`open:${(e.target as HTMLElement).id}`));
+  el.addEventListener('sta-close', (e) => out.push(`close:${(e.target as HTMLElement).id}`));
+  el.addEventListener('sta-select', (e) =>
+    out.push(`select:${(e as unknown as CustomEvent<{ row: StaTreegridRow }>).detail.row.id}`),
   );
-  el.addEventListener('gs-activate', (e) => {
-    const { row, cell } = (e as unknown as CustomEvent<GsTreegridActivateEventDetail>).detail;
+  el.addEventListener('sta-activate', (e) => {
+    const { row, cell } = (e as unknown as CustomEvent<StaTreegridActivateEventDetail>).detail;
     out.push(`activate:${row.id}:${cell ? row.cells.indexOf(cell) : '-'}`);
   });
   return out;
@@ -446,7 +446,7 @@ async function tabReachesLinks(): Promise<boolean> {
   return reached;
 }
 
-describe('gs-treegrid keyboard', () => {
+describe('sta-treegrid keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -456,7 +456,7 @@ describe('gs-treegrid keyboard', () => {
     await settle(el);
     await enter(el);
     await expect(focused()).to.equal('row:a');
-    const stops = [...el.querySelectorAll('gs-treegrid-row')].map(
+    const stops = [...el.querySelectorAll('sta-treegrid-row')].map(
       (r) => `${r.id}=${r.rowElement?.getAttribute('tabindex') ?? '-'}`,
     );
     await expect(stops.join(' ')).to.equal('head=- a=0 a1=-1 a2=-1 b=-1 b1=-1 c=-1');
@@ -480,14 +480,14 @@ describe('gs-treegrid keyboard', () => {
     );
     await enter(el);
     if (await tabReachesLinks()) {
-      el.querySelector<GsTreegridRow>('#a')!.focus();
+      el.querySelector<StaTreegridRow>('#a')!.focus();
       await expect(await press(el, ['Tab', 'Tab', 'Tab', 'Tab'])).to.equal(
         'a-link a-reply a-archive after',
       );
       await expect(await press(el, ['Shift+Tab', 'Shift+Tab'])).to.equal('a-archive a-reply');
     }
     // Moving to row a1 swaps which widgets are in the Tab order.
-    el.querySelector<GsTreegridRow>('#a')!.focus();
+    el.querySelector<StaTreegridRow>('#a')!.focus();
     await press(el, ['ArrowDown']);
     await expect(['a-link', 'a-reply', 'a-archive', 'a1-reply'].map(tabindex).join()).to.equal(
       '-1,-1,-1,-',
@@ -505,7 +505,7 @@ describe('gs-treegrid keyboard', () => {
     const el = await treegrid(MAIL());
     const events = log(el);
     await settle(el);
-    el.querySelector<GsTreegridRow>('#b')!.focus();
+    el.querySelector<StaTreegridRow>('#b')!.focus();
     await settle(el);
     await expect(await press(el, ['ArrowRight'])).to.equal('row:b');
     await expect(`${openIds(el)} ${events.join(' ')}`).to.equal('a,b open:b');
@@ -513,7 +513,7 @@ describe('gs-treegrid keyboard', () => {
       await press(el, ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight']),
     ).to.equal('cell:b:0 cell:b:1 cell:b:2 cell:b:2');
     // A leaf row goes straight into its first cell.
-    el.querySelector<GsTreegridRow>('#c')!.focus();
+    el.querySelector<StaTreegridRow>('#c')!.focus();
     await expect(await press(el, ['ArrowRight'])).to.equal('cell:c:0');
   });
 
@@ -521,13 +521,13 @@ describe('gs-treegrid keyboard', () => {
     const el = await treegrid(MAIL());
     const events = log(el);
     await settle(el);
-    el.querySelector<GsTreegridRow>('#a2')!.focus();
+    el.querySelector<StaTreegridRow>('#a2')!.focus();
     await settle(el);
     await expect(await press(el, ['ArrowLeft', 'ArrowLeft', 'ArrowLeft'])).to.equal(
       'row:a row:a row:a',
     );
     await expect(`${openIds(el)} ${events.join(' ')}`).to.equal('∅ close:a');
-    el.querySelector<GsTreegridRow>('#c')!.focus();
+    el.querySelector<StaTreegridRow>('#c')!.focus();
     await expect(
       await press(el, ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']),
     ).to.equal('cell:c:0 cell:c:1 cell:c:0 row:c row:c');
@@ -537,7 +537,7 @@ describe('gs-treegrid keyboard', () => {
     const el = await treegrid(MAIL());
     el.dir = 'rtl';
     await settle(el);
-    el.querySelector<GsTreegridRow>('#b')!.focus();
+    el.querySelector<StaTreegridRow>('#b')!.focus();
     await expect(
       await press(el, ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight']),
     ).to.equal('row:b cell:b:0 cell:b:1 cell:b:0 row:b');
@@ -566,7 +566,7 @@ describe('gs-treegrid keyboard', () => {
     // From a widget, the arrows still move between cells.
     await expect(await press(el, ['ArrowDown', 'ArrowLeft'])).to.equal('a1-reply cell:a1:1');
     // A cell with one widget isn't focusable itself; one with none or several is.
-    const cells = el.querySelector<GsTreegridRow>('#a')!.cells;
+    const cells = el.querySelector<StaTreegridRow>('#a')!.cells;
     await expect(cells.map((c) => c.getAttribute('tabindex') ?? '-').join()).to.equal('-1,-,-1');
   });
 
@@ -574,9 +574,9 @@ describe('gs-treegrid keyboard', () => {
     const rows = Array.from(
       { length: 30 },
       (_, i) =>
-        `<gs-treegrid-row id="r${i}"><gs-treegrid-cell>Row ${i}</gs-treegrid-cell><gs-treegrid-cell>${i}</gs-treegrid-cell></gs-treegrid-row>`,
+        `<sta-treegrid-row id="r${i}"><sta-treegrid-cell>Row ${i}</sta-treegrid-cell><sta-treegrid-cell>${i}</sta-treegrid-cell></sta-treegrid-row>`,
     ).join('');
-    const el = await treegrid(`<gs-treegrid label="Many">${rows}</gs-treegrid>`);
+    const el = await treegrid(`<sta-treegrid label="Many">${rows}</sta-treegrid>`);
     await settle(el);
     const base = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     base.style.maxBlockSize = '10rem';
@@ -598,9 +598,9 @@ describe('gs-treegrid keyboard', () => {
   it('Home / End: rows to the first / last visible row; cells to the first / last cell in the row', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<GsTreegridRow>('#a2')!.focus();
+    el.querySelector<StaTreegridRow>('#a2')!.focus();
     await expect(await press(el, ['End', 'Home'])).to.equal('row:c row:a');
-    el.querySelector<GsTreegridRow>('#c')!.focus();
+    el.querySelector<StaTreegridRow>('#c')!.focus();
     await expect(await press(el, ['ArrowRight', 'End', 'Home'])).to.equal(
       'cell:c:0 cell:c:2 cell:c:0',
     );
@@ -609,19 +609,19 @@ describe('gs-treegrid keyboard', () => {
   it('Control + Home / End: rows to the first / last row; cells to the same column in the first / last row', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<GsTreegridRow>('#b')!.focus();
+    el.querySelector<StaTreegridRow>('#b')!.focus();
     await expect(await press(el, ['Control+End', 'Control+Home'])).to.equal('row:c row:a');
-    el.querySelector<GsTreegridRow>('#c')!.focus();
+    el.querySelector<StaTreegridRow>('#c')!.focus();
     await expect(
       await press(el, ['ArrowRight', 'ArrowRight', 'Control+Home', 'Control+End']),
     ).to.equal('cell:c:0 cell:c:1 a-link cell:c:1');
   });
 
-  it('Enter: a parent opens and closes; a leaf fires gs-activate (with the cell on a cell); a widget keeps its own Enter; a disabled leaf does nothing', async () => {
+  it('Enter: a parent opens and closes; a leaf fires sta-activate (with the cell on a cell); a widget keeps its own Enter; a disabled leaf does nothing', async () => {
     const el = await treegrid(MAIL().replace('id="c"', 'id="c" disabled'));
     const events = log(el);
     await settle(el);
-    el.querySelector<GsTreegridRow>('#a')!.focus();
+    el.querySelector<StaTreegridRow>('#a')!.focus();
     await press(el, ['Enter', 'Enter']);
     await expect(events.join(' ')).to.equal('close:a open:a');
     events.length = 0;
@@ -632,7 +632,7 @@ describe('gs-treegrid keyboard', () => {
     el.querySelector('#a1-reply')!.addEventListener('click', () => clicked++);
     await press(el, ['End', 'Enter']);
     await expect(`${focused()} ${clicked} ${events.join(' ')}`).to.equal('a1-reply 1 ');
-    el.querySelector<GsTreegridRow>('#c')!.focus();
+    el.querySelector<StaTreegridRow>('#c')!.focus();
     await press(el, ['Enter']);
     await expect(events.length).to.equal(0);
   });
@@ -641,7 +641,7 @@ describe('gs-treegrid keyboard', () => {
     const el = await treegrid(MAIL('selection="single"'));
     const events = log(el);
     await settle(el);
-    el.querySelector<GsTreegridRow>('#c')!.focus();
+    el.querySelector<StaTreegridRow>('#c')!.focus();
     await press(el, ['Enter']);
     await expect(`${selectedIds(el)} ${events.join(' ')}`).to.equal('c select:c activate:c:-');
   });
@@ -650,14 +650,14 @@ describe('gs-treegrid keyboard', () => {
     let el = await treegrid(MAIL('selection="single"'));
     let events = log(el);
     await settle(el);
-    el.querySelector<GsTreegridRow>('#b')!.focus();
+    el.querySelector<StaTreegridRow>('#b')!.focus();
     await press(el, ['Space', 'ArrowDown', 'ArrowRight', 'Space']);
     await expect(`${selectedIds(el)} ${events.join(' ')}`).to.equal('c select:b select:c');
 
     el = await treegrid(MAIL('selection="multiple"'));
     events = log(el);
     await settle(el);
-    el.querySelector<GsTreegridRow>('#a1')!.focus();
+    el.querySelector<StaTreegridRow>('#a1')!.focus();
     await press(el, ['Space', 'ArrowRight', 'Space', 'ArrowDown', 'Shift+Space', 'Shift+Space']);
     await expect(`${selectedIds(el)} ${events.join(' ')}`).to.equal(
       'a2 select:a1 select:a1 select:a2',
@@ -672,7 +672,7 @@ describe('gs-treegrid keyboard', () => {
   it('multiple selection keys on rows: Shift + Down / Up, Shift + Space (range), Control + A, Control + Shift + End', async () => {
     const el = await treegrid(MAIL('selection="multiple"'));
     await settle(el);
-    el.querySelector<GsTreegridRow>('#a')!.focus();
+    el.querySelector<StaTreegridRow>('#a')!.focus();
     await press(el, ['Space', 'Shift+ArrowDown']);
     await expect(selectedIds(el)).to.equal('a,a1');
     await press(el, ['ArrowDown', 'ArrowDown', 'Shift+Space']);
@@ -681,13 +681,13 @@ describe('gs-treegrid keyboard', () => {
     await expect(selectedIds(el)).to.equal('a,a1,a2,b,b1,c');
     await press(el, ['Control+a']);
     await expect(selectedIds(el)).to.equal('∅');
-    el.querySelector<GsTreegridRow>('#a2')!.focus();
+    el.querySelector<StaTreegridRow>('#a2')!.focus();
     await press(el, ['Control+Shift+End']);
     await expect(`${focused()} ${selectedIds(el)}`).to.equal('row:c a2,b,c');
   });
 });
 
-describe('gs-treegrid focus rules and pointer', () => {
+describe('sta-treegrid focus rules and pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -695,20 +695,20 @@ describe('gs-treegrid focus rules and pointer', () => {
   it('closing a branch with focus inside it moves focus to its row (code and keys)', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<GsTreegridRow>('#a2')!.focus();
+    el.querySelector<StaTreegridRow>('#a2')!.focus();
     await press(el, ['ArrowRight']);
-    el.querySelector<GsTreegridRow>('#a')!.hide();
+    el.querySelector<StaTreegridRow>('#a')!.hide();
     await settle(el);
     await expect(focused()).to.equal('row:a');
     await expect(
-      el.querySelector<GsTreegridRow>('#a')!.rowElement!.getAttribute('tabindex'),
+      el.querySelector<StaTreegridRow>('#a')!.rowElement!.getAttribute('tabindex'),
     ).to.equal('0');
   });
 
   it('a removed focused row gives focus to the row now in its place', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<GsTreegridRow>('#b')!.focus();
+    el.querySelector<StaTreegridRow>('#b')!.focus();
     await settle(el);
     el.querySelector('#b')!.remove();
     await settle(el);
@@ -720,7 +720,7 @@ describe('gs-treegrid focus rules and pointer', () => {
     const el = await treegrid(MAIL('selection="multiple"'));
     const events = log(el);
     await settle(el);
-    const b = el.querySelector<GsTreegridRow>('#b')!;
+    const b = el.querySelector<StaTreegridRow>('#b')!;
     await clickOn(b.cells[1]);
     await settle(el);
     await expect(`${focused()} ${selectedIds(el)}`).to.equal('cell:b:1 b');
@@ -728,7 +728,7 @@ describe('gs-treegrid focus rules and pointer', () => {
     await settle(el);
     await expect(`${openIds(el)} ${selectedIds(el)}`).to.equal('a,b b');
     await sendKeys({ down: 'Shift' });
-    await clickOn(el.querySelector<GsTreegridRow>('#c')!.cells[0]);
+    await clickOn(el.querySelector<StaTreegridRow>('#c')!.cells[0]);
     await sendKeys({ up: 'Shift' });
     await settle(el);
     await expect(selectedIds(el)).to.equal('b,b1,c');
@@ -741,7 +741,7 @@ describe('gs-treegrid focus rules and pointer', () => {
   it('a click on a cell holding one widget focuses the widget', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    const cell = el.querySelector<GsTreegridRow>('#a')!.cells[1];
+    const cell = el.querySelector<StaTreegridRow>('#a')!.cells[1];
     const link = cell.querySelector('a')!;
     const box = cell.getBoundingClientRect();
     const linkBox = link.getBoundingClientRect();
@@ -758,7 +758,7 @@ describe('gs-treegrid focus rules and pointer', () => {
   });
 });
 
-describe('gs-treegrid styling', () => {
+describe('sta-treegrid styling', () => {
   afterEach(async () => {
     await emulateMedia({
       forcedColors: 'none',
@@ -793,9 +793,9 @@ describe('gs-treegrid styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  const contentLeft = (row: GsTreegridRow) =>
+  const contentLeft = (row: StaTreegridRow) =>
     row.cells[0].shadowRoot!.querySelector('[part="content"]')!.getBoundingClientRect().left;
-  const toggleSvg = (row: GsTreegridRow) =>
+  const toggleSvg = (row: StaTreegridRow) =>
     row.cells[0].shadowRoot!.querySelector<SVGElement>('[part="toggle"] svg')!;
 
   it('rows are at least 24px tall; first cells indent by level, leaves line up through the spacer; the indent token applies', async () => {
@@ -808,7 +808,7 @@ describe('gs-treegrid styling', () => {
     for (const row of el.visibleRows) {
       await expect(row.rowElement!.getBoundingClientRect().height >= 24, row.id).to.equal(true);
     }
-    el.style.setProperty('--gs-treegrid-indent', '10px');
+    el.style.setProperty('--sta-treegrid-indent', '10px');
     await expect(contentLeft(a1) - contentLeft(a)).to.equal(10);
   });
 
@@ -816,7 +816,7 @@ describe('gs-treegrid styling', () => {
     await emulateMedia({ reducedMotion: 'reduce' });
     const el = await treegrid(MAIL());
     await settle(el);
-    const b = el.querySelector<GsTreegridRow>('#b')!;
+    const b = el.querySelector<StaTreegridRow>('#b')!;
     const box = b.cells[0].shadowRoot!.querySelector('[part="toggle"]')!.getBoundingClientRect();
     await expect(box.width >= 24 && box.height >= 24).to.equal(true);
     await expect(getComputedStyle(toggleSvg(b)).transform).to.equal('none');
@@ -835,8 +835,8 @@ describe('gs-treegrid styling', () => {
   it('the header row: the header background and strong text; body rows have a border', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    const head = getComputedStyle(el.querySelector<GsTreegridRow>('#head')!.rowElement!);
-    await expect(head.backgroundColor).to.equal(resolveColor('var(--gs-color-surface-raised)'));
+    const head = getComputedStyle(el.querySelector<StaTreegridRow>('#head')!.rowElement!);
+    await expect(head.backgroundColor).to.equal(resolveColor('var(--sta-color-surface-raised)'));
     await expect(Number(head.fontWeight) >= 600).to.equal(true);
     const body = getComputedStyle(el.rows[0].rowElement!);
     await expect(
@@ -849,7 +849,7 @@ describe('gs-treegrid styling', () => {
       await emulateMedia({ colorScheme: scheme });
       const el = await treegrid(MAIL().replace('id="c"', 'id="c" selected'));
       await settle(el);
-      const c = el.querySelector<GsTreegridRow>('#c')!.rowElement!;
+      const c = el.querySelector<StaTreegridRow>('#c')!.rowElement!;
       const plain = getComputedStyle(c).backgroundColor;
       el.selection = 'single';
       await settle(el);
@@ -858,15 +858,15 @@ describe('gs-treegrid styling', () => {
       await expect(plain === cs.backgroundColor, `${scheme} styled without selection`).to.equal(
         false,
       );
-      await expect(cs.backgroundColor, scheme).to.equal(resolveColor('var(--gs-color-action-bg)'));
+      await expect(cs.backgroundColor, scheme).to.equal(resolveColor('var(--sta-color-action-bg)'));
       await expect(
-        contrast(cs.backgroundColor, resolveColor('var(--gs-color-surface)')) >= 3,
+        contrast(cs.backgroundColor, resolveColor('var(--sta-color-surface)')) >= 3,
         scheme,
       ).to.equal(true);
       await expect(contrast(cs.color, cs.backgroundColor) >= 4.5, scheme).to.equal(true);
       // Cells take the row's text color.
       await expect(
-        getComputedStyle(el.querySelector<GsTreegridRow>('#c')!.cells[1]).color,
+        getComputedStyle(el.querySelector<StaTreegridRow>('#c')!.cells[1]).color,
         scheme,
       ).to.equal(cs.color);
       await expect(bar.content, scheme).to.equal('none');
@@ -880,7 +880,7 @@ describe('gs-treegrid styling', () => {
     const a = el.rows[0];
     const rowCs = getComputedStyle(a.rowElement!);
     await expect(rowCs.outlineStyle).to.equal('solid');
-    const surface = resolveColor('var(--gs-color-surface)');
+    const surface = resolveColor('var(--sta-color-surface)');
     await expect(contrast(rowCs.outlineColor, surface) >= 3).to.equal(true);
     await press(el, ['ArrowRight']);
     const cell = a.cells[0];
@@ -895,11 +895,11 @@ describe('gs-treegrid styling', () => {
   it('hover tints a body row; disabled rows use the disabled color', async () => {
     const el = await treegrid(MAIL().replace('id="b"', 'id="b" disabled'));
     await settle(el);
-    const b = el.querySelector<GsTreegridRow>('#b')!;
+    const b = el.querySelector<StaTreegridRow>('#b')!;
     await expect(getComputedStyle(b.cells[1]).color).to.equal(
-      resolveColor('var(--gs-color-disabled-fg)'),
+      resolveColor('var(--sta-color-disabled-fg)'),
     );
-    const c = el.querySelector<GsTreegridRow>('#c')!.rowElement!;
+    const c = el.querySelector<StaTreegridRow>('#c')!.rowElement!;
     const box = c.getBoundingClientRect();
     await sendMouse({
       type: 'move',
@@ -908,7 +908,7 @@ describe('gs-treegrid styling', () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (!matchMedia('(hover: hover)').matches) return;
     await expect(getComputedStyle(c).backgroundColor).to.equal(
-      resolveColor('var(--gs-color-surface-hover)'),
+      resolveColor('var(--sta-color-surface-hover)'),
     );
   });
 
@@ -916,7 +916,7 @@ describe('gs-treegrid styling', () => {
     const el = await treegrid(MAIL().replace('id="c"', 'id="c" branch busy'));
     await settle(el);
     const busy = el
-      .querySelector<GsTreegridRow>('#c')!
+      .querySelector<StaTreegridRow>('#c')!
       .cells[0].shadowRoot!.querySelector<HTMLElement>('[part="busy"]')!;
     await expect(
       `${busy.getAttribute('aria-hidden')} ${getComputedStyle(busy).animationName} ${busy.getBoundingClientRect().width > 0}`,
@@ -938,7 +938,7 @@ describe('gs-treegrid styling', () => {
 
   it('max-block-size: the base scrolls once capped', async () => {
     const el = await treegrid(MAIL());
-    el.style.setProperty('--gs-treegrid-max-block-size', '5rem');
+    el.style.setProperty('--sta-treegrid-max-block-size', '5rem');
     await settle(el);
     const base = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     await expect(
@@ -955,8 +955,8 @@ describe('gs-treegrid styling', () => {
         .replace('id="b"', 'id="b" disabled'),
     );
     await settle(el);
-    const sel = getComputedStyle(el.querySelector<GsTreegridRow>('#c')!.rowElement!);
-    const disabled = getComputedStyle(el.querySelector<GsTreegridRow>('#b')!.rowElement!);
+    const sel = getComputedStyle(el.querySelector<StaTreegridRow>('#c')!.rowElement!);
+    const disabled = getComputedStyle(el.querySelector<StaTreegridRow>('#b')!.rowElement!);
     await expect(`${sel.backgroundColor}|${sel.color}|${disabled.color}`).to.equal(
       ['Highlight', 'HighlightText', 'GrayText'].map(resolveColor).join('|'),
     );
@@ -966,8 +966,8 @@ describe('gs-treegrid styling', () => {
   });
 });
 
-describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
-  const row = (el: GsTreegrid, id: string) => el.querySelector<GsTreegridRow>(`#${id}`)!;
+describe('sta-treegrid properties, variants, and edges (Stage 7)', () => {
+  const row = (el: StaTreegrid, id: string) => el.querySelector<StaTreegridRow>(`#${id}`)!;
 
   it("reflection: selection, the row's open / selected / disabled / branch / busy / header, and the cell's row-header; label and labelledby don't", async () => {
     const el = await treegrid(MAIL());
@@ -988,10 +988,10 @@ describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
     ).to.equal('multiple Mail null true,true,true,true,true,true true');
   });
 
-  it('events: gs-select and gs-activate are composed CustomEvents that bubble, not cancelable; the before-events are cancelable', async () => {
+  it('events: sta-select and sta-activate are composed CustomEvents that bubble, not cancelable; the before-events are cancelable', async () => {
     const el = await treegrid(MAIL('selection="single"'));
     const seen: string[] = [];
-    for (const type of ['gs-select', 'gs-activate', 'gs-before-open', 'gs-open']) {
+    for (const type of ['sta-select', 'sta-activate', 'sta-before-open', 'sta-open']) {
       el.addEventListener(type, (e) =>
         seen.push(`${type}:${e instanceof CustomEvent}/${e.bubbles}/${e.composed}/${e.cancelable}`),
       );
@@ -1002,13 +1002,13 @@ describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
     row(el, 'b').focus();
     await press(el, ['ArrowRight']);
     await expect(seen.join(' ')).to.equal(
-      'gs-select:true/true/true/false gs-activate:true/true/true/false gs-before-open:true/true/true/true gs-open:true/true/true/false',
+      'sta-select:true/true/true/false sta-activate:true/true/true/false sta-before-open:true/true/true/true sta-open:true/true/true/false',
     );
   });
 
-  it('a canceled gs-before-open keeps the row closed and focus where it was', async () => {
+  it('a canceled sta-before-open keeps the row closed and focus where it was', async () => {
     const el = await treegrid(MAIL());
-    el.addEventListener('gs-before-open', (e) => e.preventDefault());
+    el.addEventListener('sta-before-open', (e) => e.preventDefault());
     await settle(el);
     row(el, 'b').focus();
     await expect(await press(el, ['ArrowRight'])).to.equal('row:b');
@@ -1028,14 +1028,14 @@ describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
     // 2026-12-13, PR #9).
     let finishLoad!: () => void;
     const loaded = new Promise<void>((resolve) => (finishLoad = resolve));
-    el.addEventListener('gs-open', (e) => {
-      const target = e.target as GsTreegridRow;
+    el.addEventListener('sta-open', (e) => {
+      const target = e.target as StaTreegridRow;
       target.busy = true;
       void loaded.then(() => {
-        const child = document.createElement('gs-treegrid-row');
+        const child = document.createElement('sta-treegrid-row');
         child.id = 'c1';
         child.innerHTML =
-          '<gs-treegrid-cell>Loaded</gs-treegrid-cell><gs-treegrid-cell>Gil</gs-treegrid-cell><gs-treegrid-cell></gs-treegrid-cell>';
+          '<sta-treegrid-cell>Loaded</sta-treegrid-cell><sta-treegrid-cell>Gil</sta-treegrid-cell><sta-treegrid-cell></sta-treegrid-cell>';
         target.append(child);
         target.busy = false;
       });
@@ -1100,33 +1100,33 @@ describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
     await expect(selectedIds(el)).to.equal('c');
   });
 
-  it('columns: one per cell of the first row, or --gs-treegrid-columns', async () => {
+  it('columns: one per cell of the first row, or --sta-treegrid-columns', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
     const base = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     await expect(getComputedStyle(base).gridTemplateColumns.split(' ').length).to.equal(3);
-    el.style.setProperty('--gs-treegrid-columns', '200px 100px 100px');
+    el.style.setProperty('--sta-treegrid-columns', '200px 100px 100px');
     await expect(getComputedStyle(base).gridTemplateColumns).to.equal('200px 100px 100px');
   });
 
-  it("widgets: Gesso controls and an author tabindex take part; a disabled button doesn't count; the header row takes no focus", async () => {
+  it("widgets: Staple controls and an author tabindex take part; a disabled button doesn't count; the header row takes no focus", async () => {
     const el = await treegrid(
       MAIL()
         .replace(
-          '<gs-treegrid-cell>Ben</gs-treegrid-cell>',
-          '<gs-treegrid-cell><gs-switch id="sw" label="Flag"></gs-switch></gs-treegrid-cell>',
+          '<sta-treegrid-cell>Ben</sta-treegrid-cell>',
+          '<sta-treegrid-cell><sta-switch id="sw" label="Flag"></sta-switch></sta-treegrid-cell>',
         )
         .replace(
-          '<gs-treegrid-cell>Cy</gs-treegrid-cell>',
-          '<gs-treegrid-cell><gs-button id="mb">Open</gs-button></gs-treegrid-cell>',
+          '<sta-treegrid-cell>Cy</sta-treegrid-cell>',
+          '<sta-treegrid-cell><sta-button id="mb">Open</sta-button></sta-treegrid-cell>',
         )
         .replace(
-          '<gs-treegrid-cell>Di</gs-treegrid-cell>',
-          '<gs-treegrid-cell><span id="own" tabindex="0">Di</span></gs-treegrid-cell>',
+          '<sta-treegrid-cell>Di</sta-treegrid-cell>',
+          '<sta-treegrid-cell><span id="own" tabindex="0">Di</span></sta-treegrid-cell>',
         )
         .replace(
-          '<gs-treegrid-cell>Flo</gs-treegrid-cell>',
-          '<gs-treegrid-cell><button id="off" disabled>Off</button></gs-treegrid-cell>',
+          '<sta-treegrid-cell>Flo</sta-treegrid-cell>',
+          '<sta-treegrid-cell><button id="off" disabled>Off</button></sta-treegrid-cell>',
         ),
     );
     await settle(el);
@@ -1140,7 +1140,7 @@ describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
     row(el, 'b').focus();
     await settle(el);
     await expect(['sw', 'mb', 'own'].map(tab).join()).to.equal('-1,-1,0');
-    // Arrows reach the Gesso controls in place of their cells.
+    // Arrows reach the Staple controls in place of their cells.
     row(el, 'a1').focus();
     await expect(await press(el, ['ArrowRight', 'ArrowRight', 'ArrowDown'])).to.equal(
       'cell:a1:0 sw mb',
@@ -1174,7 +1174,7 @@ describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
       'beforeend',
       MAIL('selection="single"').replace(/id="([a-z0-9-]+)"/g, 'id="z-$1"'),
     );
-    const second = wrapper.querySelectorAll('gs-treegrid')[1];
+    const second = wrapper.querySelectorAll('sta-treegrid')[1];
     await settle(first);
     await settle(second);
     row(first, 'c').focus();

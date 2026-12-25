@@ -1,6 +1,6 @@
 {
   // The framework suite and apps (README.md). Type-checked by `npm run build:framework-tests`,
-  // after `build` and `build:types`: the apps import gesso-ui from dist/, typings included.
+  // after `build` and `build:types`: the apps import staple-ui from dist/, typings included.
   // Solid's .jsx and Svelte's .svelte are left to their own compilers, which the build runs.
   "extends": "../tsconfig.json",
   "compilerOptions": {

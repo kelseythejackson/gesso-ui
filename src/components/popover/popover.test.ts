@@ -7,17 +7,17 @@ import {
   sendMouse,
   setViewport,
 } from '@web/test-runner-commands';
-import { GsPopover, type GsPopoverOpenEventDetail } from './popover.js';
+import { StaPopover, type StaPopoverOpenEventDetail } from './popover.js';
 import { PLACEMENT_SIDES } from '../../internal/anchored-popup.js';
 import '../button/button.js';
 import '../select/select.js';
-import type { GsButton } from '../button/button.js';
+import type { StaButton } from '../button/button.js';
 
 /** Plain filler buttons, styled from tokens: Playwright's Linux WebKit draws a native button in a
  * dark scheme as white on light gray, which fails axe (CLAUDE.md section 5, Linux). */
 const FILLER_BUTTONS = `button {
-  color: var(--gs-color-text, CanvasText);
-  background: var(--gs-color-surface, Canvas);
+  color: var(--sta-color-text, CanvasText);
+  background: var(--sta-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
@@ -28,10 +28,10 @@ function fillerButtonStyle(): HTMLStyleElement {
 }
 
 /** The popover's shadow `<dialog>`. */
-const baseOf = (el: GsPopover) => el.shadowRoot!.querySelector('[part="base"]')!;
+const baseOf = (el: StaPopover) => el.shadowRoot!.querySelector('[part="base"]')!;
 
 /** Whether the panel is showing in the top layer. */
-const isShown = (el: GsPopover) => baseOf(el).matches(':popover-open');
+const isShown = (el: StaPopover) => baseOf(el).matches(':popover-open');
 
 /** The elements a target controls, as ids or tag names, for readable assertions. */
 const controls = (target: Element) =>
@@ -52,17 +52,17 @@ async function captureWarnings(run: () => Promise<void>): Promise<string[]> {
 
 const nextTask = () => new Promise((r) => setTimeout(r));
 
-describe('gs-popover', () => {
+describe('sta-popover', () => {
   describe('scaffold', () => {
     it('registers, renders its parts closed, and takes its defaults', async () => {
-      const el = await fixture<GsPopover>(
-        html`<gs-popover
+      const el = await fixture<StaPopover>(
+        html`<sta-popover
           ><h2 slot="heading">Filter</h2>
-          Content</gs-popover
+          Content</sta-popover
         >`,
       );
-      expect(el).to.be.instanceOf(GsPopover);
-      await expect(customElements.get('gs-popover')).to.equal(GsPopover);
+      expect(el).to.be.instanceOf(StaPopover);
+      await expect(customElements.get('sta-popover')).to.equal(StaPopover);
       const parts = [...el.shadowRoot!.querySelectorAll('[part]')].map((n) =>
         n.getAttribute('part'),
       );
@@ -81,17 +81,17 @@ describe('gs-popover', () => {
 
   describe('semantics (Stage 4)', () => {
     it('is a non-modal dialog: a <div role="dialog">, never a <dialog> (amendment C1), with no aria-modal', async () => {
-      const el = await fixture<GsPopover>(html`<gs-popover label="Panel">Content</gs-popover>`);
+      const el = await fixture<StaPopover>(html`<sta-popover label="Panel">Content</sta-popover>`);
       await expect(baseOf(el).localName).to.equal('div');
       await expect(baseOf(el).getAttribute('role')).to.equal('dialog');
       await expect(baseOf(el).hasAttribute('aria-modal')).to.equal(false);
     });
 
     it('is named by its heading through the header wrapper in the same shadow root', async () => {
-      const el = await fixture<GsPopover>(
-        html`<gs-popover
+      const el = await fixture<StaPopover>(
+        html`<sta-popover
           ><h2 slot="heading">Filter results</h2>
-          Content</gs-popover
+          Content</sta-popover
         >`,
       );
       const header = el.shadowRoot!.querySelector('[part="header"]')!;
@@ -101,8 +101,8 @@ describe('gs-popover', () => {
     });
 
     it('is named by label when it has no heading, and hides the empty header', async () => {
-      const el = await fixture<GsPopover>(
-        html`<gs-popover label="Share options">Content</gs-popover>`,
+      const el = await fixture<StaPopover>(
+        html`<sta-popover label="Share options">Content</sta-popover>`,
       );
       await expect(baseOf(el).getAttribute('aria-label')).to.equal('Share options');
       await expect(baseOf(el).hasAttribute('aria-labelledby')).to.equal(false);
@@ -112,10 +112,10 @@ describe('gs-popover', () => {
     });
 
     it('prefers the heading when both a heading and label are given (aria-labelledby wins)', async () => {
-      const el = await fixture<GsPopover>(
-        html`<gs-popover label="Fallback"
+      const el = await fixture<StaPopover>(
+        html`<sta-popover label="Fallback"
           ><h2 slot="heading">Heading</h2>
-          x</gs-popover
+          x</sta-popover
         >`,
       );
       await expect(baseOf(el).getAttribute('aria-labelledby')).to.equal('header');
@@ -123,7 +123,7 @@ describe('gs-popover', () => {
 
     it('has its name on the first render when inserted and opened in one task', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div><button id="t">Open</button></div>`);
-      const el = document.createElement('gs-popover');
+      const el = document.createElement('sta-popover');
       el.htmlFor = 't';
       el.innerHTML = '<h2 slot="heading">Now</h2>Content';
       wrapper.append(el);
@@ -134,7 +134,7 @@ describe('gs-popover', () => {
     });
 
     it('updates the name when a heading is added later', async () => {
-      const el = await fixture<GsPopover>(html`<gs-popover label="L">x</gs-popover>`);
+      const el = await fixture<StaPopover>(html`<sta-popover label="L">x</sta-popover>`);
       const h = document.createElement('h2');
       h.slot = 'heading';
       h.textContent = 'Added';
@@ -146,9 +146,9 @@ describe('gs-popover', () => {
 
     it('warns once per page when it has no name', async () => {
       const warnings = await captureWarnings(async () => {
-        await fixture(html`<div><gs-popover>A</gs-popover></div>`);
+        await fixture(html`<div><sta-popover>A</sta-popover></div>`);
         await nextTask();
-        await fixture(html`<div><gs-popover>B</gs-popover></div>`);
+        await fixture(html`<div><sta-popover>B</sta-popover></div>`);
         await nextTask();
       });
       const named = warnings.filter((w) => w.includes('has no name'));
@@ -159,11 +159,11 @@ describe('gs-popover', () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="t">Filters</button>
-          <gs-popover for="t" id="p" label="Filters">Content</gs-popover>
+          <sta-popover for="t" id="p" label="Filters">Content</sta-popover>
         </div>`,
       );
       const trigger = wrapper.querySelector('button')!;
-      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+      const el = wrapper.querySelector<StaPopover>('sta-popover')!;
       await el.updateComplete;
       await expect(el.trigger === trigger).to.equal(true);
       await expect(trigger.getAttribute('aria-expanded')).to.equal('false');
@@ -183,11 +183,11 @@ describe('gs-popover', () => {
         html`<div>
           <div id="other"></div>
           <button id="t">Filters</button>
-          <gs-popover for="t" id="p" label="Filters">Content</gs-popover>
+          <sta-popover for="t" id="p" label="Filters">Content</sta-popover>
         </div>`,
       );
       const trigger = wrapper.querySelector('button')!;
-      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+      const el = wrapper.querySelector<StaPopover>('sta-popover')!;
       el.remove();
       trigger.ariaControlsElements = [wrapper.querySelector('#other')!];
       wrapper.append(el);
@@ -197,15 +197,15 @@ describe('gs-popover', () => {
       await expect(controls(trigger)).to.deep.equal(['other']);
     });
 
-    it('writes them on a gs-button trigger’s inner button', async () => {
+    it('writes them on a sta-button trigger’s inner button', async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
-          <gs-button id="t">Share</gs-button>
-          <gs-popover for="t" id="p" label="Share">Content</gs-popover>
+          <sta-button id="t">Share</sta-button>
+          <sta-popover for="t" id="p" label="Share">Content</sta-popover>
         </div>`,
       );
-      const button = wrapper.querySelector<GsButton>('gs-button')!;
-      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+      const button = wrapper.querySelector<StaButton>('sta-button')!;
+      const el = wrapper.querySelector<StaPopover>('sta-popover')!;
       await button.updateComplete;
       await el.updateComplete;
       const inner = button.shadowRoot!.querySelector('button')!;
@@ -217,32 +217,32 @@ describe('gs-popover', () => {
       await expect(inner.getAttribute('aria-expanded')).to.equal('true');
     });
 
-    it('links a gs-button inserted with it before the button has rendered', async () => {
+    it('links a sta-button inserted with it before the button has rendered', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML =
-        '<gs-button id="t">Share</gs-button><gs-popover for="t" label="Share">x</gs-popover>';
-      const button = wrapper.querySelector<GsButton>('gs-button')!;
-      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+        '<sta-button id="t">Share</sta-button><sta-popover for="t" label="Share">x</sta-popover>';
+      const button = wrapper.querySelector<StaButton>('sta-button')!;
+      const el = wrapper.querySelector<StaPopover>('sta-popover')!;
       await button.updateComplete;
       await el.updateComplete;
       await nextTask();
       const inner = button.shadowRoot!.querySelector('button')!;
       await expect(inner.getAttribute('aria-expanded')).to.equal('false');
-      await expect(controls(inner)).to.deep.equal(['gs-popover']);
+      await expect(controls(inner)).to.deep.equal(['sta-popover']);
     });
 
     it('leaves an aria-expanded the author wrote alone, and warns once', async () => {
       let trigger!: HTMLButtonElement;
-      let el!: GsPopover;
+      let el!: StaPopover;
       const warnings = await captureWarnings(async () => {
         const wrapper = await fixture<HTMLDivElement>(
           html`<div>
             <button id="t" aria-expanded="true">Mine</button>
-            <gs-popover for="t" label="Mine">Content</gs-popover>
+            <sta-popover for="t" label="Mine">Content</sta-popover>
           </div>`,
         );
         trigger = wrapper.querySelector('button')!;
-        el = wrapper.querySelector<GsPopover>('gs-popover')!;
+        el = wrapper.querySelector<StaPopover>('sta-popover')!;
         await el.updateComplete;
       });
       await expect(warnings.filter((w) => w.includes('aria-expanded')).length).to.equal(1);
@@ -260,15 +260,15 @@ describe('gs-popover', () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="t">Filters</button>
-          <gs-popover for="t" label="Filters">Content</gs-popover>
+          <sta-popover for="t" label="Filters">Content</sta-popover>
         </div>`,
       );
       const trigger = wrapper.querySelector('button')!;
-      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+      const el = wrapper.querySelector<StaPopover>('sta-popover')!;
       el.show();
       await el.updateComplete;
       const events: string[] = [];
-      for (const type of ['gs-before-close', 'gs-close']) {
+      for (const type of ['sta-before-close', 'sta-close']) {
         el.addEventListener(type, () => events.push(type));
       }
       el.remove();
@@ -287,11 +287,11 @@ describe('gs-popover', () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="a">A</button><button id="b">B</button>
-          <gs-popover for="a" label="P">Content</gs-popover>
+          <sta-popover for="a" label="P">Content</sta-popover>
         </div>`,
       );
       const [a, b] = [...wrapper.querySelectorAll('button')];
-      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+      const el = wrapper.querySelector<StaPopover>('sta-popover')!;
       await el.updateComplete;
       el.htmlFor = 'b';
       await el.updateComplete;
@@ -305,7 +305,7 @@ describe('gs-popover', () => {
     });
 
     it('stays closed without a trigger', async () => {
-      const el = await fixture<GsPopover>(html`<gs-popover label="P">x</gs-popover>`);
+      const el = await fixture<StaPopover>(html`<sta-popover label="P">x</sta-popover>`);
       el.show();
       await el.updateComplete;
       await expect(el.open).to.equal(false);
@@ -320,15 +320,15 @@ describe('gs-popover', () => {
       const wrapper = await fixture<HTMLElement>(
         html`<main>
           <button id="t1">Filters</button>
-          <gs-popover for="t1"
+          <sta-popover for="t1"
             ><h2 slot="heading">Filter results</h2>
-            <a href="#">Reset</a></gs-popover
+            <a href="#">Reset</a></sta-popover
           >
-          <gs-button id="t2">Share</gs-button>
-          <gs-popover for="t2" label="Share options"><p>Copy the link</p></gs-popover>
+          <sta-button id="t2">Share</sta-button>
+          <sta-popover for="t2" label="Share options"><p>Copy the link</p></sta-popover>
         </main>`,
       );
-      const popovers = [...wrapper.querySelectorAll<GsPopover>('gs-popover')];
+      const popovers = [...wrapper.querySelectorAll<StaPopover>('sta-popover')];
       await Promise.all(popovers.map((p) => p.updateComplete));
       await expect(wrapper).to.be.accessible();
       // One at a time (decision H): each open state in turn.
@@ -352,13 +352,13 @@ function focused(): string {
 }
 
 /** Records the popover's open-contract events as `type:cause`. */
-function recordEvents(el: GsPopover): string[] {
+function recordEvents(el: StaPopover): string[] {
   const log: string[] = [];
-  for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
+  for (const type of ['sta-before-open', 'sta-open', 'sta-before-close', 'sta-close']) {
     el.addEventListener(type, (e) => {
       if (e.target !== el) return; // a nested popover's events bubble through this one
-      const d = (e as CustomEvent<GsPopoverOpenEventDetail>).detail;
-      log.push(`${type.replace('gs-', '')}:${d.cause}`);
+      const d = (e as CustomEvent<StaPopoverOpenEventDetail>).detail;
+      log.push(`${type.replace('sta-', '')}:${d.cause}`);
     });
   }
   return log;
@@ -395,7 +395,7 @@ async function setup(content = '<input id="first" /><input id="last" />') {
     html`<div>
       <input id="before" />
       <button id="t">Filters</button>
-      <gs-popover for="t" id="p" label="Filters"></gs-popover>
+      <sta-popover for="t" id="p" label="Filters"></sta-popover>
       <input id="after" />
       <p id="outside" style="position: fixed; inset-block-end: 0; inset-inline-end: 0; margin: 0">
         Outside text
@@ -403,14 +403,14 @@ async function setup(content = '<input id="first" /><input id="last" />') {
       <input id="far" style="position: fixed; inset-block-end: 0; inset-inline-start: 0" />
     </div>`,
   );
-  const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+  const el = wrapper.querySelector<StaPopover>('sta-popover')!;
   el.innerHTML = content;
   await el.updateComplete;
   const trigger = wrapper.querySelector<HTMLButtonElement>('#t')!;
   return { wrapper, el, trigger, events: recordEvents(el) };
 }
 
-describe('gs-popover keyboard and focus (Stage 5)', () => {
+describe('sta-popover keyboard and focus (Stage 5)', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -425,14 +425,14 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
     await expect(events).to.deep.equal(['before-open:trigger', 'open:trigger']);
   });
 
-  it('Space on a gs-button trigger opens it; Space again on the trigger closes it', async () => {
+  it('Space on a sta-button trigger opens it; Space again on the trigger closes it', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <gs-button id="mb">Share</gs-button>
-        <gs-popover for="mb" label="Share"><input id="field" /></gs-popover>
+        <sta-button id="mb">Share</sta-button>
+        <sta-popover for="mb" label="Share"><input id="field" /></sta-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     const button = wrapper.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
       '#mb',
     )!;
@@ -450,10 +450,10 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
     await expect(focused()).to.equal('mb>button');
   });
 
-  it('gs-open fires after the panel is shown and focus has moved in', async () => {
+  it('sta-open fires after the panel is shown and focus has moved in', async () => {
     const { el, trigger } = await setup();
     let seen = '';
-    el.addEventListener('gs-open', () => {
+    el.addEventListener('sta-open', () => {
       seen = `${String(el.shadowRoot!.querySelector('[part="base"]')!.matches(':popover-open'))} ${focused()}`;
     });
     trigger.click();
@@ -470,14 +470,14 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
     await expect(events.slice(2)).to.deep.equal(['before-close:trigger', 'close:trigger']);
   });
 
-  it('preventDefault() on the trigger’s click, or on gs-before-open, keeps it closed', async () => {
+  it('preventDefault() on the trigger’s click, or on sta-before-open, keeps it closed', async () => {
     const { el, trigger } = await setup();
     const cancel = (e: Event) => e.preventDefault();
     trigger.addEventListener('click', cancel);
     trigger.click();
     await expect(el.open).to.equal(false);
     trigger.removeEventListener('click', cancel);
-    el.addEventListener('gs-before-open', cancel);
+    el.addEventListener('sta-before-open', cancel);
     trigger.click();
     await expect(el.open).to.equal(false);
   });
@@ -508,10 +508,10 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
     await expect(prevented).to.equal(false);
   });
 
-  it('a canceled gs-before-close keeps it open on Escape', async () => {
+  it('a canceled sta-before-close keeps it open on Escape', async () => {
     const { el, trigger } = await setup();
     trigger.click();
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     await sendKeys({ press: 'Escape' });
     await expect(el.open).to.equal(true);
     await expect(focused()).to.equal('first');
@@ -522,12 +522,12 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
       html`<div>
         <dialog>
           <button id="dt">Filters</button>
-          <gs-popover for="dt" label="Filters"><input id="f" /></gs-popover>
+          <sta-popover for="dt" label="Filters"><input id="f" /></sta-popover>
         </dialog>
       </div>`,
     );
     const dialog = wrapper.querySelector('dialog')!;
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     dialog.showModal();
     await el.updateComplete;
     wrapper.querySelector<HTMLButtonElement>('#dt')!.click();
@@ -541,7 +541,7 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
 
   it('a Select inside consumes the first Escape; the second closes the popover', async () => {
     const { el, trigger } = await setup(
-      '<gs-select id="sel" label="Size"><gs-option>S</gs-option><gs-option>M</gs-option></gs-select>',
+      '<sta-select id="sel" label="Size"><sta-option>S</sta-option><sta-option>M</sta-option></sta-select>',
     );
     const select = el.querySelector<HTMLElement & { open: boolean }>('#sel')!;
     await (select as unknown as { updateComplete: Promise<unknown> }).updateComplete;
@@ -603,13 +603,13 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
 
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <gs-popover id="p2" label="P"><input id="one" /><input id="two" /></gs-popover>
+        <sta-popover id="p2" label="P"><input id="one" /><input id="two" /></sta-popover>
         <input id="mid" />
         <button id="late">Opens it</button>
         <input id="after-late" />
       </div>`,
     );
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     el.trigger = wrapper.querySelector<HTMLElement>('#late');
     await el.updateComplete;
     wrapper.querySelector<HTMLButtonElement>('#late')!.click();
@@ -665,9 +665,9 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
     await expect(base.hasAttribute('tabindex')).to.equal(false);
   });
 
-  it('initial focus waits for a gs-button inserted in the same task', async () => {
+  it('initial focus waits for a sta-button inserted in the same task', async () => {
     const { el, trigger } = await setup();
-    el.innerHTML = '<gs-button id="late-btn">Apply</gs-button>';
+    el.innerHTML = '<sta-button id="late-btn">Apply</sta-button>';
     trigger.click();
     await (el.querySelector('#late-btn') as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
@@ -700,15 +700,15 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <button id="ta">A</button>
-        <gs-popover id="pa" for="ta" label="A">
+        <sta-popover id="pa" for="ta" label="A">
           <button id="tn">Nested</button>
-          <gs-popover id="pn" for="tn" label="Nested"><input id="nf" /></gs-popover>
-        </gs-popover>
+          <sta-popover id="pn" for="tn" label="Nested"><input id="nf" /></sta-popover>
+        </sta-popover>
         <button id="tb">B</button>
-        <gs-popover id="pb" for="tb" label="B"><input id="bf" /></gs-popover>
+        <sta-popover id="pb" for="tb" label="B"><input id="bf" /></sta-popover>
       </div>`,
     );
-    const [a, n, b] = ['#pa', '#pn', '#pb'].map((s) => wrapper.querySelector<GsPopover>(s)!);
+    const [a, n, b] = ['#pa', '#pn', '#pb'].map((s) => wrapper.querySelector<StaPopover>(s)!);
     await Promise.all([a, n, b].map((p) => p.updateComplete));
     const aEvents = recordEvents(a);
     wrapper.querySelector<HTMLButtonElement>('#ta')!.click();
@@ -723,11 +723,11 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
   it('one at a time: show() closes another silently', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <button id="ta">A</button><gs-popover id="pa" for="ta" label="A">a</gs-popover>
-        <button id="tb">B</button><gs-popover id="pb" for="tb" label="B">b</gs-popover>
+        <button id="ta">A</button><sta-popover id="pa" for="ta" label="A">a</sta-popover>
+        <button id="tb">B</button><sta-popover id="pb" for="tb" label="B">b</sta-popover>
       </div>`,
     );
-    const [a, b] = ['#pa', '#pb'].map((s) => wrapper.querySelector<GsPopover>(s)!);
+    const [a, b] = ['#pa', '#pb'].map((s) => wrapper.querySelector<StaPopover>(s)!);
     await Promise.all([a, b].map((p) => p.updateComplete));
     const aEvents = recordEvents(a);
     a.show();
@@ -755,11 +755,11 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <dialog><button id="mt">Open</button></dialog>
-        <gs-popover for="mt" label="Outside">x</gs-popover>
+        <sta-popover for="mt" label="Outside">x</sta-popover>
       </div>`,
     );
     const dialog = wrapper.querySelector('dialog')!;
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     dialog.showModal();
     const warnings = await captureWarnings(async () => {
       el.show();
@@ -772,7 +772,7 @@ describe('gs-popover keyboard and focus (Stage 5)', () => {
   });
 });
 
-describe('gs-popover API (Stage 7)', () => {
+describe('sta-popover API (Stage 7)', () => {
   it('open: the attribute opens it (with a trigger), reflects, and fires no events', async () => {
     const { el, trigger, events } = await setup();
     el.setAttribute('open', '');
@@ -797,10 +797,10 @@ describe('gs-popover API (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <button id="ot">T</button>
-        <gs-popover for="ot" open label="Open">x</gs-popover>
+        <sta-popover for="ot" open label="Open">x</sta-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     await el.updateComplete;
     await expect(isShown(el)).to.equal(true);
     el.hide();
@@ -833,10 +833,10 @@ describe('gs-popover API (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <button id="fa">A</button><button id="fb">B</button>
-        <gs-popover for="fa" label="P">x</gs-popover>
+        <sta-popover for="fa" label="P">x</sta-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     const [a, b] = [...wrapper.querySelectorAll('button')];
     await expect(el.trigger === a).to.equal(true);
     await expect(el.htmlFor).to.equal('fa');
@@ -858,8 +858,8 @@ describe('gs-popover API (Stage 7)', () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML =
-      '<button id="sb">Shadow trigger</button><gs-popover for="sb" label="P">x</gs-popover>';
-    const el = root.querySelector<GsPopover>('gs-popover')!;
+      '<button id="sb">Shadow trigger</button><sta-popover for="sb" label="P">x</sta-popover>';
+    const el = root.querySelector<StaPopover>('sta-popover')!;
     await el.updateComplete;
     await expect(el.trigger === root.querySelector('#sb')).to.equal(true);
     await expect(root.querySelector('#sb')!.getAttribute('aria-expanded')).to.equal('false');
@@ -869,15 +869,15 @@ describe('gs-popover API (Stage 7)', () => {
     // Inserted in one go: the popover connects before the button exists.
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<gs-popover for="later" label="P">x</gs-popover><button id="later">Later</button>';
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+      '<sta-popover for="later" label="P">x</sta-popover><button id="later">Later</button>';
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     await el.updateComplete;
     await expect(el.trigger === wrapper.querySelector('#later')).to.equal(true);
     await expect(wrapper.querySelector('#later')!.getAttribute('aria-expanded')).to.equal('false');
   });
 
   it('label: changing it renames the panel', async () => {
-    const el = await fixture<GsPopover>(html`<gs-popover label="One">x</gs-popover>`);
+    const el = await fixture<StaPopover>(html`<sta-popover label="One">x</sta-popover>`);
     el.label = 'Two';
     await el.updateComplete;
     await expect(baseOf(el).getAttribute('aria-label')).to.equal('Two');
@@ -888,8 +888,8 @@ describe('gs-popover API (Stage 7)', () => {
 
   for (const placement of ['bottom', 'top', 'start', 'end'] as const) {
     it(`placement="${placement}": reflects and reaches the panel`, async () => {
-      const el = await fixture<GsPopover>(
-        html`<gs-popover label="P" placement=${placement}>x</gs-popover>`,
+      const el = await fixture<StaPopover>(
+        html`<sta-popover label="P" placement=${placement}>x</sta-popover>`,
       );
       await expect(el.placement).to.equal(placement);
       await expect(baseOf(el).getAttribute('data-placement')).to.equal(PLACEMENT_SIDES[placement]);
@@ -900,10 +900,12 @@ describe('gs-popover API (Stage 7)', () => {
   }
 
   it('placement: an unknown value reads as bottom and warns once; removing the attribute restores the default', async () => {
-    let el!: GsPopover;
+    let el!: StaPopover;
     const warnings = await captureWarnings(async () => {
-      el = await fixture<GsPopover>(html`<gs-popover label="P" placement="above">x</gs-popover>`);
-      await fixture(html`<gs-popover label="Q" placement="left">x</gs-popover>`);
+      el = await fixture<StaPopover>(
+        html`<sta-popover label="P" placement="above">x</sta-popover>`,
+      );
+      await fixture(html`<sta-popover label="Q" placement="left">x</sta-popover>`);
     });
     await expect(el.placement).to.equal('bottom');
     await expect(el.getAttribute('placement')).to.equal('above'); // the author's attribute is kept
@@ -919,9 +921,9 @@ describe('gs-popover API (Stage 7)', () => {
   it('events: CustomEvents that bubble and are composed; before-events cancelable, after-events not; detail { open, cause }', async () => {
     const { wrapper, trigger } = await setup();
     const seen: string[] = [];
-    for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
+    for (const type of ['sta-before-open', 'sta-open', 'sta-before-close', 'sta-close']) {
       wrapper.addEventListener(type, (e) => {
-        const ev = e as CustomEvent<GsPopoverOpenEventDetail>;
+        const ev = e as CustomEvent<StaPopoverOpenEventDetail>;
         seen.push(
           [
             type,
@@ -937,18 +939,18 @@ describe('gs-popover API (Stage 7)', () => {
     trigger.click();
     await sendKeys({ press: 'Escape' });
     await expect(seen).to.deep.equal([
-      'gs-before-open true true true true {"cause":"trigger","open":true}',
-      'gs-open true true true false {"cause":"trigger","open":true}',
-      'gs-before-close true true true true {"cause":"escape","open":false}',
-      'gs-close true true true false {"cause":"escape","open":false}',
+      'sta-before-open true true true true {"cause":"trigger","open":true}',
+      'sta-open true true true false {"cause":"trigger","open":true}',
+      'sta-before-close true true true true {"cause":"escape","open":false}',
+      'sta-close true true true false {"cause":"escape","open":false}',
     ]);
   });
 
   it('every close cause can be canceled: trigger, outside, focus (decision F)', async () => {
     const { wrapper, el, trigger } = await setup();
     let causes: string[] = [];
-    el.addEventListener('gs-before-close', (e) => {
-      causes.push((e as CustomEvent<GsPopoverOpenEventDetail>).detail.cause);
+    el.addEventListener('sta-before-close', (e) => {
+      causes.push((e as CustomEvent<StaPopoverOpenEventDetail>).detail.cause);
       e.preventDefault();
     });
     trigger.click();
@@ -973,15 +975,15 @@ describe('gs-popover API (Stage 7)', () => {
     await expect(el.open).to.equal(false);
   });
 
-  it('a disabled gs-button trigger doesn’t open it', async () => {
+  it('a disabled sta-button trigger doesn’t open it', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <gs-button id="db" disabled>Share</gs-button>
-        <gs-popover for="db" label="Share">x</gs-popover>
+        <sta-button id="db" disabled>Share</sta-button>
+        <sta-popover for="db" label="Share">x</sta-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
-    const button = wrapper.querySelector<GsButton>('gs-button')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
+    const button = wrapper.querySelector<StaButton>('sta-button')!;
     await button.updateComplete;
     await el.updateComplete;
     button.click();
@@ -992,14 +994,14 @@ describe('gs-popover API (Stage 7)', () => {
   it('a canceled open leaves other popovers open (decision H runs only once it opens)', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <button id="ca">A</button><gs-popover id="cpa" for="ca" label="A">a</gs-popover>
-        <button id="cb">B</button><gs-popover id="cpb" for="cb" label="B">b</gs-popover>
+        <button id="ca">A</button><sta-popover id="cpa" for="ca" label="A">a</sta-popover>
+        <button id="cb">B</button><sta-popover id="cpb" for="cb" label="B">b</sta-popover>
       </div>`,
     );
-    const [a, b] = ['#cpa', '#cpb'].map((sel) => wrapper.querySelector<GsPopover>(sel)!);
+    const [a, b] = ['#cpa', '#cpb'].map((sel) => wrapper.querySelector<StaPopover>(sel)!);
     await Promise.all([a.updateComplete, b.updateComplete]);
     wrapper.querySelector<HTMLButtonElement>('#ca')!.click();
-    b.addEventListener('gs-before-open', (e) => e.preventDefault());
+    b.addEventListener('sta-before-open', (e) => e.preventDefault());
     wrapper.querySelector<HTMLButtonElement>('#cb')!.click();
     await expect([a.open, b.open]).to.deep.equal([true, false]);
     a.hide();
@@ -1010,20 +1012,20 @@ describe('gs-popover API (Stage 7)', () => {
     const wrapper = await fixture<HTMLElement>(
       html`<main>
         <button id="x1">One</button>
-        <gs-popover for="x1" label="One" placement="top"><p>Text</p></gs-popover>
+        <sta-popover for="x1" label="One" placement="top"><p>Text</p></sta-popover>
         <button id="x2">Two</button>
-        <gs-popover for="x2" label="Two" placement="start"><p>Text</p></gs-popover>
+        <sta-popover for="x2" label="Two" placement="start"><p>Text</p></sta-popover>
         <button id="x3">Three</button>
-        <gs-popover for="x3" label="Three" placement="end"
+        <sta-popover for="x3" label="Three" placement="end"
           ><a href="#">Link</a>
           <button id="x4">Nested</button>
-          <gs-popover for="x4" label="Nested"><p>Inner</p></gs-popover>
-        </gs-popover>
+          <sta-popover for="x4" label="Nested"><p>Inner</p></sta-popover>
+        </sta-popover>
         <button id="x5">Five</button>
-        <gs-popover for="x5" label="Five"><p>Just text</p></gs-popover>
+        <sta-popover for="x5" label="Five"><p>Just text</p></sta-popover>
       </main>`,
     );
-    const pops = [...wrapper.querySelectorAll<GsPopover>('gs-popover')];
+    const pops = [...wrapper.querySelectorAll<StaPopover>('sta-popover')];
     await Promise.all(pops.map((p) => p.updateComplete));
     for (const id of ['#x1', '#x2', '#x3']) {
       wrapper.querySelector<HTMLButtonElement>(id)!.click();
@@ -1033,14 +1035,14 @@ describe('gs-popover API (Stage 7)', () => {
     await expect([pops[2].open, pops[3].open]).to.deep.equal([true, true]);
     await expect(wrapper).to.be.accessible();
     wrapper.querySelector<HTMLButtonElement>('#x5')!.click(); // panel focused: nothing inside
-    await expect(focused()).to.equal('gs-popover>div');
+    await expect(focused()).to.equal('sta-popover>div');
     await expect(wrapper).to.be.accessible();
     pops[4].hide();
     await pops[4].updateComplete;
   });
 });
 
-describe('gs-popover styling (Stage 6)', () => {
+describe('sta-popover styling (Stage 6)', () => {
   /** One instance stays connected so WebKit re-evaluates the component's media rules (CLAUDE.md section 5). */
   let keeper: HTMLElement;
 
@@ -1055,9 +1057,9 @@ describe('gs-popover styling (Stage 6)', () => {
     // Transitions would make color reads depend on timing (CLAUDE.md section 5, testing).
     const still = document.createElement('style');
     still.id = 'still';
-    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
+    still.textContent = ':root { --sta-motion-duration-short: 0s; }';
     document.head.append(still);
-    keeper = document.createElement('gs-popover');
+    keeper = document.createElement('sta-popover');
     document.body.append(keeper);
   });
 
@@ -1090,7 +1092,7 @@ describe('gs-popover styling (Stage 6)', () => {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  const part = (el: GsPopover, name: string) =>
+  const part = (el: StaPopover, name: string) =>
     el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
   const rect = (el: Element) => el.getBoundingClientRect();
 
@@ -1120,8 +1122,8 @@ describe('gs-popover styling (Stage 6)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div
         dir=${dir ?? nothing}
-        data-gs-theme=${theme}
-        style="background: var(--gs-color-surface); color: var(--gs-color-text)"
+        data-sta-theme=${theme}
+        style="background: var(--sta-color-surface); color: var(--sta-color-text)"
       >
         <button
           id="st"
@@ -1129,10 +1131,10 @@ describe('gs-popover styling (Stage 6)', () => {
         >
           Trigger
         </button>
-        <gs-popover for="st" label="Panel" placement=${placement}></gs-popover>
+        <sta-popover for="st" label="Panel" placement=${placement}></sta-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const el = wrapper.querySelector<StaPopover>('sta-popover')!;
     el.innerHTML = content;
     await el.updateComplete;
     el.show();
@@ -1317,7 +1319,7 @@ describe('gs-popover styling (Stage 6)', () => {
         '0s',
       );
     } finally {
-      document.getElementById('still')!.textContent = ':root { --gs-motion-duration-short: 0s; }';
+      document.getElementById('still')!.textContent = ':root { --sta-motion-duration-short: 0s; }';
     }
   });
 
@@ -1335,7 +1337,7 @@ describe('gs-popover styling (Stage 6)', () => {
   });
 });
 
-describe('gs-popover motion (2026-12-14)', () => {
+describe('sta-popover motion (2026-12-14)', () => {
   // What is transitioning on the element right now (after a style read starts it).
   const moving = (part: Element): string => {
     void getComputedStyle(part).opacity;
@@ -1355,10 +1357,10 @@ describe('gs-popover motion (2026-12-14)', () => {
     try {
       const wrap = await fixture<HTMLElement>(
         html`<div>
-          <button id="mo-p">Open</button><gs-popover for="mo-p" label="Panel">Content</gs-popover>
+          <button id="mo-p">Open</button><sta-popover for="mo-p" label="Panel">Content</sta-popover>
         </div>`,
       );
-      const el = wrap.querySelector<GsPopover>('gs-popover')!;
+      const el = wrap.querySelector<StaPopover>('sta-popover')!;
       const part = el.shadowRoot!.querySelector('[part="base"]')!;
       const open = async () => {
         el.show();
@@ -1395,10 +1397,10 @@ describe('gs-popover motion (2026-12-14)', () => {
       await emulateMedia({ reducedMotion: 'reduce' });
       const wrap = await fixture<HTMLElement>(
         html`<div>
-          <button id="mo-p">Open</button><gs-popover for="mo-p" label="Panel">Content</gs-popover>
+          <button id="mo-p">Open</button><sta-popover for="mo-p" label="Panel">Content</sta-popover>
         </div>`,
       );
-      const el = wrap.querySelector<GsPopover>('gs-popover')!;
+      const el = wrap.querySelector<StaPopover>('sta-popover')!;
       const part = el.shadowRoot!.querySelector('[part="base"]')!;
       const open = async () => {
         el.show();

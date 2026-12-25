@@ -1,6 +1,6 @@
 // Checks the built docs site (site/dist) for root-relative links outside the site's base
 // (src/lib/base.mjs). The site is served from a GitHub Pages project URL, so a link written as
-// `/get-started/` instead of under `/gesso-ui/` is a 404 there, while it works in no other way
+// `/get-started/` instead of under `/staple-ui/` is a 404 there, while it works in no other way
 // the site could be checked. Run after `astro build`; `npm run docs:build` runs it.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

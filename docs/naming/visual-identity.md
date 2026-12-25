@@ -4,6 +4,8 @@
 
 **Amended 2026-12-21:** Paint Pot is no longer the components' built-in palette. `src/tokens/tokens.css` is neutral grays with a blue accent; the type and the rest of the identity still apply to the docs site.
 
+**Amended 2026-12-24:** The library is now **Staple** (`staple-ui`, prefix `sta-`), because Gesso is widely used by other UI projects. The type and palette still apply; the primer-and-paint metaphor doesn't. This folder is kept as the record of the earlier choice.
+
 Exploration for three candidate names: **Gesso**, **Cuttle**, and **Plinth**. Each section has four palettes, four type pairings, four logo concepts, a visual-language summary, the naming notes, and a Figma moodboard spec. Token files for each name are in [`tokens/`](tokens/) (W3C design tokens format, readable by Tokens Studio and Figma variable importers). The built boards are on the **Naming – identity moodboards** page of the Minnow UI Figma file.
 
 **How contrast was checked.** Every ratio below was computed with the WCAG 2.2 relative-luminance formula, not estimated. Required pairs: text on background ≥ 4.5:1, button label on the action color ≥ 4.5:1 in default, hover, and pressed, and action color on background ≥ 3:1 (the button's edge, WCAG 1.4.11). Hover and pressed are the action color mixed 14% and 26% toward black (light themes) or white (dark themes). Accents aren't text colors: an accent under 3:1 on the background is marked **fill only** (use it behind text-colored content, never as text or as the only edge of a control).

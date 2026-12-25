@@ -1,16 +1,16 @@
 // Solid 2, as the docs teach it: plain props are attributes, `prop:` sets a property (for the
 // live state, which an attribute can't hold, and for a function), `on` + the event's name with
-// its first letter upper-case for Gesso's events, and Solid's own `onInput` / `onChange`.
+// its first letter upper-case for Staple's events, and Solid's own `onInput` / `onChange`.
 // Compiled with Solid's own JSX transform (@solidjs/compiler); plain JavaScript, as that
 // transform doesn't read TypeScript.
 
-import 'gesso-ui/input';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/select';
-import 'gesso-ui/slider';
-import 'gesso-ui/button';
-import 'gesso-ui/disclosure';
-import 'gesso-ui/dialog';
+import 'staple-ui/input';
+import 'staple-ui/checkbox';
+import 'staple-ui/select';
+import 'staple-ui/slider';
+import 'staple-ui/button';
+import 'staple-ui/disclosure';
+import 'staple-ui/dialog';
 import { createStore, flush } from 'solid-js';
 import { For, Show, render } from '@solidjs/web';
 import { formatVolume, initialState } from '../contract';
@@ -31,7 +31,7 @@ export const mount = async (container, events) => {
     () => (
       <>
         <form id="form">
-          <gs-input
+          <sta-input
             name="email"
             label="Email"
             prop:value={s.email}
@@ -40,7 +40,7 @@ export const mount = async (container, events) => {
               update({ email: e.target.value });
             }}
           />
-          <gs-checkbox
+          <sta-checkbox
             name="terms"
             prop:checked={s.terms}
             onChange={(e) => {
@@ -49,8 +49,8 @@ export const mount = async (container, events) => {
             }}
           >
             Terms
-          </gs-checkbox>
-          <gs-select
+          </sta-checkbox>
+          <sta-select
             name="size"
             label="Size"
             prop:value={s.size}
@@ -60,26 +60,26 @@ export const mount = async (container, events) => {
             }}
           >
             <For each={s.sizes}>
-              {(size) => <gs-option value={size}>{size.toUpperCase()}</gs-option>}
+              {(size) => <sta-option value={size}>{size.toUpperCase()}</sta-option>}
             </For>
-          </gs-select>
-          <gs-slider
+          </sta-select>
+          <sta-slider
             name="volume"
             label="Volume"
             prop:value={s.volume}
             prop:valueFormatter={formatVolume}
           />
-          <gs-button type="submit" disabled={s.disabled}>
+          <sta-button type="submit" disabled={s.disabled}>
             Save
-          </gs-button>
+          </sta-button>
         </form>
-        <gs-disclosure label="Details" open={s.open} onGs-open={onOpen} onGs-close={onOpen}>
+        <sta-disclosure label="Details" open={s.open} onSta-open={onOpen} onSta-close={onOpen}>
           <p>Body</p>
-        </gs-disclosure>
+        </sta-disclosure>
         <Show when={s.dialog}>
-          <gs-dialog open label="Hello">
+          <sta-dialog open label="Hello">
             <p>Dialog body</p>
-          </gs-dialog>
+          </sta-dialog>
         </Show>
       </>
     ),

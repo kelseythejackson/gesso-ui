@@ -17,7 +17,7 @@ import {
   toastRemoveOnClose,
   toastShown,
 } from './toast-item.js';
-import type { GsToast } from './toast.js';
+import type { StaToast } from './toast.js';
 
 /** Where the region sits (toast.spec.md, API). Logical: `end` follows the direction. */
 export const TOAST_PLACEMENTS = [
@@ -30,18 +30,18 @@ export const TOAST_PLACEMENTS = [
 ] as const;
 
 /** One of `TOAST_PLACEMENTS`; the default is `bottom-end`. */
-export type GsToastPlacement = (typeof TOAST_PLACEMENTS)[number];
+export type StaToastPlacement = (typeof TOAST_PLACEMENTS)[number];
 
 /** The character-key warning is logged once per page (WCAG 2.1.4). */
 const warned = { characterKey: false };
 
-/** Options for `GsToastRegion.toast()`. */
-export interface GsToastOptions {
+/** Options for `StaToastRegion.toast()`. */
+export interface StaToastOptions {
   /** Tone: `info`, `success`, `warning`, or `danger`; unset is neutral. */
-  variant?: GsToast['variant'];
+  variant?: StaToast['variant'];
   /** Announce with `role="alert"`, interrupting. For failures only. */
   assertive?: boolean;
-  /** Milliseconds shown; see `GsToast.duration`. */
+  /** Milliseconds shown; see `StaToast.duration`. */
   duration?: number;
   /** A short title, read before the message. */
   heading?: string;
@@ -61,19 +61,19 @@ export interface GsToastOptions {
  * @attr {number} max - How many toasts show at once; later ones wait, timers not started. At least 1.
  * @attr {string} hotkey - A `KeyboardEvent.key` value that focuses the newest toast; `""` turns it off. Character keys are refused with a warning.
  *
- * @slot - `gs-toast` elements.
+ * @slot - `sta-toast` elements.
  *
  * @csspart base - The region and stack.
  *
  * @cssstate in-dialog - Moved into a modal dialog, so its toasts stay usable there.
  * @cssstate flipped - Drawn at the other edge (top for a bottom placement, and the reverse), because at its own it would entirely cover the element that has focus.
  *
- * @cssprop --gs-toast-inline-size - Toast width. Falls back to `--gs-size-toast` (24rem), never more than the viewport minus the insets; below 40em the region spans the width.
- * @cssprop --gs-toast-region-gap - Between toasts. Falls back to `--gs-space-2`.
- * @cssprop --gs-toast-region-inset - Distance from the viewport edges. Falls back to `--gs-space-4`.
+ * @cssprop --sta-toast-inline-size - Toast width. Falls back to `--sta-size-toast` (24rem), never more than the viewport minus the insets; below 40em the region spans the width.
+ * @cssprop --sta-toast-region-gap - Between toasts. Falls back to `--sta-space-2`.
+ * @cssprop --sta-toast-region-inset - Distance from the viewport edges. Falls back to `--sta-space-4`.
  */
-@customElement('gs-toast-region')
-export class GsToastRegion extends LitElement {
+@customElement('sta-toast-region')
+export class StaToastRegion extends LitElement {
   static override styles = regionStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -149,9 +149,9 @@ export class GsToastRegion extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-toast-region', TOAST_PLACEMENTS, 'bottom-end', 'placement'),
+    converter: variantConverter('sta-toast-region', TOAST_PLACEMENTS, 'bottom-end', 'placement'),
   })
-  placement: GsToastPlacement = 'bottom-end';
+  placement: StaToastPlacement = 'bottom-end';
 
   /** How many toasts show at once. */
   @property({ type: Number }) max = 3;
@@ -220,7 +220,7 @@ export class GsToastRegion extends LitElement {
       if (!warned.characterKey) {
         warned.characterKey = true;
         console.warn(
-          `<gs-toast-region>: hotkey="${key}" is a character key, which would fire while ` +
+          `<sta-toast-region>: hotkey="${key}" is a character key, which would fire while ` +
             'someone types (WCAG 2.1.4). Use a key such as F8; the hotkey is off.',
         );
       }
@@ -368,7 +368,7 @@ export class GsToastRegion extends LitElement {
     if ((target?.container ?? null) === this.layer) return;
     if (target) {
       if (!this.home) {
-        const marker = document.createComment(' gs-toast-region ');
+        const marker = document.createComment(' sta-toast-region ');
         this.before(marker);
         this.home = { marker, slot: this.getAttribute('slot') };
       }
@@ -433,10 +433,10 @@ export class GsToastRegion extends LitElement {
 
   /**
    * Creates a text toast, appends it, and shows it; it is removed when it closes. For markup or
-   * actions, append a `gs-toast` and call `show()`.
+   * actions, append a `sta-toast` and call `show()`.
    */
-  toast(message: string, options: GsToastOptions = {}): GsToast {
-    const toast = document.createElement('gs-toast');
+  toast(message: string, options: StaToastOptions = {}): StaToast {
+    const toast = document.createElement('sta-toast');
     toast.textContent = message;
     if (options.heading !== undefined) {
       const heading = document.createElement('span');
@@ -481,6 +481,6 @@ export class GsToastRegion extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-toast-region': GsToastRegion;
+    'sta-toast-region': StaToastRegion;
   }
 }

@@ -14,7 +14,7 @@ import type { ComplexAttributeConverter } from 'lit';
 export const FIELD_VARIANTS = ['outlined', 'filled', 'underlined'] as const;
 
 /** `outlined` (default), `filled`, or `underlined`. Appearance only. */
-export type GsFieldVariant = (typeof FIELD_VARIANTS)[number];
+export type StaFieldVariant = (typeof FIELD_VARIANTS)[number];
 
 /**
  * Placement of a disclosure's or accordion header's icon (accordion.spec.md, amendment P1).
@@ -23,7 +23,7 @@ export type GsFieldVariant = (typeof FIELD_VARIANTS)[number];
 export const ICON_PLACEMENTS = ['end', 'start'] as const;
 
 /** `end` (the default in an accordion) or `start` (the default on a standalone disclosure). */
-export type GsIconPlacement = (typeof ICON_PLACEMENTS)[number];
+export type StaIconPlacement = (typeof ICON_PLACEMENTS)[number];
 
 /** Element and attribute names already warned about, so each pair logs once per page. */
 const warned = new Set<string>();

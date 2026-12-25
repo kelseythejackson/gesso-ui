@@ -4,7 +4,7 @@
 import { components } from './components.mjs';
 import { withBase, withoutBase } from '../lib/base.mjs';
 
-export const repository = 'https://github.com/kelseythejackson/gesso-ui';
+export const repository = 'https://github.com/kelseythejackson/staple-ui';
 
 export const sections = [
   { label: 'Get started', href: withBase('/get-started/'), prefixes: ['/get-started/'] },

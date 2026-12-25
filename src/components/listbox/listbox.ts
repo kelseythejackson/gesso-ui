@@ -15,40 +15,40 @@ import {
 import { clickDefaultButton, whenKeyUnhandled } from '../../internal/text-field.js';
 import { TypeAhead } from '../../internal/type-ahead.js';
 import {
-  GsOption,
+  StaOption,
   OPTION_CHANGE_EVENT,
   optionInternals,
   optionText,
   type OptionChangeDetail,
 } from '../select/option.js';
-import { GsOptionGroup, OPTION_GROUP_CHANGE_EVENT } from './option-group.js';
+import { StaOptionGroup, OPTION_GROUP_CHANGE_EVENT } from './option-group.js';
 import { styles } from './listbox.styles.js';
 import { fieldMessageStyles } from '../../internal/field.styles.js';
 
-export { GsOption, GsOptionGroup };
+export { StaOption, StaOptionGroup };
 
-/** Values accepted by `GsListbox.activation` (decision D). */
-export type GsListboxActivation = 'automatic' | 'manual';
+/** Values accepted by `StaListbox.activation` (decision D). */
+export type StaListboxActivation = 'automatic' | 'manual';
 
 /**
- * The options of a listbox: its `gs-option` children and those of its `gs-option-group`
+ * The options of a listbox: its `sta-option` children and those of its `sta-option-group`
  * children, in tree order.
  */
-function optionsOf(host: Element): GsOption[] {
-  const options: GsOption[] = [];
+function optionsOf(host: Element): StaOption[] {
+  const options: StaOption[] = [];
   for (const child of host.children) {
-    if (child instanceof GsOption) options.push(child);
-    else if (child instanceof GsOptionGroup) {
-      for (const inner of child.children) if (inner instanceof GsOption) options.push(inner);
+    if (child instanceof StaOption) options.push(child);
+    else if (child instanceof StaOptionGroup) {
+      for (const inner of child.children) if (inner instanceof StaOption) options.push(inner);
     }
   }
   return options;
 }
 
 /** Disabled by its own `disabled` or by a disabled group around it (native `optgroup`). */
-function optionDisabled(option: GsOption): boolean {
+function optionDisabled(option: StaOption): boolean {
   const parent = option.parentElement;
-  return option.disabled || (parent instanceof GsOptionGroup && parent.disabled);
+  return option.disabled || (parent instanceof StaOptionGroup && parent.disabled);
 }
 
 /**
@@ -70,11 +70,11 @@ const check = html`<span part="check" aria-hidden="true"
  * A list of options from which the user selects one, or several with `multiple`. Takes part in
  * forms. Implements the WAI-ARIA APG Listbox pattern with the listbox, its label, its groups, and
  * its options all in the shadow root, linked by same-tree IDs (listbox.spec.md decision A); the
- * `gs-option` and `gs-option-group` children are data, mirrored into it.
+ * `sta-option` and `sta-option-group` children are data, mirrored into it.
  *
  * @summary Listbox. Spec: src/components/listbox/listbox.spec.md
  *
- * @slot - `gs-option` and `gs-option-group` elements. Data only: hidden and mirrored into the list. Other content is ignored.
+ * @slot - `sta-option` and `sta-option-group` elements. Data only: hidden and mirrored into the list. Other content is ignored.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the listbox.
  * @slot hint - For markup; wins over the `hint` attribute. Instructions or context. Describes the listbox.
  *
@@ -89,8 +89,8 @@ const check = html`<span part="check" aria-hidden="true"
  * @attr {string} error - An author's error message: shown under the listbox, read with it; the form won't submit while it is set.
  * @attr {boolean} readonly - The user can't change the listbox's selection; it stays focusable and submitted, and isn't validated.
  * @prop {string} value - The value of the first selected option, or `''`. Setting it selects the first option with that value, and only it; a value no option has selects nothing for now, and the option is selected when one with that value is added, unless the user or code chooses another first.
- * @prop {GsOption[]} options - The options, in tree order (grouped ones included). Read-only.
- * @prop {GsOption[]} selectedOptions - The selected options, in tree order. Read-only.
+ * @prop {StaOption[]} options - The options, in tree order (grouped ones included). Read-only.
+ * @prop {StaOption[]} selectedOptions - The selected options, in tree order. Read-only.
  * @prop {boolean} multiple - Lets the user select several options.
  * @prop {'automatic' | 'manual'} activation - With one selection, whether selection follows the arrows.
  * @prop {boolean} disabled - Disables the listbox: removes it from the tab order and leaves it out of the form data and validation.
@@ -116,33 +116,33 @@ const check = html`<span part="check" aria-hidden="true"
  * @csspart option - Each option. Also `option-active` (the active option), `option-selected`, and `option-disabled`.
  * @csspart check - The selected indicator in each selected option.
  *
- * @cssprop --gs-listbox-bg - Listbox background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-listbox-fg - Option, group heading, and label text. Falls back to `--gs-color-text`.
- * @cssprop --gs-listbox-border-color - Listbox border (3:1 against the page); CanvasText in forced colors. Falls back to `--gs-color-border`.
- * @cssprop --gs-listbox-border-color-hover - Outline of a hovered option. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-listbox-border-width - Listbox border and hover outline width. Falls back to `--gs-border-width`.
- * @cssprop --gs-listbox-radius - Listbox and option corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-listbox-padding - Space between the listbox edge and the options. Falls back to `--gs-space-1`.
- * @cssprop --gs-listbox-gap - Space between the label and the listbox. Falls back to `--gs-space-2`.
- * @cssprop --gs-listbox-max-block-size - Listbox height before it scrolls. Falls back to `--gs-size-listbox` (16rem).
- * @cssprop --gs-listbox-option-padding-inline - Option and group heading inline padding. Falls back to `--gs-space-3`.
- * @cssprop --gs-listbox-option-padding-block - Option and group heading block padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-listbox-option-min-size - Minimum option height (24 CSS px target). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-listbox-option-bg-selected - Selected option background; Highlight in forced colors. Falls back to `--gs-color-selected-bg`.
- * @cssprop --gs-listbox-option-fg-selected - Selected option text and check mark; HighlightText in forced colors. Falls back to `--gs-color-selected-fg`.
- * @cssprop --gs-listbox-group-label-fg - Group heading text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-listbox-fg-disabled - Disabled options, and a disabled listbox's text, border, and label. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-listbox-bg-disabled - A disabled listbox's background. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-listbox-focus-ring-color - The listbox's focus ring and the active option's outline. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-listbox-focus-ring-width - Width of both. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-listbox-focus-ring-offset - The listbox's focus ring offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-listbox-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-listbox-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-listbox-border-color-invalid - The list's edge while user-invalid. Falls back to `--gs-color-danger-border`.
- * @cssprop --gs-listbox-bg-readonly - The list's fill while read-only. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --sta-listbox-bg - Listbox background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-listbox-fg - Option, group heading, and label text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-listbox-border-color - Listbox border (3:1 against the page); CanvasText in forced colors. Falls back to `--sta-color-border`.
+ * @cssprop --sta-listbox-border-color-hover - Outline of a hovered option. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-listbox-border-width - Listbox border and hover outline width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-listbox-radius - Listbox and option corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-listbox-padding - Space between the listbox edge and the options. Falls back to `--sta-space-1`.
+ * @cssprop --sta-listbox-gap - Space between the label and the listbox. Falls back to `--sta-space-2`.
+ * @cssprop --sta-listbox-max-block-size - Listbox height before it scrolls. Falls back to `--sta-size-listbox` (16rem).
+ * @cssprop --sta-listbox-option-padding-inline - Option and group heading inline padding. Falls back to `--sta-space-3`.
+ * @cssprop --sta-listbox-option-padding-block - Option and group heading block padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-listbox-option-min-size - Minimum option height (24 CSS px target). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-listbox-option-bg-selected - Selected option background; Highlight in forced colors. Falls back to `--sta-color-selected-bg`.
+ * @cssprop --sta-listbox-option-fg-selected - Selected option text and check mark; HighlightText in forced colors. Falls back to `--sta-color-selected-fg`.
+ * @cssprop --sta-listbox-group-label-fg - Group heading text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-listbox-fg-disabled - Disabled options, and a disabled listbox's text, border, and label. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-listbox-bg-disabled - A disabled listbox's background. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-listbox-focus-ring-color - The listbox's focus ring and the active option's outline. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-listbox-focus-ring-width - Width of both. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-listbox-focus-ring-offset - The listbox's focus ring offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-listbox-hint-fg - The hint. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-listbox-error-fg - The error message and its icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-listbox-border-color-invalid - The list's edge while user-invalid. Falls back to `--sta-color-danger-border`.
+ * @cssprop --sta-listbox-bg-readonly - The list's fill while read-only. Falls back to `--sta-color-surface-raised`.
  */
-@customElement('gs-listbox')
-export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElement))) {
+@customElement('sta-listbox')
+export class StaListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElement))) {
   static override styles = [fieldMessageStyles, styles];
 
   /** `focus()` and a `<label for>` reach the listbox, the only focusable shadow element. */
@@ -155,7 +155,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
   @property({ type: Boolean, reflect: true }) multiple = false;
 
   /** With one selection, whether selection follows the arrows (decision D). */
-  @property({ reflect: true, useDefault: true }) activation: GsListboxActivation = 'automatic';
+  @property({ reflect: true, useDefault: true }) activation: StaListboxActivation = 'automatic';
 
   /** At least one option must be selected for the form to submit. */
   @property({ type: Boolean, reflect: true }) required = false;
@@ -174,16 +174,16 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
    * The active option (`aria-activedescendant`), kept as an element so it survives options being
    * added or removed; `activeIndex` is its place now.
    */
-  private activeOption: GsOption | null = null;
+  private activeOption: StaOption | null = null;
 
   /** Where the active option was, so a removed one is replaced by the next (Focus rules). */
   private lastActiveIndex = -1;
 
   /** The most recently selected option, where Shift ranges start (decisions B, C). */
-  private anchorOption: GsOption | null = null;
+  private anchorOption: StaOption | null = null;
 
   /** The active option last scrolled into view, so it is scrolled only when it changes. */
-  private scrolledOption: GsOption | null = null;
+  private scrolledOption: StaOption | null = null;
 
   private readonly typeAhead = new TypeAhead();
 
@@ -194,12 +194,12 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
   }
 
   /** The options, in tree order (grouped ones included). */
-  get options(): GsOption[] {
+  get options(): StaOption[] {
     return optionsOf(this);
   }
 
   /** The selected options, in tree order. */
-  get selectedOptions(): GsOption[] {
+  get selectedOptions(): StaOption[] {
     return this.options.filter((o) => o.selected);
   }
 
@@ -279,7 +279,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
     return this.renderRoot?.querySelector<HTMLSelectElement>('select') ?? null;
   }
 
-  /** @internal Description target for `<gs-tooltip>`: the listbox. */
+  /** @internal Description target for `<sta-tooltip>`: the listbox. */
   [ariaTarget](): Element | null {
     return this.listbox;
   }
@@ -681,7 +681,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
   }
 
   /** One mirrored option. `index` is its place in `options`. */
-  private renderOption(option: GsOption, index: number): TemplateResult {
+  private renderOption(option: StaOption, index: number): TemplateResult {
     const disabled = optionDisabled(option);
     const selected = option.selected;
     const parts = [
@@ -709,12 +709,12 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
     let index = 0;
     let groupIndex = 0;
     for (const child of this.children) {
-      if (child instanceof GsOption) {
+      if (child instanceof StaOption) {
         items.push(this.renderOption(child, index++));
-      } else if (child instanceof GsOptionGroup) {
+      } else if (child instanceof StaOptionGroup) {
         const id = `group-label-${groupIndex++}`;
         const options = Array.from(child.children).filter(
-          (c): c is GsOption => c instanceof GsOption,
+          (c): c is StaOption => c instanceof StaOption,
         );
         items.push(
           html`<div part="group" role="group" aria-labelledby=${id}>
@@ -766,6 +766,6 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-listbox': GsListbox;
+    'sta-listbox': StaListbox;
   }
 }

@@ -2,10 +2,10 @@
 // Firefox, and WebKit. Playwright serves dist/cdn/ from a pretend CDN origin and the test page from
 // another origin, so no local server is needed and cross-origin loading is exercised:
 //
-// - gesso.js alone (no import map) defines and renders every element;
+// - staple.js alone (no import map) defines and renders every element;
 // - the autoloader loads only the modules the page uses, finds elements added later, and finds
 //   elements in a shadow root through discover();
-// - gesso.js loaded twice (two copies of Gesso, each with its own Lit) logs one warning instead of
+// - staple.js loaded twice (two copies of Staple, each with its own Lit) logs one warning instead of
 //   throwing, and the first copy's elements work;
 // - nothing is requested from anywhere but the two origins, and nothing logs an error.
 
@@ -27,18 +27,18 @@ const allTags = manifest.modules.flatMap((m) =>
   (m.declarations ?? []).filter((d) => d.tagName).map((d) => d.tagName),
 );
 
-const CDN = 'https://cdn.gesso.test/';
-const SITE = 'https://site.gesso.test/';
+const CDN = 'https://cdn.staple.test/';
+const SITE = 'https://site.staple.test/';
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css' };
 
 const page = (head, body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="${CDN}tokens.css">${head}</head><body>${body}</body></html>`;
 
 const MARKUP = `<main>
-  <gs-button id="b">Save</gs-button>
-  <gs-link><a href="https://example.com/" target="_blank">Source</a></gs-link>
-  <gs-tree label="Files"><gs-tree-item open>Docs<gs-tree-item>Report</gs-tree-item></gs-tree-item></gs-tree>
-  <gs-select label="Size"><gs-option value="s">Small</gs-option><gs-option value="m">Medium</gs-option></gs-select>
+  <sta-button id="b">Save</sta-button>
+  <sta-link><a href="https://example.com/" target="_blank">Source</a></sta-link>
+  <sta-tree label="Files"><sta-tree-item open>Docs<sta-tree-item>Report</sta-tree-item></sta-tree-item></sta-tree>
+  <sta-select label="Size"><sta-option value="s">Small</sta-option><sta-option value="m">Medium</sta-option></sta-select>
 </main>`;
 
 let failures = 0;
@@ -74,10 +74,10 @@ for (const [engine, type] of [
       }
       if (url === SITE) {
         const head = {
-          bundle: `<script type="module" src="${CDN}gesso.js"></script>`,
-          // A second URL is a second module: another whole copy of Gesso and Lit.
-          twice: `<script type="module" src="${CDN}gesso.js"></script><script type="module" src="${CDN}gesso.js?copy=2"></script>`,
-          autoloader: `<script type="module">import { ready } from '${CDN}autoloader.js'; window.gsReady = ready;</script>`,
+          bundle: `<script type="module" src="${CDN}staple.js"></script>`,
+          // A second URL is a second module: another whole copy of Staple and Lit.
+          twice: `<script type="module" src="${CDN}staple.js"></script><script type="module" src="${CDN}staple.js?copy=2"></script>`,
+          autoloader: `<script type="module">import { ready } from '${CDN}autoloader.js'; window.staReady = ready;</script>`,
         }[mode];
         return route.fulfill({ body: page(head, MARKUP), contentType: 'text/html' });
       }
@@ -92,7 +92,7 @@ for (const [engine, type] of [
     await tab.goto(SITE);
 
     if (mode === 'twice') {
-      await tab.waitForFunction(() => customElements.get('gs-button'), null, {
+      await tab.waitForFunction(() => customElements.get('sta-button'), null, {
         timeout: 10000,
       });
       // Both module scripts have run once the second one's request has been answered and the
@@ -101,12 +101,12 @@ for (const [engine, type] of [
       const duplicate = warnings.filter((w) => w.includes('is already defined'));
       check(
         engine,
-        'gesso.js loaded twice warns once instead of throwing',
-        duplicate.length === 1 && requests.includes(`${CDN}gesso.js?copy=2`),
+        'staple.js loaded twice warns once instead of throwing',
+        duplicate.length === 1 && requests.includes(`${CDN}staple.js?copy=2`),
         `${duplicate.length} warning(s)`,
       );
     } else if (mode === 'bundle') {
-      await tab.waitForFunction(() => customElements.get('gs-button'), null, {
+      await tab.waitForFunction(() => customElements.get('sta-button'), null, {
         timeout: 10000,
       });
       const undefinedTags = await tab.evaluate(
@@ -115,13 +115,13 @@ for (const [engine, type] of [
       );
       check(
         engine,
-        'gesso.js defines every element',
+        'staple.js defines every element',
         undefinedTags.length === 0,
         undefinedTags.join(', '),
       );
     } else {
-      await tab.waitForFunction(() => window.gsReady, null, { timeout: 10000 });
-      await tab.evaluate(() => window.gsReady);
+      await tab.waitForFunction(() => window.staReady, null, { timeout: 10000 });
+      await tab.evaluate(() => window.staReady);
       const loaded = requests
         .filter((u) => u.startsWith(`${CDN}components/`))
         .map((u) => u.slice(`${CDN}components/`.length))
@@ -135,10 +135,10 @@ for (const [engine, type] of [
       );
       // Added later: found by the autoloader's MutationObserver.
       const later = await tab.evaluate(async () => {
-        document.body.insertAdjacentHTML('beforeend', '<gs-switch>Alerts</gs-switch>');
-        await customElements.whenDefined('gs-switch');
-        await document.querySelector('gs-switch').updateComplete;
-        return !!document.querySelector('gs-switch').shadowRoot;
+        document.body.insertAdjacentHTML('beforeend', '<sta-switch>Alerts</sta-switch>');
+        await customElements.whenDefined('sta-switch');
+        await document.querySelector('sta-switch').updateComplete;
+        return !!document.querySelector('sta-switch').shadowRoot;
       });
       check(engine, 'an element added later is loaded and renders', later);
       // In a shadow root: found through discover().
@@ -147,19 +147,19 @@ for (const [engine, type] of [
         const host = document.createElement('div');
         document.body.append(host);
         host.attachShadow({ mode: 'open' }).innerHTML =
-          '<gs-meter label="Disk" value="40"></gs-meter>';
+          '<sta-meter label="Disk" value="40"></sta-meter>';
         await discover(host.shadowRoot);
-        return !!customElements.get('gs-meter');
+        return !!customElements.get('sta-meter');
       }, CDN);
       check(engine, 'discover() loads elements in a shadow root', shadow);
       // localize.js registers a translation for the autoloaded elements (one shared registry).
       const translated = await tab.evaluate(async (cdn) => {
         const { registerTranslation } = await import(`${cdn}localize.js`);
         registerTranslation({ $code: 'fr', $name: 'Français', opensInNewTab: '(nouvel onglet)' });
-        const link = document.querySelector('gs-link');
+        const link = document.querySelector('sta-link');
         link.setAttribute('lang', 'fr');
         link.checkCurrent();
-        return link.querySelector('[data-gs-link-hint-text]').textContent.trim();
+        return link.querySelector('[data-sta-link-hint-text]').textContent.trim();
       }, CDN);
       check(
         engine,
@@ -185,14 +185,14 @@ for (const [engine, type] of [
     const rendered = await tab.evaluate(async () => {
       const b = document.querySelector('#b');
       await b.updateComplete;
-      const tree = document.querySelector('gs-tree');
+      const tree = document.querySelector('sta-tree');
       await tree.updateComplete;
-      const a = document.querySelector('gs-link a');
+      const a = document.querySelector('sta-link a');
       return [
         !!b.shadowRoot?.querySelector('button'),
         tree.items.length === 2,
-        !!a.querySelector('[data-gs-link-hint-text]'),
-        getComputedStyle(document.documentElement).getPropertyValue('--gs-color-link').trim() !==
+        !!a.querySelector('[data-sta-link-hint-text]'),
+        getComputedStyle(document.documentElement).getPropertyValue('--sta-color-link').trim() !==
           '',
       ].join();
     });

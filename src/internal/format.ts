@@ -1,7 +1,7 @@
 /**
  * Locale-aware formatting (docs/format-and-announce.spec.md, Part 1 and decisions A–G): one
  * function per `Intl` formatter, each taking the matching `Intl` options and the language to
- * format in. Public through `gesso-ui/format`; Gesso's components import it from here.
+ * format in. Public through `staple-ui/format`; Staple's components import it from here.
  *
  * A language `Intl` rejects falls back and warns once (decision C); invalid options throw, as
  * `Intl` does (decision D). Formatters are cached, at most 100, least recently used dropped first
@@ -10,10 +10,10 @@
 import { languageOf } from './localize.js';
 
 /** The language to format in: an element (its `lang`, an ancestor's, else `<html lang>`) or a tag. */
-export type GsLanguage = Element | string;
+export type StaLanguage = Element | string;
 
 /** Options for `formatBytes()`. */
-export interface GsBytesFormatOptions {
+export interface StaBytesFormatOptions {
   /** How the unit is written from 1 kB up. Default `'short'` ("2.4 MB"); `'long'` gives "2.4 megabytes". */
   unitDisplay?: 'short' | 'long' | 'narrow';
   /** Most digits after the decimal point from 1 kB up. Default 1. Below 1 kB the value is whole bytes. */
@@ -21,7 +21,7 @@ export interface GsBytesFormatOptions {
 }
 
 /** A duration for `formatDuration()`: the fields `Intl.DurationFormat` accepts, at least one set. */
-export interface GsDuration {
+export interface StaDuration {
   years?: number;
   months?: number;
   weeks?: number;
@@ -34,37 +34,37 @@ export interface GsDuration {
   nanoseconds?: number;
 }
 
-type GsDurationUnitDisplay = 'long' | 'short' | 'narrow';
-type GsDurationDisplay = 'always' | 'auto';
+type StaDurationUnitDisplay = 'long' | 'short' | 'narrow';
+type StaDurationDisplay = 'always' | 'auto';
 
 /**
  * `Intl.DurationFormat` options, as ECMA-402 defines them (TypeScript's ES2022 library doesn't
  * declare them yet).
  */
-export interface GsDurationFormatOptions {
+export interface StaDurationFormatOptions {
   localeMatcher?: 'lookup' | 'best fit';
   numberingSystem?: string;
   style?: 'long' | 'short' | 'narrow' | 'digital';
-  years?: GsDurationUnitDisplay;
-  yearsDisplay?: GsDurationDisplay;
-  months?: GsDurationUnitDisplay;
-  monthsDisplay?: GsDurationDisplay;
-  weeks?: GsDurationUnitDisplay;
-  weeksDisplay?: GsDurationDisplay;
-  days?: GsDurationUnitDisplay;
-  daysDisplay?: GsDurationDisplay;
-  hours?: GsDurationUnitDisplay | 'numeric' | '2-digit';
-  hoursDisplay?: GsDurationDisplay;
-  minutes?: GsDurationUnitDisplay | 'numeric' | '2-digit';
-  minutesDisplay?: GsDurationDisplay;
-  seconds?: GsDurationUnitDisplay | 'numeric' | '2-digit';
-  secondsDisplay?: GsDurationDisplay;
-  milliseconds?: GsDurationUnitDisplay | 'numeric';
-  millisecondsDisplay?: GsDurationDisplay;
-  microseconds?: GsDurationUnitDisplay | 'numeric';
-  microsecondsDisplay?: GsDurationDisplay;
-  nanoseconds?: GsDurationUnitDisplay | 'numeric';
-  nanosecondsDisplay?: GsDurationDisplay;
+  years?: StaDurationUnitDisplay;
+  yearsDisplay?: StaDurationDisplay;
+  months?: StaDurationUnitDisplay;
+  monthsDisplay?: StaDurationDisplay;
+  weeks?: StaDurationUnitDisplay;
+  weeksDisplay?: StaDurationDisplay;
+  days?: StaDurationUnitDisplay;
+  daysDisplay?: StaDurationDisplay;
+  hours?: StaDurationUnitDisplay | 'numeric' | '2-digit';
+  hoursDisplay?: StaDurationDisplay;
+  minutes?: StaDurationUnitDisplay | 'numeric' | '2-digit';
+  minutesDisplay?: StaDurationDisplay;
+  seconds?: StaDurationUnitDisplay | 'numeric' | '2-digit';
+  secondsDisplay?: StaDurationDisplay;
+  milliseconds?: StaDurationUnitDisplay | 'numeric';
+  millisecondsDisplay?: StaDurationDisplay;
+  microseconds?: StaDurationUnitDisplay | 'numeric';
+  microsecondsDisplay?: StaDurationDisplay;
+  nanoseconds?: StaDurationUnitDisplay | 'numeric';
+  nanosecondsDisplay?: StaDurationDisplay;
   fractionalDigits?: number;
 }
 
@@ -72,8 +72,8 @@ export interface GsDurationFormatOptions {
 interface DurationFormatConstructor {
   new (
     locale?: string,
-    options?: GsDurationFormatOptions,
-  ): { format(duration: GsDuration): string };
+    options?: StaDurationFormatOptions,
+  ): { format(duration: StaDuration): string };
 }
 
 /** Whether `Intl` accepts a language tag. */
@@ -94,7 +94,7 @@ const warned = new Set<string>();
  * subtag, then `<html lang>`, then the browser's default (`undefined`), and warns once (decision C),
  * so an author's `lang` typo never stops a component rendering.
  */
-export function resolveLanguage(lang?: GsLanguage): string | undefined {
+export function resolveLanguage(lang?: StaLanguage): string | undefined {
   const tag = typeof lang === 'string' ? lang.trim() : languageOf(lang ?? document.documentElement);
   if (tag && isValidTag(tag)) return tag;
   const base = tag.split(/[^a-z0-9]/i)[0];
@@ -105,7 +105,7 @@ export function resolveLanguage(lang?: GsLanguage): string | undefined {
   if (!warned.has(tag)) {
     warned.add(tag);
     console.warn(
-      `Gesso: "${tag}" isn't a language tag Intl accepts; formatting in ` +
+      `Staple: "${tag}" isn't a language tag Intl accepts; formatting in ` +
         `${fallback ? `"${fallback}"` : "the browser's default language"} instead.`,
     );
   }
@@ -182,7 +182,7 @@ export const formatCache = {
 export function formatNumber(
   value: number | bigint,
   options?: Intl.NumberFormatOptions,
-  lang?: GsLanguage,
+  lang?: StaLanguage,
 ): string {
   const tag = resolveLanguage(lang);
   return cached('number', tag, options, () => new Intl.NumberFormat(tag, options)).format(value);
@@ -204,8 +204,8 @@ const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'pet
  */
 export function formatBytes(
   bytes: number,
-  options: GsBytesFormatOptions = {},
-  lang?: GsLanguage,
+  options: StaBytesFormatOptions = {},
+  lang?: StaLanguage,
 ): string {
   let unit = 0;
   let value = bytes;
@@ -239,7 +239,7 @@ export function formatBytes(
 export function formatDate(
   value: Date | number | string,
   options?: Intl.DateTimeFormatOptions,
-  lang?: GsLanguage,
+  lang?: StaLanguage,
 ): string {
   const date = value instanceof Date ? value : new Date(value);
   const tag = resolveLanguage(lang);
@@ -262,7 +262,7 @@ export function formatRelativeTime(
   value: number,
   unit: Intl.RelativeTimeFormatUnit,
   options?: Intl.RelativeTimeFormatOptions,
-  lang?: GsLanguage,
+  lang?: StaLanguage,
 ): string {
   const tag = resolveLanguage(lang);
   return cached('relative', tag, options, () => new Intl.RelativeTimeFormat(tag, options)).format(
@@ -283,9 +283,9 @@ export function formatRelativeTime(
  * formatDuration({ hours: 1, minutes: 5 }, { style: 'long' }); // "1 hour, 5 minutes"
  */
 export function formatDuration(
-  duration: GsDuration,
-  options?: GsDurationFormatOptions,
-  lang?: GsLanguage,
+  duration: StaDuration,
+  options?: StaDurationFormatOptions,
+  lang?: StaLanguage,
 ): string {
   const DurationFormat = (Intl as unknown as { DurationFormat: DurationFormatConstructor })
     .DurationFormat;
@@ -307,7 +307,7 @@ export function formatDuration(
 export function formatList(
   items: Iterable<string>,
   options?: Intl.ListFormatOptions,
-  lang?: GsLanguage,
+  lang?: StaLanguage,
 ): string {
   const tag = resolveLanguage(lang);
   return cached('list', tag, options, () => new Intl.ListFormat(tag, options)).format(items);

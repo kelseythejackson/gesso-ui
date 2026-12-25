@@ -1,12 +1,12 @@
-# `gs-icon` visual specification
+# `sta-icon` visual specification
 
-**Status:** Approved 2026-12-08, before Stage 3; built in Stage 6 (2026-12-08, Build results below). Mockup in Figma: Gesso, page
+**Status:** Approved 2026-12-08, before Stage 3; built in Stage 6 (2026-12-08, Build results below). Mockup in Figma: Staple, page
 "Icon – spec mockup" (rows 00 local components, 01 style guide and the built-in set, 02 sizes and
 alignment in text, 03 contexts and states, 04 theme, right-to-left, and forced colors, 05 anatomy
 and grid, then a Summary).
 **Inputs:** the approved API in `icon.spec.md` (decisions A–K, approved 2026-12-08) and
 `src/tokens/tokens.css` (values resolved in headless Chromium through Playwright on 2026-12-08,
-`[data-gs-theme='light']` and `[data-gs-theme='dark']` subtrees; scripts: the session
+`[data-sta-theme='light']` and `[data-sta-theme='dark']` subtrees; scripts: the session
 scratchpad, `icon-tokens.mjs`, `icon/sheet.mjs`, `icon/align.mjs`).
 **Approval:** Kelsey Jackson, 2026-12-08, in chat: "Approve 1–4" (open items 1–4, recorded as
 `icon.spec.md` amendments V1–V4; assumptions accepted).
@@ -15,7 +15,7 @@ scratchpad, `icon-tokens.mjs`, `icon/sheet.mjs`, `icon/align.mjs`).
 
 | #   | Assumption                                                                                                                                                                                                                                                  | Why                                                |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| 1   | Brand colors are Gesso's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                               | `docs/decisions.md`                                |
+| 1   | Brand colors are Staple's "Loft" palette as built in `tokens.css`. No product brand overrides.                                                                                                                                                              | `docs/decisions.md`                                |
 | 2   | Font: the page's own. The mockup uses **SF Pro**; the right-to-left sample uses Noto Sans Arabic.                                                                                                                                                           | CLAUDE.md section 4                                |
 | 3   | Target devices: desktop and tablet with a pointer, phones with touch. An icon has no layout of its own; it takes its size from the text.                                                                                                                    | CLAUDE.md section 2                                |
 | 4   | `tokens.css` wins over the Figma "Default style / 3 Loft" variables where they differ (as in the Avatar and Badge visual specs). The mockup's colors come from `tokens.css` and aren't bound to Loft variables.                                             | `docs/decisions.md`                                |
@@ -34,62 +34,62 @@ scratchpad, `icon-tokens.mjs`, `icon/sheet.mjs`, `icon/align.mjs`).
 | Purpose        | A small picture in the text's size and color: decorative unless it has a `label`, mirrored in right-to-left when it points along the line                      |
 | Primary users  | Everyone scanning controls and messages; screen reader users hear a named icon once and never a decorative one; keyboard and touch users never land on it      |
 | Where it lives | In buttons beside text (`start` / `end` slots), alone in an icon-only button (named by the button), before a status line, in links, list rows, and table cells |
-| Not            | A control (wrap it in `gs-button` or a link), animated (Progress, Badge), a colored status chip (Badge, Tag)                                                   |
+| Not            | A control (wrap it in `sta-button` or a link), animated (Progress, Badge), a colored status chip (Badge, Tag)                                                  |
 
 ## 2. Visual style guide
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-The icon has no color of its own: it draws in `currentColor`, through `--gs-icon-color`
+The icon has no color of its own: it draws in `currentColor`, through `--sta-icon-color`
 (default `currentColor`). The rows are the colors it takes from where it sits.
 
-| Role            | Token                                  | Light                  | Dark                   | Used for                               |
-| --------------- | -------------------------------------- | ---------------------- | ---------------------- | -------------------------------------- |
-| Primary (text)  | `--gs-color-text`                      | `#18201c`              | `#e9ebeb`              | Icons in body text and default buttons |
-| Secondary       | `--gs-color-text-subtle`               | `#535c58`              | `#a3aca8`              | Icons beside hints and captions        |
-| Accent (action) | `--gs-color-action-fg` on `-action-bg` | `#ffffff` on `#047857` | `#141716` on `#4cc79a` | Icons in primary buttons               |
-| Link            | `--gs-color-link`                      | `#047857`              | `#4cc79a`              | Icons inside links                     |
-| Selected        | `--gs-color-selected-fg`               | `#055a41`              | `#9eddbf`              | Icons in selected rows                 |
-| Info            | `--gs-color-info-icon` on `-info-bg`   | `#2a5ea8` on `#ecf2fa` | `#8fb2e8` on `#18253a` | `info` in an info alert                |
-| Success         | `--gs-color-success-icon`              | `#047857` on `#e8f6ef` | `#4cc79a` on `#12291f` | `success`                              |
-| Warning         | `--gs-color-warning-icon`              | `#966000` on `#fdf4e3` | `#e5b550` on `#2e2411` | `warning`                              |
-| Error           | `--gs-color-danger-icon`               | `#c93a31` on `#fcefee` | `#ee6b62` on `#3a1b19` | `danger`                               |
-| Disabled        | `--gs-color-disabled-fg`               | `#5f6764` on `#e9ebeb` | `#848b8e` on `#1d2120` | Icons in disabled controls             |
-| Page (context)  | `--gs-color-surface` / `-raised`       | `#ffffff` / `#f3f4f4`  | `#141716` / `#1d2120`  | Behind icons                           |
+| Role            | Token                                   | Light                  | Dark                   | Used for                               |
+| --------------- | --------------------------------------- | ---------------------- | ---------------------- | -------------------------------------- |
+| Primary (text)  | `--sta-color-text`                      | `#18201c`              | `#e9ebeb`              | Icons in body text and default buttons |
+| Secondary       | `--sta-color-text-subtle`               | `#535c58`              | `#a3aca8`              | Icons beside hints and captions        |
+| Accent (action) | `--sta-color-action-fg` on `-action-bg` | `#ffffff` on `#047857` | `#141716` on `#4cc79a` | Icons in primary buttons               |
+| Link            | `--sta-color-link`                      | `#047857`              | `#4cc79a`              | Icons inside links                     |
+| Selected        | `--sta-color-selected-fg`               | `#055a41`              | `#9eddbf`              | Icons in selected rows                 |
+| Info            | `--sta-color-info-icon` on `-info-bg`   | `#2a5ea8` on `#ecf2fa` | `#8fb2e8` on `#18253a` | `info` in an info alert                |
+| Success         | `--sta-color-success-icon`              | `#047857` on `#e8f6ef` | `#4cc79a` on `#12291f` | `success`                              |
+| Warning         | `--sta-color-warning-icon`              | `#966000` on `#fdf4e3` | `#e5b550` on `#2e2411` | `warning`                              |
+| Error           | `--sta-color-danger-icon`               | `#c93a31` on `#fcefee` | `#ee6b62` on `#3a1b19` | `danger`                               |
+| Disabled        | `--sta-color-disabled-fg`               | `#5f6764` on `#e9ebeb` | `#848b8e` on `#1d2120` | Icons in disabled controls             |
+| Page (context)  | `--sta-color-surface` / `-raised`       | `#ffffff` / `#f3f4f4`  | `#141716` / `#1d2120`  | Behind icons                           |
 
 ### 2.2 Typography
 
 None. The icon has no text; its size follows the font size of the text around it (`1em`).
 
-| Context (drawn)       | Font size                                 | Icon size |
-| --------------------- | ----------------------------------------- | --------- |
-| Caption               | `--gs-type-caption-font-size` 0.75rem     | 12px      |
-| Body, label, controls | `--gs-type-body-md-font-size` 1rem        | 16px      |
-| Title                 | `--gs-type-title-md-font-size` (lg)       | 18px      |
-| Headline              | `--gs-type-headline-md-font-size` 22–24px | 22–24px   |
+| Context (drawn)       | Font size                                  | Icon size |
+| --------------------- | ------------------------------------------ | --------- |
+| Caption               | `--sta-type-caption-font-size` 0.75rem     | 12px      |
+| Body, label, controls | `--sta-type-body-md-font-size` 1rem        | 16px      |
+| Title                 | `--sta-type-title-md-font-size` (lg)       | 18px      |
+| Headline              | `--sta-type-headline-md-font-size` 22–24px | 22–24px   |
 
 ### 2.3 Spacing
 
-| Token                                    | Value    | Where                                                                               |
-| ---------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
-| —                                        | 0        | No padding: the drawing fills the box; the 16×16 grid keeps 1.5–2px inside its edge |
-| `--gs-space-icon-baseline` (new)         | -0.125em | `vertical-align` of the host (open item 4)                                          |
-| `--gs-space-2` (context)                 | 8px      | Between an icon and its text in Button (Button's gap, not the icon's)               |
-| `--gs-space-icon-inline` (Link, context) | 0.25em   | Link's hint icons; unchanged                                                        |
+| Token                                     | Value    | Where                                                                               |
+| ----------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| —                                         | 0        | No padding: the drawing fills the box; the 16×16 grid keeps 1.5–2px inside its edge |
+| `--sta-space-icon-baseline` (new)         | -0.125em | `vertical-align` of the host (open item 4)                                          |
+| `--sta-space-2` (context)                 | 8px      | Between an icon and its text in Button (Button's gap, not the icon's)               |
+| `--sta-space-icon-inline` (Link, context) | 0.25em   | Link's hint icons; unchanged                                                        |
 
 ### 2.4 Radius, borders, shadows, elevation
 
-| Item                   | Token                                    | Value            | Where                                            |
-| ---------------------- | ---------------------------------------- | ---------------- | ------------------------------------------------ |
-| Size                   | `--gs-size-icon` (new, approved)         | 1em              | `base`, both axes                                |
-| Stroke                 | `--gs-stroke-width-icon` (new, approved) | 1.5 (user units) | Built-in drawings; 1.5px at 16px, 2.25px at 24px |
-| Radius, border, shadow | —                                        | none             | —                                                |
+| Item                   | Token                                     | Value            | Where                                            |
+| ---------------------- | ----------------------------------------- | ---------------- | ------------------------------------------------ |
+| Size                   | `--sta-size-icon` (new, approved)         | 1em              | `base`, both axes                                |
+| Stroke                 | `--sta-stroke-width-icon` (new, approved) | 1.5 (user units) | Built-in drawings; 1.5px at 16px, 2.25px at 24px |
+| Radius, border, shadow | —                                         | none             | —                                                |
 
 Elevation: none.
 
 ### 2.5 Iconography: the built-in set
 
-16×16 viewBox, stroke `--gs-stroke-width-icon` (1.5), round caps and joins, no fill,
+16×16 viewBox, stroke `--sta-stroke-width-icon` (1.5), round caps and joins, no fill,
 `currentColor`, `aria-hidden="true"`, `focusable="false"`. ↔ marks the ones that mirror in
 right-to-left (decision G). Drawn in Figma row 01 at 16, 24, and 48px.
 
@@ -153,15 +153,15 @@ No breakpoints or container queries.
 
 ### 4.2 Variants
 
-| Variant       | What changes                                               | How                                     |
-| ------------- | ---------------------------------------------------------- | --------------------------------------- |
-| Size          | 12 / 16 / 18 / 24 / 48px drawn; stroke scales with the box | Font size, or `--gs-icon-size`          |
-| Color         | Any text color                                             | `color`, or `--gs-icon-color`           |
-| Stroke        | Built-ins only                                             | `--gs-icon-stroke-width`                |
-| Light / dark  | The surrounding text color                                 | `data-gs-theme`, `prefers-color-scheme` |
-| Right-to-left | Directional built-ins and `mirror` flip                    | `:host(:dir(rtl))`                      |
-| Forced colors | `CanvasText` (or the control's forced color)               | `currentColor`; no rules                |
-| 200% zoom     | Doubles with the text                                      | `em`                                    |
+| Variant       | What changes                                               | How                                      |
+| ------------- | ---------------------------------------------------------- | ---------------------------------------- |
+| Size          | 12 / 16 / 18 / 24 / 48px drawn; stroke scales with the box | Font size, or `--sta-icon-size`          |
+| Color         | Any text color                                             | `color`, or `--sta-icon-color`           |
+| Stroke        | Built-ins only                                             | `--sta-icon-stroke-width`                |
+| Light / dark  | The surrounding text color                                 | `data-sta-theme`, `prefers-color-scheme` |
+| Right-to-left | Directional built-ins and `mirror` flip                    | `:host(:dir(rtl))`                       |
+| Forced colors | `CanvasText` (or the control's forced color)               | `currentColor`; no rules                 |
+| 200% zoom     | Doubles with the text                                      | `em`                                     |
 
 ## 5. Wireframe
 
@@ -172,12 +172,12 @@ In text (base = 1em × 1em, vertical-align -0.125em)
 
 In a button (decorative; the button's text names it)
   ┌──────────────────┐
-  │ ⤓  Download      │   <gs-icon slot="start" name="download">
+  │ ⤓  Download      │   <sta-icon slot="start" name="download">
   └──────────────────┘
 
 Icon-only button (the button's label names it; the icon stays decorative)
   ┌────┐
-  │ ⋯  │   <gs-button label="More actions"><gs-icon name="more">
+  │ ⋯  │   <sta-button label="More actions"><sta-icon name="more">
   └────┘
 
 Right-to-left
@@ -217,7 +217,7 @@ size only for decorative ones.
 ### 6.2 Focus indicator
 
 None of its own: the icon is never focused. A wrapping control draws its ring
-(`--gs-focus-ring-width` 2px, `--gs-focus-ring-color` `#047857` / `#4cc79a`).
+(`--sta-focus-ring-width` 2px, `--sta-focus-ring-color` `#047857` / `#4cc79a`).
 
 ### 6.3 Targets
 
@@ -238,12 +238,12 @@ None of its own: the icon is never focused. A wrapping control draws its ring
 
 ## 7. Theming hooks
 
-| Custom property                  | Fallback                                       | Controls                        |
-| -------------------------------- | ---------------------------------------------- | ------------------------------- |
-| `--gs-icon-size`                 | `--gs-size-icon` (new, approved) → 1em         | Inline and block size           |
-| `--gs-icon-color`                | `currentColor`                                 | Color                           |
-| `--gs-icon-stroke-width`         | `--gs-stroke-width-icon` (new, approved) → 1.5 | Built-in stroke                 |
-| `--gs-icon-vertical-align` (new) | `--gs-space-icon-baseline` (new) → -0.125em    | Alignment in text (open item 4) |
+| Custom property                   | Fallback                                        | Controls                        |
+| --------------------------------- | ----------------------------------------------- | ------------------------------- |
+| `--sta-icon-size`                 | `--sta-size-icon` (new, approved) → 1em         | Inline and block size           |
+| `--sta-icon-color`                | `currentColor`                                  | Color                           |
+| `--sta-icon-stroke-width`         | `--sta-stroke-width-icon` (new, approved) → 1.5 | Built-in stroke                 |
+| `--sta-icon-vertical-align` (new) | `--sta-space-icon-baseline` (new) → -0.125em    | Alignment in text (open item 4) |
 
 Parts for `::part()`: `base`, `svg`. States for `:state()`: `mirrored`, `loading`, `error`,
 `labeled`.
@@ -259,30 +259,30 @@ Parts for `::part()`: `base`, `svg`. States for `:state()`: `mirrored`, `loading
 3. **One stroke weight.** Recommendation: 1.5 everywhere, so Dialog's and Toast's close and
    Carousel's chevrons thin from 1.75 to 1.5 when they migrate; Checkbox's and the menu item's
    check keep 2. Alternative: keep each component's current weight.
-4. **Alignment in text.** Recommendation: `vertical-align: var(--gs-icon-vertical-align,
-var(--gs-space-icon-baseline))`, a new semantic token `--gs-space-icon-baseline:
--0.125em` beside `--gs-space-icon-inline`, and a new component token (measured: centered on
+4. **Alignment in text.** Recommendation: `vertical-align: var(--sta-icon-vertical-align,
+var(--sta-space-icon-baseline))`, a new semantic token `--sta-space-icon-baseline:
+-0.125em` beside `--sta-space-icon-inline`, and a new component token (measured: centered on
    the capitals at 16px and 32px). Alternative: `vertical-align: middle` (a keyword, no token;
    measured 1.8px low at 16px).
 5. **Follow-up, not an amendment:** File Upload's drop-zone icon becomes `upload` at 24px; to
-   keep its 1.75px stroke it sets `--gs-icon-stroke-width` (about 1.17) on its own, in its
+   keep its 1.75px stroke it sets `--sta-icon-stroke-width` (about 1.17) on its own, in its
    migration change.
 
 ## Build results (Stage 6, 2026-12-08)
 
 The built styles match this spec; no visual differences. Checked by rendering the component in
-Chromium (16, 24, and 48px rows, right-to-left, in text, in `gs-button`) against Figma row 01:
+Chromium (16, 24, and 48px rows, right-to-left, in text, in `sta-button`) against Figma row 01:
 the drawings match. Tests (`icon.test.ts`, "styling (Stage 6)"), in Chromium, Firefox, and WebKit:
 
 | Check                                                                                                                               | Result                                                                                                  |
 | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Size 1em (12, 16, 24px); drawing fills the box; `--gs-icon-size` and `--gs-size-icon`                                               | Pass                                                                                                    |
+| Size 1em (12, 16, 24px); drawing fills the box; `--sta-icon-size` and `--sta-size-icon`                                             | Pass                                                                                                    |
 | Not squeezed in a narrow flex row                                                                                                   | Pass                                                                                                    |
-| `vertical-align` -0.125em (-2px at 16px); `--gs-icon-vertical-align` overrides                                                      | Pass                                                                                                    |
+| `vertical-align` -0.125em (-2px at 16px); `--sta-icon-vertical-align` overrides                                                     | Pass                                                                                                    |
 | Loading, failed, and empty icons keep the 1em box                                                                                   | Pass                                                                                                    |
 | Slotted `<svg>` fills the box, whatever its `width` / `height`                                                                      | Pass                                                                                                    |
-| Color `currentColor`; `--gs-icon-color` overrides                                                                                   | Pass                                                                                                    |
-| Stroke 1.5 for built-ins, `--gs-icon-stroke-width` overrides; a file keeps its own (3)                                              | Pass                                                                                                    |
+| Color `currentColor`; `--sta-icon-color` overrides                                                                                  | Pass                                                                                                    |
+| Stroke 1.5 for built-ins, `--sta-icon-stroke-width` overrides; a file keeps its own (3)                                             | Pass                                                                                                    |
 | Right-to-left: the six directional built-ins and `mirror` flip (`scale: -1 1`), `play` and others don't; `:state(mirrored)` follows | Pass                                                                                                    |
 | `[hidden]`                                                                                                                          | Pass                                                                                                    |
 | Forced colors: CanvasText, ButtonText in a button                                                                                   | Pass in Chromium and Firefox; skipped in WebKit (its emulation keeps author colors; Stage 9 on Windows) |

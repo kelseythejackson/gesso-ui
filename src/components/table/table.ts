@@ -6,20 +6,20 @@ import { syncScrollStop } from '../../internal/scroll-region.js';
 import { cellStyles, styles } from './table.styles.js';
 
 /** A sort direction (decision E); `none` when no column is sorted. */
-export type GsTableSortDirection = 'ascending' | 'descending' | 'none';
+export type StaTableSortDirection = 'ascending' | 'descending' | 'none';
 
-/** Detail of `gs-before-sort` and `gs-sort` (decision D). */
-export interface GsTableSortEventDetail {
+/** Detail of `sta-before-sort` and `sta-sort` (decision D). */
+export interface StaTableSortEventDetail {
   /** The sorted column: its header cell's index in the header row. */
   column: number;
   /** The header cell of that column. */
   header: HTMLTableCellElement;
   /** The direction being applied. */
-  direction: Exclude<GsTableSortDirection, 'none'>;
+  direction: Exclude<StaTableSortDirection, 'none'>;
 }
 
 /** The direction icons (decision C): different shapes, in `currentColor`, never in the name. */
-const ICONS: Record<GsTableSortDirection, string> = {
+const ICONS: Record<StaTableSortDirection, string> = {
   ascending:
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3"/><path d="M4 7l4-4 4 4"/></svg>',
   descending:
@@ -82,18 +82,18 @@ function sortNumber(value: string): number | null {
   return Number.isNaN(n) ? null : n;
 }
 
-/** Dispatches `gs-before-sort` (cancelable) or `gs-sort`. A module function, as the others. */
+/** Dispatches `sta-before-sort` (cancelable) or `sta-sort`. A module function, as the others. */
 function dispatchSort(
   host: HTMLElement,
-  type: 'gs-before-sort' | 'gs-sort',
-  detail: GsTableSortEventDetail,
+  type: 'sta-before-sort' | 'sta-sort',
+  detail: StaTableSortEventDetail,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<GsTableSortEventDetail>(type, {
+    new CustomEvent<StaTableSortEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
-      cancelable: type === 'gs-before-sort',
+      cancelable: type === 'sta-before-sort',
     }),
   );
 }
@@ -124,31 +124,31 @@ function deepActiveElement(): Element | null {
  * @prop {(header: string, direction: 'ascending' | 'descending') => string} sortFormatter - The words of the status after a user sort. Default: the locale's `sortedBy` term ("Sorted by Age, ascending" in English).
  * @prop {HTMLTableElement | null} table - The slotted table. Read-only.
  *
- * @fires {CustomEvent<GsTableSortEventDetail>} gs-before-sort - The user asked to sort a column, before anything changes. Cancelable: cancel it to sort the data yourself, then call `sort()`. `detail: { column, header, direction }`.
- * @fires {CustomEvent<GsTableSortEventDetail>} gs-sort - The rows were sorted and `aria-sort` set, after a user sort. `detail: { column, header, direction }`.
+ * @fires {CustomEvent<StaTableSortEventDetail>} sta-before-sort - The user asked to sort a column, before anything changes. Cancelable: cancel it to sort the data yourself, then call `sort()`. `detail: { column, header, direction }`.
+ * @fires {CustomEvent<StaTableSortEventDetail>} sta-sort - The rows were sorted and `aria-sort` set, after a user sort. `detail: { column, header, direction }`.
  *
- * @cssprop --gs-table-fg - Cell text. Falls back to `--gs-color-text`.
- * @cssprop --gs-table-bg - Table background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-table-header-fg - Header text. Falls back to `--gs-color-text`.
- * @cssprop --gs-table-header-bg - Header cells; Canvas in forced colors. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-table-stripe-bg - Every other body row with `striped`. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-table-caption-fg - The caption. Falls back to `--gs-color-text`.
- * @cssprop --gs-table-border-color - Row and header borders; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
- * @cssprop --gs-table-border-width - Those borders. Falls back to `--gs-border-width`.
- * @cssprop --gs-table-cell-padding-block - Cell padding. Falls back to `--gs-space-2` (`--gs-space-1` with `compact`).
- * @cssprop --gs-table-cell-padding-inline - Cell padding. Falls back to `--gs-space-3` (`--gs-space-2` with `compact`).
- * @cssprop --gs-table-max-block-size - The container's height with `sticky-header`. Falls back to `--gs-size-table` (24rem).
- * @cssprop --gs-table-radius - The container's corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-table-sort-icon-size - The sort direction icon. Falls back to `--gs-control-size`.
- * @cssprop --gs-table-focus-ring-color - The container's and the sort buttons' focus ring. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-table-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-table-focus-ring-offset - The container's ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-table-fg - Cell text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-table-bg - Table background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-table-header-fg - Header text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-table-header-bg - Header cells; Canvas in forced colors. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-table-stripe-bg - Every other body row with `striped`. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-table-caption-fg - The caption. Falls back to `--sta-color-text`.
+ * @cssprop --sta-table-border-color - Row and header borders; CanvasText in forced colors. Falls back to `--sta-color-border-subtle`.
+ * @cssprop --sta-table-border-width - Those borders. Falls back to `--sta-border-width`.
+ * @cssprop --sta-table-cell-padding-block - Cell padding. Falls back to `--sta-space-2` (`--sta-space-1` with `compact`).
+ * @cssprop --sta-table-cell-padding-inline - Cell padding. Falls back to `--sta-space-3` (`--sta-space-2` with `compact`).
+ * @cssprop --sta-table-max-block-size - The container's height with `sticky-header`. Falls back to `--sta-size-table` (24rem).
+ * @cssprop --sta-table-radius - The container's corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-table-sort-icon-size - The sort direction icon. Falls back to `--sta-control-size`.
+ * @cssprop --sta-table-focus-ring-color - The container's and the sort buttons' focus ring. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-table-focus-ring-width - Its width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-table-focus-ring-offset - The container's ring offset. Falls back to `--sta-focus-ring-offset`.
  *
  * @csspart scroller - The scroll container: draws the focus ring and is a named region while it scrolls with nothing focusable inside.
  * @csspart status - The visually hidden sort status.
  */
-@customElement('gs-table')
-export class GsTable extends LitElement {
+@customElement('sta-table')
+export class StaTable extends LitElement {
   static override styles = styles;
 
   /** Zebra rows (decision J). */
@@ -163,7 +163,7 @@ export class GsTable extends LitElement {
   /** The status words after a user sort (decision F). */
   @property({ attribute: false }) sortFormatter?: (
     header: string,
-    direction: Exclude<GsTableSortDirection, 'none'>,
+    direction: Exclude<StaTableSortDirection, 'none'>,
   ) => string;
 
   /** Built-in text in the element's language (docs/localization.spec.md). */
@@ -171,7 +171,7 @@ export class GsTable extends LitElement {
 
   /** The sorted column's index in the header row, or -1. Set by sorting (Stage 5). */
   private sortedColumn = -1;
-  private sortedDirection: GsTableSortDirection = 'none';
+  private sortedDirection: StaTableSortDirection = 'none';
 
   /** Set once the sort state comes from code or a user, so markup's `aria-sort` no longer applies. */
   private sortTouched = false;
@@ -192,7 +192,7 @@ export class GsTable extends LitElement {
   }
 
   /** The sort direction, or `'none'`. */
-  get sortDirection(): GsTableSortDirection {
+  get sortDirection(): StaTableSortDirection {
     return this.sortedDirection;
   }
 
@@ -206,7 +206,7 @@ export class GsTable extends LitElement {
    * `aria-sort`, without events (decision K). A page that sorts its own data calls it afterwards so
    * the headers follow; the rows, already in order, stay put (the sort is stable).
    */
-  sort(column: number, direction: Exclude<GsTableSortDirection, 'none'> = 'ascending'): void {
+  sort(column: number, direction: Exclude<StaTableSortDirection, 'none'> = 'ascending'): void {
     this.sortTouched = true;
     this.sortedColumn = column;
     this.sortedDirection = direction;
@@ -234,7 +234,7 @@ export class GsTable extends LitElement {
    * both directions; the sort is stable. Rows move with `moveBefore()` where it exists, which
    * keeps focus inside them; otherwise focus lost from a moved row is put back (decision M).
    */
-  private sortRows(column: number, direction: Exclude<GsTableSortDirection, 'none'>): void {
+  private sortRows(column: number, direction: Exclude<StaTableSortDirection, 'none'>): void {
     const table = this.table;
     if (!table) return;
     const header = headerRow(table)?.cells[column];
@@ -247,7 +247,7 @@ export class GsTable extends LitElement {
       if (rows.some((row) => [...row.cells].some((cell) => cell.rowSpan > 1))) {
         warnOnce(
           'rowspan',
-          'gs-table: a <tbody> with a cell spanning rows (rowspan) is not sorted.',
+          'sta-table: a <tbody> with a cell spanning rows (rowspan) is not sorted.',
         );
         continue;
       }
@@ -290,11 +290,11 @@ export class GsTable extends LitElement {
 
   /**
    * A sort button was activated (click, or Enter / Space on it): the first activation sorts
-   * ascending, the next toggles (decision E). `gs-before-sort` may cancel; otherwise the rows
-   * are sorted, `aria-sort` set, `gs-sort` fired, and the status spoken (decision F).
+   * ascending, the next toggles (decision E). `sta-before-sort` may cancel; otherwise the rows
+   * are sorted, `aria-sort` set, `sta-sort` fired, and the status spoken (decision F).
    */
   private readonly handleClick = (event: MouseEvent): void => {
-    const button = (event.target as Element).closest?.('button.gs-table-sort');
+    const button = (event.target as Element).closest?.('button.sta-table-sort');
     if (!button) return;
     const th = button.parentElement as HTMLTableCellElement | null;
     if (!th || !this.sortableHeaders.includes(th)) return;
@@ -303,10 +303,10 @@ export class GsTable extends LitElement {
       this.sortedColumn === column && this.sortedDirection === 'ascending'
         ? 'descending'
         : 'ascending';
-    const detail: GsTableSortEventDetail = { column, header: th, direction };
-    if (!dispatchSort(this, 'gs-before-sort', detail)) return;
+    const detail: StaTableSortEventDetail = { column, header: th, direction };
+    if (!dispatchSort(this, 'sta-before-sort', detail)) return;
     this.sort(column, direction);
-    dispatchSort(this, 'gs-sort', detail);
+    dispatchSort(this, 'sta-sort', detail);
     const header = th.textContent?.trim() ?? '';
     this.announce(
       this.sortFormatter
@@ -376,7 +376,7 @@ export class GsTable extends LitElement {
       if (scroller) this.resizeObserver?.observe(scroller);
     }
     if (!table) {
-      warnOnce('no-table', 'gs-table: put one native <table> inside <gs-table>.');
+      warnOnce('no-table', 'sta-table: put one native <table> inside <sta-table>.');
     } else if (
       !table.caption &&
       !table.hasAttribute('aria-label') &&
@@ -384,7 +384,7 @@ export class GsTable extends LitElement {
     ) {
       warnOnce(
         'no-name',
-        'gs-table: give the table a <caption> (or aria-label / aria-labelledby) so it has a name.',
+        'sta-table: give the table a <caption> (or aria-label / aria-labelledby) so it has a name.',
       );
     }
     this.readMarkupSort();
@@ -400,7 +400,7 @@ export class GsTable extends LitElement {
     );
     if (!th) return;
     this.sortedColumn = th.cellIndex;
-    this.sortedDirection = th.getAttribute('aria-sort') as GsTableSortDirection;
+    this.sortedDirection = th.getAttribute('aria-sort') as StaTableSortDirection;
   }
 
   /**
@@ -410,21 +410,21 @@ export class GsTable extends LitElement {
    */
   private syncHeaders(): void {
     for (const th of this.sortableHeaders) {
-      let button = th.querySelector<HTMLButtonElement>(':scope > button.gs-table-sort');
+      let button = th.querySelector<HTMLButtonElement>(':scope > button.sta-table-sort');
       if (!button) {
         button = document.createElement('button');
         button.type = 'button';
-        button.className = 'gs-table-sort';
+        button.className = 'sta-table-sort';
         button.append(...th.childNodes);
         const icon = document.createElement('span');
-        icon.className = 'gs-table-sort-icon';
+        icon.className = 'sta-table-sort-icon';
         icon.setAttribute('aria-hidden', 'true');
         button.append(icon);
         th.append(button);
       }
       const sorted = th.cellIndex === this.sortedColumn && this.sortedDirection !== 'none';
-      const state: GsTableSortDirection = sorted ? this.sortedDirection : 'none';
-      const icon = button.querySelector<HTMLElement>(':scope > .gs-table-sort-icon');
+      const state: StaTableSortDirection = sorted ? this.sortedDirection : 'none';
+      const icon = button.querySelector<HTMLElement>(':scope > .sta-table-sort-icon');
       if (icon && icon.dataset.state !== state) {
         icon.dataset.state = state;
         icon.innerHTML = ICONS[state];
@@ -485,10 +485,10 @@ export class GsTable extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-table': GsTable;
+    'sta-table': StaTable;
   }
   interface HTMLElementEventMap {
-    'gs-before-sort': CustomEvent<GsTableSortEventDetail>;
-    'gs-sort': CustomEvent<GsTableSortEventDetail>;
+    'sta-before-sort': CustomEvent<StaTableSortEventDetail>;
+    'sta-sort': CustomEvent<StaTableSortEventDetail>;
   }
 }

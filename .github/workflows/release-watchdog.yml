@@ -16,7 +16,7 @@ jobs:
   check:
     name: Version on main is on npm
     # Forks have nothing to publish.
-    if: github.repository == 'kelseythejackson/gesso-ui'
+    if: github.repository == 'kelseythejackson/staple-ui'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -30,9 +30,9 @@ jobs:
           # the Release workflow publishes it minutes later, so it should always be on npm.
           # Pending changesets don't matter: they aren't in package.json until that pull request.
           version=$(node -p "require('./package.json').version")
-          if npm view "gesso-ui@$version" version >/dev/null 2>&1; then
-            echo "gesso-ui@$version is on npm."
+          if npm view "staple-ui@$version" version >/dev/null 2>&1; then
+            echo "staple-ui@$version is on npm."
             exit 0
           fi
-          echo "::error::gesso-ui@$version is on main but not on npm. Re-run the publish job of the last failed Release run (docs/releasing.md, \"When something goes wrong\")."
+          echo "::error::staple-ui@$version is on main but not on npm. Re-run the publish job of the last failed Release run (docs/releasing.md, \"When something goes wrong\")."
           exit 1

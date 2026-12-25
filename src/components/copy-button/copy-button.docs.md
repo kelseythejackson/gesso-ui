@@ -1,6 +1,6 @@
 # Copy Button
 
-`<gs-copy-button>` copies text to the clipboard, shows a check for a moment, and announces
+`<sta-copy-button>` copies text to the clipboard, shows a check for a moment, and announces
 "Copied" to screen readers. It implements the
 [WAI-ARIA APG Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) with a native
 `<button>`, and adds a status message, so screen readers announce whether the copy worked. Copying
@@ -11,11 +11,11 @@ Specification and design decisions: [`copy-button.spec.md`](./copy-button.spec.m
 ```html
 <!-- example: hero -->
 <div
-  class="gs-split gs-nowrap gs-bg--raised gs-border gs-rounded--md gs-width--full"
+  class="sta-split sta-nowrap sta-bg--raised sta-border sta-rounded--md sta-width--full"
   style="padding: 0.375rem 0.375rem 0.375rem 1rem"
 >
-  <code>$ npm install gesso-ui</code>
-  <gs-copy-button value="npm install gesso-ui" label="Copy install command"></gs-copy-button>
+  <code>$ npm install staple-ui</code>
+  <sta-copy-button value="npm install staple-ui" label="Copy install command"></sta-copy-button>
 </div>
 ```
 
@@ -24,11 +24,11 @@ Specification and design decisions: [`copy-button.spec.md`](./copy-button.spec.m
 With a bundler:
 
 ```js
-import 'gesso-ui/copy-button'; // registers <gs-copy-button>
+import 'staple-ui/copy-button'; // registers <sta-copy-button>
 ```
 
 ```html
-<gs-copy-button value="npm install gesso-ui">Copy</gs-copy-button>
+<sta-copy-button value="npm install staple-ui">Copy</sta-copy-button>
 ```
 
 Give it the text with `value`, or point `from` at the ID of an element to copy from. Write a
@@ -36,15 +36,15 @@ visible label that says what is copied, or a `label` when the button shows only 
 
 ### Copy button or Button?
 
-Use `<gs-copy-button>` when the action is "put this text on the clipboard". It gives you
+Use `<sta-copy-button>` when the action is "put this text on the clipboard". It gives you
 what a plain button with a click handler usually leaves out:
 
 - a status message for screen readers ("Copied", or "Couldn't copy" when the clipboard is
   unavailable), so a silent copy isn't a mystery;
 - a name that stays the same while the icon changes, so screen readers don't lose track of it;
-- the check and alert icons, timing, and failure handling, themed with Gesso's tokens.
+- the check and alert icons, timing, and failure handling, themed with Staple's tokens.
 
-For any other action, use [`<gs-button>`](/components/button/).
+For any other action, use [`<sta-button>`](/components/button/).
 
 ### Plain HTML setup
 
@@ -61,11 +61,11 @@ screen readers hear "Copied".
 
 ```html
 <!-- example: default -->
-<div class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
+<div class="sta-stack sta-gap--2 sta-border sta-rounded--md" style="padding: 1rem 1.25rem">
   <strong>20% off your first berth</strong>
-  <div class="gs-cluster">
-    <code class="gs-text--lg">HARBOUR20</code>
-    <gs-copy-button value="HARBOUR20">Copy code</gs-copy-button>
+  <div class="sta-cluster">
+    <code class="sta-text--lg">HARBOUR20</code>
+    <sta-copy-button value="HARBOUR20">Copy code</sta-copy-button>
   </div>
 </div>
 ```
@@ -80,13 +80,13 @@ say, such as the text being copied: if it repeated the name, screen readers woul
 ```html
 <!-- example: icon-only -->
 <p>
-  <code>npm install gesso-ui</code>
-  <gs-copy-button
+  <code>npm install staple-ui</code>
+  <sta-copy-button
     id="cb-icon"
-    value="npm install gesso-ui"
+    value="npm install staple-ui"
     label="Copy install command"
-  ></gs-copy-button>
-  <gs-tooltip for="cb-icon">Copies: npm install gesso-ui</gs-tooltip>
+  ></sta-copy-button>
+  <sta-tooltip for="cb-icon">Copies: npm install staple-ui</sta-tooltip>
 </p>
 ```
 
@@ -107,11 +107,11 @@ too, style the `status` part.
     font-size: 0.875em;
   }
 </style>
-<div class="gs-stack gs-gap--1">
-  <span class="gs-fg--subtle gs-text--sm">Wi-Fi password</span>
-  <div class="gs-cluster">
-    <code class="gs-text--lg">harbour-guest-24</code>
-    <gs-copy-button class="cb-visible" value="harbour-guest-24">Copy</gs-copy-button>
+<div class="sta-stack sta-gap--1">
+  <span class="sta-fg--subtle sta-text--sm">Wi-Fi password</span>
+  <div class="sta-cluster">
+    <code class="sta-text--lg">harbour-guest-24</code>
+    <sta-copy-button class="cb-visible" value="harbour-guest-24">Copy</sta-copy-button>
   </div>
 </div>
 ```
@@ -127,15 +127,15 @@ readers, and they are sized with the text.
   .swatch {
     inline-size: 2.5rem;
     block-size: 2.5rem;
-    border-radius: var(--gs-radius-control);
-    border: 1px solid var(--gs-color-border-subtle);
+    border-radius: var(--sta-radius-control);
+    border: 1px solid var(--sta-color-border-subtle);
   }
 </style>
-<ul class="gs-reset-list gs-cluster gs-gap--6">
-  <li class="gs-cluster gs-gap--2">
+<ul class="sta-reset-list sta-cluster sta-gap--6">
+  <li class="sta-cluster sta-gap--2">
     <span class="swatch" style="background: #0f766e"></span>
-    <span class="gs-stack gs-gap--0">Tide <code class="gs-text--sm">#0F766E</code></span>
-    <gs-copy-button value="#0F766E" label="Copy Tide, #0F766E">
+    <span class="sta-stack sta-gap--0">Tide <code class="sta-text--sm">#0F766E</code></span>
+    <sta-copy-button value="#0F766E" label="Copy Tide, #0F766E">
       <svg
         slot="copy-icon"
         viewBox="0 0 16 16"
@@ -155,12 +155,12 @@ readers, and they are sized with the text.
       >
         <path d="m3 8.5 3 3L13 5" />
       </svg>
-    </gs-copy-button>
+    </sta-copy-button>
   </li>
-  <li class="gs-cluster gs-gap--2">
+  <li class="sta-cluster sta-gap--2">
     <span class="swatch" style="background: #e7d8b1"></span>
-    <span class="gs-stack gs-gap--0">Sand <code class="gs-text--sm">#E7D8B1</code></span>
-    <gs-copy-button value="#E7D8B1" label="Copy Sand, #E7D8B1">
+    <span class="sta-stack sta-gap--0">Sand <code class="sta-text--sm">#E7D8B1</code></span>
+    <sta-copy-button value="#E7D8B1" label="Copy Sand, #E7D8B1">
       <svg
         slot="copy-icon"
         viewBox="0 0 16 16"
@@ -180,12 +180,12 @@ readers, and they are sized with the text.
       >
         <path d="m3 8.5 3 3L13 5" />
       </svg>
-    </gs-copy-button>
+    </sta-copy-button>
   </li>
-  <li class="gs-cluster gs-gap--2">
+  <li class="sta-cluster sta-gap--2">
     <span class="swatch" style="background: #12324a"></span>
-    <span class="gs-stack gs-gap--0">Deep water <code class="gs-text--sm">#12324A</code></span>
-    <gs-copy-button value="#12324A" label="Copy Deep water, #12324A">
+    <span class="sta-stack sta-gap--0">Deep water <code class="sta-text--sm">#12324A</code></span>
+    <sta-copy-button value="#12324A" label="Copy Deep water, #12324A">
       <svg
         slot="copy-icon"
         viewBox="0 0 16 16"
@@ -205,7 +205,7 @@ readers, and they are sized with the text.
       >
         <path d="m3 8.5 3 3L13 5" />
       </svg>
-    </gs-copy-button>
+    </sta-copy-button>
   </li>
 </ul>
 ```
@@ -213,35 +213,35 @@ readers, and they are sized with the text.
 ### Copy from an element
 
 `from` takes the ID of an element on the page. The button copies its text, or the value of an
-`input`, `textarea`, `select`, or [`gs-input`](/components/input/).
+`input`, `textarea`, `select`, or [`sta-input`](/components/input/).
 
 ```html
 <!-- example: from -->
-<div class="gs-bg--raised gs-border gs-rounded--md gs-width--full" style="position: relative">
+<div class="sta-bg--raised sta-border sta-rounded--md sta-width--full" style="position: relative">
   <pre id="cb-install" style="margin: 0; padding: 1rem; overflow-x: auto"><code>&lt;script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/gesso-ui/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/staple-ui/dist/cdn/autoloader.js"
 &gt;&lt;/script&gt;</code></pre>
-  <gs-copy-button
+  <sta-copy-button
     from="cb-install"
     style="position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem"
-    >Copy code</gs-copy-button
+    >Copy code</sta-copy-button
   >
 </div>
 ```
 
 ```html
 <!-- example: from-input -->
-<div class="gs-cluster gs-gap--3 gs-align--end">
-  <gs-input
+<div class="sta-cluster sta-gap--3 sta-align--end">
+  <sta-input
     id="cb-link"
     value="https://example.com/invite/4c7f"
     readonly
     style="flex: 1"
     label="Share link"
   >
-  </gs-input>
-  <gs-copy-button from="cb-link">Copy link</gs-copy-button>
+  </sta-input>
+  <sta-copy-button from="cb-link">Copy link</sta-copy-button>
 </div>
 ```
 
@@ -255,7 +255,7 @@ announces the error. Press this one: its `from` points at an ID that doesn't exi
 
 ```html
 <!-- example: error -->
-<gs-copy-button from="cb-no-such-id">Copy</gs-copy-button>
+<sta-copy-button from="cb-no-such-id">Copy</sta-copy-button>
 ```
 
 Write an `error-label` that tells people what to do next, such as "Couldn't copy. Select the
@@ -265,7 +265,7 @@ text and copy it."
 
 ```html
 <!-- example: disabled -->
-<gs-copy-button value="x" disabled>Copy</gs-copy-button>
+<sta-copy-button value="x" disabled>Copy</sta-copy-button>
 ```
 
 A disabled `<fieldset>` disables it too, like a native button.
@@ -277,28 +277,28 @@ edge until you hover it, 40px tall, and its icon after the label.
 
 ```html
 <!-- example: toolbar -->
-<gs-toolbar label="Share">
-  <gs-button>Print</gs-button>
-  <gs-copy-button value="https://example.com/notes/42">Copy link</gs-copy-button>
-</gs-toolbar>
+<sta-toolbar label="Share">
+  <sta-button>Print</sta-button>
+  <sta-copy-button value="https://example.com/notes/42">Copy link</sta-copy-button>
+</sta-toolbar>
 ```
 
 ### Translated messages
 
 `copied-label` and `error-label` change the announced text for one button; to translate every
-component at once, see [Translating Gesso](/localization/). Set `label` in the same language
+component at once, see [Translating Staple](/localization/). Set `label` in the same language
 when the button shows only an icon.
 
 ```html
 <!-- example: labels -->
-<gs-copy-button
-  value="npm install gesso-ui"
+<sta-copy-button
+  value="npm install staple-ui"
   copied-label="Copié"
   error-label="Échec de la copie. Sélectionnez le texte et copiez-le."
   feedback-duration="3000"
 >
   Copier
-</gs-copy-button>
+</sta-copy-button>
 ```
 
 ### Theming with tokens
@@ -307,13 +307,13 @@ when the button shows only an icon.
 <!-- example: theming-tokens -->
 <style>
   .cb-pill {
-    --gs-copy-button-radius: 999px;
-    --gs-copy-button-padding-inline: 1rem;
-    --gs-copy-button-bg: var(--gs-color-surface-raised);
-    --gs-copy-button-icon-size: 1.125em;
+    --sta-copy-button-radius: 999px;
+    --sta-copy-button-padding-inline: 1rem;
+    --sta-copy-button-bg: var(--sta-color-surface-raised);
+    --sta-copy-button-icon-size: 1.125em;
   }
 </style>
-<gs-copy-button class="cb-pill" value="import 'gesso-ui';">Copy import</gs-copy-button>
+<sta-copy-button class="cb-pill" value="import 'staple-ui';">Copy import</sta-copy-button>
 ```
 
 When you change colors, check that the text and icon still have at least 4.5:1 against the
@@ -331,20 +331,20 @@ background.
     font-weight: 600;
   }
 </style>
-<gs-copy-button class="cb-quiet" value="x">Copy</gs-copy-button>
+<sta-copy-button class="cb-quiet" value="x">Copy</sta-copy-button>
 ```
 
 ### Listening for the result
 
-`gs-copy` fires after the text is on the clipboard; `gs-copy-error` fires when it
+`sta-copy` fires after the text is on the clipboard; `sta-copy-error` fires when it
 isn't. Neither fires when properties change in code.
 
 ```js
-const button = document.querySelector('gs-copy-button');
-button.addEventListener('gs-copy', (event) => {
+const button = document.querySelector('sta-copy-button');
+button.addEventListener('sta-copy', (event) => {
   console.log('Copied:', event.detail.value);
 });
-button.addEventListener('gs-copy-error', (event) => {
+button.addEventListener('sta-copy-error', (event) => {
   console.warn('Copy failed:', event.detail.error);
 });
 ```
@@ -371,10 +371,10 @@ complete reference. Summary:
 
 ### Events
 
-| Event           | Detail               | Fired when                                                          |
-| --------------- | -------------------- | ------------------------------------------------------------------- |
-| `gs-copy`       | `{ value: string }`  | The text is on the clipboard, after a click, Enter, or Space.       |
-| `gs-copy-error` | `{ error: unknown }` | Copying failed: nothing to copy, no clipboard, or the write failed. |
+| Event            | Detail               | Fired when                                                          |
+| ---------------- | -------------------- | ------------------------------------------------------------------- |
+| `sta-copy`       | `{ value: string }`  | The text is on the clipboard, after a click, Enter, or Space.       |
+| `sta-copy-error` | `{ error: unknown }` | Copying failed: nothing to copy, no clipboard, or the write failed. |
 
 Both bubble, cross shadow roots, and can't be canceled. The native `click` passes through
 once. As on a native button, `preventDefault()` on `click` cancels the copy, and `el.click()` or
@@ -400,23 +400,23 @@ an external `<label for>` copies. Page `click` listeners run before the copy sta
 
 ### CSS custom properties
 
-| Token                               | Falls back to              |
-| ----------------------------------- | -------------------------- |
-| `--gs-copy-button-bg`               | `--gs-color-surface-key`   |
-| `--gs-copy-button-shadow`           | `none`                     |
-| `--gs-copy-button-shadow-active`    | `none`                     |
-| `--gs-copy-button-bg-hover`         | `--gs-color-surface-hover` |
-| `--gs-copy-button-fg`               | `--gs-color-text`          |
-| `--gs-copy-button-fg-disabled`      | `--gs-color-disabled-fg`   |
-| `--gs-copy-button-border-width`     | `--gs-border-width`        |
-| `--gs-copy-button-border-color`     | `--gs-color-border-subtle` |
-| `--gs-copy-button-radius`           | `--gs-radius-button`       |
-| `--gs-copy-button-padding-block`    | `--gs-space-1`             |
-| `--gs-copy-button-padding-inline`   | `--gs-space-3`             |
-| `--gs-copy-button-gap`              | `--gs-space-2`             |
-| `--gs-copy-button-icon-size`        | `1em`                      |
-| `--gs-copy-button-min-size`         | `--gs-target-size-min`     |
-| `--gs-copy-button-focus-ring-color` | `--gs-focus-ring-color`    |
+| Token                                | Falls back to               |
+| ------------------------------------ | --------------------------- |
+| `--sta-copy-button-bg`               | `--sta-color-surface-key`   |
+| `--sta-copy-button-shadow`           | `none`                      |
+| `--sta-copy-button-shadow-active`    | `none`                      |
+| `--sta-copy-button-bg-hover`         | `--sta-color-surface-hover` |
+| `--sta-copy-button-fg`               | `--sta-color-text`          |
+| `--sta-copy-button-fg-disabled`      | `--sta-color-disabled-fg`   |
+| `--sta-copy-button-border-width`     | `--sta-border-width`        |
+| `--sta-copy-button-border-color`     | `--sta-color-border-subtle` |
+| `--sta-copy-button-radius`           | `--sta-radius-button`       |
+| `--sta-copy-button-padding-block`    | `--sta-space-1`             |
+| `--sta-copy-button-padding-inline`   | `--sta-space-3`             |
+| `--sta-copy-button-gap`              | `--sta-space-2`             |
+| `--sta-copy-button-icon-size`        | `1em`                       |
+| `--sta-copy-button-min-size`         | `--sta-target-size-min`     |
+| `--sta-copy-button-focus-ring-color` | `--sta-focus-ring-color`    |
 
 ## Accessibility notes
 
@@ -444,10 +444,10 @@ an external `<label for>` copies. Page `click` listeners run before the copy sta
 
 - **A late `window` listener can't cancel a copy.** `preventDefault()` on `click` in a
   listener on the button or any ancestor cancels the copy. A `click` listener on `window` added
-  after Gesso loads runs after the copy has started.
+  after Staple loads runs after the copy has started.
 - **A stopped click still copies, a moment later.** If a page calls `stopPropagation()` on the
   click, the copy runs just after the click instead of during it. Safari may refuse that late
-  write; the button then shows its error state and fires `gs-copy-error`.
+  write; the button then shows its error state and fires `sta-copy-error`.
 - **No `copy()` method.** Browsers only allow copying during a user action, so a scripted copy
   would fail in Firefox and Safari.
 - **`from` can't reach into other shadow roots.** Use `fromElement` for those.

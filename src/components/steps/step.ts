@@ -10,7 +10,7 @@ import { stepStyles } from './steps.styles.js';
 export const STEP_STATUSES = ['complete', 'incomplete', 'error'] as const;
 
 /** `complete`, `incomplete`, or `error`. */
-export type GsStepStatus = (typeof STEP_STATUSES)[number];
+export type StaStepStatus = (typeof STEP_STATUSES)[number];
 
 /**
  * The `status` converter: a missing attribute is unset (`undefined`, so nothing is reflected and
@@ -18,26 +18,26 @@ export type GsStepStatus = (typeof STEP_STATUSES)[number];
  * section 6, Variants, as Timeline's `variant`). `variantConverter()` needs a named fallback value,
  * and "derived" has none.
  */
-const statusAttribute: ComplexAttributeConverter<GsStepStatus | undefined> = {
-  fromAttribute(value: string | null): GsStepStatus | undefined {
+const statusAttribute: ComplexAttributeConverter<StaStepStatus | undefined> = {
+  fromAttribute(value: string | null): StaStepStatus | undefined {
     if (value === null) return undefined;
-    if ((STEP_STATUSES as readonly string[]).includes(value)) return value as GsStepStatus;
-    warnUnknownVariant('gs-step', value, STEP_STATUSES, 'derived', 'status');
+    if ((STEP_STATUSES as readonly string[]).includes(value)) return value as StaStepStatus;
+    warnUnknownVariant('sta-step', value, STEP_STATUSES, 'derived', 'status');
     return undefined;
   },
-  toAttribute(value: GsStepStatus | undefined): string | null {
+  toAttribute(value: StaStepStatus | undefined): string | null {
     return value ?? null;
   },
 };
 
-/** What a `gs-steps` tells its step (see `stepState`). */
+/** What a `sta-steps` tells its step (see `stepState`). */
 export interface StepState {
   /** Its position, 0-based. */
   index: number;
   /** The number of steps. */
   total: number;
   /** Its status as shown: set, or derived from the parent's `current`. */
-  status: GsStepStatus;
+  status: StaStepStatus;
   /** The current step. */
   current: boolean;
   /** What its control is: a link, a button, or text (decisions C and E). */
@@ -54,7 +54,7 @@ export interface StepState {
 
 /**
  * @internal
- * The state before a `gs-steps` tells the step otherwise: a lone step is text, with no number and
+ * The state before a `sta-steps` tells the step otherwise: a lone step is text, with no number and
  * no status word.
  */
 export const STANDALONE: StepState = {
@@ -90,34 +90,34 @@ const READ = 'read';
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<gs-steps>`, as Timeline's `timelineItemState`: the
+ * Package-internal hook (not public API) for `<sta-steps>`, as Timeline's `timelineItemState`: the
  * steps element tells each step its position, status, and whether it is current.
  */
-export const stepState = Symbol('gesso.stepState');
+export const stepState = Symbol('staple.stepState');
 
 /**
  * @internal
- * Package-internal hooks (not public API): a step tells its `<gs-steps>` that a property the set
+ * Package-internal hooks (not public API): a step tells its `<sta-steps>` that a property the set
  * reads changed (`href` and `label` don't reflect, so the set's attribute observer can't see them
- * set in code), and the set renders its steps before `gs-select` (`stepFlush`).
+ * set in code), and the set renders its steps before `sta-select` (`stepFlush`).
  */
-export const stepsUpdate = Symbol('gesso.stepsUpdate');
+export const stepsUpdate = Symbol('staple.stepsUpdate');
 /** @internal */
-export const stepFlush = Symbol('gesso.stepFlush');
+export const stepFlush = Symbol('staple.stepFlush');
 
 /**
- * One step in a `<gs-steps>`: a marker, a label, and an optional hint. A completed step (or any
+ * One step in a `<sta-steps>`: a marker, a label, and an optional hint. A completed step (or any
  * step, in a nonlinear set) is a link when it has `href`, or a button when the set is
  * `selectable`; otherwise it is text. Its status is read as a word, never shown by color alone.
  *
- * Its tokens are `gs-steps`' (`--gs-steps-*`): set on the set, they reach every step; set on
+ * Its tokens are `sta-steps`' (`--sta-steps-*`): set on the set, they reach every step; set on
  * one step, they change only it.
  *
  * @summary Step. Spec: src/components/steps/steps.spec.md
  *
  * @slot - The step's label: short text, phrasing content only. Wins over the `label` attribute.
  * @slot hint - Secondary text ("Optional"). Wins over the `hint` attribute.
- * @slot marker - An icon (a `<gs-icon>`, an `<svg>`) in place of the number. Decorative: never read. Replaced by the status shape when complete or in error.
+ * @slot marker - An icon (a `<sta-icon>`, an `<svg>`) in place of the number. Decorative: never read. Replaced by the status shape when complete or in error.
  *
  * @attr {string} href - The step's URL. A step that can be chosen and has `href` is a link.
  * @attr {'complete' | 'incomplete' | 'error'} status - Overrides the status derived from the set's `current`. An unknown value reads as unset and logs one warning per page. Reflects.
@@ -141,8 +141,8 @@ export const stepFlush = Symbol('gesso.stepFlush');
  * @cssstate first - The first step in its set.
  * @cssstate last - The last step in its set; it draws no connector.
  */
-@customElement('gs-step')
-export class GsStep extends LitElement {
+@customElement('sta-step')
+export class StaStep extends LitElement {
   static override styles = stepStyles;
 
   private readonly internals = this.attachInternals();
@@ -154,7 +154,7 @@ export class GsStep extends LitElement {
    * Overrides the derived status: `complete`, `incomplete`, or `error`. `undefined` (no attribute)
    * is derived from the set's `current`: steps before it complete, the rest incomplete.
    */
-  @property({ reflect: true, converter: statusAttribute }) status: GsStepStatus | undefined;
+  @property({ reflect: true, converter: statusAttribute }) status: StaStepStatus | undefined;
 
   /** Never choosable, whatever its status; drawn as an ordinary text step, not dimmed. */
   @property({ type: Boolean, reflect: true }) disabled = false;
@@ -165,7 +165,7 @@ export class GsStep extends LitElement {
   /** Plain-text hint, the `hint` slot's fallback. */
   @property({ converter: optionalString }) hint: string | undefined;
 
-  /** Its position, 0-based; `-1` outside a `gs-steps`. */
+  /** Its position, 0-based; `-1` outside a `sta-steps`. */
   get index(): number {
     return this.state.index;
   }
@@ -173,7 +173,7 @@ export class GsStep extends LitElement {
   /** What the set told this step (`stepState`). */
   private state: StepState = STANDALONE;
 
-  /** @internal Called by `gs-steps` (`stepState`); sets this step's custom states. */
+  /** @internal Called by `sta-steps` (`stepState`); sets this step's custom states. */
   [stepState](state: StepState): void {
     const states = this.internals.states;
     const set = (name: string, on: boolean) => (on ? states.add(name) : states.delete(name));
@@ -190,7 +190,7 @@ export class GsStep extends LitElement {
     }
   }
 
-  /** @internal Renders now if a render is waiting: the set's `gs-select` follows its steps' render. */
+  /** @internal Renders now if a render is waiting: the set's `sta-select` follows its steps' render. */
   [stepFlush](): void {
     if (this.isUpdatePending) this.performUpdate();
   }
@@ -227,7 +227,7 @@ export class GsStep extends LitElement {
     if (this.state.index >= 0 && !this.labelText && !warned.has('name')) {
       warned.add('name');
       console.warn(
-        'gs-step: a step has no label, so its link or button has no name. Put its label inside <gs-step>, or set label.',
+        'sta-step: a step has no label, so its link or button has no name. Put its label inside <sta-step>, or set label.',
       );
     }
   }
@@ -307,6 +307,6 @@ export class GsStep extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-step': GsStep;
+    'sta-step': StaStep;
   }
 }

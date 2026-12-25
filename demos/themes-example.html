@@ -51,8 +51,8 @@
         align-items: center;
         gap: 0.75rem 1rem;
       }
-      gs-card p,
-      gs-dialog p {
+      sta-card p,
+      sta-dialog p {
         margin: 0;
       }
     </style>
@@ -78,147 +78,151 @@
         Twelve components in eight themes, from <code>demos/themes.css</code>. Fonts load from
         Google Fonts.
       </p>
-      <gs-select id="theme" class="switcher" label="Theme" value="default">
-        <gs-option value="default">Default (built in)</gs-option>
-        <gs-option value="hairline">Hairline (minimal)</gs-option>
-        <gs-option value="concrete">Concrete (brutalist)</gs-option>
-        <gs-option value="playground">Playground (playful)</gs-option>
-        <gs-option value="broadsheet">Broadsheet (editorial)</gs-option>
-        <gs-option value="voltage">Voltage (dark and neon)</gs-option>
-        <gs-option value="meridian">Meridian (corporate)</gs-option>
-        <gs-option value="loam">Loam (soft and organic)</gs-option>
-      </gs-select>
+      <sta-select id="theme" class="switcher" label="Theme" value="default">
+        <sta-option value="default">Default (built in)</sta-option>
+        <sta-option value="hairline">Hairline (minimal)</sta-option>
+        <sta-option value="concrete">Concrete (brutalist)</sta-option>
+        <sta-option value="playground">Playground (playful)</sta-option>
+        <sta-option value="broadsheet">Broadsheet (editorial)</sta-option>
+        <sta-option value="voltage">Voltage (dark and neon)</sta-option>
+        <sta-option value="meridian">Meridian (corporate)</sta-option>
+        <sta-option value="loam">Loam (soft and organic)</sta-option>
+      </sta-select>
       <div class="examples">
         <section>
           <h2>Buttons</h2>
           <div class="row">
-            <gs-button variant="primary">Save</gs-button><gs-button>Cancel</gs-button>
-            <gs-button variant="primary" disabled>Save</gs-button
-            ><gs-button disabled>Cancel</gs-button>
+            <sta-button variant="primary">Save</sta-button><sta-button>Cancel</sta-button>
+            <sta-button variant="primary" disabled>Save</sta-button
+            ><sta-button disabled>Cancel</sta-button>
           </div>
         </section>
         <section>
           <h2>Input</h2>
           <div class="stack">
-            <gs-input
+            <sta-input
               label="Email"
               hint="We reply within a day."
               placeholder="you@example.com"
-            ></gs-input>
-            <gs-input
+            ></sta-input>
+            <sta-input
               label="Work email"
               value="sam@"
               error="Enter a full email address."
-            ></gs-input>
-            <gs-input label="Account email" value="sam@example.com" disabled></gs-input>
+            ></sta-input>
+            <sta-input label="Account email" value="sam@example.com" disabled></sta-input>
           </div>
         </section>
         <section>
           <h2>Select</h2>
           <div class="stack">
-            <gs-select label="Plan"
-              ><gs-option value="starter">Starter</gs-option><gs-option value="team">Team</gs-option
-              ><gs-option value="business">Business</gs-option></gs-select
+            <sta-select label="Plan"
+              ><sta-option value="starter">Starter</sta-option
+              ><sta-option value="team">Team</sta-option
+              ><sta-option value="business">Business</sta-option></sta-select
             >
-            <gs-select label="Region" disabled><gs-option value="eu">Europe</gs-option></gs-select>
+            <sta-select label="Region" disabled
+              ><sta-option value="eu">Europe</sta-option></sta-select
+            >
           </div>
         </section>
         <section>
           <h2>Checkbox</h2>
           <div class="row">
-            <gs-checkbox>Off</gs-checkbox><gs-checkbox checked>On</gs-checkbox
-            ><gs-checkbox disabled>Off, disabled</gs-checkbox
-            ><gs-checkbox checked disabled>On, disabled</gs-checkbox>
+            <sta-checkbox>Off</sta-checkbox><sta-checkbox checked>On</sta-checkbox
+            ><sta-checkbox disabled>Off, disabled</sta-checkbox
+            ><sta-checkbox checked disabled>On, disabled</sta-checkbox>
           </div>
         </section>
         <section>
           <h2>Radio group</h2>
           <div class="stack">
-            <gs-radio-group label="Billing" name="billing"
-              ><gs-radio value="monthly" checked>Monthly</gs-radio
-              ><gs-radio value="yearly">Yearly</gs-radio></gs-radio-group
+            <sta-radio-group label="Billing" name="billing"
+              ><sta-radio value="monthly" checked>Monthly</sta-radio
+              ><sta-radio value="yearly">Yearly</sta-radio></sta-radio-group
             >
-            <gs-radio-group label="Invoices" name="invoices" disabled
-              ><gs-radio value="email" checked>Email</gs-radio
-              ><gs-radio value="post">Post</gs-radio></gs-radio-group
+            <sta-radio-group label="Invoices" name="invoices" disabled
+              ><sta-radio value="email" checked>Email</sta-radio
+              ><sta-radio value="post">Post</sta-radio></sta-radio-group
             >
           </div>
         </section>
         <section>
           <h2>Switch</h2>
           <div class="row">
-            <gs-switch>Off</gs-switch><gs-switch checked>On</gs-switch
-            ><gs-switch disabled>Off, disabled</gs-switch
-            ><gs-switch checked disabled>On, disabled</gs-switch>
+            <sta-switch>Off</sta-switch><sta-switch checked>On</sta-switch
+            ><sta-switch disabled>Off, disabled</sta-switch
+            ><sta-switch checked disabled>On, disabled</sta-switch>
           </div>
         </section>
         <section>
           <h2>Slider</h2>
           <div class="stack">
-            <gs-slider label="Volume" value="60"></gs-slider
-            ><gs-slider label="Balance" value="40" disabled></gs-slider>
+            <sta-slider label="Volume" value="60"></sta-slider
+            ><sta-slider label="Balance" value="40" disabled></sta-slider>
           </div>
         </section>
         <section>
           <h2>Tabs</h2>
-          <gs-tabs label="Workspace"
-            ><gs-tab slot="tab">Plan</gs-tab><gs-tab slot="tab">Team</gs-tab
-            ><gs-tab slot="tab" disabled>Files</gs-tab>
-            <gs-tab-panel><p>Plan details</p></gs-tab-panel
-            ><gs-tab-panel><p>Team members</p></gs-tab-panel
-            ><gs-tab-panel><p>Shared files</p></gs-tab-panel></gs-tabs
+          <sta-tabs label="Workspace"
+            ><sta-tab slot="tab">Plan</sta-tab><sta-tab slot="tab">Team</sta-tab
+            ><sta-tab slot="tab" disabled>Files</sta-tab>
+            <sta-tab-panel><p>Plan details</p></sta-tab-panel
+            ><sta-tab-panel><p>Team members</p></sta-tab-panel
+            ><sta-tab-panel><p>Shared files</p></sta-tab-panel></sta-tabs
           >
         </section>
         <section>
           <h2>Accordion</h2>
-          <gs-accordion heading-level="3"
-            ><gs-accordion-item open
-              ><span slot="summary">Shipping</span>Orders leave within two days.</gs-accordion-item
-            ><gs-accordion-item
-              ><span slot="summary">Returns</span>Send items back within 30 days.</gs-accordion-item
-            ></gs-accordion
+          <sta-accordion heading-level="3"
+            ><sta-accordion-item open
+              ><span slot="summary">Shipping</span>Orders leave within two days.</sta-accordion-item
+            ><sta-accordion-item
+              ><span slot="summary">Returns</span>Send items back within 30
+              days.</sta-accordion-item
+            ></sta-accordion
           >
         </section>
         <section>
           <h2>Alerts</h2>
           <div class="stack">
-            <gs-alert variant="info"
-              ><span slot="heading">New version</span>Refresh to update.</gs-alert
+            <sta-alert variant="info"
+              ><span slot="heading">New version</span>Refresh to update.</sta-alert
             >
-            <gs-alert variant="success"
-              ><span slot="heading">Changes saved</span>Your team can see them.</gs-alert
+            <sta-alert variant="success"
+              ><span slot="heading">Changes saved</span>Your team can see them.</sta-alert
             >
-            <gs-alert variant="warning"
-              ><span slot="heading">Trial ending</span>Three days are left.</gs-alert
+            <sta-alert variant="warning"
+              ><span slot="heading">Trial ending</span>Three days are left.</sta-alert
             >
-            <gs-alert variant="danger"
-              ><span slot="heading">Payment failed</span>Check your card details.</gs-alert
+            <sta-alert variant="danger"
+              ><span slot="heading">Payment failed</span>Check your card details.</sta-alert
             >
           </div>
         </section>
         <section>
           <h2>Card</h2>
-          <gs-card
+          <sta-card
             ><h3 slot="heading">Team workspace</h3>
             <p>Shared files, comments, and roles for up to 20 people.</p>
-            <gs-button slot="actions" variant="primary">Open</gs-button></gs-card
+            <sta-button slot="actions" variant="primary">Open</sta-button></sta-card
           >
         </section>
         <section>
           <h2>Dialog</h2>
-          <gs-button id="open-dialog">Delete project</gs-button>
-          <gs-dialog id="dialog"
+          <sta-button id="open-dialog">Delete project</sta-button>
+          <sta-dialog id="dialog"
             ><h2 slot="heading">Delete project?</h2>
             <p>This removes every file. You can't undo it.</p>
-            <gs-button slot="footer" data-close>Cancel</gs-button
-            ><gs-button slot="footer" variant="primary" data-close>Delete</gs-button></gs-dialog
+            <sta-button slot="footer" data-close>Cancel</sta-button
+            ><sta-button slot="footer" variant="primary" data-close>Delete</sta-button></sta-dialog
           >
         </section>
       </div>
     </main>
     <script type="module">
       const select = document.querySelector('#theme');
-      const names = [...select.querySelectorAll('gs-option')].map((option) =>
+      const names = [...select.querySelectorAll('sta-option')].map((option) =>
         option.getAttribute('value'),
       );
       const apply = (name) => {
@@ -229,7 +233,7 @@
       const url = new URL(location.href);
       const asked = url.searchParams.get('theme');
       if (names.includes(asked)) {
-        await customElements.whenDefined('gs-select');
+        await customElements.whenDefined('sta-select');
         select.value = asked;
         apply(asked);
       }

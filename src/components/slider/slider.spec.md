@@ -1,4 +1,4 @@
-# `gs-slider` specification
+# `sta-slider` specification
 
 **Status:** Stage 8 done 2026-11-30; Stage 9 plan and test page ready (`demos/slider-example.html`), manual pass next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat: "Approve as drafted" (decisions A–K, each the
@@ -53,7 +53,7 @@ step="5" value="50">` and `delegatesFocus`).
 | Deviation                                                              | Reason                                                                                                                                                           | Source / evidence                         |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | A native `<input type="range">` instead of an ARIA `slider` on a `div` | CLAUDE.md 3.2 (native before ARIA); touch screen readers adjust a native range without synthesized keys (the pattern's own warning); form behavior for free      | APG warning; **verify** on iOS in Stage 9 |
-| Page Up / Page Down implemented by Gesso                               | Native moves one step; APG's optional keys move further. Implemented so every engine matches (larger step: Stage 2 decision)                                     | **measured**                              |
+| Page Up / Page Down implemented by Staple                              | Native moves one step; APG's optional keys move further. Implemented so every engine matches (larger step: Stage 2 decision)                                     | **measured**                              |
 | Arrow direction made the same in every engine for RTL and vertical     | Engines disagree (above). Proposed: Up and Right always increase, Down and Left always decrease, as APG lists them, whatever the direction; to settle in Stage 2 | **measured**; APG note on reversing keys  |
 | No multi-thumb range                                                   | Multi-Thumb Slider is its own backlog item (21)                                                                                                                  | CLAUDE.md section 9                       |
 
@@ -115,7 +115,7 @@ changes nothing and fires nothing **verify**.
 | new: touch screen readers       | APG warns that ARIA sliders may not be adjustable with touch AT                                                                          | Native input; Stage 9 on iOS VoiceOver (swipe up/down) and, if possible, TalkBack                                                                      | Verify  |
 | new: thumb target size          | WCAG 2.5.8: 24 × 24                                                                                                                      | Thumb at least 24px, or the whole track height a 24px target                                                                                           | Planned |
 | new: value display              | The APG example shows the value next to the thumb for low vision                                                                         | Stage 2: an optional visible value (text, from the same value text), never the only way to know the value                                              | Open    |
-| Description controller          | `<gs-tooltip for>` on the slider                                                                                                         | `[ariaTarget]()` returns the shadow input                                                                                                              | Planned |
+| Description controller          | `<sta-tooltip for>` on the slider                                                                                                        | `[ariaTarget]()` returns the shadow input                                                                                                              | Planned |
 
 ## Semantics placement decision
 
@@ -123,7 +123,7 @@ changes nothing and fires nothing **verify**.
   `<input type="range">` carries the role, value, range, orientation, value text, and name.
   Nothing on the host. The host is form-associated with `delegatesFocus`.
 - Why: native semantics and platform adjustment for touch screen readers (Deviations), native
-  keys and pointer dragging; Gesso adds Page Up / Page Down, consistent arrow direction, the
+  keys and pointer dragging; Staple adds Page Up / Page Down, consistent arrow direction, the
   value text, and the look.
 - Accessible name, in order of precedence (as Input, Select, Meter):
   1. `label` attribute → `aria-label` on the input.
@@ -160,13 +160,13 @@ thumbs (Multi-Thumb Slider), a value bubble on the thumb (decision F).
 
 ### Events
 
-| Event                      | Detail    | Cancelable | Fired when                                                                                                                                                        |
-| -------------------------- | --------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `input` (native)           | `Event`   | No         | Passes through from the inner input while the value changes (each key, while dragging); dispatched on the host for Page Up / Page Down and Gesso's arrow handling |
-| `change`                   | `Event`   | No         | Re-dispatched on the host after the inner `change` (not composed): after each key, and when a drag ends                                                           |
-| `focus`, `blur`, `keydown` | as native | as native  | Pass through or retarget                                                                                                                                          |
+| Event                      | Detail    | Cancelable | Fired when                                                                                                                                                         |
+| -------------------------- | --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `input` (native)           | `Event`   | No         | Passes through from the inner input while the value changes (each key, while dragging); dispatched on the host for Page Up / Page Down and Staple's arrow handling |
+| `change`                   | `Event`   | No         | Re-dispatched on the host after the inner `change` (not composed): after each key, and when a drag ends                                                            |
+| `focus`, `blur`, `keydown` | as native | as native  | Pass through or retarget                                                                                                                                           |
 
-No `gs-` events; none for changes in code.
+No `sta-` events; none for changes in code.
 
 ### Slots
 
@@ -191,24 +191,24 @@ No `gs-` events; none for changes in code.
 
 ### Tokens
 
-| Component token                                       | Semantic fallback                                                               | Used for                                                            |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `--gs-slider-track-size`                              | `--gs-space-1`                                                                  | Track thickness                                                     |
-| `--gs-slider-track-bg`                                | `--gs-color-surface-hover`                                                      | Unfilled track                                                      |
-| `--gs-slider-track-border-color`                      | `--gs-color-border`                                                             | Track edge (3:1 against the page)                                   |
-| `--gs-slider-fill`                                    | `--gs-color-action-bg`                                                          | Filled part, from the minimum to the thumb (3:1 against the track)  |
-| `--gs-slider-thumb-size`                              | `--gs-control-size`                                                             | Thumb diameter                                                      |
-| `--gs-slider-thumb-bg`                                | `--gs-color-surface`                                                            | Thumb                                                               |
-| `--gs-slider-thumb-border-color`                      | `--gs-color-action-bg`                                                          | Thumb edge (3:1)                                                    |
-| `--gs-slider-thumb-border-width`                      | `--gs-scale-border-width-2` (global: no semantic 2px border exists; decision K) | Thumb edge width (2px, so the thumb's edge reads at its small size) |
-| `--gs-slider-min-size`                                | `--gs-target-size-min`                                                          | The input's block size: a 24px target around the thumb              |
-| `--gs-slider-min-inline-size`                         | `--gs-size-meter`                                                               | Shortest horizontal track (Meter row)                               |
-| `--gs-slider-vertical-block-size`                     | `--gs-size-meter`                                                               | Vertical track length                                               |
-| `--gs-slider-gap`                                     | `--gs-space-2`                                                                  | Between label row, track row, hint; between adornments and track    |
-| `--gs-slider-value-fg`                                | `--gs-color-text`                                                               | Visible value                                                       |
-| `--gs-slider-hint-fg`                                 | `--gs-color-text-subtle`                                                        | Hint and adornments                                                 |
-| `--gs-slider-fg-disabled`                             | `--gs-color-disabled-fg`                                                        | Disabled track edge, fill, thumb edge, text                         |
-| `--gs-slider-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`                                                             | Focus ring around the thumb                                         |
+| Component token                                        | Semantic fallback                                                                | Used for                                                            |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `--sta-slider-track-size`                              | `--sta-space-1`                                                                  | Track thickness                                                     |
+| `--sta-slider-track-bg`                                | `--sta-color-surface-hover`                                                      | Unfilled track                                                      |
+| `--sta-slider-track-border-color`                      | `--sta-color-border`                                                             | Track edge (3:1 against the page)                                   |
+| `--sta-slider-fill`                                    | `--sta-color-action-bg`                                                          | Filled part, from the minimum to the thumb (3:1 against the track)  |
+| `--sta-slider-thumb-size`                              | `--sta-control-size`                                                             | Thumb diameter                                                      |
+| `--sta-slider-thumb-bg`                                | `--sta-color-surface`                                                            | Thumb                                                               |
+| `--sta-slider-thumb-border-color`                      | `--sta-color-action-bg`                                                          | Thumb edge (3:1)                                                    |
+| `--sta-slider-thumb-border-width`                      | `--sta-scale-border-width-2` (global: no semantic 2px border exists; decision K) | Thumb edge width (2px, so the thumb's edge reads at its small size) |
+| `--sta-slider-min-size`                                | `--sta-target-size-min`                                                          | The input's block size: a 24px target around the thumb              |
+| `--sta-slider-min-inline-size`                         | `--sta-size-meter`                                                               | Shortest horizontal track (Meter row)                               |
+| `--sta-slider-vertical-block-size`                     | `--sta-size-meter`                                                               | Vertical track length                                               |
+| `--sta-slider-gap`                                     | `--sta-space-2`                                                                  | Between label row, track row, hint; between adornments and track    |
+| `--sta-slider-value-fg`                                | `--sta-color-text`                                                               | Visible value                                                       |
+| `--sta-slider-hint-fg`                                 | `--sta-color-text-subtle`                                                        | Hint and adornments                                                 |
+| `--sta-slider-fg-disabled`                             | `--sta-color-disabled-fg`                                                        | Disabled track edge, fill, thumb edge, text                         |
+| `--sta-slider-focus-ring-color` / `-width` / `-offset` | `--sta-focus-ring-*`                                                             | Focus ring around the thumb                                         |
 
 Forced colors: track edge `ButtonText`, fill and thumb `Highlight` (`CanvasText` thumb edge),
 disabled `GrayText`, focus ring `Highlight`; `forced-color-adjust: none` only on the input, with
@@ -235,7 +235,7 @@ Motion: none (the thumb follows the pointer and keys at once).
 - `slider.ts`: every approved property, typed: numbers for `min`, `max`, `step`, `value`; the
   `value` attribute as `defaultValue` (undefined = the midpoint); `page-step`, `orientation`,
   `value-text`, `valueFormatter` (property only), `hide-value`, `label`; `effectivePageStep`;
-  `delegatesFocus`; an empty render. Exported from `gesso-ui` and `gesso-ui/slider`.
+  `delegatesFocus`; an empty render. Exported from `staple-ui` and `staple-ui/slider`.
 
 ## Stage 4 results (2026-11-29)
 
@@ -273,7 +273,7 @@ cancels a key keeps the value; disabled ignores keys; one Tab stop on the thumb;
 the end of the track moves there, focuses it as a native range does, and fires one `change`;
 dragging fires `input` as it moves and one `change` at the end.
 
-Implementation: Page Up, Page Down, Left, and Right are handled by Gesso (the native default
+Implementation: Page Up, Page Down, Left, and Right are handled by Staple (the native default
 is prevented); it sets the native input and fires the native input's `input` and `change`, so
 every listener sees the same events as for a native key. Up, Down, Home, End, and pointer
 dragging stay native.
@@ -364,7 +364,7 @@ range from `validationTarget()`, so a custom message blocks submission, as the A
 - **Shared code:** the number-attribute converters and the key rules (`rangeKeyDelta()`) moved
   into `src/internal/range.ts`, shared with Multi-Thumb Slider (its decision J). No behavior
   change; Slider's tests pass.
-- **Fixed:** after Gesso set the value (Page Up / Page Down, or an arrow in right-to-left),
+- **Fixed:** after Staple set the value (Page Up / Page Down, or an arrow in right-to-left),
   Firefox fired a native `change`, with no `input`, on the next key that changed nothing (at an
   end of the range). Slider passes `change` on only after an `input` now; a new keyboard test
   covers it (60 tests).
@@ -380,11 +380,11 @@ section 7). It runs the section 8 checklist early, to find gaps before the revie
 | ----------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Spec links the APG pattern; deviations listed with reasons                          | Met         | APG Slider pattern and the Color Viewer example (read in the browser, 2026-11-30; three other examples listed, **verify**); four deviations with reasons (native range, Page keys, arrow direction, one thumb) |
 | Semantics follow the placement rule; no unnecessary ARIA                            | Met         | Branch A: a native range in the shadow root; `aria-valuetext` only with words, `aria-orientation` only when vertical, `aria-label` only with `label`; nothing on the host. Chromium's tree via CDP matches     |
-| Every APG key is implemented and tested                                             | Met         | All eight APG keys, with real key events in three engines; Page Up / Page Down and Left / Right implemented by Gesso so every engine agrees (Stage 5)                                                          |
+| Every APG key is implemented and tested                                             | Met         | All eight APG keys, with real key events in three engines; Page Up / Page Down and Left / Right implemented by Staple so every engine agrees (Stage 5)                                                         |
 | Focus is visible, never lost, and restored where required                           | Met         | A ring around the slider on `:focus-visible`; one Tab stop where a native range is one (Safari's defaults leave it out, like buttons); nothing is removed while focused                                        |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 9 axe tests (label slot and attribute, value text and hint, vertical, disabled, adornments, dark, RTL, a labeled group with formatters); axe on the nine docs examples in light and dark: no violations        |
 | Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/slider-example.html` are ready; every result cell is empty. The iOS swipe check decides whether the native choice did its job (APG warning)                                       |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | Tokens throughout; the thumb edge falls back to the global `--gs-scale-border-width-2` (decision K). Nine parts and 18 tokens documented; forced colors, RTL, vertical tested; no motion                       |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | Tokens throughout; the thumb edge falls back to the global `--sta-scale-border-width-2` (decision K). Nine parts and 18 tokens documented; forced colors, RTL, vertical tested; no motion                      |
 | Works in plain HTML with no framework; form behavior tested                         | Partly      | Form behavior: submit, reset, restore, decimals, custom validity (Stage 7). The plain-HTML test page is run in Stage 9                                                                                         |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item in `custom-elements.json` (regenerates identically); nine examples cover range and step, value text, adornments, events, vertical, disabled, RTL, tokens                                     |
 | No breaking change without a changelog entry                                        | Met         | New component; `.changeset/slider.md` (minor), including the shared range model                                                                                                                                |
@@ -557,7 +557,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   number of steps (at least one)**: 0–100 by 1 moves 10. Alternative: always ten steps.
 - **D. Arrow direction.** **Up always increases and Down decreases; Left and Right follow the
   track: in right-to-left, Right decreases (the thumb moves right, toward the minimum); in
-  vertical, Right increases.** Matches Chromium (and Firefox in RTL); Gesso fixes WebKit (RTL)
+  vertical, Right increases.** Matches Chromium (and Firefox in RTL); Staple fixes WebKit (RTL)
   and Firefox and WebKit (vertical). Alternative: APG's table literally (Right always
   increases), which moves the thumb against the arrow in RTL.
 - **E. Value text.** **`value-text` for fixed words, and a `valueFormatter` function property
@@ -571,8 +571,8 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   the bottom). Alternative: later.
 - **I. Adornments and hint.** **`start`, `end`, and `hint` slots**, as Input. Alternative: label
   only.
-- **J. Events.** **Native `input` passes through; `change` re-dispatched on the host; Gesso's
-  own key handling fires both, like native.** No `gs-` events.
-- **K. Thumb edge width.** **Fall back to the global `--gs-scale-border-width-2`** (CLAUDE.md
+- **J. Events.** **Native `input` passes through; `change` re-dispatched on the host; Staple's
+  own key handling fires both, like native.** No `sta-` events.
+- **K. Thumb edge width.** **Fall back to the global `--sta-scale-border-width-2`** (CLAUDE.md
   4 asks for a semantic fallback; none exists for a 2px edge). Alternative: add a semantic
-  `--gs-border-width-strong` token for this and later components.
+  `--sta-border-width-strong` token for this and later components.

@@ -1,5 +1,5 @@
 /**
- * The package-internal contract between `<gs-toolbar>` and the controls inside it
+ * The package-internal contract between `<sta-toolbar>` and the controls inside it
  * (toolbar.spec.md, decision I; as Card's `feedArticle`). Not public API.
  *
  * A toolbar roves focus over its items with a roving tabindex. Most items need nothing: the
@@ -10,7 +10,7 @@
  * the handle it returns when the control leaves.
  */
 
-export const toolbarItem = Symbol('gesso.toolbarItem');
+export const toolbarItem = Symbol('staple.toolbarItem');
 
 export type ToolbarOrientation = 'horizontal' | 'vertical';
 

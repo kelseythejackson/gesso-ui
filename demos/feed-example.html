@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -55,43 +55,43 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="gs-width--lg">
+        <div class="sta-width--lg">
           <h3 id="feed-default-title" style="margin: 0 0 1rem">Restaurant reviews</h3>
-          <gs-feed labelledby="feed-default-title" complete>
-            <gs-card>
+          <sta-feed labelledby="feed-default-title" complete>
+            <sta-card>
               <h4 slot="heading">Trattoria Nonna</h4>
               <p>Crisp crust, slow service, worth the wait.</p>
-              <gs-button slot="actions">Save</gs-button>
-            </gs-card>
-            <gs-card>
+              <sta-button slot="actions">Save</sta-button>
+            </sta-card>
+            <sta-card>
               <h4 slot="heading">Pho Saigon</h4>
               <p>Bright broth and a short queue at lunch.</p>
-              <gs-button slot="actions">Save</gs-button>
-            </gs-card>
-            <gs-card>
+              <sta-button slot="actions">Save</sta-button>
+            </sta-card>
+            <sta-card>
               <h4 slot="heading">The Green Fork</h4>
               <p>Seasonal plates; book ahead on weekends.</p>
-              <gs-button slot="actions">Save</gs-button>
-            </gs-card>
-          </gs-feed>
+              <sta-button slot="actions">Save</sta-button>
+            </sta-card>
+          </sta-feed>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: loading</h2>
-        <div class="gs-stack gs-width--lg">
+        <div class="sta-stack sta-width--lg">
           <h3 id="feed-loading-title" style="margin: 0">Latest posts</h3>
-          <gs-feed id="post-feed" labelledby="feed-loading-title" load-threshold="1">
-            <gs-card
+          <sta-feed id="post-feed" labelledby="feed-loading-title" load-threshold="1">
+            <sta-card
               ><h4 slot="heading">Post 1</h4>
-              <p>The first post.</p></gs-card
+              <p>The first post.</p></sta-card
             >
-            <gs-card
+            <sta-card
               ><h4 slot="heading">Post 2</h4>
-              <p>The second post.</p></gs-card
+              <p>The second post.</p></sta-card
             >
-          </gs-feed>
+          </sta-feed>
           <p id="post-status" role="status" style="margin: 0"></p>
-          <gs-button id="post-more">Load more</gs-button>
+          <sta-button id="post-more">Load more</sta-button>
         </div>
 
         <script>
@@ -107,7 +107,7 @@
               await new Promise((resolve) => setTimeout(resolve, 600)); // a stand-in for fetch()
               const from = postFeed.articles.length + 1;
               for (let n = from; n < from + 2 && n <= lastPost; n++) {
-                const card = document.createElement('gs-card');
+                const card = document.createElement('sta-card');
                 card.innerHTML = `<h4 slot="heading">Post ${n}</h4><p>Post number ${n}.</p>`;
                 postFeed.append(card);
               }
@@ -120,61 +120,61 @@
             postMore.hidden = postFeed.complete;
           }
 
-          postFeed.addEventListener('gs-load', loadPosts);
+          postFeed.addEventListener('sta-load', loadPosts);
           postMore.addEventListener('click', loadPosts);
         </script>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: total</h2>
-        <div class="gs-width--lg">
-          <gs-feed label="Search results" total="120">
-            <gs-card
+        <div class="sta-width--lg">
+          <sta-feed label="Search results" total="120">
+            <sta-card
               ><h3 slot="heading">Result 1</h3>
-              <p>The best match.</p></gs-card
+              <p>The best match.</p></sta-card
             >
-            <gs-card
+            <sta-card
               ><h3 slot="heading">Result 2</h3>
-              <p>Also relevant.</p></gs-card
+              <p>Also relevant.</p></sta-card
             >
-          </gs-feed>
+          </sta-feed>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="gs-width--lg" dir="rtl" lang="ar">
+        <div class="sta-width--lg" dir="rtl" lang="ar">
           <h3 id="feed-rtl-title" style="margin: 0 0 1rem">مراجعات المطاعم</h3>
-          <gs-feed labelledby="feed-rtl-title" complete>
-            <gs-card
+          <sta-feed labelledby="feed-rtl-title" complete>
+            <sta-card
               ><h4 slot="heading">مطعم البحر</h4>
-              <p>سمك طازج وخدمة سريعة.</p></gs-card
+              <p>سمك طازج وخدمة سريعة.</p></sta-card
             >
-            <gs-card
+            <sta-card
               ><h4 slot="heading">بيت الشاي</h4>
-              <p>مكان هادئ للقراءة.</p></gs-card
+              <p>مكان هادئ للقراءة.</p></sta-card
             >
-          </gs-feed>
+          </sta-feed>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .compact-feed {
-            --gs-feed-gap: var(--gs-space-2);
-            --gs-card-padding: var(--gs-space-4);
-            --gs-card-focus-ring-color: var(--gs-color-blue-600);
+            --sta-feed-gap: var(--sta-space-2);
+            --sta-card-padding: var(--sta-space-4);
+            --sta-card-focus-ring-color: var(--sta-color-blue-600);
           }
         </style>
-        <div class="gs-width--lg">
-          <gs-feed class="compact-feed" label="Notifications" complete>
-            <gs-card
+        <div class="sta-width--lg">
+          <sta-feed class="compact-feed" label="Notifications" complete>
+            <sta-card
               ><h3 slot="heading">Build passed</h3>
-              <p>main, 2 minutes ago.</p></gs-card
+              <p>main, 2 minutes ago.</p></sta-card
             >
-            <gs-card
+            <sta-card
               ><h3 slot="heading">New comment</h3>
-              <p>On "Feed docs", 5 minutes ago.</p></gs-card
+              <p>On "Feed docs", 5 minutes ago.</p></sta-card
             >
-          </gs-feed>
+          </sta-feed>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

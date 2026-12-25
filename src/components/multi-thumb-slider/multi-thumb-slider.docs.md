@@ -1,6 +1,6 @@
 # Multi-Thumb Slider
 
-`<gs-multi-thumb-slider>` picks a range with two thumbs: a price from $100 to $250, a stay of
+`<sta-multi-thumb-slider>` picks a range with two thumbs: a price from $100 to $250, a stay of
 3 to 7 nights, ages 18 to 65. It implements the
 [WAI-ARIA APG Slider (Multi-Thumb) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/)
 with two native `<input type="range">` underneath, so screen readers and touch screen readers
@@ -11,13 +11,13 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
 
 ```html
 <!-- example: hero -->
-<div class="gs-cluster gs-align--start gs-gap--6 gs-width--full">
+<div class="sta-cluster sta-align--start sta-gap--6 sta-width--full">
   <div
-    class="gs-stack gs-gap--3 gs-border gs-rounded--md"
+    class="sta-stack sta-gap--3 sta-border sta-rounded--md"
     style="padding: 1rem 1.25rem; flex: 1 1 16rem"
   >
     <strong>Filters</strong>
-    <gs-multi-thumb-slider
+    <sta-multi-thumb-slider
       id="price-filter"
       name="price"
       max="400"
@@ -26,34 +26,34 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
       upper-value="250"
       hint="Before taxes."
       label="Price per night (US dollars)"
-    ></gs-multi-thumb-slider>
-    <gs-checkbox name="power" label="Shore power"></gs-checkbox>
-    <gs-checkbox name="showers" label="Near the showers"></gs-checkbox>
-    <div><gs-button id="price-show" variant="primary">Show 3 berths</gs-button></div>
+    ></sta-multi-thumb-slider>
+    <sta-checkbox name="power" label="Shore power"></sta-checkbox>
+    <sta-checkbox name="showers" label="Near the showers"></sta-checkbox>
+    <div><sta-button id="price-show" variant="primary">Show 3 berths</sta-button></div>
   </div>
-  <ul id="price-results" class="gs-reset-list gs-stack gs-gap--2" style="flex: 1 1 14rem">
+  <ul id="price-results" class="sta-reset-list sta-stack sta-gap--2" style="flex: 1 1 14rem">
     <li data-price="120">
-      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="sta-split sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth B12</strong>
-        <span class="gs-fg--subtle">$120 a night · 12 m</span>
+        <span class="sta-fg--subtle">$120 a night · 12 m</span>
       </div>
     </li>
     <li data-price="210">
-      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="sta-split sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth A7</strong>
-        <span class="gs-fg--subtle">$210 a night · 14 m</span>
+        <span class="sta-fg--subtle">$210 a night · 14 m</span>
       </div>
     </li>
     <li data-price="100">
-      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="sta-split sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth C3</strong>
-        <span class="gs-fg--subtle">$100 a night · 10 m</span>
+        <span class="sta-fg--subtle">$100 a night · 10 m</span>
       </div>
     </li>
     <li data-price="320">
-      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="sta-split sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth D4</strong>
-        <span class="gs-fg--subtle">$320 a night · 18 m</span>
+        <span class="sta-fg--subtle">$320 a night · 18 m</span>
       </div>
     </li>
   </ul>
@@ -72,7 +72,7 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
         `Show ${shown} berth${shown === 1 ? '' : 's'}`;
     };
     filter.addEventListener('input', update);
-    customElements.whenDefined('gs-multi-thumb-slider').then(update);
+    customElements.whenDefined('sta-multi-thumb-slider').then(update);
   }
 </script>
 ```
@@ -82,18 +82,18 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
 With a bundler:
 
 ```js
-import 'gesso-ui/multi-thumb-slider'; // registers <gs-multi-thumb-slider>
+import 'staple-ui/multi-thumb-slider'; // registers <sta-multi-thumb-slider>
 ```
 
 ```html
-<gs-multi-thumb-slider
+<sta-multi-thumb-slider
   name="price"
   max="400"
   lower-value="100"
   upper-value="250"
   label="Price per night"
 >
-</gs-multi-thumb-slider>
+</sta-multi-thumb-slider>
 ```
 
 The range is 0 to 100 in steps of 1 unless you set `min`, `max`, and `step`. Without
@@ -118,7 +118,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div>
-  <gs-multi-thumb-slider
+  <sta-multi-thumb-slider
     id="price-range"
     name="price"
     max="400"
@@ -128,7 +128,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
     hint="Before taxes."
     label="Price per night"
   >
-  </gs-multi-thumb-slider>
+  </sta-multi-thumb-slider>
 </div>
 
 <script>
@@ -147,10 +147,10 @@ readers.
 ```html
 <!-- example: adornments -->
 <div>
-  <gs-multi-thumb-slider max="10" lower-value="2" upper-value="8" hide-value label="Spice level">
+  <sta-multi-thumb-slider max="10" lower-value="2" upper-value="8" hide-value label="Spice level">
     <span slot="start" aria-hidden="true">Mild</span>
     <span slot="end" aria-hidden="true">Hot</span>
-  </gs-multi-thumb-slider>
+  </sta-multi-thumb-slider>
 </div>
 ```
 
@@ -166,11 +166,11 @@ night.
 ```html
 <!-- example: gap -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Flexible dates</strong>
-  <gs-multi-thumb-slider
+  <sta-multi-thumb-slider
     id="stay-length"
     min="1"
     max="14"
@@ -180,8 +180,8 @@ night.
     lower-label="Shortest stay"
     upper-label="Longest stay"
     label="Length of stay (nights)"
-  ></gs-multi-thumb-slider>
-  <p id="stay-summary" class="gs-fg--subtle" style="margin: 0">
+  ></sta-multi-thumb-slider>
+  <p id="stay-summary" class="sta-fg--subtle" style="margin: 0">
     Stays of 3 to 7 nights from Friday 12 December.
   </p>
 </div>
@@ -203,8 +203,8 @@ lets go or after a key. Read `lowerValue` and `upperValue`.
 
 ```html
 <!-- example: events -->
-<div class="gs-stack">
-  <gs-multi-thumb-slider
+<div class="sta-stack">
+  <sta-multi-thumb-slider
     id="age-range"
     min="18"
     max="90"
@@ -212,7 +212,7 @@ lets go or after a key. Read `lowerValue` and `upperValue`.
     upper-value="40"
     label="Age"
   >
-  </gs-multi-thumb-slider>
+  </sta-multi-thumb-slider>
   <p id="age-result" style="margin: 0">Showing people aged 25 to 40.</p>
 </div>
 
@@ -232,8 +232,8 @@ Both values are submitted under `name`, low first (`price=100&price=250`). For t
 
 ```html
 <!-- example: form -->
-<form class="gs-stack" id="filter-form">
-  <gs-multi-thumb-slider
+<form class="sta-stack" id="filter-form">
+  <sta-multi-thumb-slider
     lower-name="min_price"
     upper-name="max_price"
     max="400"
@@ -242,10 +242,10 @@ Both values are submitted under `name`, low first (`price=100&price=250`). For t
     upper-value="300"
     label="Price"
   >
-  </gs-multi-thumb-slider>
-  <div class="gs-cluster">
-    <gs-button type="submit">Apply</gs-button>
-    <gs-button type="reset">Reset</gs-button>
+  </sta-multi-thumb-slider>
+  <div class="sta-cluster">
+    <sta-button type="submit">Apply</sta-button>
+    <sta-button type="reset">Reset</sta-button>
   </div>
   <output id="filter-output"></output>
 </form>
@@ -264,14 +264,14 @@ Both values are submitted under `name`, low first (`price=100&price=250`). For t
 ```html
 <!-- example: disabled -->
 <div>
-  <gs-multi-thumb-slider
+  <sta-multi-thumb-slider
     disabled
     lower-value="20"
     upper-value="60"
     hint="Pick a delivery date first."
     label="Delivery window"
   >
-  </gs-multi-thumb-slider>
+  </sta-multi-thumb-slider>
 </div>
 ```
 
@@ -283,7 +283,7 @@ is read with both thumbs, and keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<gs-multi-thumb-slider
+<sta-multi-thumb-slider
   name="price"
   label="Price"
   min="0"
@@ -292,32 +292,32 @@ is read with both thumbs, and keeps the form from submitting until you clear it.
   lower-value="20"
   upper-value="40"
   error="No rooms in that range. Widen it."
-></gs-multi-thumb-slider>
+></sta-multi-thumb-slider>
 ```
 
 ### Theming with tokens
 
-Each `--gs-multi-thumb-slider-*` token falls back to the matching `--gs-slider-*` token,
+Each `--sta-multi-thumb-slider-*` token falls back to the matching `--sta-slider-*` token,
 so a theme for Slider covers both. Set the multi-thumb token to style this one alone.
 
 ```html
 <!-- example: theming -->
 <style>
   .chunky-range {
-    --gs-multi-thumb-slider-track-size: var(--gs-space-2);
-    --gs-multi-thumb-slider-thumb-size: var(--gs-target-size-min);
-    --gs-multi-thumb-slider-fill: var(--gs-color-blue-600);
-    --gs-multi-thumb-slider-thumb-border-color: var(--gs-color-blue-600);
+    --sta-multi-thumb-slider-track-size: var(--sta-space-2);
+    --sta-multi-thumb-slider-thumb-size: var(--sta-target-size-min);
+    --sta-multi-thumb-slider-fill: var(--sta-color-blue-600);
+    --sta-multi-thumb-slider-thumb-border-color: var(--sta-color-blue-600);
   }
 </style>
 <div>
-  <gs-multi-thumb-slider
+  <sta-multi-thumb-slider
     class="chunky-range"
     lower-value="30"
     upper-value="80"
     label="Target range"
   >
-  </gs-multi-thumb-slider>
+  </sta-multi-thumb-slider>
 </div>
 ```
 

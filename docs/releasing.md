@@ -1,6 +1,6 @@
-# Releasing Gesso
+# Releasing Staple
 
-Gesso is released from GitHub Actions with Changesets (`docs/decisions.md`, decisions 5 and 8b).
+Staple is released from GitHub Actions with Changesets (`docs/decisions.md`, decisions 5 and 8b).
 Nobody publishes from their own machine. The workflow is `.github/workflows/release.yml`.
 
 ## How a release happens
@@ -42,13 +42,13 @@ mistake. It reads the same files a user installs, from both packages:
 - each element in `custom-elements.json`: its attributes and their defaults, events, slots, parts,
   and CSS custom properties;
 - the TypeScript declarations: the names each entry point exports, the values of literal unions
-  (`GsButtonVariant`), the properties of exported interfaces (event details), and each element's
+  (`StaButtonVariant`), the properties of exported interfaces (event details), and each element's
   public properties and methods (not lifecycle methods such as `render`);
 - the tokens in `tokens.css` and the utility classes.
 
 **Breaking** is anything removed or renamed, a value dropped from a union, or an attribute's
 default changed (CLAUDE.md section 6, "Variants"). Each must be covered by a changeset marked
-breaking that names the element it affects (`<gs-button>`), as the changelog wants anyway:
+breaking that names the element it affects (`<sta-button>`), as the changelog wants anyway:
 
 - while the version is `0.x`: bump `minor`, and text starting `**Breaking:**`;
 - from `1.0.0`: bump `major`.
@@ -66,7 +66,7 @@ without changing its value), accept it for the published version it differs from
 [
   {
     "version": "0.1.0",
-    "change": "<gs-button> attribute \"variant\"",
+    "change": "<sta-button> attribute \"variant\"",
     "reason": "Same default, now a constant."
   }
 ]
@@ -74,7 +74,7 @@ without changing its value), accept it for the published version it differs from
 
 An entry stops applying once a newer version is published, so the file can be emptied then. Before
 the first publish there is nothing to compare, and the check passes. To compare with another
-version or a local build: `node scripts/check-api.mjs --base gesso-ui@0.1.0` (an npm spec, a
+version or a local build: `node scripts/check-api.mjs --base staple-ui@0.1.0` (an npm spec, a
 `.tgz`, or a package folder; `--current` takes the same, and defaults to the working tree, built
 with `npm run build:cdn` and `npm run build:types`).
 
@@ -90,14 +90,14 @@ publish, because npm's trusted publishing can only be set up for a package npm a
    "Deployment branches and tags" allow only `main`. (Without this the workflow creates the
    environment with no protection on its first publish.)
 3. **A token for the first publish only.** On npmjs.com, create a granular access token with
-   read and write access to packages (it can't be limited to `gesso-ui` before the package
+   read and write access to packages (it can't be limited to `staple-ui` before the package
    exists), a short expiry, and "Bypass two-factor authentication" ticked, since the workflow
    can't answer a 2FA prompt. Add it to the `release` environment's secrets as `NPM_TOKEN`.
 4. **Release.** Merge the "Version packages" pull request. The workflow publishes `0.1.0` with
    the token (npm tries trusted publishing first, finds none, and uses the token), with
    provenance.
-5. **Switch to trusted publishing.** On npmjs.com, `gesso-ui`, Settings, Trusted publishing,
-   GitHub Actions: organization or user `kelseythejackson`, repository `gesso-ui`, workflow
+5. **Switch to trusted publishing.** On npmjs.com, `staple-ui`, Settings, Trusted publishing,
+   GitHub Actions: organization or user `kelseythejackson`, repository `staple-ui`, workflow
    filename `release.yml`, environment `release`. A new trusted publisher must publish
    successfully within 2 days or it expires, so set it up when the next release is close, or
    release a patch soon after. Once a release has published through it, delete the `NPM_TOKEN`
@@ -113,7 +113,7 @@ npx changeset pre enter next
 ```
 
 Commit the `.changeset/pre.json` it writes. Version pull requests then produce `0.2.0-next.0`,
-`0.2.0-next.1`, …, published under `next` (`npm install gesso-ui@next`), while `latest` stays on
+`0.2.0-next.1`, …, published under `next` (`npm install staple-ui@next`), while `latest` stays on
 the last stable version. To return to stable releases:
 
 ```bash
@@ -132,7 +132,7 @@ Commit that too; the next version pull request produces the stable version.
   trusted publisher, tick "Allow `npm publish`" under allowed actions. Without it only
   `npm stage publish` is allowed (found 2026-12-17; 0.3.0 was never published).
 - **A published version is broken**: npm allows unpublishing only within 72 hours and under
-  conditions; prefer `npm deprecate gesso-ui@<version> "<why>"` and release a fix.
+  conditions; prefer `npm deprecate staple-ui@<version> "<why>"` and release a fix.
 - **The version pull request is wrong**: fix the changesets on `main` (edit or delete them in a
   pull request); the workflow updates the version pull request on the next push.
 
@@ -143,4 +143,4 @@ Commit that too; the next version pull request produces the stable version.
 - Each job has only the permissions it needs; the workflow's default is none.
 - `changesets/action` is pinned to a commit, since its code runs where publishing is allowed.
 - The jobs that version, pack, or publish install dependencies fresh, without the Actions cache.
-- Forks never release: the workflow releases only in `kelseythejackson/gesso-ui`.
+- Forks never release: the workflow releases only in `kelseythejackson/staple-ui`.

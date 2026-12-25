@@ -1,17 +1,17 @@
 // React 19, as the docs teach it (site/src/content/docs/frameworks.mdx): props on the element
 // (React sets a property where the element has one) and `on` + the event's name as written for
-// Gesso's events. The native-shaped `input` and `change` are heard both ways the docs allow:
+// Staple's events. The native-shaped `input` and `change` are heard both ways the docs allow:
 // React's own `onInput` and `onChange` (the field and the select; React 19's change plugin
 // handles custom elements) and the lower-case `onchange` (the checkbox), a direct listener.
 
-import 'gesso-ui/input';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/select';
-import 'gesso-ui/slider';
-import 'gesso-ui/button';
-import 'gesso-ui/disclosure';
-import 'gesso-ui/dialog';
-import type {} from 'gesso-ui/react';
+import 'staple-ui/input';
+import 'staple-ui/checkbox';
+import 'staple-ui/select';
+import 'staple-ui/slider';
+import 'staple-ui/button';
+import 'staple-ui/disclosure';
+import 'staple-ui/dialog';
+import type {} from 'staple-ui/react';
 import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -34,7 +34,7 @@ export const mount: Mount = async (container, events) => {
     return (
       <>
         <form id="form">
-          <gs-input
+          <sta-input
             name="email"
             label="Email"
             value={s.email}
@@ -43,7 +43,7 @@ export const mount: Mount = async (container, events) => {
               update({ email: (e.target as HTMLElement & { value: string }).value });
             }}
           />
-          <gs-checkbox
+          <sta-checkbox
             name="terms"
             checked={s.terms}
             onchange={(e) => {
@@ -52,8 +52,8 @@ export const mount: Mount = async (container, events) => {
             }}
           >
             Terms
-          </gs-checkbox>
-          <gs-select
+          </sta-checkbox>
+          <sta-select
             name="size"
             label="Size"
             value={s.size}
@@ -63,34 +63,34 @@ export const mount: Mount = async (container, events) => {
             }}
           >
             {s.sizes.map((size) => (
-              <gs-option key={size} value={size}>
+              <sta-option key={size} value={size}>
                 {size.toUpperCase()}
-              </gs-option>
+              </sta-option>
             ))}
-          </gs-select>
-          <gs-slider name="volume" label="Volume" value={s.volume} valueFormatter={formatVolume} />
-          <gs-button type="submit" disabled={s.disabled}>
+          </sta-select>
+          <sta-slider name="volume" label="Volume" value={s.volume} valueFormatter={formatVolume} />
+          <sta-button type="submit" disabled={s.disabled}>
             Save
-          </gs-button>
+          </sta-button>
         </form>
-        <gs-disclosure
+        <sta-disclosure
           label="Details"
           open={s.open}
-          ongs-open={(e) => {
-            events.push('gs-open');
+          onsta-open={(e) => {
+            events.push('sta-open');
             update({ open: e.detail.open });
           }}
-          ongs-close={(e) => {
-            events.push('gs-close');
+          onsta-close={(e) => {
+            events.push('sta-close');
             update({ open: e.detail.open });
           }}
         >
           <p>Body</p>
-        </gs-disclosure>
+        </sta-disclosure>
         {s.dialog && (
-          <gs-dialog open label="Hello">
+          <sta-dialog open label="Hello">
             <p>Dialog body</p>
-          </gs-dialog>
+          </sta-dialog>
         )}
       </>
     );

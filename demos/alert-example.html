@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,30 +55,30 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: variants</h2>
-        <div class="gs-stack gs-gap--3 gs-max-width--xl">
-          <gs-alert>
+        <div class="sta-stack sta-gap--3 sta-max-width--xl">
+          <sta-alert>
             <span slot="heading">Update available</span>
             Version 2.4 is ready to install.
-          </gs-alert>
-          <gs-alert variant="success" polite>Your changes were saved.</gs-alert>
-          <gs-alert variant="warning">
+          </sta-alert>
+          <sta-alert variant="success" polite>Your changes were saved.</sta-alert>
+          <sta-alert variant="warning">
             <span slot="heading">Storage almost full</span>
             You have used 92% of your space.
-          </gs-alert>
-          <gs-alert variant="danger">
+          </sta-alert>
+          <sta-alert variant="danger">
             <span slot="heading">Couldn't save</span>
             Check your connection and try again.
-          </gs-alert>
+          </sta-alert>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: insert</h2>
-        <gs-button id="save-button">Save</gs-button>
-        <div class="gs-max-width--xl" id="save-messages" style="margin-block-start: 0.75rem"></div>
+        <sta-button id="save-button">Save</sta-button>
+        <div class="sta-max-width--xl" id="save-messages" style="margin-block-start: 0.75rem"></div>
 
         <script>
           document.querySelector('#save-button').addEventListener('click', () => {
-            const alert = document.createElement('gs-alert');
+            const alert = document.createElement('sta-alert');
             alert.variant = 'danger';
             alert.textContent = "Couldn't save: the server didn't respond. Try again in a minute.";
             document.querySelector('#save-messages').replaceChildren(alert);
@@ -87,16 +87,16 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: polite</h2>
-        <gs-button id="sync-button">Sync now</gs-button>
-        <gs-alert
-          class="gs-max-width--xl"
+        <sta-button id="sync-button">Sync now</sta-button>
+        <sta-alert
+          class="sta-max-width--xl"
           id="sync-status"
           variant="success"
           polite
           style="margin-block-start: 0.75rem"
         >
           Last synced at 09:41.
-        </gs-alert>
+        </sta-alert>
 
         <script>
           document.querySelector('#sync-button').addEventListener('click', () => {
@@ -107,15 +107,15 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: announce</h2>
-        <gs-button id="retry-button">Try again</gs-button>
-        <gs-alert
-          class="gs-max-width--xl"
+        <sta-button id="retry-button">Try again</sta-button>
+        <sta-alert
+          class="sta-max-width--xl"
           id="retry-alert"
           variant="danger"
           style="margin-block-start: 0.75rem"
         >
           Still offline. Check your connection.
-        </gs-alert>
+        </sta-alert>
 
         <script>
           document
@@ -125,11 +125,11 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: dismiss</h2>
-        <div class="gs-cluster gs-gap--3 gs-align--start gs-max-width--xl" id="notice">
-          <gs-alert polite style="flex: 1"
-            >Maintenance is planned for Sunday, 02:00–04:00.</gs-alert
+        <div class="sta-cluster sta-gap--3 sta-align--start sta-max-width--xl" id="notice">
+          <sta-alert polite style="flex: 1"
+            >Maintenance is planned for Sunday, 02:00–04:00.</sta-alert
           >
-          <gs-button id="notice-dismiss">Dismiss</gs-button>
+          <sta-button id="notice-dismiss">Dismiss</sta-button>
         </div>
         <p><a href="#" id="after-notice">Next link on the page</a></p>
 
@@ -142,7 +142,7 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icon</h2>
-        <gs-alert class="gs-max-width--xl">
+        <sta-alert class="sta-max-width--xl">
           <svg
             slot="icon"
             aria-hidden="true"
@@ -158,27 +158,27 @@
             />
           </svg>
           You have 3 new notifications.
-        </gs-alert>
+        </sta-alert>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="gs-max-width--xl" dir="rtl" lang="ar">
-          <gs-alert variant="success" polite>تم حفظ التغييرات.</gs-alert>
+        <div class="sta-max-width--xl" dir="rtl" lang="ar">
+          <sta-alert variant="success" polite>تم حفظ التغييرات.</sta-alert>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .banner-alert {
-            --gs-alert-radius: 0;
-            --gs-alert-padding: 0.75rem 1.5rem;
-            --gs-alert-border-color: transparent;
+            --sta-alert-radius: 0;
+            --sta-alert-padding: 0.75rem 1.5rem;
+            --sta-alert-border-color: transparent;
           }
         </style>
-        <gs-alert class="banner-alert" variant="warning">
+        <sta-alert class="banner-alert" variant="warning">
           <span slot="heading">Scheduled maintenance</span>
           The service will be read-only on Sunday from 02:00 to 04:00.
-        </gs-alert>
+        </sta-alert>
       </div>
     </main>
   </body>

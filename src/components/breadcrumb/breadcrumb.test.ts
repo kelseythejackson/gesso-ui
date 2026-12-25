@@ -1,8 +1,8 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { GsBreadcrumb } from './breadcrumb.js';
-import { GsBreadcrumbItem } from './breadcrumb-item.js';
+import { StaBreadcrumb } from './breadcrumb.js';
+import { StaBreadcrumbItem } from './breadcrumb-item.js';
 
 const part = (el: Element, name: string) => [
   ...el.shadowRoot!.querySelectorAll<HTMLElement>(`[part~="${name}"]`),
@@ -12,32 +12,32 @@ const part = (el: Element, name: string) => [
 const inner = (el: Element) =>
   el.shadowRoot!.querySelector<HTMLElement>('[part="link"], [part="text"]')!;
 
-const TRAIL = `<gs-breadcrumb-item href="/" id="home">Home</gs-breadcrumb-item>
-  <gs-breadcrumb-item href="/docs/" id="docs">Docs</gs-breadcrumb-item>
-  <gs-breadcrumb-item href="/docs/breadcrumb/" id="here">Breadcrumb</gs-breadcrumb-item>`;
+const TRAIL = `<sta-breadcrumb-item href="/" id="home">Home</sta-breadcrumb-item>
+  <sta-breadcrumb-item href="/docs/" id="docs">Docs</sta-breadcrumb-item>
+  <sta-breadcrumb-item href="/docs/breadcrumb/" id="here">Breadcrumb</sta-breadcrumb-item>`;
 
 async function trail(markup = TRAIL, attrs = '') {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-  wrapper.innerHTML = `<gs-breadcrumb ${attrs}>${markup}</gs-breadcrumb>`;
-  const el = wrapper.querySelector('gs-breadcrumb')!;
+  wrapper.innerHTML = `<sta-breadcrumb ${attrs}>${markup}</sta-breadcrumb>`;
+  const el = wrapper.querySelector('sta-breadcrumb')!;
   await settle(el);
   return { wrapper, el };
 }
 
 /** Mutation observer callback, then Lit's render, then the items' renders. */
-async function settle(el: GsBreadcrumb): Promise<void> {
+async function settle(el: StaBreadcrumb): Promise<void> {
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
-  await Promise.all([...el.querySelectorAll('gs-breadcrumb-item')].map((i) => i.updateComplete));
+  await Promise.all([...el.querySelectorAll('sta-breadcrumb-item')].map((i) => i.updateComplete));
 }
 
 /** Each list item's slotted item id, in order. */
-const itemIds = (el: GsBreadcrumb) =>
+const itemIds = (el: StaBreadcrumb) =>
   part(el, 'item').map((li) => li.querySelector('slot')!.assignedElements()[0]?.id ?? '');
 
 /** Each item's rendered current state, `page` or `-`. */
-const currents = (el: GsBreadcrumb) =>
-  [...el.querySelectorAll('gs-breadcrumb-item')]
+const currents = (el: StaBreadcrumb) =>
+  [...el.querySelectorAll('sta-breadcrumb-item')]
     .map((i) => inner(i).getAttribute('aria-current') ?? '-')
     .join(',');
 
@@ -53,12 +53,12 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('gs-breadcrumb (scaffold)', () => {
+describe('sta-breadcrumb (scaffold)', () => {
   it('registers both elements, renders, and has the approved defaults', async () => {
     const { el } = await trail();
-    const item = el.querySelector('gs-breadcrumb-item')!;
-    await expect(customElements.get('gs-breadcrumb') === GsBreadcrumb).to.equal(true);
-    await expect(customElements.get('gs-breadcrumb-item') === GsBreadcrumbItem).to.equal(true);
+    const item = el.querySelector('sta-breadcrumb-item')!;
+    await expect(customElements.get('sta-breadcrumb') === StaBreadcrumb).to.equal(true);
+    await expect(customElements.get('sta-breadcrumb-item') === StaBreadcrumbItem).to.equal(true);
     // No label: the name comes from the locale's `breadcrumb` term ("Breadcrumb" in English).
     await expect(el.label).to.equal(undefined);
     await expect([item.href, String(item.current)].join()).to.equal('/,false');
@@ -67,10 +67,10 @@ describe('gs-breadcrumb (scaffold)', () => {
 
   it('reads its attributes; label is not reflected, current is', async () => {
     const { el } = await trail(
-      '<gs-breadcrumb-item href="/a/" current id="a">A</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/a/" current id="a">A</sta-breadcrumb-item>',
       'label="Fil d’Ariane"',
     );
-    const item = el.querySelector('gs-breadcrumb-item')!;
+    const item = el.querySelector('sta-breadcrumb-item')!;
     await expect([el.label, String(item.current)].join()).to.equal('Fil d’Ariane,true');
     el.label = 'Breadcrumb';
     item.current = false;
@@ -80,7 +80,7 @@ describe('gs-breadcrumb (scaffold)', () => {
   });
 });
 
-describe('gs-breadcrumb semantics', () => {
+describe('sta-breadcrumb semantics', () => {
   it('renders a nav landmark named "Breadcrumb" around an ordered list, one item per crumb', async () => {
     const { el } = await trail();
     const nav = part(el, 'base')[0];
@@ -111,7 +111,7 @@ describe('gs-breadcrumb semantics', () => {
 
   it('an item without href renders text, not a link', async () => {
     const { el } = await trail(
-      '<gs-breadcrumb-item href="/" id="a">Home</gs-breadcrumb-item><gs-breadcrumb-item id="t">This page</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/" id="a">Home</sta-breadcrumb-item><sta-breadcrumb-item id="t">This page</sta-breadcrumb-item>',
     );
     const text = inner(el.querySelector('#t')!);
     await expect([text.localName, text.getAttribute('part')].join()).to.equal('span,text');
@@ -124,11 +124,11 @@ describe('gs-breadcrumb semantics', () => {
 
   it('an item marked current wins; a text current page is marked too', async () => {
     const marked = await trail(
-      '<gs-breadcrumb-item href="/" id="a">Home</gs-breadcrumb-item><gs-breadcrumb-item href="/b/" current id="b">B</gs-breadcrumb-item><gs-breadcrumb-item href="/c/" id="c">C</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/" id="a">Home</sta-breadcrumb-item><sta-breadcrumb-item href="/b/" current id="b">B</sta-breadcrumb-item><sta-breadcrumb-item href="/c/" id="c">C</sta-breadcrumb-item>',
     );
     await expect(currents(marked.el)).to.equal('-,page,-');
     const text = await trail(
-      '<gs-breadcrumb-item href="/" id="a">Home</gs-breadcrumb-item><gs-breadcrumb-item id="t">This page</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/" id="a">Home</sta-breadcrumb-item><sta-breadcrumb-item id="t">This page</sta-breadcrumb-item>',
     );
     await expect(currents(text.el)).to.equal('-,page');
   });
@@ -137,16 +137,16 @@ describe('gs-breadcrumb semantics', () => {
     const { el } = await trail();
     el.insertAdjacentHTML(
       'beforeend',
-      '<gs-breadcrumb-item href="/docs/breadcrumb/api/" id="deeper">API</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/docs/breadcrumb/api/" id="deeper">API</sta-breadcrumb-item>',
     );
     await settle(el);
     await expect([itemIds(el).join(), currents(el)].join(' ')).to.equal(
       'home,docs,here,deeper -,-,-,page',
     );
-    el.querySelector<GsBreadcrumbItem>('#docs')!.current = true;
+    el.querySelector<StaBreadcrumbItem>('#docs')!.current = true;
     await settle(el);
     await expect(currents(el)).to.equal('-,page,-,-');
-    el.querySelector<GsBreadcrumbItem>('#docs')!.current = false;
+    el.querySelector<StaBreadcrumbItem>('#docs')!.current = false;
     await settle(el);
     await expect(currents(el)).to.equal('-,-,-,page');
   });
@@ -163,7 +163,7 @@ describe('gs-breadcrumb semantics', () => {
 
   it('children that are not items are not shown', async () => {
     const { el } = await trail(
-      '<gs-breadcrumb-item href="/" id="a">Home</gs-breadcrumb-item><a href="/x/" id="x">X</a><gs-breadcrumb-item href="/b/" id="b">B</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/" id="a">Home</sta-breadcrumb-item><a href="/x/" id="x">X</a><sta-breadcrumb-item href="/b/" id="b">B</sta-breadcrumb-item>',
     );
     await expect(itemIds(el).join()).to.equal('a,b');
     await expect(el.querySelector<HTMLElement>('#x')!.getBoundingClientRect().width).to.equal(0);
@@ -171,30 +171,30 @@ describe('gs-breadcrumb semantics', () => {
 
   it('puts nothing on either host and never makes the hosts focusable', async () => {
     const { el } = await trail();
-    for (const host of [el, ...el.querySelectorAll('gs-breadcrumb-item')]) {
+    for (const host of [el, ...el.querySelectorAll('sta-breadcrumb-item')]) {
       await expect(hostAria(host)).to.equal('');
       await expect(host.hasAttribute('tabindex')).to.equal(false);
     }
   });
 });
 
-describe('gs-breadcrumb inserted as markup', () => {
+describe('sta-breadcrumb inserted as markup', () => {
   it('assigns items and the current page before the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-breadcrumb>${TRAIL}</gs-breadcrumb>`;
-    const el = wrapper.querySelector('gs-breadcrumb')!;
+    wrapper.innerHTML = `<sta-breadcrumb>${TRAIL}</sta-breadcrumb>`;
+    const el = wrapper.querySelector('sta-breadcrumb')!;
     const state = await beforeFirstPaint(() => `${itemIds(el).join()} ${currents(el)}`);
     await expect(state).to.equal('home,docs,here -,-,page');
   });
 });
 
-describe('gs-breadcrumb axe', () => {
+describe('sta-breadcrumb axe', () => {
   it('passes with links, a text current page, a marked current, and one item', async () => {
     for (const markup of [
       TRAIL,
-      '<gs-breadcrumb-item href="/">Home</gs-breadcrumb-item><gs-breadcrumb-item>This page</gs-breadcrumb-item>',
-      '<gs-breadcrumb-item href="/">Home</gs-breadcrumb-item><gs-breadcrumb-item href="/a/" current>A</gs-breadcrumb-item><gs-breadcrumb-item href="/a/b/">B</gs-breadcrumb-item>',
-      '<gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/">Home</sta-breadcrumb-item><sta-breadcrumb-item>This page</sta-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/">Home</sta-breadcrumb-item><sta-breadcrumb-item href="/a/" current>A</sta-breadcrumb-item><sta-breadcrumb-item href="/a/b/">B</sta-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>',
     ]) {
       const { wrapper } = await trail(markup);
       await expect(wrapper).to.be.accessible();
@@ -202,7 +202,7 @@ describe('gs-breadcrumb axe', () => {
   });
 });
 
-describe('gs-breadcrumb keyboard and focus (no keys of its own)', () => {
+describe('sta-breadcrumb keyboard and focus (no keys of its own)', () => {
   /** The ids (of the item hosts, for shadow links) Tab visits from a start field to an end field. */
   async function tabOrder(container: HTMLElement): Promise<string> {
     container.querySelector<HTMLInputElement>('.start')!.focus();
@@ -219,15 +219,15 @@ describe('gs-breadcrumb keyboard and focus (no keys of its own)', () => {
   it('Tab visits the links as it visits the same plain links (native parity)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <div id="inside"><input class="start" aria-label="Start" /><gs-breadcrumb>
-        <gs-breadcrumb-item href="/" id="h">Home</gs-breadcrumb-item>
-        <gs-breadcrumb-item href="/d/" id="d">Docs</gs-breadcrumb-item>
-        <gs-breadcrumb-item id="t">This page</gs-breadcrumb-item>
-      </gs-breadcrumb><input class="end" aria-label="End" /></div>
+      <div id="inside"><input class="start" aria-label="Start" /><sta-breadcrumb>
+        <sta-breadcrumb-item href="/" id="h">Home</sta-breadcrumb-item>
+        <sta-breadcrumb-item href="/d/" id="d">Docs</sta-breadcrumb-item>
+        <sta-breadcrumb-item id="t">This page</sta-breadcrumb-item>
+      </sta-breadcrumb><input class="end" aria-label="End" /></div>
       <div id="plain"><input class="start" aria-label="Start" /><nav>
         <a href="/" id="p-h">Home</a><a href="/d/" id="p-d">Docs</a><span id="p-t">This page</span>
       </nav><input class="end" aria-label="End" /></div>`;
-    await settle(wrapper.querySelector('gs-breadcrumb')!);
+    await settle(wrapper.querySelector('sta-breadcrumb')!);
     const inside = await tabOrder(wrapper.querySelector('#inside')!);
     const plain = await tabOrder(wrapper.querySelector('#plain')!);
     // Safari's defaults leave links out of the Tab order (CLAUDE.md section 5): compare with the
@@ -242,7 +242,7 @@ describe('gs-breadcrumb keyboard and focus (no keys of its own)', () => {
     docsLink.focus();
     el.insertAdjacentHTML(
       'beforeend',
-      '<gs-breadcrumb-item href="/more/" id="more">More</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/more/" id="more">More</sta-breadcrumb-item>',
     );
     el.querySelector('#home')!.remove();
     el.label = 'Path';
@@ -252,7 +252,7 @@ describe('gs-breadcrumb keyboard and focus (no keys of its own)', () => {
   });
 });
 
-describe('gs-breadcrumb styling', () => {
+describe('sta-breadcrumb styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -263,7 +263,7 @@ describe('gs-breadcrumb styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     document.documentElement.removeAttribute('dir');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
@@ -303,7 +303,7 @@ describe('gs-breadcrumb styling', () => {
       [sep.borderTopStyle, sep.borderRightStyle, sep.borderBottomStyle, sep.borderLeftStyle].join(),
     ).to.equal('solid,solid,none,none');
     await expect(sep.transform).to.not.equal('none');
-    await expect(sep.borderTopColor).to.equal(resolve('var(--gs-color-text-subtle)'));
+    await expect(sep.borderTopColor).to.equal(resolve('var(--sta-color-text-subtle)'));
     await expect(getComputedStyle(part(el, 'separator')[0], '::before').content).to.equal('none');
   });
 
@@ -319,19 +319,19 @@ describe('gs-breadcrumb styling', () => {
 
   it('links are the text color, the current page the subtle color, both 4.5:1 in light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
+      document.documentElement.setAttribute('data-sta-theme', theme);
       const { el } = await trail();
-      const page = resolve('var(--gs-color-surface)');
+      const page = resolve('var(--sta-color-surface)');
       const link = getComputedStyle(inner(el.querySelector('#home')!)).color;
       const current = getComputedStyle(inner(el.querySelector('#here')!)).color;
-      await expect(link).to.equal(resolve('var(--gs-color-text)'));
-      await expect(current).to.equal(resolve('var(--gs-color-text-subtle)'));
+      await expect(link).to.equal(resolve('var(--sta-color-text)'));
+      await expect(current).to.equal(resolve('var(--sta-color-text-subtle)'));
       await expect(contrast(link, page) >= 4.5 && contrast(current, page) >= 4.5).to.equal(true);
     }
   });
 
   it('tokens set on the breadcrumb reach the items', async () => {
-    const { el } = await trail(TRAIL, 'style="--gs-breadcrumb-link-color: rgb(0, 100, 0)"');
+    const { el } = await trail(TRAIL, 'style="--sta-breadcrumb-link-color: rgb(0, 100, 0)"');
     await expect(getComputedStyle(inner(el.querySelector('#home')!)).color).to.equal(
       'rgb(0, 100, 0)',
     );
@@ -339,9 +339,9 @@ describe('gs-breadcrumb styling', () => {
 
   it('every link is at least 24×24 CSS px', async () => {
     const { el } = await trail(
-      '<gs-breadcrumb-item href="/" id="a">A</gs-breadcrumb-item><gs-breadcrumb-item href="/b/" id="b">B</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/" id="a">A</sta-breadcrumb-item><sta-breadcrumb-item href="/b/" id="b">B</sta-breadcrumb-item>',
     );
-    for (const item of el.querySelectorAll('gs-breadcrumb-item')) {
+    for (const item of el.querySelectorAll('sta-breadcrumb-item')) {
       const r = inner(item).getBoundingClientRect();
       await expect(r.width >= 24 && r.height >= 24).to.equal(true);
     }
@@ -349,8 +349,8 @@ describe('gs-breadcrumb styling', () => {
 
   it('shows a focus ring on a link focused from the keyboard', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" aria-label="Before" /><gs-breadcrumb>${TRAIL}</gs-breadcrumb>`;
-    const el = wrapper.querySelector('gs-breadcrumb')!;
+    wrapper.innerHTML = `<input id="before" aria-label="Before" /><sta-breadcrumb>${TRAIL}</sta-breadcrumb>`;
+    const el = wrapper.querySelector('sta-breadcrumb')!;
     await settle(el);
     const start = document.createElement('input');
     wrapper.prepend(start);
@@ -366,11 +366,11 @@ describe('gs-breadcrumb styling', () => {
 
   it('wraps onto more lines in a narrow container without overflowing', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="inline-size: 12rem"></div>`);
-    wrapper.innerHTML = `<gs-breadcrumb><gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-      <gs-breadcrumb-item href="/a/">Accessibility</gs-breadcrumb-item>
-      <gs-breadcrumb-item href="/a/k/">Keyboard map</gs-breadcrumb-item>
-      <gs-breadcrumb-item href="/a/k/x/">Exceptions</gs-breadcrumb-item></gs-breadcrumb>`;
-    const el = wrapper.querySelector('gs-breadcrumb')!;
+    wrapper.innerHTML = `<sta-breadcrumb><sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+      <sta-breadcrumb-item href="/a/">Accessibility</sta-breadcrumb-item>
+      <sta-breadcrumb-item href="/a/k/">Keyboard map</sta-breadcrumb-item>
+      <sta-breadcrumb-item href="/a/k/x/">Exceptions</sta-breadcrumb-item></sta-breadcrumb>`;
+    const el = wrapper.querySelector('sta-breadcrumb')!;
     await settle(el);
     const list = part(el, 'list')[0];
     const tops = new Set(part(el, 'item').map((li) => Math.round(li.getBoundingClientRect().top)));
@@ -405,7 +405,7 @@ describe('gs-breadcrumb styling', () => {
   });
 });
 
-describe('gs-breadcrumb properties and edge cases', () => {
+describe('sta-breadcrumb properties and edge cases', () => {
   it('label changes rename the landmark; an empty label leaves it unnamed', async () => {
     const { el } = await trail();
     el.label = 'Trail';
@@ -418,7 +418,7 @@ describe('gs-breadcrumb properties and edge cases', () => {
 
   it('an item gaining or losing its href switches between link and text', async () => {
     const { el } = await trail();
-    const item = el.querySelector<GsBreadcrumbItem>('#docs')!;
+    const item = el.querySelector<StaBreadcrumbItem>('#docs')!;
     item.removeAttribute('href');
     await item.updateComplete;
     await expect(inner(item).localName).to.equal('span');
@@ -430,7 +430,7 @@ describe('gs-breadcrumb properties and edge cases', () => {
   it('an empty breadcrumb renders an empty list; adding an item fills it', async () => {
     const { el } = await trail('');
     await expect(part(el, 'item').length).to.equal(0);
-    el.innerHTML = '<gs-breadcrumb-item href="/" id="only">Home</gs-breadcrumb-item>';
+    el.innerHTML = '<sta-breadcrumb-item href="/" id="only">Home</sta-breadcrumb-item>';
     await settle(el);
     await expect(
       [itemIds(el).join(), currents(el), String(part(el, 'separator').length)].join(' '),
@@ -449,7 +449,7 @@ describe('gs-breadcrumb properties and edge cases', () => {
     el.remove();
     el.insertAdjacentHTML(
       'beforeend',
-      '<gs-breadcrumb-item href="/x/" id="x">X</gs-breadcrumb-item>',
+      '<sta-breadcrumb-item href="/x/" id="x">X</sta-breadcrumb-item>',
     );
     wrapper.append(el);
     await settle(el);
@@ -461,17 +461,17 @@ describe('gs-breadcrumb properties and edge cases', () => {
   it("works inside another component's shadow root", async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<gs-breadcrumb>${TRAIL}</gs-breadcrumb>`;
-    const el = root.querySelector('gs-breadcrumb')!;
+    root.innerHTML = `<sta-breadcrumb>${TRAIL}</sta-breadcrumb>`;
+    const el = root.querySelector('sta-breadcrumb')!;
     await settle(el);
     await expect([itemIds(el).join(), currents(el)].join(' ')).to.equal('home,docs,here -,-,page');
   });
 
   it('two breadcrumbs on a page each keep their own name and current page', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-breadcrumb label="Top"><gs-breadcrumb-item href="/">A</gs-breadcrumb-item><gs-breadcrumb-item href="/b/">B</gs-breadcrumb-item></gs-breadcrumb>
-      <gs-breadcrumb label="Bottom"><gs-breadcrumb-item href="/">A</gs-breadcrumb-item><gs-breadcrumb-item href="/c/">C</gs-breadcrumb-item></gs-breadcrumb>`;
-    const [one, two] = [...wrapper.querySelectorAll('gs-breadcrumb')];
+    wrapper.innerHTML = `<sta-breadcrumb label="Top"><sta-breadcrumb-item href="/">A</sta-breadcrumb-item><sta-breadcrumb-item href="/b/">B</sta-breadcrumb-item></sta-breadcrumb>
+      <sta-breadcrumb label="Bottom"><sta-breadcrumb-item href="/">A</sta-breadcrumb-item><sta-breadcrumb-item href="/c/">C</sta-breadcrumb-item></sta-breadcrumb>`;
+    const [one, two] = [...wrapper.querySelectorAll('sta-breadcrumb')];
     await settle(one);
     await settle(two);
     await expect([currents(one), currents(two)].join(' ')).to.equal('-,page -,page');
@@ -481,8 +481,8 @@ describe('gs-breadcrumb properties and edge cases', () => {
   });
 
   it('a single item can be used outside a breadcrumb as a plain link', async () => {
-    const item = await fixture<GsBreadcrumbItem>(
-      html`<gs-breadcrumb-item href="/x/">X</gs-breadcrumb-item>`,
+    const item = await fixture<StaBreadcrumbItem>(
+      html`<sta-breadcrumb-item href="/x/">X</sta-breadcrumb-item>`,
     );
     await expect(
       [inner(item).localName, String(inner(item).getAttribute('aria-current'))].join(),
@@ -490,16 +490,16 @@ describe('gs-breadcrumb properties and edge cases', () => {
   });
 });
 
-describe('gs-breadcrumb axe, more variants', () => {
+describe('sta-breadcrumb axe, more variants', () => {
   it('passes in the dark theme, right to left, wrapped, and with two breadcrumbs', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <div data-gs-theme="dark" style="background: var(--gs-color-surface); color: var(--gs-color-text)">
-        <gs-breadcrumb>${TRAIL}</gs-breadcrumb>
+      <div data-sta-theme="dark" style="background: var(--sta-color-surface); color: var(--sta-color-text)">
+        <sta-breadcrumb>${TRAIL}</sta-breadcrumb>
       </div>
-      <div dir="rtl" lang="ar"><gs-breadcrumb label="مسار التنقل"><gs-breadcrumb-item href="/">الرئيسية</gs-breadcrumb-item><gs-breadcrumb-item href="/d/">المستندات</gs-breadcrumb-item></gs-breadcrumb></div>
-      <div style="inline-size: 10rem"><gs-breadcrumb label="Narrow"><gs-breadcrumb-item href="/">Home</gs-breadcrumb-item><gs-breadcrumb-item href="/a/">Accessibility</gs-breadcrumb-item><gs-breadcrumb-item>Keyboard map</gs-breadcrumb-item></gs-breadcrumb></div>`;
-    for (const b of wrapper.querySelectorAll('gs-breadcrumb')) await settle(b);
+      <div dir="rtl" lang="ar"><sta-breadcrumb label="مسار التنقل"><sta-breadcrumb-item href="/">الرئيسية</sta-breadcrumb-item><sta-breadcrumb-item href="/d/">المستندات</sta-breadcrumb-item></sta-breadcrumb></div>
+      <div style="inline-size: 10rem"><sta-breadcrumb label="Narrow"><sta-breadcrumb-item href="/">Home</sta-breadcrumb-item><sta-breadcrumb-item href="/a/">Accessibility</sta-breadcrumb-item><sta-breadcrumb-item>Keyboard map</sta-breadcrumb-item></sta-breadcrumb></div>`;
+    for (const b of wrapper.querySelectorAll('sta-breadcrumb')) await settle(b);
     await expect(wrapper).to.be.accessible();
   });
 });

@@ -41,10 +41,10 @@ import { styles } from './color-picker.styles.js';
 export const COLOR_PICKER_FORMATS = ['hex', 'rgb', 'hsl', 'oklch'] as const;
 
 /** `hex` (default, `#rrggbb`), `rgb`, `hsl`, or `oklch`. */
-export type GsColorPickerFormat = (typeof COLOR_PICKER_FORMATS)[number];
+export type StaColorPickerFormat = (typeof COLOR_PICKER_FORMATS)[number];
 
 /** Which of the picker's sliders a value text is for (`valueFormatter`). */
-export type GsColorPickerAxis = 'saturation' | 'brightness' | 'hue' | 'alpha';
+export type StaColorPickerAxis = 'saturation' | 'brightness' | 'hue' | 'alpha';
 
 /** The value when none is given, as a native color input (decision E). */
 const DEFAULT_COLOR = '#000000';
@@ -90,7 +90,7 @@ const cssColor = (color: Rgba): string => formatColor(color, 'rgb', true);
 function darkMark(color: Rgba): boolean {
   const over = (c: number) => c * color.a + (1 - color.a);
   const lum = luminance({ r: over(color.r), g: over(color.g), b: over(color.b) });
-  // The dark mark is --gs-color-gray-950, #18191c.
+  // The dark mark is --sta-color-gray-950, #18191c.
   const dark = luminance({ r: 0x18 / 255, g: 0x19 / 255, b: 0x1c / 255 });
   return contrastRatio(lum, dark) >= contrastRatio(lum, 1);
 }
@@ -104,7 +104,7 @@ function sanitize(text: string): Rgba {
   if (color) return color;
   warnOnce(
     `value:${text}`,
-    `gs-color-picker: "${text}" is not a color it reads, so it uses #000000. Use hex, rgb(), hsl(), hwb(), oklch(), or a color name.`,
+    `sta-color-picker: "${text}" is not a color it reads, so it uses #000000. Use hex, rgb(), hsl(), hwb(), oklch(), or a color name.`,
   );
   return BLACK;
 }
@@ -115,8 +115,8 @@ function sanitize(text: string): Rgba {
  * hue and opacity sliders, swatches, and an eyedropper) open in a panel from a button inside the
  * field, or sit in place with `inline`. The value is never empty and is submitted with its form.
  *
- * Swatches are `gs-option` children, each with a `value` and its name as content:
- * `<gs-option value="#1e40af">Brand blue</gs-option>`.
+ * Swatches are `sta-option` children, each with a `value` and its name as content:
+ * `<sta-option value="#1e40af">Brand blue</sta-option>`.
  *
  * @summary Color picker. Spec: src/components/color-picker/color-picker.spec.md
  *
@@ -146,14 +146,14 @@ function sanitize(text: string): Rgba {
  * @attr {boolean} disabled - Disables every part: out of the tab order, not changeable, not submitted.
  * @attr {boolean} readonly - Focusable and submitted, but the color can't change and the panel doesn't open.
  * @prop {HTMLFormElement | null} form - The owning form, or `null`.
- * @prop {(value: number, axis: GsColorPickerAxis) => string} valueFormatter - Words read for a slider's value (a percentage, or degrees for hue). Default: the page's number format.
+ * @prop {(value: number, axis: StaColorPickerAxis) => string} valueFormatter - Words read for a slider's value (a percentage, or degrees for hue). Default: the page's number format.
  *
  * @fires {Event} input - The user changed the color: each step of a drag or key, a swatch, an eyedropper result, or a typed value committed.
  * @fires {Event} change - The user committed a color. Native-shaped `Event` (bubbles, not composed).
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The button was activated while closed. Cancelable.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The panel is shown and focus is in it.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The panel is about to close. Cancelable, except when focus is already leaving.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The panel is hidden and focus has moved.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - The button was activated while closed. Cancelable.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The panel is shown and focus is in it.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - The panel is about to close. Cancelable, except when focus is already leaving.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The panel is hidden and focus has moved.
  *
  * @csspart base - Root: a group named by the label with `inline`, else the label, field, and panel.
  * @csspart label - The visible label.
@@ -175,37 +175,37 @@ function sanitize(text: string): Rgba {
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * @cssprop --gs-color-picker-area-inline-size - The area's width, and the inline picker's. Falls back to `--gs-size-color-area` (15rem); never wider than the container.
- * @cssprop --gs-color-picker-area-block-size - The area's height. Falls back to `--gs-size-color-area-block` (10rem).
- * @cssprop --gs-color-picker-area-radius - The area's corners. Falls back to `--gs-radius-box`.
- * @cssprop --gs-color-picker-thumb-size - The area's, hue's, and opacity's thumbs. Falls back to `--gs-control-size`.
- * @cssprop --gs-color-picker-thumb-inner-color - The thumbs' inner ring, and the check mark on dark swatches. Falls back to `--gs-color-gray-0`.
- * @cssprop --gs-color-picker-thumb-outer-color - The thumbs' outer edge, and the check mark on light swatches. Falls back to `--gs-color-gray-950`.
- * @cssprop --gs-color-picker-track-size - The hue and opacity tracks' thickness. Falls back to `--gs-space-3`.
- * @cssprop --gs-color-picker-track-border-color - The edges of the area, the tracks, and the button's swatch. Falls back to `--gs-color-border`.
- * @cssprop --gs-color-picker-checker-light - The checkerboard under translucent colors, light squares. Falls back to `--gs-color-gray-0`.
- * @cssprop --gs-color-picker-checker-dark - The checkerboard's dark squares. Falls back to `--gs-color-gray-200`.
- * @cssprop --gs-color-picker-checker-size - One checkerboard square. Falls back to `--gs-space-2`.
- * @cssprop --gs-color-picker-swatch-size - A swatch's size; keep it 24px or more. Falls back to `--gs-size-control-sm`.
- * @cssprop --gs-color-picker-swatch-radius - A swatch's corners, and the button's swatch. Falls back to `--gs-radius-sm`.
- * @cssprop --gs-color-picker-swatch-border-color - A swatch's edge. Falls back to `--gs-color-border`.
- * @cssprop --gs-color-picker-swatch-checked-color - The ring around the checked swatch. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-color-picker-gap - Space between the picker's rows. Falls back to `--gs-space-3`.
- * @cssprop --gs-color-picker-panel-padding - The panel's padding. Falls back to `--gs-space-4`.
- * @cssprop --gs-color-picker-panel-bg - The panel's background. Falls back to `--gs-popover-bg`, then `--gs-color-surface-raised`.
- * @cssprop --gs-color-picker-panel-border-color - The panel's edge. Falls back to `--gs-popover-border-color`, then `--gs-color-border`.
- * @cssprop --gs-color-picker-panel-radius - The panel's corners. Falls back to `--gs-popover-radius`, then `--gs-radius-popup`.
- * @cssprop --gs-color-picker-panel-shadow - The panel's shadow. Falls back to `--gs-popover-shadow`, then `--gs-shadow-raised`.
- * @cssprop --gs-color-picker-hint-fg - Hint text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-color-picker-error-fg - Error text and icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-color-picker-focus-ring-color - Focus rings. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-color-picker-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-color-picker-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-color-picker-area-inline-size - The area's width, and the inline picker's. Falls back to `--sta-size-color-area` (15rem); never wider than the container.
+ * @cssprop --sta-color-picker-area-block-size - The area's height. Falls back to `--sta-size-color-area-block` (10rem).
+ * @cssprop --sta-color-picker-area-radius - The area's corners. Falls back to `--sta-radius-box`.
+ * @cssprop --sta-color-picker-thumb-size - The area's, hue's, and opacity's thumbs. Falls back to `--sta-control-size`.
+ * @cssprop --sta-color-picker-thumb-inner-color - The thumbs' inner ring, and the check mark on dark swatches. Falls back to `--sta-color-gray-0`.
+ * @cssprop --sta-color-picker-thumb-outer-color - The thumbs' outer edge, and the check mark on light swatches. Falls back to `--sta-color-gray-950`.
+ * @cssprop --sta-color-picker-track-size - The hue and opacity tracks' thickness. Falls back to `--sta-space-3`.
+ * @cssprop --sta-color-picker-track-border-color - The edges of the area, the tracks, and the button's swatch. Falls back to `--sta-color-border`.
+ * @cssprop --sta-color-picker-checker-light - The checkerboard under translucent colors, light squares. Falls back to `--sta-color-gray-0`.
+ * @cssprop --sta-color-picker-checker-dark - The checkerboard's dark squares. Falls back to `--sta-color-gray-200`.
+ * @cssprop --sta-color-picker-checker-size - One checkerboard square. Falls back to `--sta-space-2`.
+ * @cssprop --sta-color-picker-swatch-size - A swatch's size; keep it 24px or more. Falls back to `--sta-size-control-sm`.
+ * @cssprop --sta-color-picker-swatch-radius - A swatch's corners, and the button's swatch. Falls back to `--sta-radius-sm`.
+ * @cssprop --sta-color-picker-swatch-border-color - A swatch's edge. Falls back to `--sta-color-border`.
+ * @cssprop --sta-color-picker-swatch-checked-color - The ring around the checked swatch. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-color-picker-gap - Space between the picker's rows. Falls back to `--sta-space-3`.
+ * @cssprop --sta-color-picker-panel-padding - The panel's padding. Falls back to `--sta-space-4`.
+ * @cssprop --sta-color-picker-panel-bg - The panel's background. Falls back to `--sta-popover-bg`, then `--sta-color-surface-raised`.
+ * @cssprop --sta-color-picker-panel-border-color - The panel's edge. Falls back to `--sta-popover-border-color`, then `--sta-color-border`.
+ * @cssprop --sta-color-picker-panel-radius - The panel's corners. Falls back to `--sta-popover-radius`, then `--sta-radius-popup`.
+ * @cssprop --sta-color-picker-panel-shadow - The panel's shadow. Falls back to `--sta-popover-shadow`, then `--sta-shadow-raised`.
+ * @cssprop --sta-color-picker-hint-fg - Hint text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-color-picker-error-fg - Error text and icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-color-picker-focus-ring-color - Focus rings. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-color-picker-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-color-picker-focus-ring-offset - Focus ring offset. Falls back to `--sta-focus-ring-offset`.
  *
- * The field reads Input's tokens (`--gs-input-fg`, `--gs-input-bg`, `--gs-input-border-color`, `--gs-input-radius`, and the rest), so a page that themes Input themes this field.
+ * The field reads Input's tokens (`--sta-input-fg`, `--sta-input-bg`, `--sta-input-border-color`, `--sta-input-radius`, and the rest), so a page that themes Input themes this field.
  */
-@customElement('gs-color-picker')
-export class GsColorPicker extends ReadOnlyMixin(
+@customElement('sta-color-picker')
+export class StaColorPicker extends ReadOnlyMixin(
   FieldMixin(OpenContractMixin(FormControlMixin(LitElement))),
 ) {
   static override styles = [anchoredPopupStyles, fieldMessageStyles, styles];
@@ -218,9 +218,9 @@ export class GsColorPicker extends ReadOnlyMixin(
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-color-picker', COLOR_PICKER_FORMATS, 'hex', 'format'),
+    converter: variantConverter('sta-color-picker', COLOR_PICKER_FORMATS, 'hex', 'format'),
   })
-  format: GsColorPickerFormat = 'hex';
+  format: StaColorPickerFormat = 'hex';
 
   /** Adds the opacity slider; the value keeps its transparency. */
   @property({ type: Boolean, reflect: true }) alpha = false;
@@ -258,7 +258,7 @@ export class GsColorPicker extends ReadOnlyMixin(
   /** Words read for a slider's value. Default: a percentage, or degrees for hue, in the page's language. */
   @property({ attribute: false }) valueFormatter?: (
     value: number,
-    axis: GsColorPickerAxis,
+    axis: StaColorPickerAxis,
   ) => string;
 
   // `label`, `hint`, `hide-label`, `error`, and the user-invalid rule come from FieldMixin, and
@@ -280,7 +280,7 @@ export class GsColorPicker extends ReadOnlyMixin(
   /** Text typed in the field and not yet committed, or `null`. */
   private typed: string | null = null;
 
-  /** The swatches' `gs-option` children, read in `willUpdate`. */
+  /** The swatches' `sta-option` children, read in `willUpdate`. */
   private options: HTMLElement[] = [];
 
   private readonly observer = new MutationObserver(() => this.requestUpdate());
@@ -320,7 +320,7 @@ export class GsColorPicker extends ReadOnlyMixin(
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // It reads its gs-option children (CLAUDE.md section 5, child upgrade order).
+    // It reads its sta-option children (CLAUDE.md section 5, child upgrade order).
     customElements.upgrade(this);
     this.observer.observe(this, {
       subtree: true,
@@ -368,7 +368,7 @@ export class GsColorPicker extends ReadOnlyMixin(
     this.field?.focus(options);
   }
 
-  /** @internal The element a `<gs-tooltip>` describes: the field. */
+  /** @internal The element a `<sta-tooltip>` describes: the field. */
   [ariaTarget](): Element | null {
     return this.field;
   }
@@ -436,12 +436,12 @@ export class GsColorPicker extends ReadOnlyMixin(
   protected override willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
     this.options = [...this.children].filter((child) => {
-      if (child.localName === 'gs-option') return true;
+      if (child.localName === 'sta-option') return true;
       const slot = child.getAttribute('slot');
       if (slot !== 'label' && slot !== 'hint') {
         warnOnce(
           'children',
-          'gs-color-picker: only gs-option children (swatches) and label and hint slots are used; other content is ignored.',
+          'sta-color-picker: only sta-option children (swatches) and label and hint slots are used; other content is ignored.',
         );
       }
       return false;
@@ -518,7 +518,7 @@ export class GsColorPicker extends ReadOnlyMixin(
     if (!this.hasLabel && !this.label) {
       warnOnce(
         'label',
-        'gs-color-picker: it has no label, so its field and sliders have no name. Set label, or put the label in the "label" slot.',
+        'sta-color-picker: it has no label, so its field and sliders have no name. Set label, or put the label in the "label" slot.',
       );
     }
   }
@@ -547,7 +547,7 @@ export class GsColorPicker extends ReadOnlyMixin(
     });
   }
 
-  /** Opens the panel for the user; focus moves to the area before `gs-open` (Focus rules). */
+  /** Opens the panel for the user; focus moves to the area before `sta-open` (Focus rules). */
   private userOpen(): void {
     this.requestOpen(true, true, () => this.area('saturation')?.focus());
   }
@@ -863,7 +863,7 @@ export class GsColorPicker extends ReadOnlyMixin(
       this.requestUpdate();
       return;
     }
-    const axis = range.dataset.axis as GsColorPickerAxis;
+    const axis = range.dataset.axis as StaColorPickerAxis;
     if (axis === 'alpha') {
       this.commitColor({ ...this.currentColor, a: n / 100 }, { commit: false });
       return;
@@ -947,7 +947,7 @@ export class GsColorPicker extends ReadOnlyMixin(
     return option.getAttribute('value') ?? optionText(option);
   }
 
-  private valueText(value: number, axis: GsColorPickerAxis): string {
+  private valueText(value: number, axis: StaColorPickerAxis): string {
     const custom = this.valueFormatter?.(value, axis);
     if (custom !== undefined) return custom;
     return axis === 'hue'
@@ -959,7 +959,7 @@ export class GsColorPicker extends ReadOnlyMixin(
       : formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 }, this);
   }
 
-  private renderRange(axis: GsColorPickerAxis, value: number, max: number, labelId: string) {
+  private renderRange(axis: StaColorPickerAxis, value: number, max: number, labelId: string) {
     const disabled = this.isDisabled;
     return html`<input
       part=${axis}
@@ -990,12 +990,12 @@ export class GsColorPicker extends ReadOnlyMixin(
     const [r, g, b] = [this.currentColor.r, this.currentColor.g, this.currentColor.b].map(to8);
     const [hr, hg, hb] = hsvToRgb({ h: this.hsv.h, s: 1, v: 1 }).map(to8);
     return [
-      `--_gs-cp-color: ${cssColor(this.currentColor)}`,
-      `--_gs-cp-solid: rgb(${r} ${g} ${b})`,
-      `--_gs-cp-clear: rgb(${r} ${g} ${b} / 0)`,
-      `--_gs-cp-hue: rgb(${hr} ${hg} ${hb})`,
-      `--_gs-cp-s: ${Math.round(this.hsv.s * 100) / 100}`,
-      `--_gs-cp-v: ${Math.round(this.hsv.v * 100) / 100}`,
+      `--_sta-cp-color: ${cssColor(this.currentColor)}`,
+      `--_sta-cp-solid: rgb(${r} ${g} ${b})`,
+      `--_sta-cp-clear: rgb(${r} ${g} ${b} / 0)`,
+      `--_sta-cp-hue: rgb(${hr} ${hg} ${hb})`,
+      `--_sta-cp-s: ${Math.round(this.hsv.s * 100) / 100}`,
+      `--_sta-cp-v: ${Math.round(this.hsv.v * 100) / 100}`,
     ].join('; ');
   }
 
@@ -1038,7 +1038,7 @@ export class GsColorPicker extends ReadOnlyMixin(
         return html`<label
           part="swatch"
           data-mark=${mark}
-          style=${color ? `--_gs-cp-swatch: ${cssColor(color)}` : nothing}
+          style=${color ? `--_sta-cp-swatch: ${cssColor(color)}` : nothing}
         >
           <input
             type="radio"
@@ -1062,7 +1062,7 @@ export class GsColorPicker extends ReadOnlyMixin(
     if (text) return text;
     warnOnce(
       'swatch-name',
-      'gs-color-picker: a gs-option has no text, so its swatch is named by its value. Give each swatch a name people know it by.',
+      'sta-color-picker: a sta-option has no text, so its swatch is named by its value. Give each swatch a name people know it by.',
     );
     return this.optionValue(option);
   }
@@ -1173,6 +1173,6 @@ export class GsColorPicker extends ReadOnlyMixin(
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-color-picker': GsColorPicker;
+    'sta-color-picker': StaColorPicker;
   }
 }

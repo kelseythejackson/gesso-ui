@@ -10,7 +10,7 @@ function applyGroupSemantics(internals: ElementInternals, label: string): void {
 }
 
 /**
- * A named group of items in a `<gs-menu-button>` menu, with the role `group` (Stage 4).
+ * A named group of items in a `<sta-menu-button>` menu, with the role `group` (Stage 4).
  * Radio items inside it form one set: checking one unchecks the others (menu-button.spec.md
  * decision D). Shared with Menubar later, so it has no parent name (decision B).
  *
@@ -21,8 +21,8 @@ function applyGroupSemantics(internals: ElementInternals, label: string): void {
  * @csspart base - The group.
  * @csspart label - The visible group heading.
  */
-@customElement('gs-menu-group')
-export class GsMenuGroup extends LitElement {
+@customElement('sta-menu-group')
+export class StaMenuGroup extends LitElement {
   static override styles = menuGroupStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -53,6 +53,6 @@ export class GsMenuGroup extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-menu-group': GsMenuGroup;
+    'sta-menu-group': StaMenuGroup;
   }
 }

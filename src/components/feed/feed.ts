@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import type { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../internal/define.js';
-import { GsCard, feedArticle } from '../card/card.js';
+import { StaCard, feedArticle } from '../card/card.js';
 import { styles } from './feed.styles.js';
 
 /**
@@ -58,38 +58,38 @@ function tabbableBeside(feed: Element, direction: 'after' | 'before'): HTMLEleme
 /** The non-card warning is logged once per page. */
 const warned = { nonCard: false };
 
-/** Detail of `gs-load`. */
-export interface GsLoadEventDetail {
+/** Detail of `sta-load`. */
+export interface StaLoadEventDetail {
   /** How many articles the feed holds when it asks for more. */
   loaded: number;
 }
 
 /**
  * A feed: a stream of articles that loads more as the reader reaches the end. Implements the
- * WAI-ARIA APG Feed pattern: the `feed` role on the host, each `<gs-card>` child made an
+ * WAI-ARIA APG Feed pattern: the `feed` role on the host, each `<sta-card>` child made an
  * `article` with its position and the set size, Page Down / Page Up between articles, and
  * Control + End / Control + Home out of the feed. The feed doesn't fetch: it fires
- * `gs-load`, and the page appends cards.
+ * `sta-load`, and the page appends cards.
  *
  * @summary Feed. Spec: src/components/feed/feed.spec.md
  *
- * @slot - The articles: `<gs-card>` elements, in order.
+ * @slot - The articles: `<sta-card>` elements, in order.
  *
  * @attr {string} label - The feed's name, when there is no visible title.
  * @attr {string} labelledby - ID of the visible title outside the feed, in the same tree; wins over `label`.
  * @attr {number} total - The total number of articles, when known: each article's set size.
- * @attr {boolean} complete - No more articles will load: no more `gs-load`, and the set size becomes the loaded count.
+ * @attr {boolean} complete - No more articles will load: no more `sta-load`, and the set size becomes the loaded count.
  * @attr {boolean} busy - Articles are being added or removed (`aria-busy`).
- * @attr {number} load-threshold - `gs-load` fires when focus or scrolling reaches this many articles from the end. Default 2.
+ * @attr {number} load-threshold - `sta-load` fires when focus or scrolling reaches this many articles from the end. Default 2.
  *
- * @fires {CustomEvent<GsLoadEventDetail>} gs-load - The reader is near the end: fetch and append more cards. `detail: { loaded }`.
+ * @fires {CustomEvent<StaLoadEventDetail>} sta-load - The reader is near the end: fetch and append more cards. `detail: { loaded }`.
  *
  * @csspart base - The stack of articles.
  *
- * @cssprop --gs-feed-gap - Space between articles. Falls back to `--gs-space-4`.
+ * @cssprop --sta-feed-gap - Space between articles. Falls back to `--sta-space-4`.
  */
-@customElement('gs-feed')
-export class GsFeed extends LitElement {
+@customElement('sta-feed')
+export class StaFeed extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -109,11 +109,11 @@ export class GsFeed extends LitElement {
   /** Articles are being added or removed: `aria-busy` (decision E). */
   @property({ type: Boolean, reflect: true }) busy = false;
 
-  /** `gs-load` fires within this many articles of the end (decision B). */
+  /** `sta-load` fires within this many articles of the end (decision B). */
   @property({ type: Number, attribute: 'load-threshold' }) loadThreshold = 2;
 
   /** Cards the feed has made articles, so cards that leave get their own state back. */
-  private managed = new Set<GsCard>();
+  private managed = new Set<StaCard>();
 
   /** Children come and go as the page loads more; renumber on every change. */
   private readonly childObserver = new MutationObserver((records) => {
@@ -122,7 +122,7 @@ export class GsFeed extends LitElement {
   });
 
   /** The article holding focus, so focus can move on if it is removed (decision I). */
-  private focusedArticle: GsCard | null = null;
+  private focusedArticle: StaCard | null = null;
   private focusedIndex = -1;
 
   /** Set by the first scroll, wheel, or touch move after the feed connects. */
@@ -135,7 +135,7 @@ export class GsFeed extends LitElement {
     this.observeEnd(this.articles);
   };
 
-  /** The article count when `gs-load` last fired; it fires again only for a new end. */
+  /** The article count when `sta-load` last fired; it fires again only for a new end. */
   private loadedAtLastLoad = -1;
 
   /** Watches the last articles: scrolling one into view asks for more (decision B). */
@@ -204,16 +204,16 @@ export class GsFeed extends LitElement {
     for (const card of this.managed) {
       // Release only cards that left for somewhere other than another feed: a card moved to a
       // feed that updated first already has its new place (Stage 7).
-      if (!cards.includes(card) && !(card.parentElement instanceof GsFeed)) {
+      if (!cards.includes(card) && !(card.parentElement instanceof StaFeed)) {
         card[feedArticle](null);
       }
     }
     this.managed = new Set(cards);
     this.observeEnd(cards);
-    if (!warned.nonCard && [...this.children].some((c) => !(c instanceof GsCard))) {
+    if (!warned.nonCard && [...this.children].some((c) => !(c instanceof StaCard))) {
       warned.nonCard = true;
       console.warn(
-        'gs-feed: a feed holds only <gs-card> articles. Other children are not ' +
+        'sta-feed: a feed holds only <sta-card> articles. Other children are not ' +
           'numbered or reachable with Page Down; put the content in a card, and the feed title ' +
           'before the feed (labelledby).',
         this,
@@ -222,8 +222,8 @@ export class GsFeed extends LitElement {
   }
 
   /** The cards, in order. */
-  get articles(): GsCard[] {
-    return [...this.children].filter((c): c is GsCard => c instanceof GsCard);
+  get articles(): StaCard[] {
+    return [...this.children].filter((c): c is StaCard => c instanceof StaCard);
   }
 
   /**
@@ -290,7 +290,7 @@ export class GsFeed extends LitElement {
   };
 
   /**
-   * Fires `gs-load` when the reader nears the end: not while `busy` or `complete`, and once
+   * Fires `sta-load` when the reader nears the end: not while `busy` or `complete`, and once
    * per end (again only after more articles arrive). Called for focus and keys, and for
    * scrolling through the IntersectionObserver once the user has scrolled.
    */
@@ -299,7 +299,7 @@ export class GsFeed extends LitElement {
     if (this.busy || this.complete || loaded === this.loadedAtLastLoad) return;
     this.loadedAtLastLoad = loaded;
     this.dispatchEvent(
-      new CustomEvent<GsLoadEventDetail>('gs-load', {
+      new CustomEvent<StaLoadEventDetail>('sta-load', {
         detail: { loaded },
         bubbles: true,
         composed: true,
@@ -308,7 +308,7 @@ export class GsFeed extends LitElement {
   }
 
   /** Watches the last `load-threshold` articles for scrolling into view. */
-  private observeEnd(cards: GsCard[]): void {
+  private observeEnd(cards: StaCard[]): void {
     const observer = this.endObserver;
     if (!observer) return;
     observer.disconnect();
@@ -340,6 +340,6 @@ export class GsFeed extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-feed': GsFeed;
+    'sta-feed': StaFeed;
   }
 }

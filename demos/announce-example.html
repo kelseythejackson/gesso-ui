@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -49,12 +49,12 @@
     <main>
       <h1>Format and announce test page</h1>
       <p>
-        Stage 9 test page for <code>gesso-ui/announce</code> and <code>gesso-ui/format</code>.
+        Stage 9 test page for <code>staple-ui/announce</code> and <code>staple-ui/format</code>.
         Scenarios and steps: <code>docs/format-and-announce.spec.md</code>, "Screen reader results".
         The announcer's regions are created by the first announcement, at the end of the page. Wait
         for each message to finish before the next scenario.
       </p>
-      <p class="gs-cluster gs-gap--2">
+      <p class="sta-cluster sta-gap--2">
         <label
           >Theme
           <select id="stage9-theme">
@@ -97,12 +97,12 @@
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-dialog">
-        <h2 class="stage9-label" id="ex-dialog">Example: in a Gesso dialog</h2>
+        <h2 class="stage9-label" id="ex-dialog">Example: in a Staple dialog</h2>
         <button type="button" id="open-dialog">Open settings</button>
-        <gs-dialog id="dialog" label="Settings">
+        <sta-dialog id="dialog" label="Settings">
           <p>Settings go here.</p>
           <button type="button" id="dialog-save">Save a setting</button>
-        </gs-dialog>
+        </sta-dialog>
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-native-dialog">
@@ -210,7 +210,7 @@
       const on = (selector, run) => $(selector).addEventListener('click', run);
 
       $('#stage9-theme').addEventListener('change', (e) =>
-        document.documentElement.setAttribute('data-gs-theme', e.target.value),
+        document.documentElement.setAttribute('data-sta-theme', e.target.value),
       );
       on('#stage9-clear', () => clearAnnouncements());
 

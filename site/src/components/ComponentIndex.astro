@@ -1,6 +1,6 @@
 ---
 /**
- * The component index on the home page: every built component as an illustrated <gs-card>,
+ * The component index on the home page: every built component as an illustrated <sta-card>,
  * in sidebar order (grouped by job), then one card for the planned components. Cards are
  * whole-card clickable with the Card docs' stretched-link recipe.
  *
@@ -37,17 +37,17 @@ const statuses = Object.keys(statusLabels).filter((s) =>
 <div class="docs-index-filters not-content" data-docs-index-filters hidden>
   <fieldset>
     <legend>Show only components that</legend>
-    <gs-checkbox data-facet="form">take part in forms</gs-checkbox>
-    <gs-checkbox data-facet="overlay">show content over the page</gs-checkbox>
+    <sta-checkbox data-facet="form">take part in forms</sta-checkbox>
+    <sta-checkbox data-facet="overlay">show content over the page</sta-checkbox>
   </fieldset>
   {
     statuses.length > 1 && (
       <fieldset>
         <legend>Status</legend>
         {statuses.map((s) => (
-          <gs-checkbox data-facet="status" data-value={s}>
+          <sta-checkbox data-facet="status" data-value={s}>
             {statusLabels[s]}
-          </gs-checkbox>
+          </sta-checkbox>
         ))}
       </fieldset>
     )
@@ -63,7 +63,7 @@ const statuses = Object.keys(statusLabels).filter((s) =>
         data-overlay={String(Boolean(c.overlay))}
         data-status={facts[c.name]?.status}
       >
-        <gs-card class="docs-linked-card">
+        <sta-card class="docs-linked-card">
           <h3 slot="heading">
             <a href={withBase(`/components/${c.name}/`)}>{c.title}</a>
           </h3>
@@ -71,14 +71,14 @@ const statuses = Object.keys(statusLabels).filter((s) =>
             <Illustration name={c.name} />
           </div>
           <p>{c.summary}</p>
-        </gs-card>
+        </sta-card>
       </li>
     ))
   }
   {
     planned.length > 0 && (
       <li data-planned>
-        <gs-card class="docs-linked-card docs-planned-card">
+        <sta-card class="docs-linked-card docs-planned-card">
           <h3 slot="heading">
             <a href={withBase('/components/planned/')}>{planned.length} more planned</a>
           </h3>
@@ -86,7 +86,7 @@ const statuses = Object.keys(statusLabels).filter((s) =>
             <Illustration name="planned" />
           </div>
           <p>{planned.map((p) => p.title).join(', ')}.</p>
-        </gs-card>
+        </sta-card>
       </li>
     )
   }

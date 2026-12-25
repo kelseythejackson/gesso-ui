@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-breadcrumb (`breadcrumbStyles`) and gs-breadcrumb-item
+ * Styles for sta-breadcrumb (`breadcrumbStyles`) and sta-breadcrumb-item
  * (`breadcrumbItemStyles`). Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only.
@@ -33,8 +33,8 @@ export const breadcrumbStyles = css`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    margin: var(--gs-space-0);
-    padding: var(--gs-space-0);
+    margin: var(--sta-space-0);
+    padding: var(--sta-space-0);
     list-style: none;
   }
 
@@ -46,13 +46,13 @@ export const breadcrumbStyles = css`
   [part='separator'] {
     flex: none;
     box-sizing: border-box;
-    inline-size: var(--gs-breadcrumb-separator-size, var(--gs-space-2));
-    block-size: var(--gs-breadcrumb-separator-size, var(--gs-space-2));
-    margin-inline: var(--gs-breadcrumb-gap, var(--gs-space-2));
-    border-block-start: var(--gs-border-width) solid
-      var(--gs-breadcrumb-separator-color, var(--gs-color-text-subtle));
-    border-inline-end: var(--gs-border-width) solid
-      var(--gs-breadcrumb-separator-color, var(--gs-color-text-subtle));
+    inline-size: var(--sta-breadcrumb-separator-size, var(--sta-space-2));
+    block-size: var(--sta-breadcrumb-separator-size, var(--sta-space-2));
+    margin-inline: var(--sta-breadcrumb-gap, var(--sta-space-2));
+    border-block-start: var(--sta-border-width) solid
+      var(--sta-breadcrumb-separator-color, var(--sta-color-text-subtle));
+    border-inline-end: var(--sta-border-width) solid
+      var(--sta-breadcrumb-separator-color, var(--sta-color-text-subtle));
     transform: rotate(45deg);
   }
 
@@ -62,9 +62,9 @@ export const breadcrumbStyles = css`
 
   @media (forced-colors: active) {
     :host {
-      --gs-breadcrumb-separator-color: CanvasText;
-      --gs-breadcrumb-link-color: LinkText;
-      --gs-breadcrumb-current-color: CanvasText;
+      --sta-breadcrumb-separator-color: CanvasText;
+      --sta-breadcrumb-link-color: LinkText;
+      --sta-breadcrumb-current-color: CanvasText;
     }
   }
 `;
@@ -88,14 +88,14 @@ export const breadcrumbItemStyles = css`
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-inline-size: var(--gs-target-size-min);
-    min-block-size: var(--gs-target-size-min);
-    border-radius: var(--gs-radius-control);
-    color: var(--gs-breadcrumb-link-color, var(--gs-color-text));
+    min-inline-size: var(--sta-target-size-min);
+    min-block-size: var(--sta-target-size-min);
+    border-radius: var(--sta-radius-control);
+    color: var(--sta-breadcrumb-link-color, var(--sta-color-text));
     text-decoration-line: none;
     transition-property: color;
-    transition-duration: var(--gs-motion-duration-short);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--sta-motion-duration-short);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   @media (hover: hover) {
@@ -106,14 +106,14 @@ export const breadcrumbItemStyles = css`
 
   [part='link']:focus-visible {
     outline-style: solid;
-    outline-width: var(--gs-focus-ring-width);
-    outline-color: var(--gs-breadcrumb-focus-ring-color, var(--gs-focus-ring-color));
-    outline-offset: var(--gs-focus-ring-offset);
+    outline-width: var(--sta-focus-ring-width);
+    outline-color: var(--sta-breadcrumb-focus-ring-color, var(--sta-focus-ring-color));
+    outline-offset: var(--sta-focus-ring-offset);
   }
 
   /* The current page: a link marked current, or a text crumb. */
   [aria-current],
   [part='text'] {
-    color: var(--gs-breadcrumb-current-color, var(--gs-color-text-subtle));
+    color: var(--sta-breadcrumb-current-color, var(--sta-color-text-subtle));
   }
 `;

@@ -1,12 +1,12 @@
 ---
 title: Our accessibility standard
-description: What every Gesso component promises to keyboard, screen reader, and low-vision users, and how it is checked.
+description: What every Staple component promises to keyboard, screen reader, and low-vision users, and how it is checked.
 sidebar:
   label: Our standard
   order: 1
 ---
 
-Every Gesso component is built to the same bar. This page says what it is. Each component page
+Every Staple component is built to the same bar. This page says what it is. Each component page
 shows how it meets it, in its **Contract** section.
 
 ## What every component does
@@ -14,7 +14,7 @@ shows how it meets it, in its **Contract** section.
 - **Follows an APG pattern.** Each component implements a pattern from the
   [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/) and links it at
   the top of its page. Where it differs from the pattern, its spec says how and why.
-- **Uses native HTML first.** If a native element provides the role and behavior, Gesso renders
+- **Uses native HTML first.** If a native element provides the role and behavior, Staple renders
   that element and builds on it, rather than recreating it with ARIA.
 - **Implements every key in the pattern.** Each key in the pattern's keyboard table works, and no
   others are added without a documented reason. See the [keyboard map](/accessibility/keyboard/).
@@ -41,5 +41,5 @@ need a person with a screen reader. Until a pairing is recorded, treat it as unt
 - **Groups.** Wrap related checkboxes or switches in `<fieldset>` with a `<legend>`.
 - **Focus after actions.** When a button opens or removes content, move focus somewhere sensible;
   each component page explains its case.
-- **Your theme's contrast.** Gesso checks contrast for its own token values. If you change them,
+- **Your theme's contrast.** Staple checks contrast for its own token values. If you change them,
   check yours.

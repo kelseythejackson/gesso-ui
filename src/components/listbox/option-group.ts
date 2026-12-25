@@ -9,31 +9,31 @@ import { OPTION_CHANGE_EVENT, type OptionChangeDetail } from '../select/option.j
  * changes. Not public API: dispatched on the parent only, without bubbling. Options inside a group
  * notify the group (their parent element), which passes their notifications on as well.
  */
-export const OPTION_GROUP_CHANGE_EVENT = 'gs-internal-option-group-change';
+export const OPTION_GROUP_CHANGE_EVENT = 'sta-internal-option-group-change';
 
 /**
  * Tells the parent element that the group changed. A module function, so the manifest analyzer
  * does not record this internal event (CLAUDE.md section 5, docs tooling row).
  */
-function notifyParent(group: GsOptionGroup): void {
+function notifyParent(group: StaOptionGroup): void {
   group.parentElement?.dispatchEvent(new CustomEvent(OPTION_GROUP_CHANGE_EVENT));
 }
 
 /**
- * A labeled group of `<gs-option>` elements in a `<gs-listbox>` (listbox.spec.md decision
- * G). A data element, like `gs-option`: the listbox reads it and renders its own group, named
+ * A labeled group of `<sta-option>` elements in a `<sta-listbox>` (listbox.spec.md decision
+ * G). A data element, like `sta-option`: the listbox reads it and renders its own group, named
  * by its visible heading, in its shadow root, so this element renders nothing. Shared with
  * Select and Combobox later, so it has no parent name. Mirrors the native `optgroup`.
  *
  * @summary Option group. Spec: src/components/listbox/listbox.spec.md
  *
- * @slot - `gs-option` elements.
+ * @slot - `sta-option` elements.
  *
  * @attr {string} label - The group's visible heading and accessible name.
  * @attr {boolean} disabled - Every option in the group is disabled.
  */
-@customElement('gs-option-group')
-export class GsOptionGroup extends LitElement {
+@customElement('sta-option-group')
+export class StaOptionGroup extends LitElement {
   /** The group's visible heading and accessible name. */
   @property() label = '';
 
@@ -75,6 +75,6 @@ export class GsOptionGroup extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-option-group': GsOptionGroup;
+    'sta-option-group': StaOptionGroup;
   }
 }

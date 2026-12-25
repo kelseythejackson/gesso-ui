@@ -43,32 +43,32 @@ import { fieldMessageStyles } from '../../internal/field.styles.js';
  * @csspart error - The error message, under the hint inside `base`; hidden while there is no error.
  * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
- * @cssprop --gs-checkbox-size - Box inline and block size. Falls back to `--gs-size-check` (18px).
- * @cssprop --gs-checkbox-radius - Box corner radius. Falls back to `--gs-radius-box`.
- * @cssprop --gs-checkbox-border-width - Box border width. Falls back to `--gs-border-width`.
- * @cssprop --gs-checkbox-border-color - Box border when unchecked. Falls back to `--gs-color-border`.
- * @cssprop --gs-checkbox-border-color-hover - Box border when unchecked, on hover. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-checkbox-bg - Box background when unchecked. Falls back to `--gs-color-surface`.
- * @cssprop --gs-checkbox-bg-checked - Box background and border when checked or indeterminate. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-checkbox-bg-checked-hover - Box background and border when checked or indeterminate, on hover. Falls back to `--gs-color-action-bg-hover`.
- * @cssprop --gs-checkbox-indicator-color - Checkmark and dash. Falls back to `--gs-color-action-fg`.
- * @cssprop --gs-checkbox-fg - Label text. Falls back to `--gs-color-text`.
- * @cssprop --gs-checkbox-border-color-disabled - Box border when disabled. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-checkbox-bg-disabled - Box background when disabled. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-checkbox-fg-disabled - Label text and indicator when disabled. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-checkbox-gap - Space between the box and the label. Falls back to `--gs-space-2`.
- * @cssprop --gs-checkbox-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-checkbox-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-checkbox-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-checkbox-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-checkbox-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-checkbox-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-checkbox-border-color-invalid - The box's edge while user-invalid. Falls back to `--gs-color-danger-border`.
- * @cssprop --gs-checkbox-bg-readonly - The box's fill while read-only. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-checkbox-bg-checked-readonly - The checked or indeterminate box's fill while read-only. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --sta-checkbox-size - Box inline and block size. Falls back to `--sta-size-check` (18px).
+ * @cssprop --sta-checkbox-radius - Box corner radius. Falls back to `--sta-radius-box`.
+ * @cssprop --sta-checkbox-border-width - Box border width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-checkbox-border-color - Box border when unchecked. Falls back to `--sta-color-border`.
+ * @cssprop --sta-checkbox-border-color-hover - Box border when unchecked, on hover. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-checkbox-bg - Box background when unchecked. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-checkbox-bg-checked - Box background and border when checked or indeterminate. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-checkbox-bg-checked-hover - Box background and border when checked or indeterminate, on hover. Falls back to `--sta-color-action-bg-hover`.
+ * @cssprop --sta-checkbox-indicator-color - Checkmark and dash. Falls back to `--sta-color-action-fg`.
+ * @cssprop --sta-checkbox-fg - Label text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-checkbox-border-color-disabled - Box border when disabled. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-checkbox-bg-disabled - Box background when disabled. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-checkbox-fg-disabled - Label text and indicator when disabled. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-checkbox-gap - Space between the box and the label. Falls back to `--sta-space-2`.
+ * @cssprop --sta-checkbox-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-checkbox-focus-ring-color - Focus outline color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-checkbox-focus-ring-width - Focus outline width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-checkbox-focus-ring-offset - Focus outline offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-checkbox-hint-fg - The hint. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-checkbox-error-fg - The error message and its icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-checkbox-border-color-invalid - The box's edge while user-invalid. Falls back to `--sta-color-danger-border`.
+ * @cssprop --sta-checkbox-bg-readonly - The box's fill while read-only. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-checkbox-bg-checked-readonly - The checked or indeterminate box's fill while read-only. Falls back to `--sta-color-text-subtle`.
  */
-@customElement('gs-checkbox')
-export class GsCheckbox extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElement))) {
+@customElement('sta-checkbox')
+export class StaCheckbox extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElement))) {
   static override styles = [fieldMessageStyles, styles];
 
   /** Focus goes to the inner native input: one tab stop, no host `tabindex`. */
@@ -206,7 +206,7 @@ export class GsCheckbox extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitEl
 
   /**
    * @internal Package-internal hook for the description controller
-   * (src/internal/describedby-controller.ts): descriptions such as a `gs-tooltip` attach to
+   * (src/internal/describedby-controller.ts): descriptions such as a `sta-tooltip` attach to
    * the inner native checkbox, which is the element with the checkbox role.
    */
   [ariaTarget](): Element | null {
@@ -257,6 +257,6 @@ export class GsCheckbox extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitEl
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-checkbox': GsCheckbox;
+    'sta-checkbox': StaCheckbox;
   }
 }

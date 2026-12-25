@@ -1,6 +1,6 @@
 # Dialog
 
-`<gs-dialog>` is a modal window over the page. It implements the
+`<sta-dialog>` is a modal window over the page. It implements the
 [WAI-ARIA APG Dialog (Modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 by wrapping the native `<dialog>` element: while it is open the page behind can't be clicked,
 focused, or read by screen readers, and Escape closes it. Put a heading in the `heading` slot,
@@ -11,33 +11,33 @@ Specification and design decisions: [`dialog.spec.md`](./dialog.spec.md).
 ```html
 <!-- example: hero -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong>Website redesign</strong>
-      <span class="gs-fg--subtle gs-text--sm">24 files · edited yesterday</span>
+      <span class="sta-fg--subtle sta-text--sm">24 files · edited yesterday</span>
     </div>
   </div>
   <div
-    class="gs-split gs-align--center gs-border gs-border--danger gs-rounded--md"
+    class="sta-split sta-align--center sta-border sta-border--danger sta-rounded--md"
     style="padding: 0.75rem 1rem"
   >
-    <div class="gs-stack gs-gap--1">
+    <div class="sta-stack sta-gap--1">
       <strong>Delete this project</strong>
-      <span class="gs-fg--subtle gs-text--sm">Deletes every file and comment in it.</span>
+      <span class="sta-fg--subtle sta-text--sm">Deletes every file and comment in it.</span>
     </div>
-    <gs-button id="hero-open" variant="danger">Delete project</gs-button>
+    <sta-button id="hero-open" variant="danger">Delete project</sta-button>
   </div>
 </section>
 
-<gs-dialog id="hero-dialog">
+<sta-dialog id="hero-dialog">
   <h2 slot="heading">Delete “Website redesign”?</h2>
   <p>Its 24 files and all their comments will be deleted. You can’t undo this.</p>
-  <gs-button slot="footer" autofocus>Cancel</gs-button>
-  <gs-button slot="footer" variant="danger">Delete project</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" autofocus>Cancel</sta-button>
+  <sta-button slot="footer" variant="danger">Delete project</sta-button>
+</sta-dialog>
 
 <script>
   {
@@ -55,18 +55,18 @@ Specification and design decisions: [`dialog.spec.md`](./dialog.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/dialog'; // registers <gs-dialog>
+import 'staple-ui/dialog'; // registers <sta-dialog>
 ```
 
 ```html
-<gs-button id="open-delete">Delete file</gs-button>
+<sta-button id="open-delete">Delete file</sta-button>
 
-<gs-dialog id="delete-dialog">
+<sta-dialog id="delete-dialog">
   <h2 slot="heading">Delete file?</h2>
   <p>“Report.pdf” will be deleted. You can't undo this.</p>
-  <gs-button slot="footer" id="delete-cancel">Cancel</gs-button>
-  <gs-button slot="footer" id="delete-confirm">Delete</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" id="delete-cancel">Cancel</sta-button>
+  <sta-button slot="footer" id="delete-confirm">Delete</sta-button>
+</sta-dialog>
 ```
 
 Open it from code with `show()` or by setting `open`. Close it from your own buttons with
@@ -91,48 +91,48 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ### Confirm an action
 
-The close button, Escape, Cancel, and Delete all close it. `gs-close` tells you which one
+The close button, Escape, Cancel, and Delete all close it. `sta-close` tells you which one
 through `detail.returnValue`.
 
 ```html
 <!-- example: default -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Shared documents</strong>
-  <ul id="confirm-files" class="gs-reset-list gs-stack gs-gap--3">
-    <li class="gs-split gs-align--center gs-nowrap">
-      <div class="gs-stack gs-gap--1">
+  <ul id="confirm-files" class="sta-reset-list sta-stack sta-gap--3">
+    <li class="sta-split sta-align--center sta-nowrap">
+      <div class="sta-stack sta-gap--1">
         <span>Report.pdf</span>
-        <span class="gs-fg--subtle gs-text--sm">1.2 MB · Ada Moreno</span>
+        <span class="sta-fg--subtle sta-text--sm">1.2 MB · Ada Moreno</span>
       </div>
-      <gs-button size="s" data-file="Report.pdf">Delete</gs-button>
+      <sta-button size="s" data-file="Report.pdf">Delete</sta-button>
     </li>
-    <li class="gs-split gs-align--center gs-nowrap">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center sta-nowrap">
+      <div class="sta-stack sta-gap--1">
         <span>Tide tables.xlsx</span>
-        <span class="gs-fg--subtle gs-text--sm">84 KB · Grace Hopper</span>
+        <span class="sta-fg--subtle sta-text--sm">84 KB · Grace Hopper</span>
       </div>
-      <gs-button size="s" data-file="Tide tables.xlsx">Delete</gs-button>
+      <sta-button size="s" data-file="Tide tables.xlsx">Delete</sta-button>
     </li>
-    <li class="gs-split gs-align--center gs-nowrap">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center sta-nowrap">
+      <div class="sta-stack sta-gap--1">
         <span>Berth map.png</span>
-        <span class="gs-fg--subtle gs-text--sm">3.4 MB · Sam Rivera</span>
+        <span class="sta-fg--subtle sta-text--sm">3.4 MB · Sam Rivera</span>
       </div>
-      <gs-button size="s" data-file="Berth map.png">Delete</gs-button>
+      <sta-button size="s" data-file="Berth map.png">Delete</sta-button>
     </li>
   </ul>
-  <p id="confirm-result" role="status" class="gs-fg--subtle gs-text--sm"></p>
+  <p id="confirm-result" role="status" class="sta-fg--subtle sta-text--sm"></p>
 </section>
 
-<gs-dialog id="confirm-dialog">
+<sta-dialog id="confirm-dialog">
   <h2 slot="heading">Delete file?</h2>
   <p>“<span id="confirm-name">Report.pdf</span>” will be deleted. You can’t undo this.</p>
-  <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
-  <gs-button slot="footer" data-value="delete" variant="danger">Delete</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" data-value="cancel">Cancel</sta-button>
+  <sta-button slot="footer" data-value="delete" variant="danger">Delete</sta-button>
+</sta-dialog>
 
 <script>
   const confirmDialog = document.querySelector('#confirm-dialog');
@@ -147,7 +147,7 @@ through `detail.returnValue`.
   for (const button of confirmDialog.querySelectorAll('[data-value]')) {
     button.addEventListener('click', () => confirmDialog.requestClose(button.dataset.value));
   }
-  confirmDialog.addEventListener('gs-close', (event) => {
+  confirmDialog.addEventListener('sta-close', (event) => {
     const value = event.detail.returnValue || 'dismissed';
     document.querySelector('#confirm-result').textContent = `Closed: ${value}`;
     // The row is gone, so its button can't take focus back: give it to the list.
@@ -168,25 +168,25 @@ footer, then the close button.
 ```html
 <!-- example: autofocus -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong>Notice to berth holders</strong>
-      <span class="gs-fg--subtle gs-text--sm">Draft · saved 10 min ago</span>
+      <span class="sta-fg--subtle sta-text--sm">Draft · saved 10 min ago</span>
     </div>
-    <gs-button id="discard-open">Discard draft</gs-button>
+    <sta-button id="discard-open">Discard draft</sta-button>
   </div>
   <p>The fuel dock closes for maintenance on 14 December. Pontoon C stays open throughout.</p>
 </section>
 
-<gs-dialog id="discard-dialog">
+<sta-dialog id="discard-dialog">
   <h2 slot="heading">Discard draft?</h2>
   <p>Your changes since the last save will be lost.</p>
-  <gs-button slot="footer" autofocus id="discard-keep">Keep editing</gs-button>
-  <gs-button slot="footer" id="discard-yes" variant="danger">Discard</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" autofocus id="discard-keep">Keep editing</sta-button>
+  <sta-button slot="footer" id="discard-yes" variant="danger">Discard</sta-button>
+</sta-dialog>
 
 <script>
   const discardDialog = document.querySelector('#discard-dialog');
@@ -209,27 +209,27 @@ A `<form method="dialog">` inside closes the dialog when submitted, as it does i
 ```html
 <!-- example: form -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong id="rename-current">Atlas</strong>
-      <span class="gs-fg--subtle gs-text--sm">Project · 128 files</span>
+      <span class="sta-fg--subtle sta-text--sm">Project · 128 files</span>
     </div>
-    <gs-button id="rename-open">Rename</gs-button>
+    <sta-button id="rename-open">Rename</sta-button>
   </div>
-  <p id="rename-result" role="status" class="gs-fg--subtle gs-text--sm"></p>
+  <p id="rename-result" role="status" class="sta-fg--subtle sta-text--sm"></p>
 </section>
 
-<gs-dialog id="rename-dialog">
+<sta-dialog id="rename-dialog">
   <h2 slot="heading">Rename project</h2>
   <form method="dialog" id="rename-form">
-    <gs-input name="name" required autocomplete="off" label="New name"></gs-input>
+    <sta-input name="name" required autocomplete="off" label="New name"></sta-input>
   </form>
   <button slot="footer" form="rename-form" value="save">Save</button>
   <button slot="footer" form="rename-form" value="cancel" formnovalidate>Cancel</button>
-</gs-dialog>
+</sta-dialog>
 
 <script>
   const renameDialog = document.querySelector('#rename-dialog');
@@ -238,7 +238,7 @@ A `<form method="dialog">` inside closes the dialog when submitted, as it does i
     renameForm.reset();
     renameDialog.show();
   });
-  renameDialog.addEventListener('gs-close', (event) => {
+  renameDialog.addEventListener('sta-close', (event) => {
     if (event.detail.returnValue !== 'save') return;
     const name = new FormData(renameForm).get('name');
     document.querySelector('#rename-current').textContent = name;
@@ -250,21 +250,21 @@ A `<form method="dialog">` inside closes the dialog when submitted, as it does i
 Save comes first: a form's first submit button is its default button, so Enter in the field
 saves (it would cancel if Cancel came first). Use native `<button>` elements to submit a
 `method="dialog"` form. A
-`<gs-button type="submit">` submits it too, but the browser doesn't pass its value on, so
-`returnValue` is empty; call `requestClose(value)` from a Gesso button instead.
+`<sta-button type="submit">` submits it too, but the browser doesn't pass its value on, so
+`returnValue` is empty; call `requestClose(value)` from a Staple button instead.
 
 ### Long content
 
 The body scrolls while the heading and footer stay in view. When nothing in the body can take
 focus, the body itself joins the Tab order so keyboard users can scroll it with the arrow keys.
-For long text you want read from the start, put `autofocus` and `tabindex="-1"` on the heading. This example caps the height with `--gs-dialog-max-block-size` so it scrolls on any
+For long text you want read from the start, put `autofocus` and `tabindex="-1"` on the heading. This example caps the height with `--sta-dialog-max-block-size` so it scrolls on any
 screen.
 
 ```html
 <!-- example: long -->
-<gs-button id="terms-open">Read the terms</gs-button>
+<sta-button id="terms-open">Read the terms</sta-button>
 
-<gs-dialog id="terms-dialog" style="--gs-dialog-max-block-size: 24rem">
+<sta-dialog id="terms-dialog" style="--sta-dialog-max-block-size: 24rem">
   <h2 slot="heading" autofocus tabindex="-1">Terms of service</h2>
   <p>1. You may use the service for personal and business projects.</p>
   <p>2. You keep the rights to everything you upload.</p>
@@ -276,8 +276,8 @@ screen.
   <p>8. We may suspend accounts that send spam or malware.</p>
   <p>9. The service is provided as it is, without warranties.</p>
   <p>10. These terms are governed by the law of the country where you live.</p>
-  <gs-button slot="footer" id="terms-ok">I agree</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" id="terms-ok">I agree</sta-button>
+</sta-dialog>
 
 <script>
   const termsDialog = document.querySelector('#terms-dialog');
@@ -297,36 +297,36 @@ information.
 ```html
 <!-- example: light-dismiss -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong>Notice to berth holders</strong>
-      <span class="gs-fg--subtle gs-text--sm">Draft · saved 2 min ago</span>
+      <span class="sta-fg--subtle sta-text--sm">Draft · saved 2 min ago</span>
     </div>
-    <gs-button id="shortcuts-open">Keyboard shortcuts</gs-button>
+    <sta-button id="shortcuts-open">Keyboard shortcuts</sta-button>
   </div>
   <p>The fuel dock closes for maintenance on 14 December.</p>
 </section>
 
-<gs-dialog id="shortcuts-dialog" light-dismiss>
+<sta-dialog id="shortcuts-dialog" light-dismiss>
   <h2 slot="heading">Keyboard shortcuts</h2>
-  <dl class="gs-stack gs-gap--2" style="margin: 0">
-    <div class="gs-split">
+  <dl class="sta-stack sta-gap--2" style="margin: 0">
+    <div class="sta-split">
       <dt>Save</dt>
       <dd style="margin: 0"><kbd>Ctrl+S</kbd></dd>
     </div>
-    <div class="gs-split">
+    <div class="sta-split">
       <dt>Undo</dt>
       <dd style="margin: 0"><kbd>Ctrl+Z</kbd></dd>
     </div>
-    <div class="gs-split">
+    <div class="sta-split">
       <dt>Bold</dt>
       <dd style="margin: 0"><kbd>Ctrl+B</kbd></dd>
     </div>
   </dl>
-</gs-dialog>
+</sta-dialog>
 
 <script>
   document
@@ -342,13 +342,13 @@ button when your own Cancel button is enough; Escape still closes it.
 
 ```html
 <!-- example: label -->
-<gs-button id="signout-open">Sign out</gs-button>
+<sta-button id="signout-open">Sign out</sta-button>
 
-<gs-dialog id="signout-dialog" label="Sign out" no-close-button>
+<sta-dialog id="signout-dialog" label="Sign out" no-close-button>
   <p>Sign out of all devices?</p>
-  <gs-button slot="footer" id="signout-cancel">Cancel</gs-button>
-  <gs-button slot="footer" id="signout-yes">Sign out</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" id="signout-cancel">Cancel</sta-button>
+  <sta-button slot="footer" id="signout-yes">Sign out</sta-button>
+</sta-dialog>
 
 <script>
   const signoutDialog = document.querySelector('#signout-dialog');
@@ -364,17 +364,17 @@ button when your own Cancel button is enough; Escape still closes it.
 
 ### Translating the close button
 
-The close button is named "Close" in English. To translate every Gesso component at once, register a translation (see [Translating Gesso](/localization/)); `close-label` changes one element.
+The close button is named "Close" in English. To translate every Staple component at once, register a translation (see [Translating Staple](/localization/)); `close-label` changes one element.
 
 ```html
 <!-- example: rtl -->
 <div dir="rtl" lang="ar">
-  <gs-button id="rtl-open">حذف الملف</gs-button>
-  <gs-dialog id="rtl-dialog" close-label="إغلاق">
+  <sta-button id="rtl-open">حذف الملف</sta-button>
+  <sta-dialog id="rtl-dialog" close-label="إغلاق">
     <h2 slot="heading">حذف الملف؟</h2>
     <p>لا يمكن التراجع عن هذا الإجراء.</p>
-    <gs-button slot="footer" id="rtl-cancel">إلغاء</gs-button>
-  </gs-dialog>
+    <sta-button slot="footer" id="rtl-cancel">إلغاء</sta-button>
+  </sta-dialog>
 </div>
 
 <script>
@@ -388,14 +388,14 @@ The close button is named "Close" in English. To translate every Gesso component
 
 ### Keep it open
 
-`gs-before-close` fires before every close the user asks for, and canceling it keeps the
+`sta-before-close` fires before every close the user asks for, and canceling it keeps the
 dialog open, for example while a form has unsaved changes. Browsers let a page cancel Escape only
 after the user has interacted with the dialog, so be ready for Escape to close it anyway; the
 event's `cancelable` is then `false`.
 
 ```js
-const dialog = document.querySelector('gs-dialog');
-dialog.addEventListener('gs-before-close', (event) => {
+const dialog = document.querySelector('sta-dialog');
+dialog.addEventListener('sta-before-close', (event) => {
   if (formHasUnsavedChanges() && !confirm('Discard your changes?')) event.preventDefault();
 });
 ```
@@ -406,7 +406,7 @@ The page behind is inert but can still scroll. To stop that, add this to your pa
 works because `open` reflects on the element.
 
 ```css
-:root:has(gs-dialog[open]) {
+:root:has(sta-dialog[open]) {
   overflow: hidden;
 }
 ```
@@ -417,16 +417,16 @@ works because `open` reflects on the element.
 <!-- example: theming-tokens -->
 <style>
   .wide-dialog {
-    --gs-dialog-inline-size: 40rem;
-    --gs-dialog-radius: 4px;
-    --gs-dialog-padding: 2rem;
+    --sta-dialog-inline-size: 40rem;
+    --sta-dialog-radius: 4px;
+    --sta-dialog-padding: 2rem;
   }
 </style>
-<gs-button id="wide-open">Open</gs-button>
-<gs-dialog id="wide-dialog" class="wide-dialog">
+<sta-button id="wide-open">Open</sta-button>
+<sta-dialog id="wide-dialog" class="wide-dialog">
   <h2 slot="heading">Wider, squarer, roomier</h2>
   <p>This dialog sets three component tokens.</p>
-</gs-dialog>
+</sta-dialog>
 <script>
   document
     .querySelector('#wide-open')
@@ -434,7 +434,7 @@ works because `open` reflects on the element.
 </script>
 ```
 
-When you change `--gs-dialog-bg` or `--gs-dialog-fg`, check that text still has at least
+When you change `--sta-dialog-bg` or `--sta-dialog-fg`, check that text still has at least
 4.5:1 against the background.
 
 ### Theming with parts
@@ -443,16 +443,16 @@ When you change `--gs-dialog-bg` or `--gs-dialog-fg`, check that text still has 
 <!-- example: theming-parts -->
 <style>
   .ruled-dialog::part(footer) {
-    border-block-start: 1px solid var(--gs-color-border-subtle);
+    border-block-start: 1px solid var(--sta-color-border-subtle);
     padding-block-start: 1rem;
   }
 </style>
-<gs-button id="ruled-open">Open</gs-button>
-<gs-dialog id="ruled-dialog" class="ruled-dialog">
+<sta-button id="ruled-open">Open</sta-button>
+<sta-dialog id="ruled-dialog" class="ruled-dialog">
   <h2 slot="heading">A ruled footer</h2>
   <p>The footer has a line above it.</p>
-  <gs-button slot="footer" id="ruled-ok">OK</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" id="ruled-ok">OK</sta-button>
+</sta-dialog>
 <script>
   const ruledDialog = document.querySelector('#ruled-dialog');
   document.querySelector('#ruled-open').addEventListener('click', () => ruledDialog.show());
@@ -480,10 +480,10 @@ complete reference. Summary:
 | `toggle(force?)`             | Switch, or set to `force`. Returns the new state. No events.                |
 | `requestClose(returnValue?)` | Close as if the user asked: fires the close events, which can keep it open. |
 
-| Event             | When                                                        | `detail`                       |
-| ----------------- | ----------------------------------------------------------- | ------------------------------ |
-| `gs-before-close` | Before a close the user asked for. Cancelable (see Escape). | `{ open: false, returnValue }` |
-| `gs-close`        | After it closed and focus went back.                        | `{ open: false, returnValue }` |
+| Event              | When                                                        | `detail`                       |
+| ------------------ | ----------------------------------------------------------- | ------------------------------ |
+| `sta-before-close` | Before a close the user asked for. Cancelable (see Escape). | `{ open: false, returnValue }` |
+| `sta-close`        | After it closed and focus went back.                        | `{ open: false, returnValue }` |
 
 Opening fires no events, because only code opens it.
 
@@ -505,12 +505,12 @@ Parts: `dialog`, `header`, `heading`, `close-button`, `body`, `footer`.
   content, then in the footer, then the close button. Use `autofocus` on Cancel for destructive
   actions, and on a heading with `tabindex="-1"` for long text.
 - **Focus on close** returns to the element that opened the dialog. If that element was removed,
-  focus goes to the page; move it somewhere sensible in `gs-close`.
+  focus goes to the page; move it somewhere sensible in `sta-close`.
 - **Tab doesn't wrap.** From the last control in the dialog, Tab moves to the browser's own
   controls (the address bar), then back into the dialog; it never reaches the page behind. This
-  is how the native `<dialog>` behaves in every browser, and Gesso keeps it so keyboard users
+  is how the native `<dialog>` behaves in every browser, and Staple keeps it so keyboard users
   can always reach the browser.
-- **Escape always closes.** You can delay it with `gs-before-close` only after the user has
+- **Escape always closes.** You can delay it with `sta-before-close` only after the user has
   interacted with the dialog.
 - **A scrolling body** with nothing focusable in it becomes a Tab stop, with a focus ring, so
   keyboard users can scroll it.
@@ -527,7 +527,7 @@ Parts: `dialog`, `header`, `heading`, `close-button`, `body`, `footer`.
   content that should stay beside the page.
 - **No built-in scroll lock**; use the CSS recipe above.
 - **No invoker attributes.** `commandfor` and `popovertarget` don't open it yet; call `show()`.
-- **A Gesso submit button sends no value** to a `method="dialog"` form, so `returnValue` is
+- **A Staple submit button sends no value** to a `method="dialog"` form, so `returnValue` is
   empty; use native buttons or `requestClose(value)`.
 - **Removing an open dialog** from the page closes it without events; it opens again if you put
   it back while `open` is still set.

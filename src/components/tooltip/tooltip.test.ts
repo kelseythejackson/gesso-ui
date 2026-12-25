@@ -1,14 +1,14 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { GsTooltip } from './tooltip.js';
+import { StaTooltip } from './tooltip.js';
 import '../button/button.js';
 import '../checkbox/checkbox.js';
-import type { GsButton } from '../button/button.js';
-import type { GsCheckbox } from '../checkbox/checkbox.js';
+import type { StaButton } from '../button/button.js';
+import type { StaCheckbox } from '../checkbox/checkbox.js';
 
 /** The host's ElementInternals, where the role lives (private in the class). */
-function internalsOf(el: GsTooltip): ElementInternals {
+function internalsOf(el: StaTooltip): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
@@ -20,7 +20,7 @@ function describedBy(target: Element): string[] {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Whether the tooltip's popover is showing. */
-const isShown = (el: GsTooltip) =>
+const isShown = (el: StaTooltip) =>
   el.shadowRoot!.querySelector('[part="base"]')!.matches(':popover-open');
 
 /** Moves the real mouse to the center of an element. */
@@ -55,9 +55,9 @@ async function keyboardFocus(target: HTMLElement): Promise<void> {
 }
 
 /** Records the open-contract events on a tooltip. */
-function recordEvents(el: GsTooltip) {
+function recordEvents(el: StaTooltip) {
   const log: string[] = [];
-  for (const type of ['gs-before-open', 'gs-before-close', 'gs-open', 'gs-close'] as const) {
+  for (const type of ['sta-before-open', 'sta-before-close', 'sta-open', 'sta-close'] as const) {
     // Only before-events can be cancelable; after-events never are (open contract).
     el.addEventListener(type, (e) =>
       log.push(`${type}${type.includes('before') && !e.cancelable ? '(not cancelable)' : ''}`),
@@ -71,13 +71,13 @@ const frames = () =>
   new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(undefined))));
 
 /**
- * Tracks document and window listeners and timers created by Gesso code (the tooltip and the
+ * Tracks document and window listeners and timers created by Staple code (the tooltip and the
  * shared files it uses), told apart from the test's own by the call stack. Listeners count until
  * removed with the same type, function, and capture flag; timers until they run or are cleared.
  */
 function trackResources() {
   const ownCode = /\/(tooltip|anchored-popup|describedby-controller|open-contract)\.ts/;
-  const fromGesso = () => ownCode.test(new Error().stack ?? '');
+  const fromStaple = () => ownCode.test(new Error().stack ?? '');
   const listeners: { target: string; type: string; fn: unknown; capture: boolean }[] = [];
   const timers = new Set<number>();
   const capture = (o?: boolean | AddEventListenerOptions | EventListenerOptions) =>
@@ -90,7 +90,7 @@ function trackResources() {
     const add = target.addEventListener.bind(target);
     const remove = target.removeEventListener.bind(target);
     target.addEventListener = ((type: string, fn: EventListener, o?: AddEventListenerOptions) => {
-      if (fromGesso()) listeners.push({ target: name, type, fn, capture: capture(o) });
+      if (fromStaple()) listeners.push({ target: name, type, fn, capture: capture(o) });
       add(type, fn, o);
     }) as typeof target.addEventListener;
     target.removeEventListener = ((type: string, fn: EventListener, o?: EventListenerOptions) => {
@@ -108,7 +108,7 @@ function trackResources() {
   const set = window.setTimeout.bind(window);
   const clear = window.clearTimeout.bind(window);
   window.setTimeout = ((fn: () => void, ms?: number) => {
-    if (!fromGesso()) return set(fn, ms);
+    if (!fromStaple()) return set(fn, ms);
     const id = set(() => {
       timers.delete(id);
       fn();
@@ -139,14 +139,14 @@ async function setup(extra = '') {
   const wrapper = await fixture<HTMLDivElement>(html`
     <div style="padding: 80px">
       <button id="trigger">Save</button>
-      <gs-tooltip id="tip" for="trigger" hover-delay="50" close-delay="50" .placement=${'bottom'}
-        >Saves the draft</gs-tooltip
+      <sta-tooltip id="tip" for="trigger" hover-delay="50" close-delay="50" .placement=${'bottom'}
+        >Saves the draft</sta-tooltip
       >
       <input id="other" />
       ${extra}
     </div>
   `);
-  const tip = wrapper.querySelector<GsTooltip>('#tip')!;
+  const tip = wrapper.querySelector<StaTooltip>('#tip')!;
   await tip.updateComplete;
   return {
     wrapper,
@@ -156,17 +156,17 @@ async function setup(extra = '') {
   };
 }
 
-describe('gs-tooltip', () => {
+describe('sta-tooltip', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<GsTooltip>(html`<gs-tooltip>Saves the draft</gs-tooltip>`);
-      expect(el).to.be.instanceOf(GsTooltip);
+      const el = await fixture<StaTooltip>(html`<sta-tooltip>Saves the draft</sta-tooltip>`);
+      expect(el).to.be.instanceOf(StaTooltip);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('gs-tooltip')).to.equal(GsTooltip);
+      await expect(customElements.get('sta-tooltip')).to.equal(StaTooltip);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
@@ -176,22 +176,22 @@ describe('gs-tooltip', () => {
       [
         'native button',
         html`<div>
-          <button id="t">Save</button><gs-tooltip for="t">Saves the draft</gs-tooltip>
+          <button id="t">Save</button><sta-tooltip for="t">Saves the draft</sta-tooltip>
         </div>`,
       ],
       [
-        'gs-button',
+        'sta-button',
         html`<div>
-          <gs-button id="t" label="Close"><span aria-hidden="true">×</span></gs-button>
-          <gs-tooltip for="t">Closes the panel</gs-tooltip>
+          <sta-button id="t" label="Close"><span aria-hidden="true">×</span></sta-button>
+          <sta-tooltip for="t">Closes the panel</sta-tooltip>
         </div>`,
       ],
     ];
 
-    it('passes axe closed and open, on a native button and a gs-button trigger', async () => {
+    it('passes axe closed and open, on a native button and a sta-button trigger', async () => {
       for (const [, template] of triggers) {
         const wrapper = await fixture<HTMLDivElement>(template);
-        const tip = wrapper.querySelector('gs-tooltip')!;
+        const tip = wrapper.querySelector('sta-tooltip')!;
         await tip.updateComplete;
         await expect(wrapper).to.be.accessible();
         tip.show();
@@ -205,18 +205,18 @@ describe('gs-tooltip', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: tooltip on the host through ElementInternals', async () => {
-      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
+      const el = await fixture<StaTooltip>(html`<sta-tooltip>Tip</sta-tooltip>`);
       await expect(internalsOf(el).role).to.equal('tooltip');
     });
 
     it('Name: none is set (ARIA prohibits naming a tooltip)', async () => {
-      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
+      const el = await fixture<StaTooltip>(html`<sta-tooltip>Tip</sta-tooltip>`);
       await expect(internalsOf(el).ariaLabel).to.equal(null);
       await expect(internalsOf(el).ariaLabelledByElements ?? null).to.equal(null);
     });
 
     it('Text: the default slot holds the text inside the shadow popover', async () => {
-      const el = await fixture<GsTooltip>(html`<gs-tooltip>Saves the draft</gs-tooltip>`);
+      const el = await fixture<StaTooltip>(html`<sta-tooltip>Saves the draft</sta-tooltip>`);
       const base = el.shadowRoot!.querySelector('[part="base"]')!;
       await expect(base.getAttribute('popover')).to.equal('manual');
       const slot = base.querySelector('slot')!;
@@ -229,25 +229,25 @@ describe('gs-tooltip', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <button id="save">Save</button
-          ><gs-tooltip id="tip" for="save">Saves the draft</gs-tooltip>
+          ><sta-tooltip id="tip" for="save">Saves the draft</sta-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await tip.updateComplete;
       await expect(tip.open).to.equal(false);
       await expect(describedBy(wrapper.querySelector('#save')!)).to.deep.equal(['tip']);
       await expect(getComputedStyle(tip).display).to.equal('none'); // the host itself is hidden
     });
 
-    it('Description link: a gs-button trigger links its inner button (across its shadow root)', async () => {
+    it('Description link: a sta-button trigger links its inner button (across its shadow root)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-button id="close" label="Close"><span aria-hidden="true">×</span></gs-button>
-          <gs-tooltip id="tip" for="close">Closes the panel</gs-tooltip>
+          <sta-button id="close" label="Close"><span aria-hidden="true">×</span></sta-button>
+          <sta-tooltip id="tip" for="close">Closes the panel</sta-tooltip>
         </div>
       `);
-      const button = wrapper.querySelector<GsButton>('gs-button')!;
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const button = wrapper.querySelector<StaButton>('sta-button')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await button.updateComplete;
       await tip.updateComplete;
       const inner = button.shadowRoot!.querySelector('[part="base"]')!;
@@ -257,17 +257,17 @@ describe('gs-tooltip', () => {
       );
     });
 
-    it('Description link: present while open and kept after closing (native and gs-button)', async () => {
+    it('Description link: present while open and kept after closing (native and sta-button)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <button id="save">Save</button>
-          <gs-tooltip id="tip-a" for="save">Saves the draft</gs-tooltip>
-          <gs-button id="close" label="Close"><span aria-hidden="true">×</span></gs-button>
-          <gs-tooltip id="tip-b" for="close">Closes the panel</gs-tooltip>
+          <sta-tooltip id="tip-a" for="save">Saves the draft</sta-tooltip>
+          <sta-button id="close" label="Close"><span aria-hidden="true">×</span></sta-button>
+          <sta-tooltip id="tip-b" for="close">Closes the panel</sta-tooltip>
         </div>
       `);
-      const [a, b] = [...wrapper.querySelectorAll('gs-tooltip')];
-      const button = wrapper.querySelector<GsButton>('gs-button')!;
+      const [a, b] = [...wrapper.querySelectorAll('sta-tooltip')];
+      const button = wrapper.querySelector<StaButton>('sta-button')!;
       await button.updateComplete;
       await Promise.all([a.updateComplete, b.updateComplete]);
       const targets = [
@@ -288,16 +288,16 @@ describe('gs-tooltip', () => {
       }
     });
 
-    it('Description link: a gs-checkbox trigger links its inner input', async () => {
+    it('Description link: a sta-checkbox trigger links its inner input', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-checkbox id="terms">Accept</gs-checkbox>
-          <gs-tooltip id="tip" for="terms">Required to continue</gs-tooltip>
+          <sta-checkbox id="terms">Accept</sta-checkbox>
+          <sta-tooltip id="tip" for="terms">Required to continue</sta-tooltip>
         </div>
       `);
-      const checkbox = wrapper.querySelector<GsCheckbox>('gs-checkbox')!;
+      const checkbox = wrapper.querySelector<StaCheckbox>('sta-checkbox')!;
       await checkbox.updateComplete;
-      await wrapper.querySelector('gs-tooltip')!.updateComplete;
+      await wrapper.querySelector('sta-tooltip')!.updateComplete;
       const input = checkbox.shadowRoot!.querySelector('[part="control"]')!;
       await expect(describedBy(input)).to.deep.equal(['tip']);
     });
@@ -307,11 +307,11 @@ describe('gs-tooltip', () => {
         <div>
           <button id="del" aria-describedby="hint">Delete</button>
           <p id="hint">Cannot be undone.</p>
-          <gs-tooltip id="tip" for="del">Deletes the file</gs-tooltip>
+          <sta-tooltip id="tip" for="del">Deletes the file</sta-tooltip>
         </div>
       `);
       const button = wrapper.querySelector('#del')!;
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await tip.updateComplete;
       await expect(describedBy(button)).to.deep.equal(['hint', 'tip']);
       tip.remove();
@@ -323,10 +323,10 @@ describe('gs-tooltip', () => {
         <div>
           <button id="one">One</button><button id="two">Two</button
           ><button id="three">Three</button>
-          <gs-tooltip id="tip" for="one">Tip</gs-tooltip>
+          <sta-tooltip id="tip" for="one">Tip</sta-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       const [one, two, three] = ['#one', '#two', '#three'].map((s) => wrapper.querySelector(s)!);
       await tip.updateComplete;
       await expect([describedBy(one), describedBy(two)]).to.deep.equal([['tip'], []]);
@@ -340,21 +340,21 @@ describe('gs-tooltip', () => {
     });
 
     it('Description link: no trigger, no link; an unknown id resolves to null', async () => {
-      const el = await fixture<GsTooltip>(html`<gs-tooltip for="missing">Tip</gs-tooltip>`);
+      const el = await fixture<StaTooltip>(html`<sta-tooltip for="missing">Tip</sta-tooltip>`);
       await expect(el.trigger).to.equal(null);
     });
 
     it('Visibility: the popover is hidden while closed', async () => {
-      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
+      const el = await fixture<StaTooltip>(html`<sta-tooltip>Tip</sta-tooltip>`);
       const base = el.shadowRoot!.querySelector('[part="base"]')!;
       await expect(base.matches(':popover-open')).to.equal(false);
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the tooltip host', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><button id="b">B</button><gs-tooltip for="b">Tip</gs-tooltip></div>
+        <div><button id="b">B</button><sta-tooltip for="b">Tip</sta-tooltip></div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await tip.updateComplete;
       const sprouted = tip.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
       await expect(sprouted).to.deep.equal([]);
@@ -412,15 +412,15 @@ describe('gs-tooltip', () => {
       await expect(tip.open).to.equal(false); // the pointer is still there; no reopen
     });
 
-    it('Tab to a gs-button trigger: opens it; focus stays in the trigger', async () => {
+    it('Tab to a sta-button trigger: opens it; focus stays in the trigger', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <gs-button id="t">Save</gs-button>
-          <gs-tooltip for="t">Saves the draft</gs-tooltip>
+          <sta-button id="t">Save</sta-button>
+          <sta-tooltip for="t">Saves the draft</sta-tooltip>
         </div>
       `);
-      const button = wrapper.querySelector<GsButton>('gs-button')!;
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const button = wrapper.querySelector<StaButton>('sta-button')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await button.updateComplete;
       await keyboardFocus(button);
       await tip.updateComplete;
@@ -480,7 +480,7 @@ describe('gs-tooltip', () => {
     });
 
     it('B1: the default hover delay is 500 ms; keyboard focus 0 ms; close grace 150 ms', async () => {
-      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
+      const el = await fixture<StaTooltip>(html`<sta-tooltip>Tip</sta-tooltip>`);
       await expect([el.hoverDelay, el.focusDelay, el.closeDelay]).to.deep.equal([500, 0, 150]);
       el.setAttribute('hover-delay', '900');
       await expect(el.hoverDelay).to.equal(900);
@@ -554,11 +554,11 @@ describe('gs-tooltip', () => {
     it('B9: opening a tooltip closes any other at once', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <button id="a">A</button><gs-tooltip id="ta" for="a" hover-delay="0">Tip A</gs-tooltip>
-          <button id="b">B</button><gs-tooltip id="tb" for="b" hover-delay="0">Tip B</gs-tooltip>
+          <button id="a">A</button><sta-tooltip id="ta" for="a" hover-delay="0">Tip A</sta-tooltip>
+          <button id="b">B</button><sta-tooltip id="tb" for="b" hover-delay="0">Tip B</sta-tooltip>
         </div>
       `);
-      const [ta, tb] = [...wrapper.querySelectorAll('gs-tooltip')];
+      const [ta, tb] = [...wrapper.querySelectorAll('sta-tooltip')];
       await keyboardFocus(wrapper.querySelector<HTMLButtonElement>('#a')!);
       await expect([ta.open, tb.open]).to.deep.equal([true, false]);
       await keyboardFocus(wrapper.querySelector<HTMLButtonElement>('#b')!);
@@ -599,13 +599,13 @@ describe('gs-tooltip', () => {
         <div>
           <dialog id="dlg">
             <button id="in-dialog">Save</button>
-            <gs-tooltip for="in-dialog">Saves the draft</gs-tooltip>
+            <sta-tooltip for="in-dialog">Saves the draft</sta-tooltip>
           </dialog>
         </div>
       `);
       const dialog = wrapper.querySelector('dialog')!;
       dialog.showModal();
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await keyboardFocus(wrapper.querySelector<HTMLButtonElement>('#in-dialog')!);
       await tip.updateComplete;
       await expect(tip.open).to.equal(true);
@@ -638,11 +638,11 @@ describe('gs-tooltip', () => {
         <div style="block-size: 200px; overflow: auto; margin: 100px 200px">
           <div style="block-size: 60px"></div>
           <button id="t">Save</button>
-          <gs-tooltip for="t" placement="end">Saves the draft</gs-tooltip>
+          <sta-tooltip for="t" placement="end">Saves the draft</sta-tooltip>
           <div style="block-size: 1000px"></div>
         </div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       const trigger = wrapper.querySelector('button')!;
       tip.show();
       await tip.updateComplete;
@@ -663,11 +663,11 @@ describe('gs-tooltip', () => {
         <div style="block-size: 200px; overflow: auto; margin: 100px 200px">
           <div style="block-size: 60px"></div>
           <button id="t">Save</button>
-          <gs-tooltip for="t" placement="end">Saves the draft</gs-tooltip>
+          <sta-tooltip for="t" placement="end">Saves the draft</sta-tooltip>
           <div style="block-size: 1000px"></div>
         </div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       tip.show();
       await tip.updateComplete;
       const base = tip.shadowRoot!.querySelector('[part="base"]')!;
@@ -694,37 +694,42 @@ describe('gs-tooltip', () => {
       await wait(120);
       await moveAway();
       await wait(150);
-      await expect(log).to.deep.equal(['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']);
+      await expect(log).to.deep.equal([
+        'sta-before-open',
+        'sta-open',
+        'sta-before-close',
+        'sta-close',
+      ]);
     });
 
-    it('Escape fires a non-cancelable gs-before-close, and canceling cannot stop it (decision G)', async () => {
+    it('Escape fires a non-cancelable sta-before-close, and canceling cannot stop it (decision G)', async () => {
       const { tip, trigger } = await setup();
       const log = recordEvents(tip);
-      tip.addEventListener('gs-before-close', (e) => e.preventDefault());
+      tip.addEventListener('sta-before-close', (e) => e.preventDefault());
       await keyboardFocus(trigger);
       await tip.updateComplete;
       await sendKeys({ press: 'Escape' });
       await expect(tip.open).to.equal(false);
       await expect(log).to.deep.equal([
-        'gs-before-open',
-        'gs-open',
-        'gs-before-close(not cancelable)',
-        'gs-close',
+        'sta-before-open',
+        'sta-open',
+        'sta-before-close(not cancelable)',
+        'sta-close',
       ]);
     });
 
-    it('canceling gs-before-close keeps it open for pointer leave and blur', async () => {
+    it('canceling sta-before-close keeps it open for pointer leave and blur', async () => {
       const { tip, trigger, other } = await setup();
-      tip.addEventListener('gs-before-close', (e) => e.preventDefault());
+      tip.addEventListener('sta-before-close', (e) => e.preventDefault());
       await keyboardFocus(trigger);
       await tip.updateComplete;
       other.focus();
       await expect(tip.open).to.equal(true);
     });
 
-    it('canceling gs-before-open keeps it closed', async () => {
+    it('canceling sta-before-open keeps it closed', async () => {
       const { tip, trigger } = await setup();
-      tip.addEventListener('gs-before-open', (e) => e.preventDefault());
+      tip.addEventListener('sta-before-open', (e) => e.preventDefault());
       await keyboardFocus(trigger);
       await expect(tip.open).to.equal(false);
     });
@@ -740,7 +745,7 @@ describe('gs-tooltip', () => {
       tip.open = false;
       await tip.updateComplete;
       await expect(log).to.deep.equal([]);
-      const loose = await fixture<GsTooltip>(html`<gs-tooltip>No trigger</gs-tooltip>`);
+      const loose = await fixture<StaTooltip>(html`<sta-tooltip>No trigger</sta-tooltip>`);
       loose.show();
       loose.open = true;
       await loose.updateComplete;
@@ -754,10 +759,10 @@ describe('gs-tooltip', () => {
       await expect(tip.hasAttribute('open')).to.equal(true);
     });
 
-    it('Rule 2: gs-open fires once it is shown and positioned; gs-close once hidden', async () => {
+    it('Rule 2: sta-open fires once it is shown and positioned; sta-close once hidden', async () => {
       const { tip, trigger, other } = await setup();
       const seen: string[] = [];
-      tip.addEventListener('gs-open', () => {
+      tip.addEventListener('sta-open', () => {
         const [t, b] = [trigger, tip.shadowRoot!.querySelector('[part="base"]')!].map((e) =>
           e.getBoundingClientRect(),
         );
@@ -765,14 +770,14 @@ describe('gs-tooltip', () => {
         const gap = Math.round(b.top - t.bottom);
         seen.push(`open shown=${isShown(tip)} below=${gap >= 0 && gap <= 4}`);
       });
-      tip.addEventListener('gs-close', () => seen.push(`close shown=${isShown(tip)}`));
+      tip.addEventListener('sta-close', () => seen.push(`close shown=${isShown(tip)}`));
       await keyboardFocus(trigger);
       other.focus();
       await expect(seen).to.deep.equal(['open shown=true below=true', 'close shown=false']);
     });
 
     it('Rule 6: without a trigger, toggle() and toggle(true) return false and it stays closed', async () => {
-      const loose = await fixture<GsTooltip>(html`<gs-tooltip>No trigger</gs-tooltip>`);
+      const loose = await fixture<StaTooltip>(html`<sta-tooltip>No trigger</sta-tooltip>`);
       await expect([loose.toggle(), loose.toggle(true)]).to.deep.equal([false, false]);
       await loose.updateComplete;
       await expect([loose.open, loose.hasAttribute('open')]).to.deep.equal([false, false]);
@@ -890,12 +895,12 @@ describe('gs-tooltip', () => {
         <div>
           <div style="overflow: hidden; inline-size: 80px; block-size: 30px; margin: 120px">
             <button id="t">Save</button>
-            <gs-tooltip for="t">Saves the draft to your account</gs-tooltip>
+            <sta-tooltip for="t">Saves the draft to your account</sta-tooltip>
           </div>
           <div style="position: fixed; inset: 0; z-index: 2147483647"></div>
         </div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       tip.show();
       await tip.updateComplete;
       const base = tip.shadowRoot!.querySelector('[part="base"]')!;
@@ -907,21 +912,21 @@ describe('gs-tooltip', () => {
       ).to.equal(true);
     });
 
-    it('anchors to a trigger inside another shadow root (gs-button)', async () => {
+    it('anchors to a trigger inside another shadow root (sta-button)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <gs-button id="t">Save</gs-button>
-          <gs-tooltip for="t" placement="bottom">Saves the draft</gs-tooltip>
+          <sta-button id="t">Save</sta-button>
+          <sta-tooltip for="t" placement="bottom">Saves the draft</sta-tooltip>
         </div>
       `);
-      const button = wrapper.querySelector<GsButton>('gs-button')!;
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const button = wrapper.querySelector<StaButton>('sta-button')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await button.updateComplete;
       tip.show();
       await tip.updateComplete;
       const t = button.getBoundingClientRect();
       const b = tip.shadowRoot!.querySelector('[part="base"]')!.getBoundingClientRect();
-      // Offset fallback var(--gs-space-1) is undefined without the token sheet: no margin.
+      // Offset fallback var(--sta-space-1) is undefined without the token sheet: no margin.
       expect(Math.round(b.top - t.bottom)).to.be.within(0, 4);
       expect(Math.abs(t.left + t.width / 2 - (b.left + b.width / 2))).to.be.below(1);
     });
@@ -931,12 +936,12 @@ describe('gs-tooltip', () => {
       // (found on the docs site with an icon-only Menu Button).
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="display: flex; flex-direction: column; inline-size: 400px; padding: 80px">
-          <gs-button id="t">Save</gs-button>
-          <gs-tooltip for="t" placement="bottom">Saves the draft</gs-tooltip>
+          <sta-button id="t">Save</sta-button>
+          <sta-tooltip for="t" placement="bottom">Saves the draft</sta-tooltip>
         </div>
       `);
-      const host = wrapper.querySelector<GsButton>('gs-button')!;
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const host = wrapper.querySelector<StaButton>('sta-button')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await host.updateComplete;
       const control = host.shadowRoot!.querySelector('button')!.getBoundingClientRect();
       await expect(Math.round(host.getBoundingClientRect().width)).to.equal(400);
@@ -961,7 +966,7 @@ describe('gs-tooltip', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+        ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -987,7 +992,7 @@ describe('gs-tooltip', () => {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    const base = (el: GsTooltip) => el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+    const base = (el: StaTooltip) => el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     const rect = (el: Element) => el.getBoundingClientRect();
 
     /** An open tooltip on a trigger placed in the middle of the viewport. */
@@ -998,10 +1003,10 @@ describe('gs-tooltip', () => {
           style="position: fixed; inset-block-start: 250px; inset-inline-start: 300px"
         >
           <button id="t">Save</button>
-          <gs-tooltip for="t" placement=${placement}>${text}</gs-tooltip>
+          <sta-tooltip for="t" placement=${placement}>${text}</sta-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       tip.show();
       await tip.updateComplete;
       return { tip, trigger: wrapper.querySelector('button')! };
@@ -1036,8 +1041,8 @@ describe('gs-tooltip', () => {
 
     it('component tokens override the defaults', async () => {
       const { tip } = await openTip();
-      tip.style.setProperty('--gs-tooltip-bg', 'rgb(1, 2, 3)');
-      tip.style.setProperty('--gs-tooltip-max-inline-size', '100px');
+      tip.style.setProperty('--sta-tooltip-bg', 'rgb(1, 2, 3)');
+      tip.style.setProperty('--sta-tooltip-max-inline-size', '100px');
       await expect(getComputedStyle(base(tip)).backgroundColor).to.equal('rgb(1, 2, 3)');
       await expect(getComputedStyle(base(tip)).maxWidth).to.equal('100px');
     });
@@ -1100,10 +1105,10 @@ describe('gs-tooltip', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="position: fixed; inset-block-start: 0; inset-inline-start: 300px">
           <button id="t">Save</button>
-          <gs-tooltip for="t">Saves the draft</gs-tooltip>
+          <sta-tooltip for="t">Saves the draft</sta-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       tip.show();
       await tip.updateComplete;
       const [t, b] = [rect(wrapper.querySelector('button')!), rect(base(tip))];
@@ -1139,18 +1144,18 @@ describe('gs-tooltip', () => {
   });
 });
 
-describe('gs-tooltip layout', () => {
+describe('sta-tooltip layout', () => {
   // Found 2026-12-14 on the docs site: in a flex row with a gap (a card's actions), an open
   // tooltip's host became an empty flex item, so the row added a gap and the buttons moved.
   for (const display of ['flex', 'grid']) {
     it(`opening and closing moves nothing in a ${display} container with a gap`, async () => {
       const row = await fixture<HTMLElement>(
         `<div style="display: ${display}; grid-auto-flow: column; justify-content: end; gap: 8px; inline-size: 400px">
-          <button id="lay-a" aria-label="Archive">A</button><gs-tooltip for="lay-a">Hides it</gs-tooltip>
-          <button id="lay-b">Publish</button><gs-tooltip for="lay-b">Makes it visible</gs-tooltip>
+          <button id="lay-a" aria-label="Archive">A</button><sta-tooltip for="lay-a">Hides it</sta-tooltip>
+          <button id="lay-b">Publish</button><sta-tooltip for="lay-b">Makes it visible</sta-tooltip>
         </div>`,
       );
-      const tips = [...row.querySelectorAll<GsTooltip>('gs-tooltip')];
+      const tips = [...row.querySelectorAll<StaTooltip>('sta-tooltip')];
       const places = () =>
         [...row.querySelectorAll('button')]
           .map(
@@ -1171,7 +1176,7 @@ describe('gs-tooltip layout', () => {
   }
 });
 
-describe('gs-tooltip motion (2026-12-14)', () => {
+describe('sta-tooltip motion (2026-12-14)', () => {
   // What is transitioning on the element right now (after a style read starts it).
   const moving = (part: Element): string => {
     void getComputedStyle(part).opacity;
@@ -1200,7 +1205,7 @@ describe('gs-tooltip motion (2026-12-14)', () => {
       await loaded;
     }
     stills = [...document.querySelectorAll('style')].filter((s) =>
-      s.textContent?.includes('--gs-motion-duration-short: 0s'),
+      s.textContent?.includes('--sta-motion-duration-short: 0s'),
     );
     for (const s of stills) s.disabled = true;
   });
@@ -1211,9 +1216,9 @@ describe('gs-tooltip motion (2026-12-14)', () => {
   it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
     try {
       const wrap = await fixture<HTMLElement>(
-        html`<div><button id="mo-t">Save</button><gs-tooltip for="mo-t">Tip</gs-tooltip></div>`,
+        html`<div><button id="mo-t">Save</button><sta-tooltip for="mo-t">Tip</sta-tooltip></div>`,
       );
-      const el = wrap.querySelector<GsTooltip>('gs-tooltip')!;
+      const el = wrap.querySelector<StaTooltip>('sta-tooltip')!;
       const part = el.shadowRoot!.querySelector('[part="base"]')!;
       const open = async () => {
         el.show();
@@ -1249,9 +1254,9 @@ describe('gs-tooltip motion (2026-12-14)', () => {
     try {
       await emulateMedia({ reducedMotion: 'reduce' });
       const wrap = await fixture<HTMLElement>(
-        html`<div><button id="mo-t">Save</button><gs-tooltip for="mo-t">Tip</gs-tooltip></div>`,
+        html`<div><button id="mo-t">Save</button><sta-tooltip for="mo-t">Tip</sta-tooltip></div>`,
       );
-      const el = wrap.querySelector<GsTooltip>('gs-tooltip')!;
+      const el = wrap.querySelector<StaTooltip>('sta-tooltip')!;
       const part = el.shadowRoot!.querySelector('[part="base"]')!;
       const open = async () => {
         el.show();
@@ -1271,16 +1276,16 @@ describe('gs-tooltip motion (2026-12-14)', () => {
   });
 });
 
-describe('gs-tooltip with a Gesso trigger defined later (Stage 10 review)', () => {
+describe('sta-tooltip with a Staple trigger defined later (Stage 10 review)', () => {
   it('waits for the definition, then links through its hooks; nothing written on the host', async () => {
     const { descriptionSink } = await import('../../internal/describedby-controller.js');
     const wrap = await fixture<HTMLElement>(
       html`<div>
-        <gs-late-trigger id="late"></gs-late-trigger><gs-tooltip for="late">Tip</gs-tooltip>
+        <sta-late-trigger id="late"></sta-late-trigger><sta-tooltip for="late">Tip</sta-tooltip>
       </div>`,
     );
-    const host = wrap.querySelector('gs-late-trigger')!;
-    const tip = wrap.querySelector<GsTooltip>('gs-tooltip')!;
+    const host = wrap.querySelector('sta-late-trigger')!;
+    const tip = wrap.querySelector<StaTooltip>('sta-tooltip')!;
     await tip.updateComplete;
     await expect([
       host.hasAttribute('aria-describedby'),
@@ -1288,7 +1293,7 @@ describe('gs-tooltip with a Gesso trigger defined later (Stage 10 review)', () =
     ]).to.deep.equal([false, 0]);
     const sunk: string[] = [];
     customElements.define(
-      'gs-late-trigger',
+      'sta-late-trigger',
       class extends HTMLElement {
         [descriptionSink](description: Element, linked: boolean): void {
           sunk.push(`${linked ? '+' : '-'}${description.textContent?.trim()}`);

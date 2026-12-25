@@ -1,16 +1,16 @@
 // Svelte 5, hydrating the page in svelte-page.svelte (../../hydration.ts): the server renders it
 // with svelte/server (scripts/build-framework-tests.mjs), and `hydrate` hydrates that markup.
 
-import 'gesso-ui/input';
-import 'gesso-ui/textarea';
-import 'gesso-ui/slider';
-import 'gesso-ui/progress';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/timeline';
-import 'gesso-ui/tabs';
-import 'gesso-ui/link';
-import 'gesso-ui/icon';
-import 'gesso-ui/button';
+import 'staple-ui/input';
+import 'staple-ui/textarea';
+import 'staple-ui/slider';
+import 'staple-ui/progress';
+import 'staple-ui/checkbox';
+import 'staple-ui/timeline';
+import 'staple-ui/tabs';
+import 'staple-ui/link';
+import 'staple-ui/icon';
+import 'staple-ui/button';
 import { flushSync, hydrate as svelteHydrate, unmount } from 'svelte';
 import type { Hydrate } from '../../hydration.js';
 import Page from './svelte-page.svelte';

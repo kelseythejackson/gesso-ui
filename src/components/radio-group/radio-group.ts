@@ -14,19 +14,19 @@ import {
 } from '../../internal/toolbar-item.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';
 import { variantConverter } from '../../internal/variant.js';
-import { GsRadio, RADIO_CHANGE_EVENT } from './radio.js';
+import { StaRadio, RADIO_CHANGE_EVENT } from './radio.js';
 import { styles } from './radio-group.styles.js';
 
-export { GsRadio };
+export { StaRadio };
 
 /** The radios' layout: a column, or a wrapping row. */
-export type GsRadioGroupOrientation = 'vertical' | 'horizontal';
+export type StaRadioGroupOrientation = 'vertical' | 'horizontal';
 
 /** The group's looks (radio-group.spec.md, amendment V1): circles with labels, or joined buttons. */
 export const RADIO_GROUP_VARIANTS = ['default', 'segmented'] as const;
 
 /** `default` (circles with labels, no attribute) or `segmented` (joined buttons). Appearance only. */
-export type GsRadioGroupVariant = (typeof RADIO_GROUP_VARIANTS)[number];
+export type StaRadioGroupVariant = (typeof RADIO_GROUP_VARIANTS)[number];
 
 /** Whether an element has content of its own to show as a label (an element, or text). */
 function hasContent(el: Element): boolean {
@@ -45,14 +45,14 @@ function dispatchChange(host: HTMLElement): void {
 /**
  * A set of radio buttons, of which at most one is checked, that takes part in forms. Implements
  * the WAI-ARIA APG Radio Group pattern with native `<input type="radio">` elements rendered in the
- * group's shadow `<fieldset>`, one per `<gs-radio>` child, each showing its `<gs-radio>`
+ * group's shadow `<fieldset>`, one per `<sta-radio>` child, each showing its `<sta-radio>`
  * (and so its content) in its label (radio-group.spec.md decision B).
  *
- * Each `--gs-*` token falls back to the matching `--gs-checkbox-*` token, then Checkbox's semantic fallback, so theming Checkbox themes radios too (decision J).
+ * Each `--sta-*` token falls back to the matching `--sta-checkbox-*` token, then Checkbox's semantic fallback, so theming Checkbox themes radios too (decision J).
  *
  * @summary Radio Group. Spec: src/components/radio-group/radio-group.spec.md
  *
- * @slot - The `<gs-radio>` elements; each one's content is shown as its label.
+ * @slot - The `<sta-radio>` elements; each one's content is shown as its label.
  * @slot label - The group's visible label, for markup; wins over the `label` attribute.
  * @slot hint - The group's hint, for markup; wins over the `hint` attribute.
  *
@@ -84,43 +84,43 @@ function dispatchChange(host: HTMLElement): void {
  * @csspart error - The group's error message.
  * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
- * @cssprop --gs-radio-group-control-size - Circle diameter. Falls back to `--gs-checkbox-size`, then `--gs-size-check` (18px).
- * @cssprop --gs-radio-group-indicator-size - Dot diameter. Falls back to half the circle.
- * @cssprop --gs-radio-group-border-width - Circle edge width. Falls back to `--gs-checkbox-border-width`, then `--gs-border-width`.
- * @cssprop --gs-radio-group-border-color - Circle edge when unchecked (3:1). Falls back to `--gs-checkbox-border-color`, then `--gs-color-border`.
- * @cssprop --gs-radio-group-border-color-hover - Circle edge when unchecked, on hover. Falls back to `--gs-checkbox-border-color-hover`, then `--gs-color-action-bg`.
- * @cssprop --gs-radio-group-bg - Circle when unchecked. Falls back to `--gs-checkbox-bg`, then `--gs-color-surface`.
- * @cssprop --gs-radio-group-bg-checked - Circle fill and edge when checked. Falls back to `--gs-checkbox-bg-checked`, then `--gs-color-action-bg`.
- * @cssprop --gs-radio-group-bg-checked-hover - Circle fill and edge when checked, on hover. Falls back to `--gs-checkbox-bg-checked-hover`, then `--gs-color-action-bg-hover`.
- * @cssprop --gs-radio-group-indicator-color - The dot. Falls back to `--gs-checkbox-indicator-color`, then `--gs-color-action-fg`.
- * @cssprop --gs-radio-group-fg - Label text (the group's and each radio's). Falls back to `--gs-checkbox-fg`, then `--gs-color-text`.
- * @cssprop --gs-radio-group-border-color-disabled - Circle edge when disabled. Falls back to `--gs-checkbox-border-color-disabled`, then `--gs-color-disabled-fg`.
- * @cssprop --gs-radio-group-bg-disabled - Circle when disabled. Falls back to `--gs-checkbox-bg-disabled`, then `--gs-color-disabled-bg`.
- * @cssprop --gs-radio-group-fg-disabled - Text and dot when disabled. Falls back to `--gs-checkbox-fg-disabled`, then `--gs-color-disabled-fg`.
- * @cssprop --gs-radio-group-gap - Space between the circle and its label, and between the label, hint, radios, and error. Falls back to `--gs-checkbox-gap`, then `--gs-space-2`.
- * @cssprop --gs-radio-group-row-gap - Space between radios (in a column or a row). Falls back to `--gs-space-2`.
- * @cssprop --gs-radio-group-min-size - Minimum block size of each radio's row, and the circle's column (24×24 CSS px target). Falls back to `--gs-checkbox-min-size`, then `--gs-target-size-min`.
- * @cssprop --gs-radio-group-hint-fg - The group's and each radio's hint. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-radio-group-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-radio-group-focus-ring-color - Focus ring around the radio's row. Falls back to `--gs-checkbox-focus-ring-color`, then `--gs-focus-ring-color`.
- * @cssprop --gs-radio-group-focus-ring-width - Focus ring width. Falls back to `--gs-checkbox-focus-ring-width`, then `--gs-focus-ring-width`.
- * @cssprop --gs-radio-group-focus-ring-offset - Focus ring offset. Falls back to `--gs-checkbox-focus-ring-offset`, then `--gs-focus-ring-offset`.
- * @cssprop --gs-radio-group-bg-readonly - Each circle's fill while read-only. Falls back to `--gs-checkbox-bg-readonly`, then `--gs-color-surface-raised`.
- * @cssprop --gs-radio-group-bg-checked-readonly - The checked circle's fill while read-only. Falls back to `--gs-checkbox-bg-checked-readonly`, then `--gs-color-text-subtle`.
- * @cssprop --gs-radio-group-segment-bg - `variant="segmented"`: an unchecked segment's fill. Falls back to `--gs-color-surface`. The checked segment takes `--gs-radio-group-bg-checked` and `--gs-radio-group-indicator-color` (its text), the edges `--gs-radio-group-border-color`.
- * @cssprop --gs-radio-group-segment-fg - `variant="segmented"`: an unchecked segment's text. Falls back to `--gs-color-text`.
- * @cssprop --gs-radio-group-segment-bg-hover - `variant="segmented"`: an unchecked segment's fill on hover. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-radio-group-segment-radius - `variant="segmented"`: the outer corners of the joined segments. Falls back to `--gs-radius-button`.
- * @cssprop --gs-radio-group-segment-padding-inline - `variant="segmented"`: a segment's inline padding. Falls back to `--gs-space-4`.
+ * @cssprop --sta-radio-group-control-size - Circle diameter. Falls back to `--sta-checkbox-size`, then `--sta-size-check` (18px).
+ * @cssprop --sta-radio-group-indicator-size - Dot diameter. Falls back to half the circle.
+ * @cssprop --sta-radio-group-border-width - Circle edge width. Falls back to `--sta-checkbox-border-width`, then `--sta-border-width`.
+ * @cssprop --sta-radio-group-border-color - Circle edge when unchecked (3:1). Falls back to `--sta-checkbox-border-color`, then `--sta-color-border`.
+ * @cssprop --sta-radio-group-border-color-hover - Circle edge when unchecked, on hover. Falls back to `--sta-checkbox-border-color-hover`, then `--sta-color-action-bg`.
+ * @cssprop --sta-radio-group-bg - Circle when unchecked. Falls back to `--sta-checkbox-bg`, then `--sta-color-surface`.
+ * @cssprop --sta-radio-group-bg-checked - Circle fill and edge when checked. Falls back to `--sta-checkbox-bg-checked`, then `--sta-color-action-bg`.
+ * @cssprop --sta-radio-group-bg-checked-hover - Circle fill and edge when checked, on hover. Falls back to `--sta-checkbox-bg-checked-hover`, then `--sta-color-action-bg-hover`.
+ * @cssprop --sta-radio-group-indicator-color - The dot. Falls back to `--sta-checkbox-indicator-color`, then `--sta-color-action-fg`.
+ * @cssprop --sta-radio-group-fg - Label text (the group's and each radio's). Falls back to `--sta-checkbox-fg`, then `--sta-color-text`.
+ * @cssprop --sta-radio-group-border-color-disabled - Circle edge when disabled. Falls back to `--sta-checkbox-border-color-disabled`, then `--sta-color-disabled-fg`.
+ * @cssprop --sta-radio-group-bg-disabled - Circle when disabled. Falls back to `--sta-checkbox-bg-disabled`, then `--sta-color-disabled-bg`.
+ * @cssprop --sta-radio-group-fg-disabled - Text and dot when disabled. Falls back to `--sta-checkbox-fg-disabled`, then `--sta-color-disabled-fg`.
+ * @cssprop --sta-radio-group-gap - Space between the circle and its label, and between the label, hint, radios, and error. Falls back to `--sta-checkbox-gap`, then `--sta-space-2`.
+ * @cssprop --sta-radio-group-row-gap - Space between radios (in a column or a row). Falls back to `--sta-space-2`.
+ * @cssprop --sta-radio-group-min-size - Minimum block size of each radio's row, and the circle's column (24×24 CSS px target). Falls back to `--sta-checkbox-min-size`, then `--sta-target-size-min`.
+ * @cssprop --sta-radio-group-hint-fg - The group's and each radio's hint. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-radio-group-error-fg - The error message and its icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-radio-group-focus-ring-color - Focus ring around the radio's row. Falls back to `--sta-checkbox-focus-ring-color`, then `--sta-focus-ring-color`.
+ * @cssprop --sta-radio-group-focus-ring-width - Focus ring width. Falls back to `--sta-checkbox-focus-ring-width`, then `--sta-focus-ring-width`.
+ * @cssprop --sta-radio-group-focus-ring-offset - Focus ring offset. Falls back to `--sta-checkbox-focus-ring-offset`, then `--sta-focus-ring-offset`.
+ * @cssprop --sta-radio-group-bg-readonly - Each circle's fill while read-only. Falls back to `--sta-checkbox-bg-readonly`, then `--sta-color-surface-raised`.
+ * @cssprop --sta-radio-group-bg-checked-readonly - The checked circle's fill while read-only. Falls back to `--sta-checkbox-bg-checked-readonly`, then `--sta-color-text-subtle`.
+ * @cssprop --sta-radio-group-segment-bg - `variant="segmented"`: an unchecked segment's fill. Falls back to `--sta-color-surface`. The checked segment takes `--sta-radio-group-bg-checked` and `--sta-radio-group-indicator-color` (its text), the edges `--sta-radio-group-border-color`.
+ * @cssprop --sta-radio-group-segment-fg - `variant="segmented"`: an unchecked segment's text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-radio-group-segment-bg-hover - `variant="segmented"`: an unchecked segment's fill on hover. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-radio-group-segment-radius - `variant="segmented"`: the outer corners of the joined segments. Falls back to `--sta-radius-button`.
+ * @cssprop --sta-radio-group-segment-padding-inline - `variant="segmented"`: a segment's inline padding. Falls back to `--sta-space-4`.
  *
  * @cssstate stacked - With `variant="segmented"` and `orientation="horizontal"`, the joined row doesn't fit, so the segments are drawn as a column.
  */
-@customElement('gs-radio-group')
-export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElement))) {
+@customElement('sta-radio-group')
+export class StaRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElement))) {
   static override styles = styles;
 
   /**
-   * Manual slot assignment puts each `<gs-radio>` in its own radio's label (decision B). No
+   * Manual slot assignment puts each `<sta-radio>` in its own radio's label (decision B). No
    * `delegatesFocus`: with it, a click on the legend or a hint focused the first radio in
    * Chromium and Firefox, where a native fieldset focuses nothing (measured, Stage 5), and it
    * can't pick the checked radio. `focus()` and host clicks pick the radio instead (decision I).
@@ -134,7 +134,7 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
   @property({ type: Boolean, reflect: true }) required = false;
 
   /** The radios' layout: a column or a wrapping row (decision D). */
-  @property({ reflect: true, useDefault: true }) orientation: GsRadioGroupOrientation = 'vertical';
+  @property({ reflect: true, useDefault: true }) orientation: StaRadioGroupOrientation = 'vertical';
 
   /**
    * The look: `default` (circles with labels) or `segmented` (joined buttons). Appearance only;
@@ -145,9 +145,9 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-radio-group', RADIO_GROUP_VARIANTS, 'default'),
+    converter: variantConverter('sta-radio-group', RADIO_GROUP_VARIANTS, 'default'),
   })
-  variant: GsRadioGroupVariant = 'default';
+  variant: StaRadioGroupVariant = 'default';
 
   /** The group's visible label as plain text; the `label` slot wins (CLAUDE.md section 6, Labels). */
   @property() label?: string;
@@ -165,21 +165,21 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
   private liveValue: string | undefined = undefined;
 
   // Read from the light-DOM children in willUpdate (CLAUDE.md section 5, slotted content).
-  private radioList: GsRadio[] = [];
+  private radioList: StaRadio[] = [];
 
   /** Watches the radios' content and the group's children, which the group shows. */
   private readonly observer = new MutationObserver(() => this.requestUpdate());
 
-  /** The `<gs-radio>` children, in order. */
-  protected get radios(): GsRadio[] {
-    return [...this.children].filter((el): el is GsRadio => el instanceof GsRadio);
+  /** The `<sta-radio>` children, in order. */
+  protected get radios(): StaRadio[] {
+    return [...this.children].filter((el): el is StaRadio => el instanceof StaRadio);
   }
 
   /**
    * The checked radio: the first whose value is the live value, else (before any check) the last
    * one marked `checked`, as native parsing leaves the last `checked` radio of a group checked.
    */
-  private get checkedRadio(): GsRadio | null {
+  private get checkedRadio(): StaRadio | null {
     const radios = this.radios;
     if (this.liveValue !== undefined) {
       return radios.find((radio) => radio.value === this.liveValue) ?? null;
@@ -372,7 +372,7 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
   }
 
   /**
-   * @internal Description controller hook: a `<gs-tooltip>` describes the radiogroup, after the
+   * @internal Description controller hook: a `<sta-tooltip>` describes the radiogroup, after the
    * hint and error (FieldMixin keeps its entry), not the host, which has no role. The group's
    * description is by element reflection, as the other fields' (field-parity.spec.md, Stage 7).
    */
@@ -381,7 +381,7 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
   }
 
   /**
-   * Manual slot assignment: each `<gs-radio>` with content goes in its own radio's label (one
+   * Manual slot assignment: each `<sta-radio>` with content goes in its own radio's label (one
    * without content shows its `label` attribute, the slot's fallback); `slot="label"` and
    * `slot="hint"` children go in the label and hint slots.
    */
@@ -486,7 +486,7 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
     if (target instanceof HTMLInputElement && this.inputs.includes(target)) event.preventDefault();
   };
 
-  /** Set while the group is in a `<gs-toolbar>`: its keys change (toolbar.spec.md, decision C). */
+  /** Set while the group is in a `<sta-toolbar>`: its keys change (toolbar.spec.md, decision C). */
   private toolbarOrientation: ToolbarContext['orientation'] | undefined = undefined;
 
   /**
@@ -636,6 +636,6 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-radio-group': GsRadioGroup;
+    'sta-radio-group': StaRadioGroup;
   }
 }

@@ -1,4 +1,4 @@
-# `gs-avatar` specification
+# `sta-avatar` specification
 
 **Status:** Stage 2 approved 2026-12-07 (decisions A–K, each the recommended option); Stage 2b
 approved 2026-12-07 (`avatar.visual.md`, Figma "Avatar – spec mockup"; amendments V1–V3); Stages 3–8 (scaffold, semantics, keyboard and focus, styling, tests, docs) done 2026-12-08; Stage 9 (cross-browser and screen readers): script and test page ready 2026-12-08, waiting for the manual results
@@ -17,18 +17,18 @@ depends on nothing (leaf); added 2026-12-01 from the competitive review.
   when it should.
 - Items marked **measured** were run on 2026-12-07 with Playwright 1.65 in Chromium, Firefox, and
   WebKit, with axe-core from `node_modules`, against a stand-in element rendering the proposed
-  shadow structure (session scratchpad, `avatar-probe.mjs`). Not Gesso avatar code.
+  shadow structure (session scratchpad, `avatar-probe.mjs`). Not Staple avatar code.
 - Read: CLAUDE.md, `docs/backlog.md`, `docs/templates/component.spec.md`, `badge.spec.md` (the
   most recent leaf component, and the badge an avatar holds), `src/tokens/tokens.css`,
-  `src/utilities/layout.css` (`gs-frame`).
+  `src/utilities/layout.css` (`sta-frame`).
 - Not read: the Figma file (Stage 2b comes after approval).
 
 ## Summary
 
 |                 |                                                                                                                                                                                                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Element         | `gs-avatar`                                                                                                                                                                                                                                                                                      |
-| Class           | `GsAvatar`                                                                                                                                                                                                                                                                                       |
+| Element         | `sta-avatar`                                                                                                                                                                                                                                                                                     |
+| Class           | `StaAvatar`                                                                                                                                                                                                                                                                                      |
 | APG pattern     | None. An avatar is an image; [WAI Images tutorial](https://www.w3.org/WAI/tutorials/images/) (informative vs decorative), WCAG 1.1.1, 1.4.1, 1.4.3, and 1.4.11 govern it                                                                                                                         |
 | Native element  | `<img>`. The gap it fills (CLAUDE.md section 1): a native image that fails to load shows a broken-image icon or its alt text, clipped; the avatar falls back to initials, then an icon, keeps one accessible name through loading, failure, and fallback, and gives a status badge a fixed place |
 | Form-associated | No                                                                                                                                                                                                                                                                                               |
@@ -42,21 +42,21 @@ something sensible and is named once, the same way, whatever loaded.
 - A comment or list row: avatar beside the author's name (decorative: the name is already text).
 - An account button in a header: the avatar is the button's only content and names it.
 - A person with no photo, or a photo URL that 404s: initials ("KJ") on a neutral fill.
-- An avatar with a presence dot ("Online") or an unread count, through `gs-badge`.
+- An avatar with a presence dot ("Online") or an unread count, through `sta-badge`.
 
 **Non-goals**
 
-- Anything pressable. Wrap it in `<a>`, `<button>`, or `gs-button`; the avatar's name becomes
+- Anything pressable. Wrap it in `<a>`, `<button>`, or `sta-button`; the avatar's name becomes
   the control's name (**measured**, Chromium).
 - An avatar group or stack with overlap and a "+3" overflow (decision K: left to a later utility or
   a docs recipe).
 - Picking a fill color from the person's name (Considered and left out).
-- A plain round cropped image with no fallback. `gs-frame gs-frame--1x1` with a full radius on a
+- A plain round cropped image with no fallback. `sta-frame sta-frame--1x1` with a full radius on a
   native `<img>` already does that; the docs say so.
 
 ## Stage 1 decision: component, not utility class (decision A)
 
-A utility class can crop and round a native `<img>` (`gs-frame--1x1` does most of it today), and a
+A utility class can crop and round a native `<img>` (`sta-frame--1x1` does most of it today), and a
 second class could style an initials `<span>`. It can't:
 
 1. **Fall back when the image fails.** Showing initials after a 404, or while a slow image loads,
@@ -93,19 +93,19 @@ No APG pattern to deviate from. What the component deliberately doesn't do:
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Name on the native `<img>` alone               | The image may be absent, loading, or broken; a `role="img"` wrapper named by `label` gives one name in every state (decision B), and the inner `<img>` has `alt=""`                               | CLAUDE.md 3.2: native first, unless gap |
 | Not focusable, no keys                         | Nothing to operate; the page wraps it                                                                                                                                                             | CLAUDE.md 3.4                           |
-| Doesn't write onto the author's badge          | The `badge` slot positions its wrapper; the author's `gs-badge` needs no `corner` and Gesso writes nothing on it                                                                                  | CLAUDE.md 3.3                           |
+| Doesn't write onto the author's badge          | The `badge` slot positions its wrapper; the author's `sta-badge` needs no `corner` and Staple writes nothing on it                                                                                | CLAUDE.md 3.3                           |
 | Fires native-shaped `load` / `error` on itself | Not user actions, but they mirror what a native `<img>` fires, and the inner image's events don't leave the shadow root (decision F; recorded as an exception in CLAUDE.md section 6, 2026-12-07) | Native parity                           |
 
 ## Roles, states, and properties
 
-| Item           | Value(s)                                              | Set on                                                        | Driven by                        | Requirement                     |
-| -------------- | ----------------------------------------------------- | ------------------------------------------------------------- | -------------------------------- | ------------------------------- |
-| Role           | `img` when named; none when decorative                | Shadow `<span part="base">` (attribute on the shadow element) | `label` set and not empty        | 1.1.1                           |
-| Name           | `label`                                               | Same, `aria-label`                                            | `label`                          | One name in every load state    |
-| Decorative     | No role, no name; nothing inside exposed              | Same: no `role`; image `alt=""`; fallback `aria-hidden`       | `label` unset or empty           | WAI Images tutorial: decorative |
-| Image          | `<img alt="">`                                        | Shadow, inside `base` (presentational child of `img`)         | `src`, `srcset`                  | —                               |
-| Initials, icon | Text or SVG                                           | Shadow, `aria-hidden="true"`                                  | `initials`, `label`, `icon` slot | Not read separately             |
-| Badge          | The author's `gs-badge`, read after the avatar's name | Light DOM, `badge` slot, outside `base`                       | Slotted                          | Badge's own rules (1.4.1)       |
+| Item           | Value(s)                                               | Set on                                                        | Driven by                        | Requirement                     |
+| -------------- | ------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------- | ------------------------------- |
+| Role           | `img` when named; none when decorative                 | Shadow `<span part="base">` (attribute on the shadow element) | `label` set and not empty        | 1.1.1                           |
+| Name           | `label`                                                | Same, `aria-label`                                            | `label`                          | One name in every load state    |
+| Decorative     | No role, no name; nothing inside exposed               | Same: no `role`; image `alt=""`; fallback `aria-hidden`       | `label` unset or empty           | WAI Images tutorial: decorative |
+| Image          | `<img alt="">`                                         | Shadow, inside `base` (presentational child of `img`)         | `src`, `srcset`                  | —                               |
+| Initials, icon | Text or SVG                                            | Shadow, `aria-hidden="true"`                                  | `initials`, `label`, `icon` slot | Not read separately             |
+| Badge          | The author's `sta-badge`, read after the avatar's name | Light DOM, `badge` slot, outside `base`                       | Slotted                          | Badge's own rules (1.4.1)       |
 
 `role="img"` makes its children presentational, which is why the badge slot sits outside `base`:
 inside it, a badge's text would be dropped. Measured (Chromium, CDP): "Kelsey Jackson" alone and
@@ -126,7 +126,7 @@ None. Never a Tab stop; no keys handled. Inside a link or button, that control's
 ## Focus rules
 
 - Focusable element: none. No `delegatesFocus`; `focus()` does nothing (as an `<img>`).
-- A wrapping link or button draws its own focus ring; the docs example puts `gs-rounded--full` on
+- A wrapping link or button draws its own focus ring; the docs example puts `sta-rounded--full` on
   the link so the browser's ring follows the circle (resolved at Stage 8: there is no focus-ring
   utility to name).
 
@@ -140,13 +140,13 @@ None. Never a Tab stop; no keys handled. Inside a link or button, that control's
 | All (reflected properties)                | A non-null default reflected from the constructor rewrites the author's attribute                            | `shape` and `loading` use `useDefault: true`; `src`, `srcset`, `label`, `initials`, `referrerpolicy` start `undefined`                                                                                                           | Tested    |
 | All (testing, shadow stylesheet media)    | WebKit keeps an old `prefers-reduced-motion` result once no instance is connected                            | The fade-in test keeps one avatar connected for the whole file                                                                                                                                                                   | Tested    |
 | Forced colors (all components)            | `box-shadow` is unreliable; author colors leak in WebKit's emulation                                         | The fill's edge is a transparent 1px outline inset by its width (drawn in `CanvasText`, over a photo too); `box-shadow: none` set directly; tested in Chromium and Firefox, skipped where WebKit's emulation keeps author colors | Tested    |
-| Button (sizes)                            | A 40px avatar inside an `xs` or `s` `gs-button` makes it taller                                              | Measured: a 40px avatar makes `xs`–`l` buttons taller; with `--gs-avatar-size: 1.5em` every size keeps its height (24/32/40/48/56px, under `line-height: 2`). Docs recommend `1.5em` inside buttons (Stage 8)                    | Tested    |
+| Button (sizes)                            | A 40px avatar inside an `xs` or `s` `sta-button` makes it taller                                             | Measured: a 40px avatar makes `xs`–`l` buttons taller; with `--sta-avatar-size: 1.5em` every size keeps its height (24/32/40/48/56px, under `line-height: 2`). Docs recommend `1.5em` inside buttons (Stage 8)                   | Tested    |
 | Badge                                     | Badge's `corner` places on the block-start inline-end of the bounding box, off a circle's edge               | The `badge` slot's wrapper is positioned by the avatar on the shape's edge (decision I); the author's badge omits `corner`; center measured at 45° for both shapes and in right-to-left                                          | Tested    |
 | New                                       | A lazy image hidden with `display: none` never loads (**measured**, all three engines)                       | The image is stacked over the fallback at `opacity: 0` until `load`                                                                                                                                                              | Measured  |
 | New                                       | `src` changed while the previous image is still loading: its late `load` / `error` would set the wrong state | Each load is tagged with the `src` it started for; events for an older `src` are ignored; a new `src` returns to the loading state                                                                                               | Tested    |
 | New                                       | An image already complete before first render (memory cache)                                                 | `firstUpdated` checks `img.complete` and `naturalWidth` as well as listening                                                                                                                                                     | Tested    |
 | New                                       | Initials from a name: scripts without spaces, combining marks, emoji, Turkish dotted i                       | Graphemes through `Intl.Segmenter`; upper case with `toLocaleUpperCase()` for the element's language; one grapheme when the name has one word; `initials` overrides (decision C)                                                 | Tested    |
-| New                                       | Shadow `<img>` isn't in `document.images`, and the element shows nothing before definition or without script | Documented; the no-JS recipe reserves the size (`gs-avatar:not(:defined)`) so nothing shifts; pages needing a real `<img>` use the utility classes                                                                               | Docs      |
+| New                                       | Shadow `<img>` isn't in `document.images`, and the element shows nothing before definition or without script | Documented; the no-JS recipe reserves the size (`sta-avatar:not(:defined)`) so nothing shifts; pages needing a real `<img>` use the utility classes                                                                              | Docs      |
 
 ## Semantics placement decision
 
@@ -188,14 +188,14 @@ None beyond `HTMLElement`'s.
 | `load`  | `Event` | no      | no       | no         | The image for the current `src` loaded (as native `<img>`) (decision F) |
 | `error` | `Event` | no      | no       | no         | The image for the current `src` failed; the fallback stays (decision F) |
 
-No `gs-` events. Documented with `@fires {Event} load` and `@fires {Event} error`.
+No `sta-` events. Documented with `@fires {Event} load` and `@fires {Event} error`.
 
 ### Slots
 
 | Slot    | Expected content                                                                                         | Fallback             | Empty behavior                                 |
 | ------- | -------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------- |
 | `icon`  | An `aria-hidden` icon shown in place of initials from `label` (amendment J1); `initials`, when set, wins | Built-in person icon | Built-in icon shown when there are no initials |
-| `badge` | One `gs-badge` (a dot or count), without `corner` (decision I)                                           | —                    | `[part='badge']` hidden, no space              |
+| `badge` | One `sta-badge` (a dot or count), without `corner` (decision I)                                          | —                    | `[part='badge']` hidden, no space              |
 
 No default slot (decision J): the avatar's primary content comes from attributes.
 
@@ -221,24 +221,24 @@ No default slot (decision J): the avatar's primary content comes from attributes
 
 ### Tokens
 
-| Component token                   | Semantic fallback                                                               | Used for                                 | Forced-colors value |
-| --------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------- | ------------------- |
-| `--gs-avatar-size`                | `--gs-size-avatar` (**new**, → `--gs-scale-size-40`, 2.5rem)                    | Inline and block size                    | —                   |
-| `--gs-avatar-bg`                  | `--gs-color-surface-hover`                                                      | Fallback fill                            | `Canvas`            |
-| `--gs-avatar-fg`                  | `--gs-color-text`                                                               | Initials and icon                        | `CanvasText`        |
-| `--gs-avatar-border-color`        | `transparent`                                                                   | Edge (drawn by forced colors)            | `CanvasText`        |
-| `--gs-avatar-border-width`        | `--gs-border-width`                                                             | Edge                                     | —                   |
-| `--gs-avatar-radius`              | `--gs-radius-full`; `square`: `--gs-radius-box`                                 | Corners                                  | —                   |
-| `--gs-avatar-font-size`           | `max(calc(var(--gs-avatar-size) * 0.4), var(--gs-type-caption-font-size))` (V2) | Initials (scales with the size)          | —                   |
-| `--gs-avatar-font-weight`         | `--gs-type-label-md-font-weight`                                                | Initials                                 | —                   |
-| `--gs-avatar-icon-size`           | `calc(var(--gs-avatar-size) * 0.6)`                                             | Built-in or slotted icon                 | —                   |
-| `--gs-avatar-motion-duration`     | `--gs-motion-duration-short`                                                    | Image fade-in (zeroed by reduced motion) | —                   |
-| `--gs-avatar-badge-outline-color` | `--gs-color-surface` (V1)                                                       | Outline around the slotted badge         | `Canvas`            |
-| `--gs-avatar-badge-outline-width` | 2 × `--gs-border-width` (V1)                                                    | Outline around the slotted badge         | —                   |
+| Component token                    | Semantic fallback                                                                 | Used for                                 | Forced-colors value |
+| ---------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------- | ------------------- |
+| `--sta-avatar-size`                | `--sta-size-avatar` (**new**, → `--sta-scale-size-40`, 2.5rem)                    | Inline and block size                    | —                   |
+| `--sta-avatar-bg`                  | `--sta-color-surface-hover`                                                       | Fallback fill                            | `Canvas`            |
+| `--sta-avatar-fg`                  | `--sta-color-text`                                                                | Initials and icon                        | `CanvasText`        |
+| `--sta-avatar-border-color`        | `transparent`                                                                     | Edge (drawn by forced colors)            | `CanvasText`        |
+| `--sta-avatar-border-width`        | `--sta-border-width`                                                              | Edge                                     | —                   |
+| `--sta-avatar-radius`              | `--sta-radius-full`; `square`: `--sta-radius-box`                                 | Corners                                  | —                   |
+| `--sta-avatar-font-size`           | `max(calc(var(--sta-avatar-size) * 0.4), var(--sta-type-caption-font-size))` (V2) | Initials (scales with the size)          | —                   |
+| `--sta-avatar-font-weight`         | `--sta-type-label-md-font-weight`                                                 | Initials                                 | —                   |
+| `--sta-avatar-icon-size`           | `calc(var(--sta-avatar-size) * 0.6)`                                              | Built-in or slotted icon                 | —                   |
+| `--sta-avatar-motion-duration`     | `--sta-motion-duration-short`                                                     | Image fade-in (zeroed by reduced motion) | —                   |
+| `--sta-avatar-badge-outline-color` | `--sta-color-surface` (V1)                                                        | Outline around the slotted badge         | `Canvas`            |
+| `--sta-avatar-badge-outline-width` | 2 × `--sta-border-width` (V1)                                                     | Outline around the slotted badge         | —                   |
 
 Contrast: initials are `text` on `surface-hover`, 13.90:1 light, 12.02:1 dark (`tokens.css`
 header). The `0.4` and `0.6` factors are geometry, as Badge's half-line radius, confirmed in Stage
-2b (V3). New semantic token: `--gs-size-avatar` (approved with the API).
+2b (V3). New semantic token: `--sta-size-avatar` (approved with the API).
 
 ### Form behavior
 
@@ -248,11 +248,11 @@ Not form-associated: an avatar has no value.
 
 `avatar.visual.md` open items 1–3, approved in chat ("Approve 1–3").
 
-| #   | Amendment                                                                                                                                                                                                                                                            | Why                                                                                                                 |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| V1  | The `badge` wrapper draws an outline in the page color around the slotted badge (`--gs-avatar-badge-outline-color` → `--gs-color-surface`, `-width` → 2 × `--gs-border-width`), with `outline` and a full radius, not a shadow, so forced colors keep it (`Canvas`). | A dot on a photo of a similar color disappears without it (Figma row 03); Badge's `corner` does the same (Badge V2) |
-| V2  | `--gs-avatar-font-size` falls back to `max(0.4 × size, --gs-type-caption-font-size)`: initials are never below 12px.                                                                                                                                                 | 0.4 × 24px is 9.6px                                                                                                 |
-| V3  | Geometry confirmed as drawn: initials 0.4 × size, icon 0.6 × size, the badge centered on the shape's edge at 45° (85.4% of the box on a circle; the corner arc's 45° point on a square). No API change.                                                              | Figma rows 01 and 03                                                                                                |
+| #   | Amendment                                                                                                                                                                                                                                                               | Why                                                                                                                 |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| V1  | The `badge` wrapper draws an outline in the page color around the slotted badge (`--sta-avatar-badge-outline-color` → `--sta-color-surface`, `-width` → 2 × `--sta-border-width`), with `outline` and a full radius, not a shadow, so forced colors keep it (`Canvas`). | A dot on a photo of a similar color disappears without it (Figma row 03); Badge's `corner` does the same (Badge V2) |
+| V2  | `--sta-avatar-font-size` falls back to `max(0.4 × size, --sta-type-caption-font-size)`: initials are never below 12px.                                                                                                                                                  | 0.4 × 24px is 9.6px                                                                                                 |
+| V3  | Geometry confirmed as drawn: initials 0.4 × size, icon 0.6 × size, the badge centered on the shape's edge at 45° (85.4% of the box on a circle; the corner arc's 45° point on a square). No API change.                                                                 | Figma rows 01 and 03                                                                                                |
 
 ## Amendment J1 (approved 2026-12-08)
 
@@ -265,12 +265,12 @@ show its `icon` (a `label` always gives initials, which won).
 
 ## Load states and fallback (decisions C, E; amendment J1)
 
-| State     | Shown                                                  | Read (when named) |
-| --------- | ------------------------------------------------------ | ----------------- |
-| `empty`   | The fallback (below)                                   | `label`           |
-| `loading` | The same, with the image stacked above at opacity 0    | `label`           |
-| `loaded`  | The image, faded in over `--gs-avatar-motion-duration` | `label`           |
-| `error`   | The fallback; the `<img>` removed                      | `label`           |
+| State     | Shown                                                   | Read (when named) |
+| --------- | ------------------------------------------------------- | ----------------- |
+| `empty`   | The fallback (below)                                    | `label`           |
+| `loading` | The same, with the image stacked above at opacity 0     | `label`           |
+| `loaded`  | The image, faded in over `--sta-avatar-motion-duration` | `label`           |
+| `error`   | The fallback; the `<img>` removed                       | `label`           |
 
 The fallback, in order (amendment J1): `initials` as given; a slotted `icon`; initials derived
 from `label`; the built-in person icon.
@@ -296,7 +296,7 @@ word; upper-cased for the element's language. No `label` and no `initials`: the 
   attribute (size is a token).
 - Right-to-left: the badge wrapper uses logical insets (block-end, inline-end), so it mirrors with
   no script. Initials aren't mirrored.
-- Reduced motion: the fade-in reads `--gs-motion-duration-short`, which reduced motion zeroes.
+- Reduced motion: the fade-in reads `--sta-motion-duration-short`, which reduced motion zeroes.
 - Forced colors: above.
 
 ## Browser support and progressive enhancement
@@ -304,19 +304,19 @@ word; upper-cased for the element's language. No `label` and no `initials`: the 
 - Platform features: custom states, `Intl.Segmenter`, `object-fit`, logical insets. All in the
   supported engines (**verify** `Intl.Segmenter` against Baseline at Stage 3).
 - Before definition and without script: nothing shows. The docs' recipe reserves the space
-  (`gs-avatar:not(:defined) { display: inline-block; inline-size: var(--gs-avatar-size, 2.5rem); aspect-ratio: 1 }`).
+  (`sta-avatar:not(:defined) { display: inline-block; inline-size: var(--sta-avatar-size, 2.5rem); aspect-ratio: 1 }`).
 
 ## Considered and left out
 
-| Feature                                  | Why not                                                                                                                             |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Fill color picked from the name          | Each color in the set needs 4.5:1 initials in both themes; tones mean status, not identity. A page sets `--gs-avatar-bg` per person |
-| `size` attribute                         | No `size` without a CLAUDE.md exception (section 6); `--gs-avatar-size` covers it                                                   |
-| `sizes`, `crossorigin`, `decoding`       | Avatars are a fixed size (density `srcset` is enough); canvas use is rare; add later as minor changes if asked                      |
-| A slotted author `<img>` or `<picture>`  | Two ways to give the image doubles the load-state logic; `src` / `srcset` cover avatars. Revisit if art direction is asked for      |
-| Built-in presence (`status="online"`)    | Badge already does dots with text alternatives and tones; the `badge` slot places it                                                |
-| Interactive avatar (`href`, `clickable`) | Native link and button semantics belong to `<a>` / `<button>` / `gs-button`                                                         |
-| Avatar group                             | Decision K                                                                                                                          |
+| Feature                                  | Why not                                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Fill color picked from the name          | Each color in the set needs 4.5:1 initials in both themes; tones mean status, not identity. A page sets `--sta-avatar-bg` per person |
+| `size` attribute                         | No `size` without a CLAUDE.md exception (section 6); `--sta-avatar-size` covers it                                                   |
+| `sizes`, `crossorigin`, `decoding`       | Avatars are a fixed size (density `srcset` is enough); canvas use is rare; add later as minor changes if asked                       |
+| A slotted author `<img>` or `<picture>`  | Two ways to give the image doubles the load-state logic; `src` / `srcset` cover avatars. Revisit if art direction is asked for       |
+| Built-in presence (`status="online"`)    | Badge already does dots with text alternatives and tones; the `badge` slot places it                                                 |
+| Interactive avatar (`href`, `clickable`) | Native link and button semantics belong to `<a>` / `<button>` / `sta-button`                                                         |
+| Avatar group                             | Decision K                                                                                                                           |
 
 ## Decisions (approved 2026-12-07)
 
@@ -341,8 +341,8 @@ Each was approved as recommended; the alternatives are kept for the record.
    CLAUDE.md section 6. Alternative: no events; pages read `status` or the custom states.
 7. **Decision G: `shape`.** Recommendation: `shape="circle" | "square"`, default `circle`.
    Alternative: a `square` boolean (simpler, but a third shape later would be a second attribute).
-8. **Decision H: size.** Recommendation: `--gs-avatar-size` falling back to a new
-   `--gs-size-avatar` (2.5rem, the control height), initials and icon scaling with it.
+8. **Decision H: size.** Recommendation: `--sta-avatar-size` falling back to a new
+   `--sta-size-avatar` (2.5rem, the control height), initials and icon scaling with it.
    Alternative: size in `em` so the avatar follows the surrounding text.
 9. **Decision I: badge placement.** Recommendation: a `badge` slot whose wrapper the avatar places
    on the shape's block-end inline-end edge (on the circle, not the bounding box's corner), with
@@ -351,8 +351,8 @@ Each was approved as recommended; the alternatives are kept for the record.
 10. **Decision J: slots.** Recommendation: `icon` and `badge`, no default slot. Alternative: the
     default slot for the icon.
 11. **Decision K: avatar group.** Recommendation: leave it out now; a docs recipe for overlapping
-    avatars and a "+3" avatar (`initials="+3" label="3 more people"`), with an `gs-avatar-group`
-    utility as a follow-up if pages need it. Alternative: a `gs-avatar-group` element (a layout
+    avatars and a "+3" avatar (`initials="+3" label="3 more people"`), with an `sta-avatar-group`
+    utility as a follow-up if pages need it. Alternative: a `sta-avatar-group` element (a layout
     primitive, a CLAUDE.md section 1 non-goal).
 
 ## Spec readiness: 8/10
@@ -364,8 +364,8 @@ to verify, none of which changes the API.
 ## Build results (Stages 3–5, 2026-12-07 to 2026-12-08)
 
 - **Files:** `avatar.ts`, `avatar.styles.ts`, `avatar.test.ts` (51 tests after Stage 6, passing in
-  Chromium, Firefox, and WebKit); `gesso-ui/avatar` export;
-  `--gs-size-avatar` token.
+  Chromium, Firefox, and WebKit); `staple-ui/avatar` export;
+  `--sta-size-avatar` token.
 - **Names (Chromium, CDP, measured** against the built element; script: the session scratchpad,
   `avatar-cdp.mjs`**):** alone, image "Kelsey Jackson"; in a link, link "Account: Kelsey Jackson";
   in a button with a presence badge, button "Kelsey Jackson Online" (image, then the badge's text);
@@ -393,15 +393,15 @@ to verify, none of which changes the API.
 
 - **Styles** follow `avatar.visual.md`, every value from a component token with a semantic
   fallback; no raw values (`transparent` is the edge's default color, as Badge's border).
-- **Sizes (tested, `tokens.css` loaded):** 40px from `--gs-size-avatar`; the host doesn't
+- **Sizes (tested, `tokens.css` loaded):** 40px from `--sta-size-avatar`; the host doesn't
   shrink in a narrow flex row; initials 12px at 24px and 32px, 16px at 40px, 22.4px at 56px
-  (amendment V2), weight 500; icon 0.6 × size; circle `--gs-radius-full`, square 6px.
-- **Color and contrast (tested, light and dark):** fill `--gs-color-surface-hover`, initials
-  `--gs-color-text`, computed in the page and checked at 4.5:1 or more; component tokens win.
+  (amendment V2), weight 500; icon 0.6 × size; circle `--sta-radius-full`, square 6px.
+- **Color and contrast (tested, light and dark):** fill `--sta-color-surface-hover`, initials
+  `--sta-color-text`, computed in the page and checked at 4.5:1 or more; component tokens win.
 - **Badge (tested):** wrapper center at 34,34 on a 40px circle, 38,38 on a square, 6,34 in
   right-to-left (amendment V3; compared to the whole pixel, as layout rounds to 1/64px); 2px
-  outline in `--gs-color-surface` (amendment V1).
-- **Motion (tested):** the image fades in over `--gs-motion-duration-short` (120ms); 0s under
+  outline in `--sta-color-surface` (amendment V1).
+- **Motion (tested):** the image fades in over `--sta-motion-duration-short` (120ms); 0s under
   reduced motion, with one avatar kept connected for the block (CLAUDE.md section 5).
 - **Forced colors (tested in Chromium and Firefox):** `Canvas` fill, `CanvasText` initials and
   edge, `Canvas` badge outline, no `box-shadow`; skipped where WebKit's emulation keeps author
@@ -458,7 +458,7 @@ Windows Contrast theme.
 
 - **`avatar.docs.md`:** usage; Avatar or a native `<img>` with the frame utilities; examples for
   initials, photos, a failed photo and the person icon, decorative next to a name, shapes, sizes,
-  presence and counts, a link and a button (`--gs-avatar-size: 1.5em`, from Stage 7), a custom
+  presence and counts, a link and a button (`--sta-avatar-size: 1.5em`, from Stage 7), a custom
   icon, the load events and `status`, a group of people (decision K's recipe: a list, an overlap,
   a ring from the edge tokens, "+3"), languages and right-to-left, and theming; keyboard, API,
   accessibility notes, known limits (including the no-JS recipe), do and don't. Pictures are

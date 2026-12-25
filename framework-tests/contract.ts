@@ -4,19 +4,19 @@
 // docs page "Use with a framework" (site/src/content/docs/frameworks.mdx) tells authors to:
 //
 //   <form id="form">
-//     <gs-input name="email" label="Email" value={email} on input → email>
-//     <gs-checkbox name="terms" checked={terms} on change → terms>Terms</gs-checkbox>
-//     <gs-select name="size" label="Size" value={size} on change → size>
-//       one <gs-option value={s}>{S}</gs-option> per sizes, keyed by s
-//     </gs-select>
-//     <gs-slider name="volume" label="Volume" value={volume} valueFormatter={formatVolume}>
-//     <gs-button type="submit" disabled={disabled}>Save</gs-button>
+//     <sta-input name="email" label="Email" value={email} on input → email>
+//     <sta-checkbox name="terms" checked={terms} on change → terms>Terms</sta-checkbox>
+//     <sta-select name="size" label="Size" value={size} on change → size>
+//       one <sta-option value={s}>{S}</sta-option> per sizes, keyed by s
+//     </sta-select>
+//     <sta-slider name="volume" label="Volume" value={volume} valueFormatter={formatVolume}>
+//     <sta-button type="submit" disabled={disabled}>Save</sta-button>
 //   </form>
-//   <gs-disclosure label="Details" open={open} on gs-open / gs-close → open><p>Body</p></gs-disclosure>
-//   only while dialog: <gs-dialog open label="Hello"><p>Dialog body</p></gs-dialog>
+//   <sta-disclosure label="Details" open={open} on sta-open / sta-close → open><p>Body</p></sta-disclosure>
+//   only while dialog: <sta-dialog open label="Hello"><p>Dialog body</p></sta-dialog>
 //
 // Every handler also pushes a name onto `events` ('input:email', 'change:terms', 'change:size',
-// 'gs-open', 'gs-close'), so the suite can tell an event the framework heard from one it missed.
+// 'sta-open', 'sta-close'), so the suite can tell an event the framework heard from one it missed.
 
 export interface State {
   email: string;

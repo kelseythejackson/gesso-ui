@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-link (link.spec.md decision E). The host is an inline wrapper, so the link sits
+ * Styles for sta-link (link.spec.md decision E). The host is an inline wrapper, so the link sits
  * in running text as a native one does. The author's `<a>` is styled through `::slotted(a)`, which
  * loses to any rule in the page's own CSS, so an author's styles always win.
  *
@@ -15,16 +15,16 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: inline;
-    --_color: var(--gs-link-color, var(--gs-color-link));
-    --_color-visited: var(--gs-link-color-visited, var(--gs-color-link-visited));
-    --_color-hover: var(--gs-link-color-hover, var(--gs-color-link));
-    --_color-current: var(--gs-link-color-current, var(--gs-color-text));
-    --_thickness: var(--gs-link-underline-thickness, var(--gs-border-width));
-    --_thickness-hover: var(--gs-link-underline-thickness-hover, var(--gs-focus-ring-width));
-    --_offset: var(--gs-link-underline-offset, var(--gs-space-1));
-    --_ring-color: var(--gs-link-focus-ring-color, var(--gs-focus-ring-color));
-    --_ring-width: var(--gs-link-focus-ring-width, var(--gs-focus-ring-width));
-    --_ring-offset: var(--gs-link-focus-ring-offset, var(--gs-focus-ring-offset));
+    --_color: var(--sta-link-color, var(--sta-color-link));
+    --_color-visited: var(--sta-link-color-visited, var(--sta-color-link-visited));
+    --_color-hover: var(--sta-link-color-hover, var(--sta-color-link));
+    --_color-current: var(--sta-link-color-current, var(--sta-color-text));
+    --_thickness: var(--sta-link-underline-thickness, var(--sta-border-width));
+    --_thickness-hover: var(--sta-link-underline-thickness-hover, var(--sta-focus-ring-width));
+    --_offset: var(--sta-link-underline-offset, var(--sta-space-1));
+    --_ring-color: var(--sta-link-focus-ring-color, var(--sta-focus-ring-color));
+    --_ring-width: var(--sta-link-focus-ring-width, var(--sta-focus-ring-width));
+    --_ring-offset: var(--sta-link-focus-ring-offset, var(--sta-focus-ring-offset));
   }
 
   :host([hidden]) {
@@ -40,7 +40,7 @@ export const styles = css`
     text-decoration-line: underline;
     text-decoration-thickness: var(--_thickness);
     text-underline-offset: var(--_offset);
-    border-radius: var(--gs-radius-sm);
+    border-radius: var(--sta-radius-sm);
   }
 
   ::slotted(a:visited) {
@@ -56,7 +56,7 @@ export const styles = css`
 
   ::slotted(a[aria-current]) {
     color: var(--_color-current);
-    font-weight: var(--gs-font-weight-strong);
+    font-weight: var(--sta-font-weight-strong);
   }
 
   ::slotted(a:focus-visible) {
@@ -70,11 +70,11 @@ export const styles = css`
      link color here: weight and aria-current mark it, so it still reads as a link. */
   @media (forced-colors: active) {
     :host {
-      --gs-link-color: LinkText;
-      --gs-link-color-visited: VisitedText;
-      --gs-link-color-hover: LinkText;
-      --gs-link-color-current: LinkText;
-      --gs-link-focus-ring-color: CanvasText;
+      --sta-link-color: LinkText;
+      --sta-link-color-visited: VisitedText;
+      --sta-link-color-hover: LinkText;
+      --sta-link-color-current: LinkText;
+      --sta-link-focus-ring-color: CanvasText;
     }
   }
 `;

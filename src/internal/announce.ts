@@ -1,7 +1,7 @@
 /**
  * Page-level screen reader announcements (docs/format-and-announce.spec.md, Part 2 and decisions
  * H–N): two visually hidden live regions in the light DOM, `role="status"` and `role="alert"`, in
- * one `<div data-gs-announcer>` container. Public through `gesso-ui/announce`.
+ * one `<div data-sta-announcer>` container. Public through `staple-ui/announce`.
  *
  * - Nothing exists until the first `announce()`. The container is created empty, and every message
  *   is set two frames after its region is cleared, so the region is in the tree before its content
@@ -13,18 +13,18 @@
  *   regions are emptied before each move; `moveBefore()` is used where it exists.
  * - Live regions in every engine; `ariaNotify()` waits for Stage 9 (decision H).
  */
-import { resolveLanguage, type GsLanguage } from './format.js';
+import { resolveLanguage, type StaLanguage } from './format.js';
 import { onModalLayerChange, topModalLayer } from './modal-layer.js';
 
 /** Options for `announce()`. */
-export interface GsAnnounceOptions {
+export interface StaAnnounceOptions {
   /**
    * `'polite'` (default, `role="status"`) waits for the screen reader to finish speaking;
    * `'assertive'` (`role="alert"`) interrupts it. Use `'assertive'` for failures only.
    */
   politeness?: 'polite' | 'assertive';
   /** The message's language: an element whose language to use, or a tag. Default: the page's. */
-  lang?: GsLanguage;
+  lang?: StaLanguage;
   /** Milliseconds the message stays in the region once set. Default 7000; 0 keeps it until the next call. */
   clearAfter?: number;
 }
@@ -79,7 +79,7 @@ function hide(el: HTMLElement): void {
 
 function createAnnouncer(doc: Document): Announcer {
   const container = doc.createElement('div');
-  container.dataset.gsAnnouncer = '';
+  container.dataset.staAnnouncer = '';
   hide(container);
   const polite = doc.createElement('div');
   polite.setAttribute('role', 'status');
@@ -134,7 +134,7 @@ function move(parent: Node, node: Node, before: Node | null): void {
 
 /**
  * Puts the container in the topmost modal dialog, or back at the end of `<body>` (decision K).
- * Called when a Gesso dialog opens or closes, when a native dialog the container is in closes,
+ * Called when a Staple dialog opens or closes, when a native dialog the container is in closes,
  * and on every `announce()` (a native dialog opened since can't tell the module).
  */
 function placeInLayer(): void {
@@ -183,7 +183,7 @@ function cancelPending(): void {
  * announce('20 results');
  * announce("Couldn't save. Check your connection.", { politeness: 'assertive' });
  */
-export function announce(message: string, options: GsAnnounceOptions = {}): Promise<void> {
+export function announce(message: string, options: StaAnnounceOptions = {}): Promise<void> {
   // A node-type check, not `instanceof`: an element from an iframe belongs to another realm.
   const lang = options.lang;
   // A document with no <body> (a removed iframe's, an XML document) can't hold the regions.

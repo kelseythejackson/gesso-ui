@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -56,21 +56,21 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="gs-width--md">
-          <gs-slider name="volume" value="40" label="Volume"> </gs-slider>
+        <div class="sta-width--md">
+          <sta-slider name="volume" value="40" label="Volume"> </sta-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: range</h2>
-        <div class="gs-width--md">
-          <gs-slider name="zoom" min="50" max="200" step="10" value="100" label="Zoom (%)">
-          </gs-slider>
+        <div class="sta-width--md">
+          <sta-slider name="zoom" min="50" max="200" step="10" value="100" label="Zoom (%)">
+          </sta-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: value-text</h2>
-        <div class="gs-width--md">
-          <gs-slider
+        <div class="sta-width--md">
+          <sta-slider
             id="rating-slider"
             name="rating"
             min="1"
@@ -79,7 +79,7 @@
             hint="1 is not at all, 5 is very likely."
             label="How likely are you to recommend us?"
           >
-          </gs-slider>
+          </sta-slider>
         </div>
 
         <script>
@@ -88,8 +88,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: adornments</h2>
-        <div class="gs-width--md">
-          <gs-slider name="brightness" value="70" hide-value label="Brightness">
+        <div class="sta-width--md">
+          <sta-slider name="brightness" value="70" hide-value label="Brightness">
             <svg
               slot="start"
               aria-hidden="true"
@@ -118,14 +118,14 @@
                 d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"
               />
             </svg>
-          </gs-slider>
+          </sta-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-slider id="font-slider" min="12" max="32" value="16" hide-value label="Text size">
-          </gs-slider>
+        <div class="sta-stack sta-width--md">
+          <sta-slider id="font-slider" min="12" max="32" value="16" hide-value label="Text size">
+          </sta-slider>
           <p id="font-preview" style="margin: 0; font-size: 16px">The quick brown fox.</p>
         </div>
 
@@ -139,43 +139,48 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <div class="gs-cluster gs-gap--8" role="group" aria-label="Equalizer">
-          <gs-slider orientation="vertical" min="-12" max="12" value="3" label="Bass"></gs-slider>
-          <gs-slider orientation="vertical" min="-12" max="12" value="0" label="Mid"></gs-slider>
-          <gs-slider
+        <div class="sta-cluster sta-gap--8" role="group" aria-label="Equalizer">
+          <sta-slider orientation="vertical" min="-12" max="12" value="3" label="Bass"></sta-slider>
+          <sta-slider orientation="vertical" min="-12" max="12" value="0" label="Mid"></sta-slider>
+          <sta-slider
             orientation="vertical"
             min="-12"
             max="12"
             value="-2"
             label="Treble"
-          ></gs-slider>
+          ></sta-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="gs-width--md">
-          <gs-slider value="30" disabled hint="Turn on alarms to change this." label="Alarm volume">
-          </gs-slider>
+        <div class="sta-width--md">
+          <sta-slider
+            value="30"
+            disabled
+            hint="Turn on alarms to change this."
+            label="Alarm volume"
+          >
+          </sta-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="gs-width--md" dir="rtl" lang="ar">
-          <gs-slider value="30" value-text="٣٠٪" label="مستوى الصوت"> </gs-slider>
+        <div class="sta-width--md" dir="rtl" lang="ar">
+          <sta-slider value="30" value-text="٣٠٪" label="مستوى الصوت"> </sta-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .chunky-slider {
-            --gs-slider-track-size: var(--gs-space-2);
-            --gs-slider-thumb-size: var(--gs-target-size-min);
-            --gs-slider-fill: var(--gs-color-blue-600);
-            --gs-slider-thumb-border-color: var(--gs-color-blue-600);
+            --sta-slider-track-size: var(--sta-space-2);
+            --sta-slider-thumb-size: var(--sta-target-size-min);
+            --sta-slider-fill: var(--sta-color-blue-600);
+            --sta-slider-thumb-border-color: var(--sta-color-blue-600);
           }
         </style>
-        <div class="gs-width--md">
-          <gs-slider class="chunky-slider" value="65" label="Progress goal"> </gs-slider>
+        <div class="sta-width--md">
+          <sta-slider class="chunky-slider" value="65" label="Progress goal"> </sta-slider>
         </div>
       </div>
     </main>

@@ -1,22 +1,22 @@
 # Menu Button
 
-`<gs-menu-button>` is a button that opens a menu of actions. It implements the
+`<sta-menu-button>` is a button that opens a menu of actions. It implements the
 [WAI-ARIA APG Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/):
 the button says it opens a menu, the arrow keys move through the items, typing a letter jumps
 to an item, and Escape closes the menu and returns to the button. Put the button's text in the
-`button` slot and `<gs-menu-item>` elements in the default slot.
+`button` slot and `<sta-menu-item>` elements in the default slot.
 
 Specification and design decisions: [`menu-button.spec.md`](./menu-button.spec.md).
 
 ```html
 <!-- example: hero -->
-<ul class="gs-reset-list gs-stack gs-gap--0 gs-width--full">
-  <li class="gs-split gs-nowrap" style="padding-block: 0.75rem">
-    <span class="gs-stack gs-gap--0">
+<ul class="sta-reset-list sta-stack sta-gap--0 sta-width--full">
+  <li class="sta-split sta-nowrap" style="padding-block: 0.75rem">
+    <span class="sta-stack sta-gap--0">
       <strong>Harbour fees 2026.pdf</strong>
-      <span class="gs-fg--subtle gs-text--sm">PDF · 2.1 MB · Edited today</span>
+      <span class="sta-fg--subtle sta-text--sm">PDF · 2.1 MB · Edited today</span>
     </span>
-    <gs-menu-button label="More actions for Harbour fees 2026.pdf" size="s">
+    <sta-menu-button label="More actions for Harbour fees 2026.pdf" size="s">
       <svg
         slot="button"
         aria-hidden="true"
@@ -29,19 +29,19 @@ Specification and design decisions: [`menu-button.spec.md`](./menu-button.spec.m
         <circle cx="8" cy="8" r="1.5" />
         <circle cx="13" cy="8" r="1.5" />
       </svg>
-      <gs-menu-item value="rename">Rename…</gs-menu-item>
-      <gs-menu-item value="duplicate">Duplicate</gs-menu-item>
-      <gs-menu-item value="move">Move to…</gs-menu-item>
+      <sta-menu-item value="rename">Rename…</sta-menu-item>
+      <sta-menu-item value="duplicate">Duplicate</sta-menu-item>
+      <sta-menu-item value="move">Move to…</sta-menu-item>
       <hr />
-      <gs-menu-item value="delete">Delete</gs-menu-item>
-    </gs-menu-button>
+      <sta-menu-item value="delete">Delete</sta-menu-item>
+    </sta-menu-button>
   </li>
-  <li class="gs-split gs-nowrap" style="padding-block: 0.75rem">
-    <span class="gs-stack gs-gap--0">
+  <li class="sta-split sta-nowrap" style="padding-block: 0.75rem">
+    <span class="sta-stack sta-gap--0">
       <strong>Berth plan.xlsx</strong>
-      <span class="gs-fg--subtle gs-text--sm">Spreadsheet · 340 KB · Edited yesterday</span>
+      <span class="sta-fg--subtle sta-text--sm">Spreadsheet · 340 KB · Edited yesterday</span>
     </span>
-    <gs-menu-button label="More actions for Berth plan.xlsx" size="s">
+    <sta-menu-button label="More actions for Berth plan.xlsx" size="s">
       <svg
         slot="button"
         aria-hidden="true"
@@ -54,19 +54,19 @@ Specification and design decisions: [`menu-button.spec.md`](./menu-button.spec.m
         <circle cx="8" cy="8" r="1.5" />
         <circle cx="13" cy="8" r="1.5" />
       </svg>
-      <gs-menu-item value="rename">Rename…</gs-menu-item>
-      <gs-menu-item value="duplicate">Duplicate</gs-menu-item>
-      <gs-menu-item value="move">Move to…</gs-menu-item>
+      <sta-menu-item value="rename">Rename…</sta-menu-item>
+      <sta-menu-item value="duplicate">Duplicate</sta-menu-item>
+      <sta-menu-item value="move">Move to…</sta-menu-item>
       <hr />
-      <gs-menu-item value="delete">Delete</gs-menu-item>
-    </gs-menu-button>
+      <sta-menu-item value="delete">Delete</sta-menu-item>
+    </sta-menu-button>
   </li>
-  <li class="gs-split gs-nowrap" style="padding-block: 0.75rem">
-    <span class="gs-stack gs-gap--0">
+  <li class="sta-split sta-nowrap" style="padding-block: 0.75rem">
+    <span class="sta-stack sta-gap--0">
       <strong>Crew list.docx</strong>
-      <span class="gs-fg--subtle gs-text--sm">Document · 88 KB · Edited 3 Dec</span>
+      <span class="sta-fg--subtle sta-text--sm">Document · 88 KB · Edited 3 Dec</span>
     </span>
-    <gs-menu-button label="More actions for Crew list.docx" size="s">
+    <sta-menu-button label="More actions for Crew list.docx" size="s">
       <svg
         slot="button"
         aria-hidden="true"
@@ -79,12 +79,12 @@ Specification and design decisions: [`menu-button.spec.md`](./menu-button.spec.m
         <circle cx="8" cy="8" r="1.5" />
         <circle cx="13" cy="8" r="1.5" />
       </svg>
-      <gs-menu-item value="rename">Rename…</gs-menu-item>
-      <gs-menu-item value="duplicate">Duplicate</gs-menu-item>
-      <gs-menu-item value="move">Move to…</gs-menu-item>
+      <sta-menu-item value="rename">Rename…</sta-menu-item>
+      <sta-menu-item value="duplicate">Duplicate</sta-menu-item>
+      <sta-menu-item value="move">Move to…</sta-menu-item>
       <hr />
-      <gs-menu-item value="delete">Delete</gs-menu-item>
-    </gs-menu-button>
+      <sta-menu-item value="delete">Delete</sta-menu-item>
+    </sta-menu-button>
   </li>
 </ul>
 ```
@@ -94,19 +94,19 @@ Specification and design decisions: [`menu-button.spec.md`](./menu-button.spec.m
 With a bundler:
 
 ```js
-import 'gesso-ui/menu-button'; // registers <gs-menu-button>, <gs-menu-item>, and <gs-menu-group>
+import 'staple-ui/menu-button'; // registers <sta-menu-button>, <sta-menu-item>, and <sta-menu-group>
 ```
 
 ```html
-<gs-menu-button>
+<sta-menu-button>
   <span slot="button">Actions</span>
-  <gs-menu-item value="rename">Rename</gs-menu-item>
-  <gs-menu-item value="duplicate">Duplicate</gs-menu-item>
-  <gs-menu-item value="delete">Delete</gs-menu-item>
-</gs-menu-button>
+  <sta-menu-item value="rename">Rename</sta-menu-item>
+  <sta-menu-item value="duplicate">Duplicate</sta-menu-item>
+  <sta-menu-item value="delete">Delete</sta-menu-item>
+</sta-menu-button>
 ```
 
-Listen for `gs-select` on the menu button, or for `click` on each item. Both fire for mouse
+Listen for `sta-select` on the menu button, or for `click` on each item. Both fire for mouse
 and keyboard.
 
 ### Menu Button or something else?
@@ -133,29 +133,29 @@ The menu closes after an action, and focus returns to the button.
 
 ```html
 <!-- example: default -->
-<div class="gs-stack gs-gap--2 gs-width--full">
+<div class="sta-stack sta-gap--2 sta-width--full">
   <div
-    class="gs-split gs-nowrap gs-align--start gs-border gs-rounded--md"
+    class="sta-split sta-nowrap sta-align--start sta-border sta-rounded--md"
     style="padding: 1rem 1.25rem"
   >
-    <span class="gs-stack gs-gap--0">
+    <span class="sta-stack sta-gap--0">
       <strong>Q3 harbour report</strong>
-      <span class="gs-fg--subtle gs-text--sm">Updated 2 hours ago by Ada Moreno</span>
+      <span class="sta-fg--subtle sta-text--sm">Updated 2 hours ago by Ada Moreno</span>
     </span>
-    <gs-menu-button id="actions-menu">
+    <sta-menu-button id="actions-menu">
       <span slot="button">Actions</span>
-      <gs-menu-item value="rename">Rename</gs-menu-item>
-      <gs-menu-item value="duplicate">Duplicate</gs-menu-item>
-      <gs-menu-item value="archive">Archive</gs-menu-item>
+      <sta-menu-item value="rename">Rename</sta-menu-item>
+      <sta-menu-item value="duplicate">Duplicate</sta-menu-item>
+      <sta-menu-item value="archive">Archive</sta-menu-item>
       <hr />
-      <gs-menu-item value="delete">Delete</gs-menu-item>
-    </gs-menu-button>
+      <sta-menu-item value="delete">Delete</sta-menu-item>
+    </sta-menu-button>
   </div>
-  <p id="actions-result" role="status" class="gs-fg--subtle" style="margin: 0"></p>
+  <p id="actions-result" role="status" class="sta-fg--subtle" style="margin: 0"></p>
 </div>
 
 <script>
-  document.querySelector('#actions-menu').addEventListener('gs-select', (event) => {
+  document.querySelector('#actions-menu').addEventListener('sta-select', (event) => {
     document.querySelector('#actions-result').textContent = `Chose: ${event.detail.value}`;
   });
 </script>
@@ -166,34 +166,34 @@ it, but it can't be focused.
 
 ### Variants
 
-`variant` sets the button's look, with the same values as `<gs-button>`: `default` (dark),
+`variant` sets the button's look, with the same values as `<sta-button>`: `default` (dark),
 `primary`, `success`, `warning`, and `danger`. The menu looks the same in each. Color is never the
 only cue, so the button's text still says what the menu is for.
 
 ```html
 <!-- example: variants -->
-<div class="gs-cluster">
-  <gs-menu-button>
+<div class="sta-cluster">
+  <sta-menu-button>
     <span slot="button">Default</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button variant="primary">
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button variant="primary">
     <span slot="button">Primary</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button variant="success">
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button variant="success">
     <span slot="button">Success</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button variant="warning">
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button variant="warning">
     <span slot="button">Warning</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button variant="danger">
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button variant="danger">
     <span slot="button">Delete</span>
-    <gs-menu-item value="file">This file</gs-menu-item>
-    <gs-menu-item value="folder">The whole folder</gs-menu-item>
-  </gs-menu-button>
+    <sta-menu-item value="file">This file</sta-menu-item>
+    <sta-menu-item value="folder">The whole folder</sta-menu-item>
+  </sta-menu-button>
 </div>
 ```
 
@@ -205,27 +205,27 @@ their size. `pill` fully rounds the button's ends.
 
 ```html
 <!-- example: sizes -->
-<div class="gs-cluster">
-  <gs-menu-button size="xs">
+<div class="sta-cluster">
+  <sta-menu-button size="xs">
     <span slot="button">Extra small</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button size="s">
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button size="s">
     <span slot="button">Small</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button>
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button>
     <span slot="button">Medium</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button size="l">
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button size="l">
     <span slot="button">Large</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
-  <gs-menu-button size="xl" variant="primary" pill>
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
+  <sta-menu-button size="xl" variant="primary" pill>
     <span slot="button">Extra large pill</span>
-    <gs-menu-item value="one">One</gs-menu-item>
-  </gs-menu-button>
+    <sta-menu-item value="one">One</sta-menu-item>
+  </sta-menu-button>
 </div>
 ```
 
@@ -235,14 +235,14 @@ Put an icon in an item's `start` slot, and hide decorative icons from screen rea
 
 ```html
 <!-- example: icons -->
-<div class="gs-split gs-width--full">
-  <span class="gs-stack gs-gap--0">
-    <strong class="gs-text--lg">Westhaven tide table</strong>
-    <span class="gs-fg--subtle">December 2026</span>
+<div class="sta-split sta-width--full">
+  <span class="sta-stack sta-gap--0">
+    <strong class="sta-text--lg">Westhaven tide table</strong>
+    <span class="sta-fg--subtle">December 2026</span>
   </span>
-  <gs-menu-button>
+  <sta-menu-button>
     <span slot="button">Share</span>
-    <gs-menu-item value="link">
+    <sta-menu-item value="link">
       <svg
         slot="start"
         aria-hidden="true"
@@ -258,8 +258,8 @@ Put an icon in an item's `start` slot, and hide decorative icons from screen rea
         />
       </svg>
       Copy link
-    </gs-menu-item>
-    <gs-menu-item value="email">
+    </sta-menu-item>
+    <sta-menu-item value="email">
       <svg
         slot="start"
         aria-hidden="true"
@@ -273,8 +273,8 @@ Put an icon in an item's `start` slot, and hide decorative icons from screen rea
         <path d="M2 4h12v8H2zM2 4l6 5 6-5" />
       </svg>
       Email
-    </gs-menu-item>
-    <gs-menu-item value="embed">
+    </sta-menu-item>
+    <sta-menu-item value="embed">
       <svg
         slot="start"
         aria-hidden="true"
@@ -288,8 +288,8 @@ Put an icon in an item's `start` slot, and hide decorative icons from screen rea
         <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5" />
       </svg>
       Embed
-    </gs-menu-item>
-  </gs-menu-button>
+    </sta-menu-item>
+  </sta-menu-button>
 </div>
 ```
 
@@ -301,16 +301,16 @@ same words to sighted mouse and keyboard users.
 ```html
 <!-- example: icon-only -->
 <article
-  class="gs-stack gs-gap--2 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--2 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-nowrap">
-    <span class="gs-cluster gs-gap--2">
-      <gs-avatar initials="AM"></gs-avatar>
+  <div class="sta-split sta-nowrap">
+    <span class="sta-cluster sta-gap--2">
+      <sta-avatar initials="AM"></sta-avatar>
       <strong>Ada Moreno</strong>
-      <span class="gs-fg--subtle gs-text--sm">2 h</span>
+      <span class="sta-fg--subtle sta-text--sm">2 h</span>
     </span>
-    <gs-menu-button id="more-menu" label="More actions" size="s">
+    <sta-menu-button id="more-menu" label="More actions" size="s">
       <svg
         slot="button"
         aria-hidden="true"
@@ -323,11 +323,11 @@ same words to sighted mouse and keyboard users.
         <circle cx="8" cy="8" r="1.5" />
         <circle cx="13" cy="8" r="1.5" />
       </svg>
-      <gs-menu-item value="reply">Reply</gs-menu-item>
-      <gs-menu-item value="copy-link">Copy link</gs-menu-item>
-      <gs-menu-item value="report">Report</gs-menu-item>
-    </gs-menu-button>
-    <gs-tooltip for="more-menu">More actions</gs-tooltip>
+      <sta-menu-item value="reply">Reply</sta-menu-item>
+      <sta-menu-item value="copy-link">Copy link</sta-menu-item>
+      <sta-menu-item value="report">Report</sta-menu-item>
+    </sta-menu-button>
+    <sta-tooltip for="more-menu">More actions</sta-tooltip>
   </div>
   <p style="margin: 0">The lights on pontoon C are out again. I’ve logged it with maintenance.</p>
 </article>
@@ -336,50 +336,50 @@ same words to sighted mouse and keyboard users.
 ### Checkbox and radio items
 
 `type="checkbox"` items turn an option on and off. `type="radio"` items pick one option from a
-set; put each set in a `<gs-menu-group>` with a `label`, which names it and shows it as a
+set; put each set in a `<sta-menu-group>` with a `label`, which names it and shows it as a
 heading. Space toggles an item and keeps the menu open; Enter or a click toggles it and closes
 the menu.
 
 ```html
 <!-- example: checkable -->
-<div class="gs-stack gs-gap--3 gs-width--full">
-  <div class="gs-split">
+<div class="sta-stack sta-gap--3 sta-width--full">
+  <div class="sta-split">
     <h3 id="docs-heading" style="margin: 0">Documents</h3>
-    <gs-menu-button id="view-menu">
+    <sta-menu-button id="view-menu">
       <span slot="button">View</span>
-      <gs-menu-item type="checkbox" value="types">Show file types</gs-menu-item>
-      <gs-menu-item type="checkbox" value="hidden">Show hidden files</gs-menu-item>
+      <sta-menu-item type="checkbox" value="types">Show file types</sta-menu-item>
+      <sta-menu-item type="checkbox" value="hidden">Show hidden files</sta-menu-item>
       <hr />
-      <gs-menu-group label="Sort by">
-        <gs-menu-item type="radio" value="name" checked>Name</gs-menu-item>
-        <gs-menu-item type="radio" value="date">Date modified</gs-menu-item>
-        <gs-menu-item type="radio" value="size">Size</gs-menu-item>
-      </gs-menu-group>
-    </gs-menu-button>
+      <sta-menu-group label="Sort by">
+        <sta-menu-item type="radio" value="name" checked>Name</sta-menu-item>
+        <sta-menu-item type="radio" value="date">Date modified</sta-menu-item>
+        <sta-menu-item type="radio" value="size">Size</sta-menu-item>
+      </sta-menu-group>
+    </sta-menu-button>
   </div>
-  <ul id="doc-list" class="gs-reset-list gs-stack gs-gap--2" aria-labelledby="docs-heading">
+  <ul id="doc-list" class="sta-reset-list sta-stack sta-gap--2" aria-labelledby="docs-heading">
     <li data-name="Berth plan" data-date="2" data-size="340">
       Berth plan<span class="ext" hidden>.xlsx</span>
-      <span class="gs-fg--subtle gs-text--sm">· Edited yesterday · 340 KB</span>
+      <span class="sta-fg--subtle sta-text--sm">· Edited yesterday · 340 KB</span>
     </li>
     <li data-name="Crew list" data-date="1" data-size="88">
       Crew list<span class="ext" hidden>.docx</span>
-      <span class="gs-fg--subtle gs-text--sm">· Edited 3 Dec · 88 KB</span>
+      <span class="sta-fg--subtle sta-text--sm">· Edited 3 Dec · 88 KB</span>
     </li>
     <li data-name="Harbour fees 2026" data-date="3" data-size="2100">
       Harbour fees 2026<span class="ext" hidden>.pdf</span>
-      <span class="gs-fg--subtle gs-text--sm">· Edited today · 2.1 MB</span>
+      <span class="sta-fg--subtle sta-text--sm">· Edited today · 2.1 MB</span>
     </li>
     <li data-name=".notes" data-date="0" data-size="4" hidden>
       .notes<span class="ext" hidden>.txt</span>
-      <span class="gs-fg--subtle gs-text--sm">· Edited 1 Nov · 4 KB</span>
+      <span class="sta-fg--subtle sta-text--sm">· Edited 1 Nov · 4 KB</span>
     </li>
   </ul>
 </div>
 
 <script>
   const list = document.querySelector('#doc-list');
-  document.querySelector('#view-menu').addEventListener('gs-select', (event) => {
+  document.querySelector('#view-menu').addEventListener('sta-select', (event) => {
     const { value, checked } = event.detail;
     const items = [...list.children];
     if (value === 'types') items.forEach((li) => (li.querySelector('.ext').hidden = !checked));
@@ -405,26 +405,26 @@ others in the group yourself.
 
 Text in an item's `end` slot shows a shortcut hint. It is left out of the item's name, so screen
 readers don't read it as part of every item. If the shortcut really works on your page, set
-`keyshortcuts` so screen readers announce it; Gesso doesn't bind the key for you.
+`keyshortcuts` so screen readers announce it; Staple doesn't bind the key for you.
 
 A disabled item can still be reached with the arrow keys, so people know it exists, but it
 can't be chosen.
 
 ```html
 <!-- example: shortcuts -->
-<div class="gs-stack gs-gap--2 gs-width--full">
+<div class="sta-stack sta-gap--2 sta-width--full">
   <div>
-    <gs-menu-button>
+    <sta-menu-button>
       <span slot="button">Edit</span>
-      <gs-menu-item value="undo">Undo<span slot="end">Ctrl+Z</span></gs-menu-item>
-      <gs-menu-item value="redo" disabled>Redo<span slot="end">Ctrl+Y</span></gs-menu-item>
+      <sta-menu-item value="undo">Undo<span slot="end">Ctrl+Z</span></sta-menu-item>
+      <sta-menu-item value="redo" disabled>Redo<span slot="end">Ctrl+Y</span></sta-menu-item>
       <hr />
-      <gs-menu-item value="cut">Cut<span slot="end">Ctrl+X</span></gs-menu-item>
-      <gs-menu-item value="copy">Copy<span slot="end">Ctrl+C</span></gs-menu-item>
-      <gs-menu-item value="paste">Paste<span slot="end">Ctrl+V</span></gs-menu-item>
-    </gs-menu-button>
+      <sta-menu-item value="cut">Cut<span slot="end">Ctrl+X</span></sta-menu-item>
+      <sta-menu-item value="copy">Copy<span slot="end">Ctrl+C</span></sta-menu-item>
+      <sta-menu-item value="paste">Paste<span slot="end">Ctrl+V</span></sta-menu-item>
+    </sta-menu-button>
   </div>
-  <div class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
+  <div class="sta-stack sta-gap--2 sta-border sta-rounded--md" style="padding: 1rem 1.25rem">
     <strong>Arrival notes</strong>
     <p style="margin: 0">
       Visitors’ berths are on the west pontoon. Check in at the harbour office before 18:00.
@@ -442,12 +442,12 @@ A disabled menu button can't be focused or opened. Say nearby why it's unavailab
 
 ```html
 <!-- example: disabled -->
-<div class="gs-stack">
-  <gs-menu-button disabled>
+<div class="sta-stack">
+  <sta-menu-button disabled>
     <span slot="button">Export</span>
-    <gs-menu-item value="pdf">PDF</gs-menu-item>
-    <gs-menu-item value="csv">CSV</gs-menu-item>
-  </gs-menu-button>
+    <sta-menu-item value="pdf">PDF</sta-menu-item>
+    <sta-menu-item value="csv">CSV</sta-menu-item>
+  </sta-menu-button>
   <p>Export is available once the report has finished loading.</p>
 </div>
 ```
@@ -464,18 +464,18 @@ extra code: when the dialog closes, focus returns to the menu button.
 
 ```html
 <!-- example: dialog -->
-<gs-menu-button>
+<sta-menu-button>
   <span slot="button">File</span>
-  <gs-menu-item id="file-rename">Rename…</gs-menu-item>
-  <gs-menu-item id="file-delete">Delete…</gs-menu-item>
-</gs-menu-button>
+  <sta-menu-item id="file-rename">Rename…</sta-menu-item>
+  <sta-menu-item id="file-delete">Delete…</sta-menu-item>
+</sta-menu-button>
 
-<gs-dialog id="file-dialog">
+<sta-dialog id="file-dialog">
   <h2 slot="heading">Delete file?</h2>
   <p>“Report.pdf” will be deleted.</p>
-  <gs-button slot="footer" id="file-cancel" autofocus>Cancel</gs-button>
-  <gs-button slot="footer" id="file-confirm">Delete</gs-button>
-</gs-dialog>
+  <sta-button slot="footer" id="file-cancel" autofocus>Cancel</sta-button>
+  <sta-button slot="footer" id="file-confirm">Delete</sta-button>
+</sta-dialog>
 
 <script>
   const fileDialog = document.querySelector('#file-dialog');
@@ -491,24 +491,24 @@ extra code: when the dialog closes, focus returns to the menu button.
 
 ### Theming with tokens
 
-The button takes every Button token (`--gs-button-*`); the menu has its own.
+The button takes every Button token (`--sta-button-*`); the menu has its own.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .quiet-menu {
-    --gs-button-bg: transparent;
-    --gs-button-fg: var(--gs-color-text);
-    --gs-button-border-color: var(--gs-color-border);
-    --gs-menu-radius: 4px;
-    --gs-menu-item-padding-block: 0.75rem;
+    --sta-button-bg: transparent;
+    --sta-button-fg: var(--sta-color-text);
+    --sta-button-border-color: var(--sta-color-border);
+    --sta-menu-radius: 4px;
+    --sta-menu-item-padding-block: 0.75rem;
   }
 </style>
-<gs-menu-button class="quiet-menu">
+<sta-menu-button class="quiet-menu">
   <span slot="button">Options</span>
-  <gs-menu-item>Settings</gs-menu-item>
-  <gs-menu-item>Help</gs-menu-item>
-</gs-menu-button>
+  <sta-menu-item>Settings</sta-menu-item>
+  <sta-menu-item>Help</sta-menu-item>
+</sta-menu-button>
 ```
 
 When you change colors, check that item text keeps 4.5:1 against the menu, and that the
@@ -526,22 +526,22 @@ focused item stays distinct from the others.
     display: none;
   }
 </style>
-<gs-menu-button class="wide-menu">
+<sta-menu-button class="wide-menu">
   <span slot="button">Account</span>
-  <gs-menu-item>Profile</gs-menu-item>
-  <gs-menu-item>Sign out</gs-menu-item>
-</gs-menu-button>
+  <sta-menu-item>Profile</sta-menu-item>
+  <sta-menu-item>Sign out</sta-menu-item>
+</sta-menu-button>
 ```
 
 ### Listening for choices
 
 Each item gets a `click`, from the mouse or from Enter and Space, after the menu has closed and
-the button has focus. Then `gs-select` fires on the menu button with
+the button has focus. Then `sta-select` fires on the menu button with
 `detail: { item, value, checked }`. Choose whichever is easier:
 
 ```js
 // One listener for the whole menu.
-menu.addEventListener('gs-select', (event) => {
+menu.addEventListener('sta-select', (event) => {
   if (event.detail.value === 'delete') confirmDelete();
 });
 
@@ -551,27 +551,27 @@ document.querySelector('#rename').addEventListener('click', startRename);
 
 An item's `click` listeners run before the choice takes effect, so they read `checked` as it was.
 Call `preventDefault()` on the `click` to cancel the choice: a checkbox or radio item stays as it
-was and `gs-select` doesn't fire. The menu still closes. If a listener stops the click's
+was and `sta-select` doesn't fire. The menu still closes. If a listener stops the click's
 propagation, the choice still happens, a moment after the click.
 
-Opening and closing fire `gs-before-open`, `gs-open`, `gs-before-close`, and
-`gs-close`, for user actions only. Canceling `gs-before-close` keeps the menu open for
+Opening and closing fire `sta-before-open`, `sta-open`, `sta-before-close`, and
+`sta-close`, for user actions only. Canceling `sta-before-close` keeps the menu open for
 Escape or a click on the button, but not when an item is chosen or focus leaves.
 
 ## API
 
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
-complete reference. Summary for `<gs-menu-button>`:
+complete reference. Summary for `<sta-menu-button>`:
 
-| Property   | Attribute  | Type                                                                  | Default     | Description                                                                                  |
-| ---------- | ---------- | --------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| `open`     | `open`     | `boolean`                                                             | `false`     | Whether the menu shows. Reflects. Stays `false` while disabled.                              |
-| `disabled` | `disabled` | `boolean`                                                             | `false`     | Disables the button and closes the menu. Reflects.                                           |
-| `label`    | `label`    | `string`                                                              | none        | The button's name when it shows only an icon.                                                |
-| `variant`  | `variant`  | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'`        | `'default'` | The button's look, as `<gs-button>`'s. Reflects. An unknown value shows `default` and warns. |
-| `size`     | `size`     | `'xs' \| 's' \| 'm' \| 'l' \| 'xl' \| 'small' \| 'medium' \| 'large'` | `'m'`       | The button's size, as `<gs-button>`'s. Reflects. An unknown value shows `m` and warns.       |
-| `pill`     | `pill`     | `boolean`                                                             | `false`     | Fully rounds the button's ends. Reflects.                                                    |
-| `form`     | none       | `HTMLFormElement \| null`                                             | none        | The enclosing form, read-only. The menu button never submits it.                             |
+| Property   | Attribute  | Type                                                                  | Default     | Description                                                                                   |
+| ---------- | ---------- | --------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
+| `open`     | `open`     | `boolean`                                                             | `false`     | Whether the menu shows. Reflects. Stays `false` while disabled.                               |
+| `disabled` | `disabled` | `boolean`                                                             | `false`     | Disables the button and closes the menu. Reflects.                                            |
+| `label`    | `label`    | `string`                                                              | none        | The button's name when it shows only an icon.                                                 |
+| `variant`  | `variant`  | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'`        | `'default'` | The button's look, as `<sta-button>`'s. Reflects. An unknown value shows `default` and warns. |
+| `size`     | `size`     | `'xs' \| 's' \| 'm' \| 'l' \| 'xl' \| 'small' \| 'medium' \| 'large'` | `'m'`       | The button's size, as `<sta-button>`'s. Reflects. An unknown value shows `m` and warns.       |
+| `pill`     | `pill`     | `boolean`                                                             | `false`     | Fully rounds the button's ends. Reflects.                                                     |
+| `form`     | none       | `HTMLFormElement \| null`                                             | none        | The enclosing form, read-only. The menu button never submits it.                              |
 
 Like a native `<button type="button">`, `el.click()` and an external `<label for>` open the menu,
 `preventDefault()` on the button's `click` keeps it closed, and a `<fieldset disabled>` disables
@@ -580,22 +580,22 @@ it.
 Methods: `show()`, `hide()`, and `toggle(force?)` open and close the menu without events or
 moving focus; `focus()` focuses the button.
 
-Events: `gs-select` (`detail: { item, value, checked }`), and `gs-before-open`,
-`gs-open`, `gs-before-close`, `gs-close` (`detail: { open }`).
+Events: `sta-select` (`detail: { item, value, checked }`), and `sta-before-open`,
+`sta-open`, `sta-before-close`, `sta-close` (`detail: { open }`).
 
-## API: gs-menu-item
+## API: sta-menu-item
 
 | Property       | Attribute      | Type                                | Default    | Description                                                                     |
 | -------------- | -------------- | ----------------------------------- | ---------- | ------------------------------------------------------------------------------- |
 | `type`         | `type`         | `'normal' \| 'checkbox' \| 'radio'` | `'normal'` | An action, an on/off option, or one of a set. Reflects.                         |
 | `checked`      | `checked`      | `boolean`                           | `false`    | Checkbox and radio items. Reflects. Setting it in code fires nothing.           |
 | `disabled`     | `disabled`     | `boolean`                           | `false`    | Reachable with the arrow keys, but can't be chosen. Reflects.                   |
-| `value`        | `value`        | `string`                            | `''`       | Identifies the item in `gs-select`.                                             |
+| `value`        | `value`        | `string`                            | `''`       | Identifies the item in `sta-select`.                                            |
 | `keyshortcuts` | `keyshortcuts` | `string`                            | `''`       | A shortcut that really works, such as `Control+S`, announced to screen readers. |
 
 Slots: the default slot is the item's text; `start` holds an icon; `end` holds a shortcut hint.
 
-## API: gs-menu-group
+## API: sta-menu-group
 
 | Property | Attribute | Type     | Default | Description                                |
 | -------- | --------- | -------- | ------- | ------------------------------------------ |
@@ -630,7 +630,7 @@ Slots: the default slot is the item's text; `start` holds an icon; `end` holds a
 - **The menu opens on the side of the button with more room**, below or above, like Select's
   list; there's no placement option.
 - **A late `window` listener can't cancel a choice.** A `click` listener on `window` added after
-  Gesso loads runs after the item has been chosen.
+  Staple loads runs after the item has been chosen.
 - **Radio items checked in code** don't uncheck the others; only a user's choice does.
 
 ## Do and don't

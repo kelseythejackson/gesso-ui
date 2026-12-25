@@ -48,7 +48,7 @@ messages (already in the browser's language), and value formatters that have no 
 Approved as drafted on 2026-12-01: each decision below is the recommended option (bold).
 
 - **A. A registry.** **`registerTranslation(...translations)`, exported from
-  `gesso-ui` and `gesso-ui/localize`. A translation is an object: `$code` (a language tag, `fr` or
+  `staple-ui` and `staple-ui/localize`. A translation is an object: `$code` (a language tag, `fr` or
   `fr-CA`), `$name` (its own name, "Français"), then any of the terms in decision D.** Terms left
   out fall back (decision B). Registering a code again merges the new terms over the old.
   - Alternative: no registry; keep the per-element attributes only (Material Web's way).
@@ -62,7 +62,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   wins, then the registry, then English.** The 26 overrides stay as they are, so nothing an author
   set changes.
   - **This changes the properties' defaults:** `closeLabel` and the others read `undefined` until
-    set (meaning "use the locale"), not the English text. Gesso isn't published yet, so no one
+    set (meaning "use the locale"), not the English text. Staple isn't published yet, so no one
     depends on the old defaults; the changeset says so anyway. The docs give each property's
     English default as the `en` term.
   - The formatter properties (`resultsFormatter`, `sortFormatter`, `slideLabelFormatter`) also
@@ -157,15 +157,15 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 
 - **E. Shared code.** **`src/internal/localize.ts`: the registry, and a Lit reactive controller
   (`LocalizeController`) each of the 12 components adds, with `term(key, ...args)`.** The
-  registry lives on `globalThis` under `Symbol.for('gesso.translations')`, so a page that loads
-  more than one copy of Gesso (the CDN bundle and a component module, or two micro-frontends)
+  registry lives on `globalThis` under `Symbol.for('staple.translations')`, so a page that loads
+  more than one copy of Staple (the CDN bundle and a component module, or two micro-frontends)
   shares one registry.
 - **F. Translations shipped.** **English only, built in.** Shipping other languages means someone
   fluent reviews each one, and a wrong or awkward screen reader announcement is worse than an
   English one the page can fix. The docs show a complete French example to copy. Community
-  translations can come later as `gesso-ui/translations/<code>`.
+  translations can come later as `staple-ui/translations/<code>`.
 - **G. Docs and tests.**
-  - **Docs:** a "Translating Gesso" page in the docs (in Get started's section), with the term
+  - **Docs:** a "Translating Staple" page in the docs (in Get started's section), with the term
     table, a full example, how the language is chosen, and the per-element overrides. Each of the
     12 components' docs points to it next to its label attributes.
   - **Tests:** the controller's own tests (resolution order, region fallback, merging, the shared
@@ -179,7 +179,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 ### API summary
 
 ```js
-import { registerTranslation } from 'gesso-ui'; // or 'gesso-ui/localize'
+import { registerTranslation } from 'staple-ui'; // or 'staple-ui/localize'
 
 registerTranslation({
   $code: 'fr',
@@ -195,17 +195,17 @@ registerTranslation({
 ```html
 <html lang="fr">
   …
-  <gs-dialog label="Paramètres">…</gs-dialog>
+  <sta-dialog label="Paramètres">…</sta-dialog>
   <!-- "Fermer" -->
-  <gs-dialog label="Settings" lang="en">…</gs-dialog>
+  <sta-dialog label="Settings" lang="en">…</sta-dialog>
   <!-- "Close" -->
-  <gs-dialog label="Paramètres" close-label="Quitter">…</gs-dialog>
+  <sta-dialog label="Paramètres" close-label="Quitter">…</sta-dialog>
   <!-- "Quitter" -->
 </html>
 ```
 
-Types: `GsTranslation` (every term optional except `$code` and `$name`) and
-`GsTranslationTerms`, exported from `gesso-ui`.
+Types: `StaTranslation` (every term optional except `$code` and `$name`) and
+`StaTranslationTerms`, exported from `staple-ui`.
 
 ## Build results (2026-12-01)
 
@@ -213,10 +213,10 @@ Types: `GsTranslation` (every term optional except `$code` and `$name`) and
   (codes lowercased; a second registration merges), `languageOf()` (own `lang`, ancestors across
   shadow roots, `<html lang>`, English), `lookup()` (exact code, then the language, then English,
   term by term), and `LocalizeController` (`term(key, ...args)`). The registry and the set of
-  connected hosts live on `globalThis[Symbol.for('gesso.translations')]`; one `MutationObserver`
+  connected hosts live on `globalThis[Symbol.for('staple.translations')]`; one `MutationObserver`
   on `<html lang>` and every registration re-render the connected hosts.
-- **Public API:** `registerTranslation`, `GsTranslation`, and `GsTranslationTerms` from
-  `gesso-ui` and a new `gesso-ui/localize` entry (`src/localize.ts`); the CDN build adds
+- **Public API:** `registerTranslation`, `StaTranslation`, and `StaTranslationTerms` from
+  `staple-ui` and a new `staple-ui/localize` entry (`src/localize.ts`); the CDN build adds
   `dist/cdn/localize.js`, sharing the registry with autoloaded elements (checked by
   `npm run check:cdn`).
 - **The 12 components:** each of the 26 overrides defaults to `undefined` and falls back to its term
@@ -237,13 +237,13 @@ Types: `GsTranslation` (every term optional except `$code` and `$name`) and
   drag skips. One Firefox run failed Tree view's hover test; it passed alone three times and in the
   next full run (the background-tab hover timing seen before).
 
-- **Docs:** "Translating Gesso" (`/localization/`, after Get started in the sidebar): registering,
+- **Docs:** "Translating Staple" (`/localization/`, after Get started in the sidebar): registering,
   the CDN, which language a component uses, the per-element overrides, and every term. The
   translation sections of Breadcrumb, Dialog, Copy Button, Table, and Link point to it.
 - **Found, not fixed (docs site):** Expressive Code, the docs site's code highlighter, makes every
   code block that scrolls sideways a `region` with no name, so a page with two or more wide code
   blocks fails axe's `landmark-unique` (this page has three). It's site-wide and comes from the
-  highlighter, not Gesso; a follow-up.
+  highlighter, not Staple; a follow-up.
 - **Changeset:** `.changeset/localization.md` (minor), which calls out the property defaults
   changing to `undefined`.
 - **CLAUDE.md:** a section 6 "Built-in text" rule, drafted as a diff for approval

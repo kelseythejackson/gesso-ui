@@ -1,19 +1,19 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsDisclosure } from './disclosure.js';
+import { StaDisclosure } from './disclosure.js';
 import '../button/button.js';
 
-function part(el: GsDisclosure, name: string): HTMLElement {
+function part(el: StaDisclosure, name: string): HTMLElement {
   const found = el.shadowRoot?.querySelector<HTMLElement>(`[part="${name}"]`);
   if (!found) throw new Error(`part="${name}" not rendered`);
   return found;
 }
 
-const button = (el: GsDisclosure) => part(el, 'button') as HTMLButtonElement;
+const button = (el: StaDisclosure) => part(el, 'button') as HTMLButtonElement;
 
 /** Describes what has focus, as a string, so failed assertions print without serializing DOM. */
-function focusOf(el: GsDisclosure): string {
+function focusOf(el: StaDisclosure): string {
   if (el.shadowRoot?.activeElement === button(el)) return 'disclosure button';
   const a = document.activeElement;
   return a ? `${a.localName}${a.id ? '#' + a.id : ''}` : 'nothing';
@@ -29,9 +29,9 @@ async function clickCenter(target: Element): Promise<void> {
 }
 
 /** Records the open-contract events with their detail and the state when each fired. */
-function recordEvents(el: GsDisclosure) {
+function recordEvents(el: StaDisclosure) {
   const log: string[] = [];
-  for (const type of ['gs-before-open', 'gs-before-close', 'gs-open', 'gs-close'] as const) {
+  for (const type of ['sta-before-open', 'sta-before-close', 'sta-open', 'sta-close'] as const) {
     el.addEventListener(type, (e) => {
       log.push(
         `${type}:${String(e.detail.open)}:${el.open}:${button(el).getAttribute('aria-expanded')}`,
@@ -41,15 +41,15 @@ function recordEvents(el: GsDisclosure) {
   return log;
 }
 
-describe('gs-disclosure', () => {
+describe('sta-disclosure', () => {
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
-      expect(el).to.be.instanceOf(GsDisclosure);
+      expect(el).to.be.instanceOf(StaDisclosure);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('gs-disclosure')).to.equal(GsDisclosure);
+      await expect(customElements.get('sta-disclosure')).to.equal(StaDisclosure);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
@@ -58,43 +58,43 @@ describe('gs-disclosure', () => {
     const states: [string, TemplateResult][] = [
       [
         'closed',
-        html`<gs-disclosure
+        html`<sta-disclosure
           ><span slot="summary">Shipping</span>
-          <p>Ships in 2 days.</p></gs-disclosure
+          <p>Ships in 2 days.</p></sta-disclosure
         >`,
       ],
       [
         'open',
-        html`<gs-disclosure open
+        html`<sta-disclosure open
           ><span slot="summary">Shipping</span>
-          <p>Ships in 2 days.</p></gs-disclosure
+          <p>Ships in 2 days.</p></sta-disclosure
         >`,
       ],
       [
         'label property',
-        html`<gs-disclosure label="Show the data table"
+        html`<sta-disclosure label="Show the data table"
           ><span slot="summary" aria-hidden="true">▸</span>
-          <p>Table</p></gs-disclosure
+          <p>Table</p></sta-disclosure
         >`,
       ],
       [
         'focusable content, open',
-        html`<gs-disclosure open
-          ><span slot="summary">Links</span><a href="#a">First</a></gs-disclosure
+        html`<sta-disclosure open
+          ><span slot="summary">Links</span><a href="#a">First</a></sta-disclosure
         >`,
       ],
       [
         'right-to-left',
         html`<div dir="rtl">
-          <gs-disclosure open
+          <sta-disclosure open
             ><span slot="summary">الشحن</span>
-            <p>يومان</p></gs-disclosure
+            <p>يومان</p></sta-disclosure
           >
         </div>`,
       ],
       [
         'rich content in both slots',
-        html`<gs-disclosure open>
+        html`<sta-disclosure open>
           <span slot="summary"
             ><svg aria-hidden="true" width="8" height="8"></svg>Order <em>#1042</em> details</span
           >
@@ -113,16 +113,16 @@ describe('gs-disclosure', () => {
             </tr>
           </table>
           <a href="#receipt">Receipt</a>
-          <gs-button>Reorder</gs-button>
-        </gs-disclosure>`,
+          <sta-button>Reorder</sta-button>
+        </sta-disclosure>`,
       ],
       [
         'rich content, closed',
-        html`<gs-disclosure>
+        html`<sta-disclosure>
           <span slot="summary">Order <em>#1042</em> details</span>
           <h3>Items</h3>
           <a href="#receipt">Receipt</a>
-        </gs-disclosure>`,
+        </sta-disclosure>`,
       ],
     ];
 
@@ -137,16 +137,16 @@ describe('gs-disclosure', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: a native type="button" <button> as part="button"', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       await expect(button(el).localName).to.equal('button');
       await expect(button(el).type).to.equal('button');
     });
 
     it('Accessible name: the summary slot is inside the button; label sets aria-label', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const slot = button(el).querySelector<HTMLSlotElement>('slot[name="summary"]')!;
       await expect(slot.assignedNodes().map((n) => n.textContent)).to.deep.equal(['Details']);
@@ -160,8 +160,8 @@ describe('gs-disclosure', () => {
     });
 
     it('Expanded: aria-expanded follows open', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       await expect(button(el).getAttribute('aria-expanded')).to.equal('false');
       el.open = true;
@@ -170,8 +170,8 @@ describe('gs-disclosure', () => {
     });
 
     it('Controls: aria-controls names the content container in the same shadow root', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const id = button(el).getAttribute('aria-controls')!;
       await expect(el.shadowRoot!.getElementById(id) === part(el, 'content')).to.equal(true);
@@ -182,11 +182,11 @@ describe('gs-disclosure', () => {
     });
 
     it('Content visibility: hidden="until-found" when closed, not rendered or focusable', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure>
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure>
           <span slot="summary">Details</span>
           <a href="#x" id="inside">Inside link</a>
-        </gs-disclosure>
+        </sta-disclosure>
       `);
       const content = part(el, 'content');
       const link = el.querySelector<HTMLAnchorElement>('#inside')!;
@@ -204,16 +204,16 @@ describe('gs-disclosure', () => {
     });
 
     it('Marker: the icon is aria-hidden', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       await expect(part(el, 'icon').getAttribute('aria-hidden')).to.equal('true');
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the host', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure label="Details"
-          ><span slot="summary">Details</span>Content</gs-disclosure
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure label="Details"
+          ><span slot="summary">Details</span>Content</sta-disclosure
         >`,
       );
       const sprouted = () =>
@@ -228,8 +228,8 @@ describe('gs-disclosure', () => {
 
   describe('properties', () => {
     it('open defaults to false; label defaults to undefined and does not reflect', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       await expect([el.open, el.label]).to.deep.equal([false, undefined]);
       el.label = 'More';
@@ -246,11 +246,11 @@ describe('gs-disclosure', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><button id="native">Native</button><input id="b" />
-          <gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>
+          <sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>
           <input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       await expect(el.hasAttribute('tabindex')).to.equal(false);
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
       await sendKeys({ press: 'Tab' });
@@ -264,14 +264,14 @@ describe('gs-disclosure', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="probe" /><a href="#n" id="native-link">Native</a>
-          <gs-disclosure>
+          <sta-disclosure>
             <span slot="summary">Links</span>
             <a href="#x" id="inside">Inside</a>
-          </gs-disclosure>
+          </sta-disclosure>
           <input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       // Safari's defaults leave links out of the Tab order; compare with a native link.
       wrapper.querySelector<HTMLInputElement>('#probe')!.focus();
       await sendKeys({ press: 'Tab' });
@@ -288,8 +288,8 @@ describe('gs-disclosure', () => {
     });
 
     it('Enter toggles, with before and after events around a rendered change', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const log = recordEvents(el);
       el.focus();
@@ -298,20 +298,20 @@ describe('gs-disclosure', () => {
       await sendKeys({ press: 'Enter' });
       await expect(el.open).to.equal(false);
       await expect(log).to.deep.equal([
-        'gs-before-open:true:false:false',
-        'gs-open:true:true:true',
-        'gs-before-close:false:true:true',
-        'gs-close:false:false:false',
+        'sta-before-open:true:false:false',
+        'sta-open:true:true:true',
+        'sta-before-close:false:true:true',
+        'sta-close:false:false:false',
       ]);
     });
 
     it('Space toggles the same way and does not scroll the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="block-size: 300vh">
-          <gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>
+          <sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>
         </div>
       `);
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       const log = recordEvents(el);
       el.focus();
       const before = window.scrollY;
@@ -319,35 +319,35 @@ describe('gs-disclosure', () => {
       await expect(el.open).to.equal(true);
       await expect(window.scrollY).to.equal(before);
       await expect(log).to.deep.equal([
-        'gs-before-open:true:false:false',
-        'gs-open:true:true:true',
+        'sta-before-open:true:false:false',
+        'sta-open:true:true:true',
       ]);
     });
   });
 
   describe('open contract', () => {
     it('a pointer click toggles, with the events', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const log = recordEvents(el);
       await clickCenter(button(el));
       await expect(el.open).to.equal(true);
       await expect(log).to.deep.equal([
-        'gs-before-open:true:false:false',
-        'gs-open:true:true:true',
+        'sta-before-open:true:false:false',
+        'sta-open:true:true:true',
       ]);
     });
 
-    it('gs-open fires after the content is rendered and visible', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure
+    it('sta-open fires after the content is rendered and visible', async () => {
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure
           ><span slot="summary">Details</span>
-          <p id="body">Content</p></gs-disclosure
+          <p id="body">Content</p></sta-disclosure
         >
       `);
       let visibleAtEvent: boolean | undefined;
-      el.addEventListener('gs-open', () => {
+      el.addEventListener('sta-open', () => {
         visibleAtEvent = el.querySelector('#body')!.checkVisibility();
       });
       button(el).click();
@@ -355,11 +355,11 @@ describe('gs-disclosure', () => {
     });
 
     it('events are CustomEvents that bubble and are composed; only before-events are cancelable', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
-      const before = oneEvent(el, 'gs-before-open');
-      const after = oneEvent(el, 'gs-open');
+      const before = oneEvent(el, 'sta-before-open');
+      const after = oneEvent(el, 'sta-open');
       button(el).click();
       const [b, a] = [await before, await after];
       await expect([b instanceof CustomEvent, b.bubbles, b.composed, b.cancelable]).to.deep.equal([
@@ -377,34 +377,34 @@ describe('gs-disclosure', () => {
       await expect([b.detail, a.detail]).to.deep.equal([{ open: true }, { open: true }]);
     });
 
-    it('canceling gs-before-open or gs-before-close keeps the state, with no after-event', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+    it('canceling sta-before-open or sta-before-close keeps the state, with no after-event', async () => {
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const log = recordEvents(el);
       const cancel = (e: Event) => e.preventDefault();
-      el.addEventListener('gs-before-open', cancel);
+      el.addEventListener('sta-before-open', cancel);
       button(el).click();
       await el.updateComplete;
       await expect(el.open).to.equal(false);
       await expect(button(el).getAttribute('aria-expanded')).to.equal('false');
-      el.removeEventListener('gs-before-open', cancel);
+      el.removeEventListener('sta-before-open', cancel);
 
       el.open = true;
       await el.updateComplete;
-      el.addEventListener('gs-before-close', cancel);
+      el.addEventListener('sta-before-close', cancel);
       button(el).click();
       await el.updateComplete;
       await expect(el.open).to.equal(true);
       await expect(log).to.deep.equal([
-        'gs-before-open:true:false:false',
-        'gs-before-close:false:true:true',
+        'sta-before-open:true:false:false',
+        'sta-before-close:false:true:true',
       ]);
     });
 
     it('open set in code and show(), hide(), toggle() fire no events', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const log = recordEvents(el);
       el.open = true;
@@ -419,8 +419,8 @@ describe('gs-disclosure', () => {
     });
 
     it('toggle(force?) returns the new state; show() and hide() set it', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       await expect(el.toggle()).to.equal(true);
       await expect(el.toggle(true)).to.equal(true);
@@ -432,8 +432,8 @@ describe('gs-disclosure', () => {
     });
 
     it('open reflects to the attribute, and the attribute sets it', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       el.open = true;
       await el.updateComplete;
@@ -446,11 +446,11 @@ describe('gs-disclosure', () => {
   describe('open contract rules', () => {
     it('Rule 1: the open attribute in the initial markup opens it, with no events', async () => {
       const events: string[] = [];
-      document.addEventListener('gs-open', () => events.push('open'));
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure open
+      document.addEventListener('sta-open', () => events.push('open'));
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure open
           ><span slot="summary">Details</span>
-          <p id="body">Content</p></gs-disclosure
+          <p id="body">Content</p></sta-disclosure
         >
       `);
       await expect(el.open).to.equal(true);
@@ -459,15 +459,15 @@ describe('gs-disclosure', () => {
       await expect(events).to.deep.equal([]);
     });
 
-    it('Rule 2: gs-close fires after the content is hidden and aria-expanded is false', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure open
+    it('Rule 2: sta-close fires after the content is hidden and aria-expanded is false', async () => {
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure open
           ><span slot="summary">Details</span>
-          <p id="body">Content</p></gs-disclosure
+          <p id="body">Content</p></sta-disclosure
         >
       `);
       let atEvent = '';
-      el.addEventListener('gs-close', () => {
+      el.addEventListener('sta-close', () => {
         atEvent = `${String(el.querySelector('#body')!.checkVisibility())}/${button(el).getAttribute('aria-expanded')}`;
       });
       button(el).click();
@@ -475,83 +475,84 @@ describe('gs-disclosure', () => {
     });
 
     it('Rule 2: exactly one before-event and one after-event per user action', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const log = recordEvents(el);
       for (let i = 0; i < 4; i++) await clickCenter(button(el));
       await expect(el.open).to.equal(false);
       await expect(log.map((e) => e.split(':')[0])).to.deep.equal([
-        'gs-before-open',
-        'gs-open',
-        'gs-before-close',
-        'gs-close',
-        'gs-before-open',
-        'gs-open',
-        'gs-before-close',
-        'gs-close',
+        'sta-before-open',
+        'sta-open',
+        'sta-before-close',
+        'sta-close',
+        'sta-before-open',
+        'sta-open',
+        'sta-before-close',
+        'sta-close',
       ]);
     });
 
     it('Rule 2: the events cross shadow roots (composed) and bubble to the document', async () => {
       const outer = await fixture<HTMLDivElement>(html`<div></div>`);
       const root = outer.attachShadow({ mode: 'open' });
-      root.innerHTML = '<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>';
-      const el = root.querySelector('gs-disclosure')!;
+      root.innerHTML =
+        '<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>';
+      const el = root.querySelector('sta-disclosure')!;
       await el.updateComplete;
       const seen: string[] = [];
       const record = (e: Event) => seen.push(e.type);
-      document.addEventListener('gs-before-open', record);
-      document.addEventListener('gs-open', record);
+      document.addEventListener('sta-before-open', record);
+      document.addEventListener('sta-open', record);
       try {
         button(el).click();
       } finally {
-        document.removeEventListener('gs-before-open', record);
-        document.removeEventListener('gs-open', record);
+        document.removeEventListener('sta-before-open', record);
+        document.removeEventListener('sta-open', record);
       }
-      await expect(seen).to.deep.equal(['gs-before-open', 'gs-open']);
+      await expect(seen).to.deep.equal(['sta-before-open', 'sta-open']);
     });
 
     it('Rule 4: a before-event listener sees the current state, and canceling works from the document', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       let stateAtBefore: boolean | undefined;
       const cancel = (e: Event) => {
         stateAtBefore = el.open;
         e.preventDefault();
       };
-      document.addEventListener('gs-before-open', cancel);
+      document.addEventListener('sta-before-open', cancel);
       try {
         el.focus();
         await sendKeys({ press: 'Enter' });
       } finally {
-        document.removeEventListener('gs-before-open', cancel);
+        document.removeEventListener('sta-before-open', cancel);
       }
       await expect(stateAtBefore).to.equal(false);
       await expect(el.open).to.equal(false);
     });
 
     it('Rule 5: focus inside a nested shadow component in the content moves to the button', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure open>
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure open>
           <span slot="summary">Order</span>
-          <gs-button id="reorder">Reorder</gs-button>
-        </gs-disclosure>
+          <sta-button id="reorder">Reorder</sta-button>
+        </sta-disclosure>
       `);
-      const nested = el.querySelector('gs-button')!;
+      const nested = el.querySelector('sta-button')!;
       await nested.updateComplete;
       nested.focus();
-      await expect(focusOf(el)).to.equal('gs-button#reorder');
+      await expect(focusOf(el)).to.equal('sta-button#reorder');
       el.open = false;
       await el.updateComplete;
       await expect(focusOf(el)).to.equal('disclosure button');
     });
 
     it('Rule 5: closing by a user action with focus already on the button keeps it there', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure open
-          ><span slot="summary">Details</span><a href="#x">Link</a></gs-disclosure
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure open
+          ><span slot="summary">Details</span><a href="#x">Link</a></sta-disclosure
         >`,
       );
       el.focus();
@@ -566,16 +567,16 @@ describe('gs-disclosure', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="probe" /><a href="#n" id="native-link">Native</a>
-          <gs-disclosure open>
+          <sta-disclosure open>
             <span slot="summary">Links</span>
             <a href="#1" id="first">First</a>
             <input id="middle" />
             <a href="#2" id="second">Second</a>
-          </gs-disclosure>
+          </sta-disclosure>
           <input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       wrapper.querySelector<HTMLInputElement>('#probe')!.focus();
       await sendKeys({ press: 'Tab' });
       const linksTabbable = document.activeElement?.id === 'native-link';
@@ -592,8 +593,8 @@ describe('gs-disclosure', () => {
     });
 
     it('content added while closed stays hidden until it opens', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span></gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span></sta-disclosure>`,
       );
       const added = document.createElement('a');
       added.href = '#added';
@@ -609,10 +610,10 @@ describe('gs-disclosure', () => {
     });
 
     it('content added and removed while open shows and goes at once', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure open
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure open
           ><span slot="summary">Details</span>
-          <p>First</p></gs-disclosure
+          <p>First</p></sta-disclosure
         >`,
       );
       const added = document.createElement('p');
@@ -630,8 +631,8 @@ describe('gs-disclosure', () => {
     });
 
     it('changing the summary content changes the button name source', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Old name</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Old name</span>Content</sta-disclosure>`,
       );
       el.querySelector('[slot="summary"]')!.textContent = 'New name';
       const slot = button(el).querySelector<HTMLSlotElement>('slot[name="summary"]')!;
@@ -639,9 +640,9 @@ describe('gs-disclosure', () => {
     });
 
     it('removing the focused element while open does not break the disclosure', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure open
-          ><span slot="summary">Details</span><a href="#x" id="gone">Gone</a></gs-disclosure
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure open
+          ><span slot="summary">Details</span><a href="#x" id="gone">Gone</a></sta-disclosure
         >
       `);
       el.querySelector<HTMLAnchorElement>('#gone')!.focus();
@@ -655,29 +656,29 @@ describe('gs-disclosure', () => {
 
   describe('find-in-page', () => {
     it('beforematch on the closed content opens it as a user action', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure
           ><span slot="summary">Details</span>
-          <p>Needle text</p></gs-disclosure
+          <p>Needle text</p></sta-disclosure
         >
       `);
       const log = recordEvents(el);
       part(el, 'content').dispatchEvent(new Event('beforematch'));
       await expect(el.open).to.equal(true);
       await expect(log).to.deep.equal([
-        'gs-before-open:true:false:false',
-        'gs-open:true:true:true',
+        'sta-before-open:true:false:false',
+        'sta-open:true:true:true',
       ]);
     });
 
-    it('canceling gs-before-open during beforematch keeps it closed and hidden', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure
+    it('canceling sta-before-open during beforematch keeps it closed and hidden', async () => {
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure
           ><span slot="summary">Details</span>
-          <p>Needle text</p></gs-disclosure
+          <p>Needle text</p></sta-disclosure
         >
       `);
-      el.addEventListener('gs-before-open', (e) => e.preventDefault());
+      el.addEventListener('sta-before-open', (e) => e.preventDefault());
       const content = part(el, 'content');
       content.removeAttribute('hidden'); // what the browser does before firing beforematch
       content.dispatchEvent(new Event('beforematch'));
@@ -696,16 +697,16 @@ describe('gs-disclosure', () => {
             <summary>Native</summary>
             Quokkanativeword
           </details>
-          <gs-disclosure
+          <sta-disclosure
             ><span slot="summary">Details</span>
-            <p>Zanzibarquux</p></gs-disclosure
+            <p>Zanzibarquux</p></sta-disclosure
           >
         </div>
       `);
       const find = (word: string) =>
         (window as Window & { find?: (s: string) => boolean }).find?.(word) ?? false;
       const native = wrapper.querySelector('details')!;
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       getSelection()?.removeAllRanges();
       find('Quokkanativeword');
       await new Promise((r) => setTimeout(r, 150));
@@ -719,8 +720,8 @@ describe('gs-disclosure', () => {
 
   describe('focus rules', () => {
     it('host.focus() focuses the button; focus stays there after activation', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       el.focus();
       await expect(focusOf(el)).to.equal('disclosure button');
@@ -730,11 +731,11 @@ describe('gs-disclosure', () => {
 
     it('closing with focus inside the content moves focus to the button (rule 5)', async () => {
       for (const close of ['property', 'hide', 'toggle'] as const) {
-        const el = await fixture<GsDisclosure>(html`
-          <gs-disclosure open>
+        const el = await fixture<StaDisclosure>(html`
+          <sta-disclosure open>
             <span slot="summary">Links</span>
             <a href="#x" id="inside">Inside</a>
-          </gs-disclosure>
+          </sta-disclosure>
         `);
         el.querySelector<HTMLAnchorElement>('#inside')!.focus();
         await expect(focusOf(el)).to.equal('a#inside');
@@ -750,10 +751,10 @@ describe('gs-disclosure', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="outside" />
-          <gs-disclosure open><span slot="summary">Details</span>Content</gs-disclosure>
+          <sta-disclosure open><span slot="summary">Details</span>Content</sta-disclosure>
         </div>
       `);
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       wrapper.querySelector<HTMLInputElement>('#outside')!.focus();
       el.open = false;
       await el.updateComplete;
@@ -764,10 +765,10 @@ describe('gs-disclosure', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <button id="native">Native</button>
-          <gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>
+          <sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>
         </div>
       `);
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       await clickCenter(wrapper.querySelector('#native')!);
       const nativeFocuses = document.activeElement?.id === 'native';
       (document.activeElement as HTMLElement | null)?.blur();
@@ -789,7 +790,7 @@ describe('gs-disclosure', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+        ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -816,13 +817,13 @@ describe('gs-disclosure', () => {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    const styleOf = (el: GsDisclosure, name: string) => getComputedStyle(part(el, name));
+    const styleOf = (el: StaDisclosure, name: string) => getComputedStyle(part(el, name));
     const surface = () => {
       const page = getComputedStyle(document.body).backgroundColor;
       return page === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : page;
     };
     /** Which icon shape is shown: 'closed-ltr', 'closed-rtl', or 'open'. */
-    const iconShape = (el: GsDisclosure) =>
+    const iconShape = (el: StaDisclosure) =>
       ['closed-ltr', 'closed-rtl', 'open'].filter(
         (c) => getComputedStyle(el.shadowRoot!.querySelector(`.${c}`)!).display !== 'none',
       );
@@ -830,9 +831,9 @@ describe('gs-disclosure', () => {
     it('has no motion under reduced motion, even with a duration token set', async function () {
       await emulateMedia({ reducedMotion: 'reduce' });
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.skip();
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure open style="--gs-disclosure-motion-duration: 2s"
-          ><span slot="summary">Details</span>Content</gs-disclosure
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure open style="--sta-disclosure-motion-duration: 2s"
+          ><span slot="summary">Details</span>Content</sta-disclosure
         >`,
       );
       // The component's own rule, read from its stylesheet in every engine.
@@ -858,31 +859,31 @@ describe('gs-disclosure', () => {
     });
 
     it('meets the 24×24 CSS px minimum target size with a one-character summary', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure label="More"
-          ><span slot="summary" aria-hidden="true">i</span></gs-disclosure
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure label="More"
+          ><span slot="summary" aria-hidden="true">i</span></sta-disclosure
         >`,
       );
-      el.style.setProperty('--gs-disclosure-padding-block', '0px');
-      el.style.setProperty('--gs-disclosure-padding-inline', '0px');
+      el.style.setProperty('--sta-disclosure-padding-block', '0px');
+      el.style.setProperty('--sta-disclosure-padding-inline', '0px');
       const rect = button(el).getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
     });
 
     it('reads component tokens before semantic fallbacks; text meets 4.5:1', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const s = styleOf(el, 'button');
       await expect(s.color).to.equal('rgb(28, 29, 32)');
       await expect(contrast(s.color, surface()) >= 4.5).to.equal(true);
-      el.style.setProperty('--gs-disclosure-fg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--sta-disclosure-fg', 'rgb(1, 2, 3)');
       await expect(styleOf(el, 'button').color).to.equal('rgb(1, 2, 3)');
     });
 
     it('the icon direction shows the state, not color: inline-end closed, down open', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       await expect(iconShape(el)).to.deep.equal(['closed-ltr']);
       const closedColor = styleOf(el, 'button').color;
@@ -895,10 +896,10 @@ describe('gs-disclosure', () => {
     it('RTL: the closed icon points to inline-end, which is left', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div dir="rtl">
-          <gs-disclosure><span slot="summary">الشحن</span>محتوى</gs-disclosure>
+          <sta-disclosure><span slot="summary">الشحن</span>محتوى</sta-disclosure>
         </div>
       `);
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       await expect(iconShape(el)).to.deep.equal(['closed-rtl']);
       el.open = true;
       await el.updateComplete;
@@ -908,10 +909,10 @@ describe('gs-disclosure', () => {
     });
 
     it('closed content takes no space; open content gets the padding token', async () => {
-      const el = await fixture<GsDisclosure>(html`
-        <gs-disclosure
+      const el = await fixture<StaDisclosure>(html`
+        <sta-disclosure
           ><span slot="summary">Details</span>
-          <p style="margin:0">Content</p></gs-disclosure
+          <p style="margin:0">Content</p></sta-disclosure
         >
       `);
       await expect(part(el, 'content').getBoundingClientRect().height).to.equal(0);
@@ -923,8 +924,8 @@ describe('gs-disclosure', () => {
 
     it('hover uses the hover background token', async () => {
       if (!matchMedia('(hover: hover)').matches) return;
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       const r = button(el).getBoundingClientRect();
       // The center, not a corner: a rounded corner is outside the hit area in Firefox.
@@ -938,10 +939,10 @@ describe('gs-disclosure', () => {
     it('draws a focus-visible outline on the button with at least 3:1 against the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
-          <input /><gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>
+          <input /><sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>
         </div>`,
       );
-      const el = wrapper.querySelector('gs-disclosure')!;
+      const el = wrapper.querySelector('sta-disclosure')!;
       wrapper.querySelector('input')!.focus();
       await sendKeys({ press: 'Tab' });
       if (focusOf(el) !== 'disclosure button') {
@@ -960,8 +961,8 @@ describe('gs-disclosure', () => {
     });
 
     it('honors [hidden] on the host', async () => {
-      const el = await fixture<GsDisclosure>(
-        html`<gs-disclosure hidden><span slot="summary">Details</span>Content</gs-disclosure>`,
+      const el = await fixture<StaDisclosure>(
+        html`<sta-disclosure hidden><span slot="summary">Details</span>Content</sta-disclosure>`,
       );
       await expect(getComputedStyle(el).display).to.equal('none');
     });
@@ -970,20 +971,21 @@ describe('gs-disclosure', () => {
       /** A disclosure whose motion runs slowly and linearly, so it can be read partway. */
       const slow = async (attrs = '') => {
         const wrapper = document.createElement('div');
-        wrapper.innerHTML = `<gs-disclosure ${attrs} style="--gs-disclosure-motion-duration: 2s; --gs-disclosure-motion-easing: linear"><span slot="summary">Details</span><p>One</p><p>Two</p><p>Three</p></gs-disclosure>`;
-        const el = await fixture<GsDisclosure>(wrapper.firstElementChild as GsDisclosure);
+        wrapper.innerHTML = `<sta-disclosure ${attrs} style="--sta-disclosure-motion-duration: 2s; --sta-disclosure-motion-easing: linear"><span slot="summary">Details</span><p>One</p><p>Two</p><p>Three</p></sta-disclosure>`;
+        const el = await fixture<StaDisclosure>(wrapper.firstElementChild as StaDisclosure);
         // A transition needs a computed starting style; a user can't click before the first
         // style pass, but a test can.
         void getComputedStyle(part(el, 'content')).opacity;
         return el;
       };
       const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-      const height = (el: GsDisclosure) => Math.round(el.getBoundingClientRect().height);
+      const height = (el: StaDisclosure) => Math.round(el.getBoundingClientRect().height);
 
       it('reads the duration and easing tokens, falling back to the motion tokens', async () => {
-        const el = await fixture<GsDisclosure>(
-          html`<gs-disclosure style="--gs-motion-duration-medium: 0.25s; --gs-motion-easing: linear"
-            ><span slot="summary">Details</span>Content</gs-disclosure
+        const el = await fixture<StaDisclosure>(
+          html`<sta-disclosure
+            style="--sta-motion-duration-medium: 0.25s; --sta-motion-easing: linear"
+            ><span slot="summary">Details</span>Content</sta-disclosure
           >`,
         );
         let s = styleOf(el, 'content');
@@ -992,8 +994,8 @@ describe('gs-disclosure', () => {
         await expect(s.transitionProperty).to.equal(
           'opacity, padding, block-size, content-visibility',
         );
-        el.style.setProperty('--gs-disclosure-motion-duration', '0.3s');
-        el.style.setProperty('--gs-disclosure-motion-easing', 'ease-in');
+        el.style.setProperty('--sta-disclosure-motion-duration', '0.3s');
+        el.style.setProperty('--sta-disclosure-motion-easing', 'ease-in');
         s = styleOf(el, 'content');
         await expect(s.transitionDuration).to.equal('0.3s');
         await expect(s.transitionTimingFunction).to.equal('ease-in');
@@ -1025,20 +1027,20 @@ describe('gs-disclosure', () => {
 
       it('slides the height between 0 and auto where interpolate-size exists', async function () {
         if (!CSS.supports('interpolate-size', 'allow-keywords')) this.skip();
-        const closedEl = await fixture<GsDisclosure>(
-          html`<gs-disclosure
+        const closedEl = await fixture<StaDisclosure>(
+          html`<sta-disclosure
             ><span slot="summary">Details</span>
             <p>One</p>
             <p>Two</p>
-            <p>Three</p></gs-disclosure
+            <p>Three</p></sta-disclosure
           >`,
         );
-        const openEl = await fixture<GsDisclosure>(
-          html`<gs-disclosure open
+        const openEl = await fixture<StaDisclosure>(
+          html`<sta-disclosure open
             ><span slot="summary">Details</span>
             <p>One</p>
             <p>Two</p>
-            <p>Three</p></gs-disclosure
+            <p>Three</p></sta-disclosure
           >`,
         );
         const [closedH, openH] = [height(closedEl), height(openEl)];
@@ -1068,13 +1070,13 @@ describe('gs-disclosure', () => {
         await expect(opening > 0 && opening < 1, `opacity ${opening}`).to.equal(true);
       });
 
-      it('fires gs-open when the change renders, not when the animation ends', async () => {
+      it('fires sta-open when the change renders, not when the animation ends', async () => {
         const el = await slow();
         const log = recordEvents(el);
         button(el).click();
         await expect(log).to.deep.equal([
-          'gs-before-open:true:false:false',
-          'gs-open:true:true:true',
+          'sta-before-open:true:false:false',
+          'sta-open:true:true:true',
         ]);
       });
     });
@@ -1086,17 +1088,17 @@ describe('gs-disclosure', () => {
       });
 
       it('does not animate opening or closing', async () => {
-        const el = await fixture<GsDisclosure>(
-          html`<gs-disclosure style="--gs-disclosure-motion-duration: 2s"
-            ><span slot="summary">Details</span>Content</gs-disclosure
+        const el = await fixture<StaDisclosure>(
+          html`<sta-disclosure style="--sta-disclosure-motion-duration: 2s"
+            ><span slot="summary">Details</span>Content</sta-disclosure
           >`,
         );
         await expect(styleOf(el, 'content').transitionProperty).to.equal('none');
       });
 
       it('the icon follows the button text color and keeps showing the state', async () => {
-        const el = await fixture<GsDisclosure>(
-          html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
+        const el = await fixture<StaDisclosure>(
+          html`<sta-disclosure><span slot="summary">Details</span>Content</sta-disclosure>`,
         );
         const svg = el.shadowRoot!.querySelector('svg')!;
         await expect(getComputedStyle(svg).color).to.equal(styleOf(el, 'button').color);

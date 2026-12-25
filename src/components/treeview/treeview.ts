@@ -4,21 +4,21 @@ import { customElement } from '../../internal/define.js';
 import { setRovingStop } from '../../internal/roving-tabindex.js';
 import { TypeAhead } from '../../internal/type-ahead.js';
 import {
-  GsTreeItem,
+  StaTreeItem,
   TREE_ITEM_SELECT_EVENT,
   treeItemRequestOpen,
   treeItemState,
 } from './tree-item.js';
 import { treeStyles } from './treeview.styles.js';
 
-export { GsTreeItem };
+export { StaTreeItem };
 
-/** Values accepted by `GsTree.selection` (decision F). */
-export type GsTreeSelection = 'none' | 'single' | 'multiple';
+/** Values accepted by `StaTree.selection` (decision F). */
+export type StaTreeSelection = 'none' | 'single' | 'multiple';
 
-/** Detail of the tree's `gs-select` and `gs-activate` (decision G): the item acted on. */
-export interface GsTreeItemEventDetail {
-  item: GsTreeItem;
+/** Detail of the tree's `sta-select` and `sta-activate` (decision G): the item acted on. */
+export interface StaTreeItemEventDetail {
+  item: StaTreeItem;
 }
 
 /**
@@ -29,14 +29,14 @@ function setTreeRole(internals: ElementInternals): void {
   internals.role = 'tree';
 }
 
-/** Dispatches `gs-select` or `gs-activate` (decision G). A module function, as the others. */
+/** Dispatches `sta-select` or `sta-activate` (decision G). A module function, as the others. */
 function dispatchItemEvent(
   host: HTMLElement,
-  type: 'gs-select' | 'gs-activate',
-  item: GsTreeItem,
+  type: 'sta-select' | 'sta-activate',
+  item: StaTreeItem,
 ): void {
   host.dispatchEvent(
-    new CustomEvent<GsTreeItemEventDetail>(type, {
+    new CustomEvent<StaTreeItemEventDetail>(type, {
       detail: { item },
       bubbles: true,
       composed: true,
@@ -45,16 +45,16 @@ function dispatchItemEvent(
 }
 
 /** Accepted values for `selection`; anything else reads as `none`. */
-function toSelection(value: unknown): GsTreeSelection {
+function toSelection(value: unknown): StaTreeSelection {
   return value === 'single' || value === 'multiple' ? value : 'none';
 }
 
 /** Every item under `root`, in tree order (depth first). */
-function itemsUnder(root: Element): GsTreeItem[] {
-  const out: GsTreeItem[] = [];
+function itemsUnder(root: Element): StaTreeItem[] {
+  const out: StaTreeItem[] = [];
   const walk = (parent: Element) => {
     for (const child of parent.children) {
-      if (child instanceof GsTreeItem) {
+      if (child instanceof StaTreeItem) {
         out.push(child);
         walk(child);
       }
@@ -72,23 +72,23 @@ function itemsUnder(root: Element): GsTreeItem[] {
  *
  * @summary Tree view. Spec: src/components/treeview/treeview.spec.md
  *
- * @slot - The root `gs-tree-item`s.
+ * @slot - The root `sta-tree-item`s.
  *
  * @attr {string} label - The tree's name, when there is no visible heading to point at (an invisible name).
  * @attr {string} labelledby - The ID of a visible heading in the same tree; names the tree and wins over `label`.
  * @attr {'none' | 'single' | 'multiple'} selection - Whether items can be selected: none (default), one, or several.
- * @prop {GsTreeItem[]} items - Every item, in tree order. Read-only.
- * @prop {GsTreeItem[]} selectedItems - The selected items, in tree order. Read-only.
+ * @prop {StaTreeItem[]} items - Every item, in tree order. Read-only.
+ * @prop {StaTreeItem[]} selectedItems - The selected items, in tree order. Read-only.
  *
- * @fires {CustomEvent<GsTreeItemEventDetail>} gs-select - The user changed the selection. `detail: { item }`, the item acted on.
- * @fires {CustomEvent<GsTreeItemEventDetail>} gs-activate - The user pressed Enter on, or clicked, an end node. `detail: { item }`.
+ * @fires {CustomEvent<StaTreeItemEventDetail>} sta-select - The user changed the selection. `detail: { item }`, the item acted on.
+ * @fires {CustomEvent<StaTreeItemEventDetail>} sta-activate - The user pressed Enter on, or clicked, an end node. `detail: { item }`.
  *
  * @csspart base - The tree's container.
  *
- * @cssprop --gs-tree-fg - Text. Falls back to `--gs-color-text`. The other `--gs-tree-*` tokens style the items (see `gs-tree-item`).
+ * @cssprop --sta-tree-fg - Text. Falls back to `--sta-color-text`. The other `--sta-tree-*` tokens style the items (see `sta-tree-item`).
  */
-@customElement('gs-tree')
-export class GsTree extends LitElement {
+@customElement('sta-tree')
+export class StaTree extends LitElement {
   static override styles = treeStyles;
 
   /** The tree's name, when there is no visible heading (decision J). */
@@ -97,14 +97,14 @@ export class GsTree extends LitElement {
   /** The ID of a visible heading in the same tree; wins over `label` (decision J). */
   @property() labelledby?: string;
 
-  private selectionValue: GsTreeSelection = 'none';
+  private selectionValue: StaTreeSelection = 'none';
 
   /** `none` (default), `single`, or `multiple` (decision F); other values read as `none`. */
   @property({ reflect: true, useDefault: true })
-  get selection(): GsTreeSelection {
+  get selection(): StaTreeSelection {
     return this.selectionValue;
   }
-  set selection(value: GsTreeSelection) {
+  set selection(value: StaTreeSelection) {
     const old = this.selectionValue;
     this.selectionValue = toSelection(value);
     this.requestUpdate('selection', old);
@@ -120,13 +120,13 @@ export class GsTree extends LitElement {
   });
 
   /** The item that is the tree's Tab stop (roving tabindex). */
-  private stopItem: GsTreeItem | null = null;
+  private stopItem: StaTreeItem | null = null;
 
   /** The stop's place among the visible items, so a removed stop is replaced by the next. */
   private stopIndex = 0;
 
   /** The most recently selected item, where Shift ranges start (multiple selection). */
-  private anchorItem: GsTreeItem | null = null;
+  private anchorItem: StaTreeItem | null = null;
 
   private readonly typeAhead = new TypeAhead();
 
@@ -138,16 +138,16 @@ export class GsTree extends LitElement {
     this.addEventListener('click', this.handleClick);
     this.addEventListener('focusin', this.handleFocusIn);
     // Opening or closing a branch changes which items are visible.
-    this.addEventListener('gs-open', this.handleBranchChange);
-    this.addEventListener('gs-close', this.handleBranchChange);
+    this.addEventListener('sta-open', this.handleBranchChange);
+    this.addEventListener('sta-close', this.handleBranchChange);
   }
 
   /** The items a user can reach: roots, and the children of open parents, in order. */
-  get visibleItems(): GsTreeItem[] {
-    const out: GsTreeItem[] = [];
+  get visibleItems(): StaTreeItem[] {
+    const out: StaTreeItem[] = [];
     const walk = (parent: Element) => {
       for (const child of parent.children) {
-        if (!(child instanceof GsTreeItem) || child.hidden) continue;
+        if (!(child instanceof StaTreeItem) || child.hidden) continue;
         out.push(child);
         if (child.open) walk(child);
       }
@@ -185,7 +185,7 @@ export class GsTree extends LitElement {
   }
 
   /** Moves focus to `item` and makes it the Tab stop. */
-  private focusItem(item: GsTreeItem | undefined): void {
+  private focusItem(item: StaTreeItem | undefined): void {
     if (!item) return;
     this.stopItem = item;
     this.stopIndex = this.visibleItems.indexOf(item);
@@ -196,36 +196,36 @@ export class GsTree extends LitElement {
   /** Focus landing on an item (a click, `focus()`) makes it the Tab stop. */
   private readonly handleFocusIn = (event: FocusEvent): void => {
     const item = event.target;
-    if (!(item instanceof GsTreeItem) || item === this.stopItem) return;
+    if (!(item instanceof StaTreeItem) || item === this.stopItem) return;
     this.stopItem = item;
     this.stopIndex = this.visibleItems.indexOf(item);
     setRovingStop(this.items, item);
   };
 
   /** The item an event belongs to: the innermost item in its path. */
-  private itemOf(event: Event): GsTreeItem | null {
-    return event.composedPath().find((n): n is GsTreeItem => n instanceof GsTreeItem) ?? null;
+  private itemOf(event: Event): StaTreeItem | null {
+    return event.composedPath().find((n): n is StaTreeItem => n instanceof StaTreeItem) ?? null;
   }
 
   /** The item's parent item, or null for a root item. */
-  private parentOf(item: GsTreeItem): GsTreeItem | null {
+  private parentOf(item: StaTreeItem): StaTreeItem | null {
     const parent = item.parentElement;
-    return parent instanceof GsTreeItem ? parent : null;
+    return parent instanceof StaTreeItem ? parent : null;
   }
 
   /**
-   * Runs a user selection change and fires `gs-select` when the selection changed (decision G).
+   * Runs a user selection change and fires `sta-select` when the selection changed (decision G).
    * `item` is the item acted on.
    */
-  private userSelect(item: GsTreeItem, change: () => void): void {
+  private userSelect(item: StaTreeItem, change: () => void): void {
     const before = this.items.map((i) => i.selected).join();
     change();
     if (this.items.map((i) => i.selected).join() === before) return;
-    dispatchItemEvent(this, 'gs-select', item);
+    dispatchItemEvent(this, 'sta-select', item);
   }
 
   /** Single selection: select `item` only. */
-  private selectOnly(item: GsTreeItem): void {
+  private selectOnly(item: StaTreeItem): void {
     if (item.disabled) return;
     for (const other of this.items) if (other !== item && other.selected) other.selected = false;
     item.selected = true;
@@ -233,14 +233,14 @@ export class GsTree extends LitElement {
   }
 
   /** Multiple selection: toggle `item`; a newly selected item becomes the anchor. */
-  private toggleSelected(item: GsTreeItem): void {
+  private toggleSelected(item: StaTreeItem): void {
     if (item.disabled) return;
     item.selected = !item.selected;
     if (item.selected) this.anchorItem = item;
   }
 
   /** Multiple selection: add the enabled visible items from `a` to `b` (either order). */
-  private selectRange(a: GsTreeItem, b: GsTreeItem): void {
+  private selectRange(a: StaTreeItem, b: StaTreeItem): void {
     const visible = this.visibleItems;
     const i = visible.indexOf(a);
     const j = visible.indexOf(b);
@@ -252,14 +252,14 @@ export class GsTree extends LitElement {
 
   /**
    * The default action (decision G): a parent opens or closes; an end node fires
-   * `gs-activate`. In single selection, the item is selected first.
+   * `sta-activate`. In single selection, the item is selected first.
    */
-  private activate(item: GsTreeItem, select: () => void): void {
+  private activate(item: StaTreeItem, select: () => void): void {
     if (this.selection !== 'none') this.userSelect(item, select);
     if (item.isParent) {
       item[treeItemRequestOpen](!item.open);
     } else if (!item.disabled) {
-      dispatchItemEvent(this, 'gs-activate', item);
+      dispatchItemEvent(this, 'sta-activate', item);
     }
   }
 
@@ -344,7 +344,7 @@ export class GsTree extends LitElement {
       const parent = item.parentElement;
       const siblings = parent ? [...parent.children] : [];
       for (const sibling of siblings) {
-        if (sibling instanceof GsTreeItem && sibling.isParent && !sibling.open) {
+        if (sibling instanceof StaTreeItem && sibling.isParent && !sibling.open) {
           sibling[treeItemRequestOpen](true);
         }
       }
@@ -410,7 +410,9 @@ export class GsTree extends LitElement {
   private syncItems(): void {
     const selectable = this.selection !== 'none';
     const visit = (parent: Element, level: number) => {
-      const siblings = [...parent.children].filter((c): c is GsTreeItem => c instanceof GsTreeItem);
+      const siblings = [...parent.children].filter(
+        (c): c is StaTreeItem => c instanceof StaTreeItem,
+      );
       siblings.forEach((item, i) => {
         item[treeItemState]({ level, posInSet: i + 1, setSize: siblings.length, selectable });
         visit(item, level + 1);
@@ -442,12 +444,12 @@ export class GsTree extends LitElement {
   }
 
   /** Every item, in tree order. */
-  get items(): GsTreeItem[] {
+  get items(): StaTreeItem[] {
     return itemsUnder(this);
   }
 
   /** The selected items, in tree order. */
-  get selectedItems(): GsTreeItem[] {
+  get selectedItems(): StaTreeItem[] {
     return this.items.filter((i) => i.selected);
   }
 
@@ -487,9 +489,9 @@ export class GsTree extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-tree': GsTree;
+    'sta-tree': StaTree;
   }
   interface HTMLElementEventMap {
-    'gs-activate': CustomEvent<GsTreeItemEventDetail>;
+    'sta-activate': CustomEvent<StaTreeItemEventDetail>;
   }
 }

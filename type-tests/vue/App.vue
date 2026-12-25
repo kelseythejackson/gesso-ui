@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import type { GsOpenEventDetail } from 'gesso-ui';
+import type { StaOpenEventDetail } from 'staple-ui';
 
-function onOpen(event: CustomEvent<GsOpenEventDetail>): boolean {
+function onOpen(event: CustomEvent<StaOpenEventDetail>): boolean {
   return event.detail.open;
 }
 </script>
 
 <template>
-  <gs-select label="Size" :required="true" :hide-label="true" @gs-open="onOpen">
-    <gs-option value="s">Small</gs-option>
-  </gs-select>
-  <gs-tree selection="single" @gs-select="(e) => e.detail.item.level" />
-  <gs-slider label="Volume" :value="5" />
+  <sta-select label="Size" :required="true" :hide-label="true" @sta-open="onOpen">
+    <sta-option value="s">Small</sta-option>
+  </sta-select>
+  <sta-tree selection="single" @sta-select="(e) => e.detail.item.level" />
+  <sta-slider label="Volume" :value="5" />
   <!-- @vue-expect-error not 'none' | 'single' | 'multiple' -->
-  <gs-tree selection="several" />
+  <sta-tree selection="several" />
   <!-- @vue-expect-error a slider's value is a number -->
-  <gs-slider value="5" />
+  <sta-slider value="5" />
   <!-- @vue-expect-error the open contract's detail has no 'nope' -->
-  <gs-select @gs-open="(e) => e.detail.nope" />
+  <sta-select @sta-open="(e) => e.detail.nope" />
 </template>

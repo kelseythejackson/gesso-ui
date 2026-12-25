@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -53,7 +53,7 @@
         Listbox, Slider, and Multi-Thumb Slider, and for the overlays' fade. Scenarios and steps:
         <code>docs/field-parity.spec.md</code>, "Screen reader results".
       </p>
-      <p class="gs-cluster gs-gap--2">
+      <p class="sta-cluster sta-gap--2">
         <label
           >Theme
           <select id="stage9-theme">
@@ -73,121 +73,127 @@
 
       <section class="stage9-example" aria-labelledby="ex-checkbox">
         <h2 class="stage9-label" id="ex-checkbox">Example: checkbox</h2>
-        <div class="gs-stack gs-gap--3">
-          <gs-checkbox name="updates" hint="About once a month.">Email me updates</gs-checkbox>
-          <gs-checkbox name="terms" error="Accept the terms to continue."
-            >I accept the terms</gs-checkbox
+        <div class="sta-stack sta-gap--3">
+          <sta-checkbox name="updates" hint="About once a month.">Email me updates</sta-checkbox>
+          <sta-checkbox name="terms" error="Accept the terms to continue."
+            >I accept the terms</sta-checkbox
           >
-          <gs-checkbox name="backup" checked readonly hint="Set by your administrator."
-            >Back up every night</gs-checkbox
+          <sta-checkbox name="backup" checked readonly hint="Set by your administrator."
+            >Back up every night</sta-checkbox
           >
-          <gs-checkbox id="cb-tip" name="share" hint="Only your name is shown."
-            >Share my reviews</gs-checkbox
+          <sta-checkbox id="cb-tip" name="share" hint="Only your name is shown."
+            >Share my reviews</sta-checkbox
           >
-          <gs-tooltip for="cb-tip">Reviews appear on product pages.</gs-tooltip>
+          <sta-tooltip for="cb-tip">Reviews appear on product pages.</sta-tooltip>
         </div>
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-switch">
         <h2 class="stage9-label" id="ex-switch">Example: switch</h2>
-        <div class="gs-stack gs-gap--3">
-          <gs-switch
+        <div class="sta-stack sta-gap--3">
+          <sta-switch
             name="alerts"
             hint="Sent when an order ships."
             error="Turn on alerts to track orders."
-            >Shipping alerts</gs-switch
+            >Shipping alerts</sta-switch
           >
-          <gs-switch name="sync" checked readonly hint="Managed by your organization."
-            >Sync across devices</gs-switch
+          <sta-switch name="sync" checked readonly hint="Managed by your organization."
+            >Sync across devices</sta-switch
           >
-          <gs-switch id="sw-tip" name="dark" hint="Follows your system until you change it."
-            >Dark mode</gs-switch
+          <sta-switch id="sw-tip" name="dark" hint="Follows your system until you change it."
+            >Dark mode</sta-switch
           >
-          <gs-tooltip for="sw-tip">Easier on the eyes at night.</gs-tooltip>
+          <sta-tooltip for="sw-tip">Easier on the eyes at night.</sta-tooltip>
         </div>
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-radio">
         <h2 class="stage9-label" id="ex-radio">Example: radio group</h2>
-        <div class="gs-stack gs-gap--4">
-          <gs-radio-group
+        <div class="sta-stack sta-gap--4">
+          <sta-radio-group
             name="room"
             label="Room"
             hint="Prices are per night."
             error="That room was just booked."
           >
-            <gs-radio value="single">Single</gs-radio>
-            <gs-radio value="double" checked>Double</gs-radio>
-          </gs-radio-group>
-          <gs-radio-group
+            <sta-radio value="single">Single</sta-radio>
+            <sta-radio value="double" checked>Double</sta-radio>
+          </sta-radio-group>
+          <sta-radio-group
             name="billing"
             label="Billing"
             readonly
             hint="Ask your account owner to change it."
           >
-            <gs-radio value="monthly">Monthly</gs-radio>
-            <gs-radio value="yearly" checked>Yearly</gs-radio>
-          </gs-radio-group>
-          <gs-radio-group
+            <sta-radio value="monthly">Monthly</sta-radio>
+            <sta-radio value="yearly" checked>Yearly</sta-radio>
+          </sta-radio-group>
+          <sta-radio-group
             id="rg-tip"
             name="delivery"
             label="Delivery"
             hint="Orders before 2 pm ship today."
           >
-            <gs-radio value="standard" checked>Standard</gs-radio>
-            <gs-radio value="express">Express</gs-radio>
-          </gs-radio-group>
-          <gs-tooltip for="rg-tip">Express costs $5 more.</gs-tooltip>
+            <sta-radio value="standard" checked>Standard</sta-radio>
+            <sta-radio value="express">Express</sta-radio>
+          </sta-radio-group>
+          <sta-tooltip for="rg-tip">Express costs $5 more.</sta-tooltip>
         </div>
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-select">
         <h2 class="stage9-label" id="ex-select">Example: select</h2>
-        <div class="gs-stack gs-gap--4">
-          <gs-select name="country" label="Country">
-            <gs-option value="us">United States</gs-option>
-            <gs-option value="ca">Canada</gs-option>
+        <div class="sta-stack sta-gap--4">
+          <sta-select name="country" label="Country">
+            <sta-option value="us">United States</sta-option>
+            <sta-option value="ca">Canada</sta-option>
             <span slot="hint"
               >We ship to these countries. <a href="#shipping">Shipping rates</a></span
             >
-          </gs-select>
-          <gs-select name="size" label="Size" error="Medium is sold out.">
-            <gs-option value="s">Small</gs-option>
-            <gs-option value="m" selected>Medium</gs-option>
-          </gs-select>
-          <gs-select name="plan" label="Plan" readonly hint="Change your plan from Billing.">
-            <gs-option value="free">Free</gs-option>
-            <gs-option value="team" selected>Team</gs-option>
-          </gs-select>
+          </sta-select>
+          <sta-select name="size" label="Size" error="Medium is sold out.">
+            <sta-option value="s">Small</sta-option>
+            <sta-option value="m" selected>Medium</sta-option>
+          </sta-select>
+          <sta-select name="plan" label="Plan" readonly hint="Change your plan from Billing.">
+            <sta-option value="free">Free</sta-option>
+            <sta-option value="team" selected>Team</sta-option>
+          </sta-select>
         </div>
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-listbox">
         <h2 class="stage9-label" id="ex-listbox">Example: listbox</h2>
-        <div class="gs-stack gs-gap--4">
-          <gs-listbox
+        <div class="sta-stack sta-gap--4">
+          <sta-listbox
             name="toppings"
             label="Toppings"
             multiple
             hint="Pick up to two."
             error="Pick two or fewer."
           >
-            <gs-option value="basil" selected>Basil</gs-option>
-            <gs-option value="olive" selected>Olive</gs-option>
-            <gs-option value="pepper" selected>Pepper</gs-option>
-          </gs-listbox>
-          <gs-listbox name="days" label="Delivery days" multiple readonly hint="Set by your route.">
-            <gs-option value="mon" selected>Monday</gs-option>
-            <gs-option value="wed">Wednesday</gs-option>
-            <gs-option value="fri" selected>Friday</gs-option>
-          </gs-listbox>
+            <sta-option value="basil" selected>Basil</sta-option>
+            <sta-option value="olive" selected>Olive</sta-option>
+            <sta-option value="pepper" selected>Pepper</sta-option>
+          </sta-listbox>
+          <sta-listbox
+            name="days"
+            label="Delivery days"
+            multiple
+            readonly
+            hint="Set by your route."
+          >
+            <sta-option value="mon" selected>Monday</sta-option>
+            <sta-option value="wed">Wednesday</sta-option>
+            <sta-option value="fri" selected>Friday</sta-option>
+          </sta-listbox>
         </div>
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-slider">
         <h2 class="stage9-label" id="ex-slider">Example: sliders</h2>
-        <div class="gs-stack gs-gap--4">
-          <gs-slider
+        <div class="sta-stack sta-gap--4">
+          <sta-slider
             name="guests"
             label="Guests"
             min="1"
@@ -195,8 +201,8 @@
             value="10"
             hint="Including children."
             error="The room holds 8 people."
-          ></gs-slider>
-          <gs-multi-thumb-slider
+          ></sta-slider>
+          <sta-multi-thumb-slider
             name="price"
             label="Price"
             max="500"
@@ -205,31 +211,31 @@
             upper-value="40"
             hint="Per night, before taxes."
             error="No rooms in that range."
-          ></gs-multi-thumb-slider>
+          ></sta-multi-thumb-slider>
         </div>
       </section>
 
       <section class="stage9-example" aria-labelledby="ex-form">
         <h2 class="stage9-label" id="ex-form">Example: required, then submit</h2>
-        <form id="required-form" class="gs-stack gs-gap--4">
-          <gs-checkbox name="agree" required>I agree to the house rules</gs-checkbox>
-          <gs-switch name="consent" required>Share my booking with the host</gs-switch>
-          <gs-radio-group name="arrival" label="Arrival" required>
-            <gs-radio value="am">Morning</gs-radio>
-            <gs-radio value="pm">Evening</gs-radio>
-          </gs-radio-group>
-          <gs-select name="beds" label="Beds" required>
-            <gs-option value="">Choose…</gs-option>
-            <gs-option value="1">One</gs-option>
-            <gs-option value="2">Two</gs-option>
-          </gs-select>
-          <gs-listbox name="extras" label="Extras" required>
-            <gs-option value="breakfast">Breakfast</gs-option>
-            <gs-option value="parking">Parking</gs-option>
-          </gs-listbox>
-          <p class="gs-cluster gs-gap--2">
-            <gs-button type="submit">Book</gs-button>
-            <gs-button type="reset">Reset</gs-button>
+        <form id="required-form" class="sta-stack sta-gap--4">
+          <sta-checkbox name="agree" required>I agree to the house rules</sta-checkbox>
+          <sta-switch name="consent" required>Share my booking with the host</sta-switch>
+          <sta-radio-group name="arrival" label="Arrival" required>
+            <sta-radio value="am">Morning</sta-radio>
+            <sta-radio value="pm">Evening</sta-radio>
+          </sta-radio-group>
+          <sta-select name="beds" label="Beds" required>
+            <sta-option value="">Choose…</sta-option>
+            <sta-option value="1">One</sta-option>
+            <sta-option value="2">Two</sta-option>
+          </sta-select>
+          <sta-listbox name="extras" label="Extras" required>
+            <sta-option value="breakfast">Breakfast</sta-option>
+            <sta-option value="parking">Parking</sta-option>
+          </sta-listbox>
+          <p class="sta-cluster sta-gap--2">
+            <sta-button type="submit">Book</sta-button>
+            <sta-button type="reset">Reset</sta-button>
           </p>
           <p id="form-result" role="status"></p>
         </form>
@@ -237,18 +243,18 @@
 
       <section class="stage9-example" aria-labelledby="ex-motion">
         <h2 class="stage9-label" id="ex-motion">Example: overlays (fade in and out)</h2>
-        <p class="gs-cluster gs-gap--2">
-          <gs-button id="tip-trigger">Archive</gs-button>
-          <gs-tooltip for="tip-trigger">Hides it from the inbox.</gs-tooltip>
-          <gs-button id="pop-trigger">Filters</gs-button>
-          <gs-popover for="pop-trigger" label="Filters"><p>In stock only</p></gs-popover>
-          <gs-menu-button label="More">
-            <gs-menu-item>Duplicate</gs-menu-item>
-            <gs-menu-item>Delete</gs-menu-item>
-          </gs-menu-button>
-          <gs-button id="dialog-trigger">Open dialog</gs-button>
+        <p class="sta-cluster sta-gap--2">
+          <sta-button id="tip-trigger">Archive</sta-button>
+          <sta-tooltip for="tip-trigger">Hides it from the inbox.</sta-tooltip>
+          <sta-button id="pop-trigger">Filters</sta-button>
+          <sta-popover for="pop-trigger" label="Filters"><p>In stock only</p></sta-popover>
+          <sta-menu-button label="More">
+            <sta-menu-item>Duplicate</sta-menu-item>
+            <sta-menu-item>Delete</sta-menu-item>
+          </sta-menu-button>
+          <sta-button id="dialog-trigger">Open dialog</sta-button>
         </p>
-        <gs-dialog id="motion-dialog" label="Settings"><p>Close with Escape.</p></gs-dialog>
+        <sta-dialog id="motion-dialog" label="Settings"><p>Close with Escape.</p></sta-dialog>
       </section>
 
       <p><input aria-label="End here" /></p>
@@ -257,7 +263,7 @@
     <script type="module">
       const $ = (s) => document.querySelector(s);
       $('#stage9-theme').addEventListener('change', (e) =>
-        document.documentElement.setAttribute('data-gs-theme', e.target.value),
+        document.documentElement.setAttribute('data-sta-theme', e.target.value),
       );
       $('#stage9-dir').addEventListener('change', (e) =>
         document.documentElement.setAttribute('dir', e.target.value),

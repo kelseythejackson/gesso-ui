@@ -1,7 +1,7 @@
 # Timeline
 
-`<gs-timeline>` shows dated events in order: an order's history, the activity on a record, a
-project's milestones, release notes. Each `<gs-timeline-item>` is drawn as a marker on a line, with
+`<sta-timeline>` shows dated events in order: an order's history, the activity on a record, a
+project's milestones, release notes. Each `<sta-timeline-item>` is drawn as a marker on a line, with
 an optional status word and your content. Screen readers hear an ordered list ("Order 1042, list,
 4 items"), and each item's status is text, so its meaning never depends on color alone.
 
@@ -14,34 +14,34 @@ specification: [`timeline.visual.md`](./timeline.visual.md).
 ```html
 <!-- example: hero -->
 <section
-  class="gs-stack gs-gap--4 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--4 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <h3 id="hero-order">Order 1042</h3>
-    <span class="gs-fg--subtle gs-text--sm">Sea Otter fenders, 4 items</span>
+    <span class="sta-fg--subtle sta-text--sm">Sea Otter fenders, 4 items</span>
   </div>
-  <gs-timeline label="Order 1042">
-    <gs-timeline-item variant="success" status="Done">
+  <sta-timeline label="Order 1042">
+    <sta-timeline-item variant="success" status="Done">
       <time slot="opposite" datetime="2026-12-01">Dec 1</time>
       <strong>Ordered</strong>
       <p>Payment received.</p>
-    </gs-timeline-item>
-    <gs-timeline-item variant="success" status="Done">
+    </sta-timeline-item>
+    <sta-timeline-item variant="success" status="Done">
       <time slot="opposite" datetime="2026-12-02">Dec 2</time>
       <strong>Packed</strong>
       <p>At the harbour warehouse.</p>
-    </gs-timeline-item>
-    <gs-timeline-item variant="info" status="In progress">
+    </sta-timeline-item>
+    <sta-timeline-item variant="info" status="In progress">
       <time slot="opposite" datetime="2026-12-03">Dec 3</time>
       <strong>Shipped</strong>
       <p><a href="#hero-order">Track the package</a></p>
-    </gs-timeline-item>
-    <gs-timeline-item status="Expected">
+    </sta-timeline-item>
+    <sta-timeline-item status="Expected">
       <time slot="opposite" datetime="2026-12-05">Dec 5</time>
       <strong>Delivered</strong>
-    </gs-timeline-item>
-  </gs-timeline>
+    </sta-timeline-item>
+  </sta-timeline>
 </section>
 ```
 
@@ -50,25 +50,25 @@ specification: [`timeline.visual.md`](./timeline.visual.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/timeline'; // registers <gs-timeline> and <gs-timeline-item>
+import 'staple-ui/timeline'; // registers <sta-timeline> and <sta-timeline-item>
 ```
 
 ```html
-<gs-timeline label="Release history">
-  <gs-timeline-item status="Released">
+<sta-timeline label="Release history">
+  <sta-timeline-item status="Released">
     <time slot="opposite" datetime="2026-12-10">Dec 10</time>
     Version 2.1: dark theme
-  </gs-timeline-item>
-  <gs-timeline-item status="Released">
+  </sta-timeline-item>
+  <sta-timeline-item status="Released">
     <time slot="opposite" datetime="2026-11-02">Nov 2</time>
     Version 2.0
-  </gs-timeline-item>
-</gs-timeline>
+  </sta-timeline-item>
+</sta-timeline>
 ```
 
 Items are read in the order you write them, whatever the layout: put them in the order you want
 heard, oldest first for a history, newest first for an activity log. A timeline's only children are
-`<gs-timeline-item>`s; anything else isn't shown, and logs a warning.
+`<sta-timeline-item>`s; anything else isn't shown, and logs a warning.
 
 Name a timeline with `label` when a page has more than one, so each list is told apart. `label` also
 names a horizontal timeline that scrolls (below).
@@ -97,16 +97,16 @@ what it means: colors aren't read aloud and are lost in forced colors.
 
 ```html
 <!-- example: tones -->
-<gs-timeline label="Deploy 381" class="gs-width--full">
-  <gs-timeline-item variant="success" status="Passed">Build</gs-timeline-item>
-  <gs-timeline-item variant="success" status="Passed">Unit tests</gs-timeline-item>
-  <gs-timeline-item variant="warning" status="Passed with warnings"
-    >Accessibility checks</gs-timeline-item
+<sta-timeline label="Deploy 381" class="sta-width--full">
+  <sta-timeline-item variant="success" status="Passed">Build</sta-timeline-item>
+  <sta-timeline-item variant="success" status="Passed">Unit tests</sta-timeline-item>
+  <sta-timeline-item variant="warning" status="Passed with warnings"
+    >Accessibility checks</sta-timeline-item
   >
-  <gs-timeline-item variant="danger" status="Failed">Deploy to staging</gs-timeline-item>
-  <gs-timeline-item variant="info" status="Waiting">Deploy to production</gs-timeline-item>
-  <gs-timeline-item status="Skipped">Notify the team</gs-timeline-item>
-</gs-timeline>
+  <sta-timeline-item variant="danger" status="Failed">Deploy to staging</sta-timeline-item>
+  <sta-timeline-item variant="info" status="Waiting">Deploy to production</sta-timeline-item>
+  <sta-timeline-item status="Skipped">Notify the team</sta-timeline-item>
+</sta-timeline>
 ```
 
 For markup in the status (a strong word, a time), use the `status` slot instead; it wins over the
@@ -114,16 +114,16 @@ attribute.
 
 ```html
 <!-- example: status-slot -->
-<gs-timeline label="Berth request 2041" class="gs-width--full">
-  <gs-timeline-item variant="success">
+<sta-timeline label="Berth request 2041" class="sta-width--full">
+  <sta-timeline-item variant="success">
     <span slot="status">Approved <time datetime="2026-12-02T09:14">09:14</time></span>
     Harbour master approved the request.
-  </gs-timeline-item>
-  <gs-timeline-item variant="info">
+  </sta-timeline-item>
+  <sta-timeline-item variant="info">
     <span slot="status"><strong>Due</strong> 12 December</span>
     Arrival at pontoon C.
-  </gs-timeline-item>
-</gs-timeline>
+  </sta-timeline-item>
+</sta-timeline>
 ```
 
 An item with no status has none: nothing is shown or read before its content.
@@ -132,24 +132,24 @@ An item with no status has none: nothing is shown or read before its content.
 
 The `opposite` slot puts content on the other side of the axis, usually the item's `<time>`. It is
 read first, then the status, then the content. In the default layout the dates form a column whose
-width is the widest date's; set `--gs-timeline-opposite-inline-size` to fix it.
+width is the widest date's; set `--sta-timeline-opposite-inline-size` to fix it.
 
 ```html
 <!-- example: opposite -->
-<gs-timeline label="Account activity" class="gs-width--full">
-  <gs-timeline-item>
+<sta-timeline label="Account activity" class="sta-width--full">
+  <sta-timeline-item>
     <time slot="opposite" datetime="2026-12-16T14:02">Today, 14:02</time>
     <strong>Sam Rivera</strong> changed the billing address.
-  </gs-timeline-item>
-  <gs-timeline-item variant="warning" status="Blocked">
+  </sta-timeline-item>
+  <sta-timeline-item variant="warning" status="Blocked">
     <time slot="opposite" datetime="2026-12-15T22:40">Yesterday, 22:40</time>
     A sign-in from a new device was blocked.
-  </gs-timeline-item>
-  <gs-timeline-item>
+  </sta-timeline-item>
+  <sta-timeline-item>
     <time slot="opposite" datetime="2026-12-09">Dec 9</time>
     <strong>Ada Moreno</strong> joined the account.
-  </gs-timeline-item>
-</gs-timeline>
+  </sta-timeline-item>
+</sta-timeline>
 ```
 
 ### Icons in the markers
@@ -159,23 +159,23 @@ so the icon is never read: the status word carries the meaning, and the icon onl
 
 ```html
 <!-- example: icons -->
-<gs-timeline label="Project milestones" class="gs-width--full">
-  <gs-timeline-item variant="success" status="Done">
-    <gs-icon slot="marker" name="check"></gs-icon>
+<sta-timeline label="Project milestones" class="sta-width--full">
+  <sta-timeline-item variant="success" status="Done">
+    <sta-icon slot="marker" name="check"></sta-icon>
     <time slot="opposite" datetime="2026-10">October</time>
     Research and interviews
-  </gs-timeline-item>
-  <gs-timeline-item variant="info" status="In progress">
-    <gs-icon slot="marker" name="play"></gs-icon>
+  </sta-timeline-item>
+  <sta-timeline-item variant="info" status="In progress">
+    <sta-icon slot="marker" name="play"></sta-icon>
     <time slot="opposite" datetime="2026-12">December</time>
     Beta with ten harbours
-  </gs-timeline-item>
-  <gs-timeline-item status="Planned">
-    <gs-icon slot="marker" name="more"></gs-icon>
+  </sta-timeline-item>
+  <sta-timeline-item status="Planned">
+    <sta-icon slot="marker" name="more"></sta-icon>
     <time slot="opposite" datetime="2027-03">March</time>
     Public launch
-  </gs-timeline-item>
-</gs-timeline>
+  </sta-timeline-item>
+</sta-timeline>
 ```
 
 ### Hiding the status text
@@ -186,16 +186,16 @@ content. A hidden status with a colored dot alone is color alone (WCAG 1.4.1).
 
 ```html
 <!-- example: hide-status -->
-<gs-timeline label="Checklist" class="gs-width--full">
-  <gs-timeline-item variant="success" status="Done" hide-status>
-    <gs-icon slot="marker" name="check"></gs-icon>
+<sta-timeline label="Checklist" class="sta-width--full">
+  <sta-timeline-item variant="success" status="Done" hide-status>
+    <sta-icon slot="marker" name="check"></sta-icon>
     Lines and fenders checked
-  </gs-timeline-item>
-  <gs-timeline-item variant="danger" status="Failed" hide-status>
-    <gs-icon slot="marker" name="close"></gs-icon>
+  </sta-timeline-item>
+  <sta-timeline-item variant="danger" status="Failed" hide-status>
+    <sta-icon slot="marker" name="close"></sta-icon>
     Bilge pump test: the pump didn't start
-  </gs-timeline-item>
-</gs-timeline>
+  </sta-timeline-item>
+</sta-timeline>
 ```
 
 ### Layouts
@@ -207,62 +207,62 @@ Tab order of your markup, and mirrors in right-to-left.
 
 ```html
 <!-- example: layouts -->
-<div class="gs-stack gs-gap--6 gs-width--full">
-  <gs-timeline layout="end" label="Layout end">
-    <gs-timeline-item status="Done"><time slot="opposite">09:00</time>Check in</gs-timeline-item>
-    <gs-timeline-item status="Next"
-      ><time slot="opposite">10:30</time>Safety briefing</gs-timeline-item
+<div class="sta-stack sta-gap--6 sta-width--full">
+  <sta-timeline layout="end" label="Layout end">
+    <sta-timeline-item status="Done"><time slot="opposite">09:00</time>Check in</sta-timeline-item>
+    <sta-timeline-item status="Next"
+      ><time slot="opposite">10:30</time>Safety briefing</sta-timeline-item
     >
-  </gs-timeline>
-  <gs-timeline layout="alternate" label="Layout alternate">
-    <gs-timeline-item variant="success" status="Done">
+  </sta-timeline>
+  <sta-timeline layout="alternate" label="Layout alternate">
+    <sta-timeline-item variant="success" status="Done">
       <time slot="opposite" datetime="2024">2024</time>
       First pontoon opened
-    </gs-timeline-item>
-    <gs-timeline-item variant="success" status="Done">
+    </sta-timeline-item>
+    <sta-timeline-item variant="success" status="Done">
       <time slot="opposite" datetime="2025">2025</time>
       Shore power on every berth
-    </gs-timeline-item>
-    <gs-timeline-item variant="info" status="In progress">
+    </sta-timeline-item>
+    <sta-timeline-item variant="info" status="In progress">
       <time slot="opposite" datetime="2026">2026</time>
       New harbour office
-    </gs-timeline-item>
-  </gs-timeline>
+    </sta-timeline-item>
+  </sta-timeline>
 </div>
 ```
 
 ### Horizontal
 
 `orientation="horizontal"` runs the axis across, with each item below it. Each item is at least
-12rem wide (`--gs-timeline-item-min-inline-size`); when they don't fit, the timeline scrolls
+12rem wide (`--sta-timeline-item-min-inline-size`); when they don't fit, the timeline scrolls
 sideways. If the items hold no link or control, the scrolling timeline becomes a Tab stop, so
 keyboard users can scroll it with the arrow keys; give it a `label`, which names it. It stops being
 a Tab stop once everything fits.
 
 ```html
 <!-- example: horizontal -->
-<gs-timeline orientation="horizontal" label="Season" class="gs-width--full">
-  <gs-timeline-item variant="success" status="Done">
+<sta-timeline orientation="horizontal" label="Season" class="sta-width--full">
+  <sta-timeline-item variant="success" status="Done">
     <time slot="opposite" datetime="2026-03">March</time>
     Boats back in the water
-  </gs-timeline-item>
-  <gs-timeline-item variant="success" status="Done">
+  </sta-timeline-item>
+  <sta-timeline-item variant="success" status="Done">
     <time slot="opposite" datetime="2026-06">June</time>
     Summer regatta
-  </gs-timeline-item>
-  <gs-timeline-item variant="info" status="Now">
+  </sta-timeline-item>
+  <sta-timeline-item variant="info" status="Now">
     <time slot="opposite" datetime="2026-12">December</time>
     Winter storage
-  </gs-timeline-item>
-  <gs-timeline-item status="Planned">
+  </sta-timeline-item>
+  <sta-timeline-item status="Planned">
     <time slot="opposite" datetime="2027-02">February</time>
     Hull cleaning
-  </gs-timeline-item>
-  <gs-timeline-item status="Planned">
+  </sta-timeline-item>
+  <sta-timeline-item status="Planned">
     <time slot="opposite" datetime="2027-03">March</time>
     Launch day
-  </gs-timeline-item>
-</gs-timeline>
+  </sta-timeline-item>
+</sta-timeline>
 ```
 
 ### Narrow spaces
@@ -275,19 +275,19 @@ start, and the `opposite` content moves above the status: a horizontal timeline 
 ```html
 <!-- example: narrow -->
 <section
-  class="gs-border gs-rounded--md"
+  class="sta-border sta-rounded--md"
   style="inline-size: 18rem; max-inline-size: 100%; padding: 1rem"
 >
-  <gs-timeline layout="alternate" label="Narrow">
-    <gs-timeline-item variant="success" status="Done">
+  <sta-timeline layout="alternate" label="Narrow">
+    <sta-timeline-item variant="success" status="Done">
       <time slot="opposite">Dec 1</time>
       Ordered
-    </gs-timeline-item>
-    <gs-timeline-item variant="info" status="In progress">
+    </sta-timeline-item>
+    <sta-timeline-item variant="info" status="In progress">
       <time slot="opposite">Dec 3</time>
       Shipped
-    </gs-timeline-item>
-  </gs-timeline>
+    </sta-timeline-item>
+  </sta-timeline>
 </section>
 ```
 
@@ -295,7 +295,7 @@ start, and the `opposite` content moves above the status: a horizontal timeline 
 
 Markers sit level with each item's first line. `marker-alignment="center"` centers them on the
 item instead, for short items of one or two lines. When an item starts with a larger heading, keep
-`start` and set `--gs-timeline-marker-offset` to half of the heading's line height minus the
+`start` and set `--sta-timeline-marker-offset` to half of the heading's line height minus the
 marker, which puts the marker on that heading's line.
 
 ```html
@@ -304,26 +304,26 @@ marker, which puts the marker on that heading's line.
   /* Half of (the heading's line height minus the 12px marker): the marker sits on that line. */
   .headline-timeline {
     --heading-line: calc(
-      var(--gs-type-headline-sm-font-size) * var(--gs-type-headline-sm-line-height)
+      var(--sta-type-headline-sm-font-size) * var(--sta-type-headline-sm-line-height)
     );
-    --gs-timeline-marker-offset: calc((var(--heading-line) - var(--gs-space-3)) / 2);
+    --sta-timeline-marker-offset: calc((var(--heading-line) - var(--sta-space-3)) / 2);
   }
 </style>
-<div class="gs-stack gs-gap--6 gs-width--full">
-  <gs-timeline marker-alignment="center" label="Centered markers">
-    <gs-timeline-item status="Done">Two short lines<br />of text</gs-timeline-item>
-    <gs-timeline-item status="Next">One line</gs-timeline-item>
-  </gs-timeline>
-  <gs-timeline class="headline-timeline" label="Larger headings">
-    <gs-timeline-item>
-      <h4 class="gs-type--headline-sm">Spring</h4>
+<div class="sta-stack sta-gap--6 sta-width--full">
+  <sta-timeline marker-alignment="center" label="Centered markers">
+    <sta-timeline-item status="Done">Two short lines<br />of text</sta-timeline-item>
+    <sta-timeline-item status="Next">One line</sta-timeline-item>
+  </sta-timeline>
+  <sta-timeline class="headline-timeline" label="Larger headings">
+    <sta-timeline-item>
+      <h4 class="sta-type--headline-sm">Spring</h4>
       Haul-out and repairs.
-    </gs-timeline-item>
-    <gs-timeline-item>
-      <h4 class="gs-type--headline-sm">Summer</h4>
+    </sta-timeline-item>
+    <sta-timeline-item>
+      <h4 class="sta-type--headline-sm">Summer</h4>
       Regattas every weekend.
-    </gs-timeline-item>
-  </gs-timeline>
+    </sta-timeline-item>
+  </sta-timeline>
 </div>
 ```
 
@@ -334,23 +334,23 @@ timeline adds no keys: Tab moves through them in the order they're written.
 
 ```html
 <!-- example: interactive -->
-<gs-timeline label="Support ticket 77" class="gs-width--full">
-  <gs-timeline-item status="Opened">
+<sta-timeline label="Support ticket 77" class="sta-width--full">
+  <sta-timeline-item status="Opened">
     <time slot="opposite" datetime="2026-12-14">Dec 14</time>
     <a href="#">Grace Hopper</a> reported a broken gate code.
-  </gs-timeline-item>
-  <gs-timeline-item variant="info" status="Replied">
+  </sta-timeline-item>
+  <sta-timeline-item variant="info" status="Replied">
     <time slot="opposite" datetime="2026-12-15">Dec 15</time>
-    <gs-disclosure>
+    <sta-disclosure>
       <span slot="summary">Harbour office replied</span>
       The code was reset. The new one is on the noticeboard.
-    </gs-disclosure>
-  </gs-timeline-item>
-  <gs-timeline-item variant="success" status="Closed">
+    </sta-disclosure>
+  </sta-timeline-item>
+  <sta-timeline-item variant="success" status="Closed">
     <time slot="opposite" datetime="2026-12-16">Dec 16</time>
-    <gs-button size="s">Reopen</gs-button>
-  </gs-timeline-item>
-</gs-timeline>
+    <sta-button size="s">Reopen</sta-button>
+  </sta-timeline-item>
+</sta-timeline>
 ```
 
 ### Theming with tokens
@@ -362,25 +362,29 @@ Tokens set on an item win over its tone.
 <!-- example: theming-tokens -->
 <style>
   .roomy-timeline {
-    --gs-timeline-gap: var(--gs-space-8);
-    --gs-timeline-axis-gap: var(--gs-space-4);
-    --gs-timeline-marker-size: var(--gs-space-4);
-    --gs-timeline-connector-color: var(--gs-color-text-subtle);
-    --gs-timeline-opposite-inline-size: 6rem;
+    --sta-timeline-gap: var(--sta-space-8);
+    --sta-timeline-axis-gap: var(--sta-space-4);
+    --sta-timeline-marker-size: var(--sta-space-4);
+    --sta-timeline-connector-color: var(--sta-color-text-subtle);
+    --sta-timeline-opposite-inline-size: 6rem;
   }
   .brand-item {
-    --gs-timeline-marker-bg: var(--gs-color-action-bg);
-    --gs-timeline-status-fg: var(--gs-color-link);
+    --sta-timeline-marker-bg: var(--sta-color-action-bg);
+    --sta-timeline-status-fg: var(--sta-color-link);
   }
 </style>
-<gs-timeline class="roomy-timeline gs-width--full" label="Themed">
-  <gs-timeline-item status="Done"><time slot="opposite">Mon</time>Roomier spacing</gs-timeline-item>
-  <gs-timeline-item status="Featured" class="brand-item">
+<sta-timeline class="roomy-timeline sta-width--full" label="Themed">
+  <sta-timeline-item status="Done"
+    ><time slot="opposite">Mon</time>Roomier spacing</sta-timeline-item
+  >
+  <sta-timeline-item status="Featured" class="brand-item">
     <time slot="opposite">Tue</time>
     Brand colors on one item
-  </gs-timeline-item>
-  <gs-timeline-item status="Next"><time slot="opposite">Wed</time>A stronger line</gs-timeline-item>
-</gs-timeline>
+  </sta-timeline-item>
+  <sta-timeline-item status="Next"
+    ><time slot="opposite">Wed</time>A stronger line</sta-timeline-item
+  >
+</sta-timeline>
 ```
 
 Check contrast when you change colors: status text 4.5:1 against the background, markers 3:1.
@@ -392,22 +396,22 @@ Check contrast when you change colors: status text 4.5:1 against the background,
 ```html
 <!-- example: theming-parts -->
 <style>
-  .square-markers gs-timeline-item::part(marker) {
-    border-radius: var(--gs-radius-sm);
+  .square-markers sta-timeline-item::part(marker) {
+    border-radius: var(--sta-radius-sm);
   }
-  .square-markers gs-timeline-item::part(connector) {
+  .square-markers sta-timeline-item::part(connector) {
     background: repeating-linear-gradient(
       to bottom,
-      var(--gs-color-border) 0 var(--gs-space-1),
-      transparent var(--gs-space-1) var(--gs-space-2)
+      var(--sta-color-border) 0 var(--sta-space-1),
+      transparent var(--sta-space-1) var(--sta-space-2)
     );
   }
 </style>
-<gs-timeline class="square-markers gs-width--full" label="Square markers">
-  <gs-timeline-item status="Done">Draft</gs-timeline-item>
-  <gs-timeline-item status="Done">Review</gs-timeline-item>
-  <gs-timeline-item status="Next">Publish</gs-timeline-item>
-</gs-timeline>
+<sta-timeline class="square-markers sta-width--full" label="Square markers">
+  <sta-timeline-item status="Done">Draft</sta-timeline-item>
+  <sta-timeline-item status="Done">Review</sta-timeline-item>
+  <sta-timeline-item status="Next">Publish</sta-timeline-item>
+</sta-timeline>
 ```
 
 ## Keyboard
@@ -432,10 +436,10 @@ complete reference. Summary:
 | `layout`          | `layout`           | `'start' \| 'end' \| 'alternate'` | `'start'`    | Vertical only: where the axis sits. Drawn as `start` below 30rem. Reflects.      |
 | `markerAlignment` | `marker-alignment` | `'start' \| 'center'`             | `'start'`    | Markers on each item's first line, or centered on the item. Reflects.            |
 
-No methods or events. Slot: default (`<gs-timeline-item>` elements). Parts: `base` (the scrolling
+No methods or events. Slot: default (`<sta-timeline-item>` elements). Parts: `base` (the scrolling
 area), `list`, `item`. Custom state: `:state(stacked)`.
 
-## API: gs-timeline-item
+## API: sta-timeline-item
 
 | Property     | Attribute     | Type                                           | Default | Description                                                    |
 | ------------ | ------------- | ---------------------------------------------- | ------- | -------------------------------------------------------------- |
@@ -454,12 +458,12 @@ never read), `status` (status markup; wins over the attribute). Parts: `base`, `
 
 For page styles that depend on how a timeline is drawn:
 
-| Selector                                | Matches                                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------- |
-| `gs-timeline:state(stacked)`            | Drawn as one column because it's narrower than 30rem                    |
-| `gs-timeline-item:state(first)`         | The first item                                                          |
-| `gs-timeline-item:state(last)`          | The last item, which draws no line after its marker                     |
-| `gs-timeline-item:state(opposite-side)` | An item drawn on the other side of the axis, in an `alternate` timeline |
+| Selector                                 | Matches                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| `sta-timeline:state(stacked)`            | Drawn as one column because it's narrower than 30rem                    |
+| `sta-timeline-item:state(first)`         | The first item                                                          |
+| `sta-timeline-item:state(last)`          | The last item, which draws no line after its marker                     |
+| `sta-timeline-item:state(opposite-side)` | An item drawn on the other side of the axis, in an `alternate` timeline |
 
 ## Accessibility notes
 
@@ -482,13 +486,13 @@ For page styles that depend on how a timeline is drawn:
 ## Known limits
 
 - **No list without JavaScript:** before the script runs, items show as plain blocks in order, but
-  aren't a list. Hide them until they're defined with the `gs-defined` utility, or write a native
+  aren't a list. Hide them until they're defined with the `sta-defined` utility, or write a native
   `<ol>` where the list must work without JavaScript.
 - **No current item:** for where someone is in a process they're working through (a checkout, a
   form in steps), use Steps when it's built; here, say "In progress" in the status.
 - **No sorting or loading more:** items are shown in the order written. For a stream that loads as
   people read, use [Feed](/components/feed/).
-- **Item hosts have no box:** `<gs-timeline-item>` draws through its parts, so style it with
+- **Item hosts have no box:** `<sta-timeline-item>` draws through its parts, so style it with
   tokens or `::part(base)`, not the element itself.
 
 ## Do and don't

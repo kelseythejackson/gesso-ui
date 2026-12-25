@@ -1,6 +1,6 @@
 # Comparison
 
-`<gs-comparison>` shows two versions of the same picture in one frame, with a divider people
+`<sta-comparison>` shows two versions of the same picture in one frame, with a divider people
 move to see more of one and less of the other: a photo before and after editing, a room before
 and after renovation, a map from two years, a design before and after a change. There is no
 WAI-ARIA APG pattern for this widget; the divider follows the
@@ -12,14 +12,14 @@ Specification and design decisions: [`comparison.spec.md`](./comparison.spec.md)
 
 ```html
 <!-- example: hero -->
-<section class="gs-stack gs-gap--3 gs-width--full">
-  <div class="gs-stack gs-gap--1">
+<section class="sta-stack sta-gap--3 sta-width--full">
+  <div class="sta-stack sta-gap--1">
     <h3>Pontoon C, rebuilt</h3>
-    <p class="gs-fg--subtle gs-text--sm">
+    <p class="sta-fg--subtle sta-text--sm">
       Drag the line, or use the arrow keys, to compare the pontoon before and after the 2026 works.
     </p>
   </div>
-  <gs-comparison before-label="2024" after-label="2026" position="40">
+  <sta-comparison before-label="2024" after-label="2026" position="40">
     <svg
       slot="before"
       role="img"
@@ -51,7 +51,7 @@ Specification and design decisions: [`comparison.spec.md`](./comparison.spec.md)
       <rect x="220" y="72" width="3" height="28" fill="#333" />
       <circle cx="221" cy="70" r="5" fill="#f4c542" />
     </svg>
-  </gs-comparison>
+  </sta-comparison>
 </section>
 ```
 
@@ -60,14 +60,14 @@ Specification and design decisions: [`comparison.spec.md`](./comparison.spec.md)
 With a bundler:
 
 ```js
-import 'gesso-ui/comparison'; // registers <gs-comparison>
+import 'staple-ui/comparison'; // registers <sta-comparison>
 ```
 
 ```html
-<gs-comparison before-label="2019" after-label="2024">
+<sta-comparison before-label="2019" after-label="2024">
   <img slot="before" src="garden-2019.jpg" alt="Before: the garden as bare soil, 2019" />
   <img slot="after" src="garden-2024.jpg" alt="After: the garden planted and in flower, 2024" />
-</gs-comparison>
+</sta-comparison>
 ```
 
 The `before` version sets the frame's size and sits on the start side (the left in left-to-right
@@ -104,7 +104,7 @@ Usage.
 
 ```html
 <!-- example: default -->
-<gs-comparison before-label="Sketch" after-label="Painted">
+<sta-comparison before-label="Sketch" after-label="Painted">
   <svg
     slot="before"
     role="img"
@@ -138,7 +138,7 @@ Usage.
     <circle cx="90" cy="96" r="14" fill="#2f6b2a" />
     <path d="M90 110 V124" stroke="#6b4a2b" stroke-width="4" />
   </svg>
-</gs-comparison>
+</sta-comparison>
 ```
 
 Drag the divider, press anywhere in the picture, or tab to it and use the arrow keys. A caption
@@ -151,7 +151,7 @@ also what screen readers hear for the value.
 
 ```html
 <!-- example: caption-slots -->
-<gs-comparison position="35">
+<sta-comparison position="35">
   <span slot="before-label">Original <small>(2019)</small></span>
   <span slot="after-label">Restored <small>(2024)</small></span>
   <svg
@@ -178,7 +178,7 @@ also what screen readers hear for the value.
     <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
     <circle cx="250" cy="45" r="18" fill="#f4c542" />
   </svg>
-</gs-comparison>
+</sta-comparison>
 ```
 
 ### Stacked (vertical)
@@ -188,9 +188,9 @@ it up and down.
 
 ```html
 <!-- example: vertical -->
-<section class="gs-stack gs-gap--3 gs-width--full">
+<section class="sta-stack sta-gap--3 sta-width--full">
   <h3>The harbour by night and day</h3>
-  <gs-comparison orientation="vertical" position="40" before-label="Night" after-label="Day">
+  <sta-comparison orientation="vertical" position="40" before-label="Night" after-label="Day">
     <svg
       slot="before"
       role="img"
@@ -222,8 +222,8 @@ it up and down.
       <path d="M150 110h60l-10 12h-40z" fill="#ffffff" />
       <path d="M178 110v-40l22 36z" fill="#ffffff" />
     </svg>
-  </gs-comparison>
-  <p class="gs-fg--subtle gs-text--sm">The new lights cover the whole channel.</p>
+  </sta-comparison>
+  <p class="sta-fg--subtle sta-text--sm">The new lights cover the whole channel.</p>
 </section>
 ```
 
@@ -236,10 +236,10 @@ captions.
 <!-- example: handle -->
 <style>
   .round-handle {
-    --gs-comparison-handle-size: var(--gs-space-8);
+    --sta-comparison-handle-size: var(--sta-space-8);
   }
 </style>
-<gs-comparison class="round-handle" before-label="A" after-label="B">
+<sta-comparison class="round-handle" before-label="A" after-label="B">
   <span slot="handle" aria-hidden="true">↔</span>
   <svg
     slot="before"
@@ -267,7 +267,7 @@ captions.
     <circle cx="160" cy="104" r="12" fill="#2f6b2a" />
     <circle cx="230" cy="96" r="14" fill="#2f6b2a" />
   </svg>
-</gs-comparison>
+</sta-comparison>
 ```
 
 ### A name, words for the value, and listening for changes
@@ -279,8 +279,8 @@ either.
 
 ```html
 <!-- example: events -->
-<div class="gs-stack gs-gap--2 gs-width--full">
-  <gs-comparison
+<div class="sta-stack sta-gap--2 sta-width--full">
+  <sta-comparison
     id="tuned-comparison"
     label="Color correction"
     position="50"
@@ -317,10 +317,10 @@ either.
       <path d="M150 110h60l-10 12h-40z" fill="#ffffff" />
       <path d="M178 110v-40l22 36z" fill="#ffffff" />
     </svg>
-  </gs-comparison>
-  <div class="gs-split gs-align--center">
+  </sta-comparison>
+  <div class="sta-split sta-align--center">
     <p id="tuned-position">Color correction: 50% shown</p>
-    <gs-button>Save this view</gs-button>
+    <sta-button>Save this view</sta-button>
   </div>
 </div>
 
@@ -340,13 +340,13 @@ either.
 <!-- example: theming -->
 <style>
   .framed-comparison {
-    --gs-comparison-radius: var(--gs-radius-lg);
-    --gs-comparison-divider-width: var(--gs-scale-border-width-2);
-    --gs-comparison-handle-bg: var(--gs-color-surface-inverse);
-    --gs-comparison-handle-fg: var(--gs-color-text-inverse);
+    --sta-comparison-radius: var(--sta-radius-lg);
+    --sta-comparison-divider-width: var(--sta-scale-border-width-2);
+    --sta-comparison-handle-bg: var(--sta-color-surface-inverse);
+    --sta-comparison-handle-fg: var(--sta-color-text-inverse);
   }
 </style>
-<gs-comparison class="framed-comparison" position="60">
+<sta-comparison class="framed-comparison" position="60">
   <svg
     slot="before"
     role="img"
@@ -374,7 +374,7 @@ either.
     <rect width="320" height="180" fill="#bfe3f5" />
     <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
   </svg>
-</gs-comparison>
+</sta-comparison>
 ```
 
 Keep the line in contrast with its edge color (3:1), so one of the two shows on any picture, and

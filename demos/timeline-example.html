@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -66,187 +66,189 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-gs-theme', e.target.value),
+            document.documentElement.setAttribute('data-sta-theme', e.target.value),
           );
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-hero">
         <h2 class="stage9-label" id="ex-hero">Example: hero</h2>
         <section
-          class="gs-stack gs-gap--4 gs-border gs-rounded--md gs-width--full"
+          class="sta-stack sta-gap--4 sta-border sta-rounded--md sta-width--full"
           style="padding: 1rem 1.25rem"
         >
-          <div class="gs-stack gs-gap--1">
+          <div class="sta-stack sta-gap--1">
             <h3 id="hero-order">Order 1042</h3>
-            <span class="gs-fg--subtle gs-text--sm">Sea Otter fenders, 4 items</span>
+            <span class="sta-fg--subtle sta-text--sm">Sea Otter fenders, 4 items</span>
           </div>
-          <gs-timeline label="Order 1042">
-            <gs-timeline-item variant="success" status="Done">
+          <sta-timeline label="Order 1042">
+            <sta-timeline-item variant="success" status="Done">
               <time slot="opposite" datetime="2026-12-01">Dec 1</time>
               <strong>Ordered</strong>
               <p>Payment received.</p>
-            </gs-timeline-item>
-            <gs-timeline-item variant="success" status="Done">
+            </sta-timeline-item>
+            <sta-timeline-item variant="success" status="Done">
               <time slot="opposite" datetime="2026-12-02">Dec 2</time>
               <strong>Packed</strong>
               <p>At the harbour warehouse.</p>
-            </gs-timeline-item>
-            <gs-timeline-item variant="info" status="In progress">
+            </sta-timeline-item>
+            <sta-timeline-item variant="info" status="In progress">
               <time slot="opposite" datetime="2026-12-03">Dec 3</time>
               <strong>Shipped</strong>
               <p><a href="#hero-order">Track the package</a></p>
-            </gs-timeline-item>
-            <gs-timeline-item status="Expected">
+            </sta-timeline-item>
+            <sta-timeline-item status="Expected">
               <time slot="opposite" datetime="2026-12-05">Dec 5</time>
               <strong>Delivered</strong>
-            </gs-timeline-item>
-          </gs-timeline>
+            </sta-timeline-item>
+          </sta-timeline>
         </section>
       </section>
       <section class="stage9-example" aria-labelledby="ex-tones">
         <h2 class="stage9-label" id="ex-tones">Example: tones</h2>
-        <gs-timeline label="Deploy 381" class="gs-width--full">
-          <gs-timeline-item variant="success" status="Passed">Build</gs-timeline-item>
-          <gs-timeline-item variant="success" status="Passed">Unit tests</gs-timeline-item>
-          <gs-timeline-item variant="warning" status="Passed with warnings"
-            >Accessibility checks</gs-timeline-item
+        <sta-timeline label="Deploy 381" class="sta-width--full">
+          <sta-timeline-item variant="success" status="Passed">Build</sta-timeline-item>
+          <sta-timeline-item variant="success" status="Passed">Unit tests</sta-timeline-item>
+          <sta-timeline-item variant="warning" status="Passed with warnings"
+            >Accessibility checks</sta-timeline-item
           >
-          <gs-timeline-item variant="danger" status="Failed">Deploy to staging</gs-timeline-item>
-          <gs-timeline-item variant="info" status="Waiting">Deploy to production</gs-timeline-item>
-          <gs-timeline-item status="Skipped">Notify the team</gs-timeline-item>
-        </gs-timeline>
+          <sta-timeline-item variant="danger" status="Failed">Deploy to staging</sta-timeline-item>
+          <sta-timeline-item variant="info" status="Waiting"
+            >Deploy to production</sta-timeline-item
+          >
+          <sta-timeline-item status="Skipped">Notify the team</sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-status-slot">
         <h2 class="stage9-label" id="ex-status-slot">Example: status-slot</h2>
-        <gs-timeline label="Berth request 2041" class="gs-width--full">
-          <gs-timeline-item variant="success">
+        <sta-timeline label="Berth request 2041" class="sta-width--full">
+          <sta-timeline-item variant="success">
             <span slot="status">Approved <time datetime="2026-12-02T09:14">09:14</time></span>
             Harbour master approved the request.
-          </gs-timeline-item>
-          <gs-timeline-item variant="info">
+          </sta-timeline-item>
+          <sta-timeline-item variant="info">
             <span slot="status"><strong>Due</strong> 12 December</span>
             Arrival at pontoon C.
-          </gs-timeline-item>
-        </gs-timeline>
+          </sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-opposite">
         <h2 class="stage9-label" id="ex-opposite">Example: opposite</h2>
-        <gs-timeline label="Account activity" class="gs-width--full">
-          <gs-timeline-item>
+        <sta-timeline label="Account activity" class="sta-width--full">
+          <sta-timeline-item>
             <time slot="opposite" datetime="2026-12-16T14:02">Today, 14:02</time>
             <strong>Sam Rivera</strong> changed the billing address.
-          </gs-timeline-item>
-          <gs-timeline-item variant="warning" status="Blocked">
+          </sta-timeline-item>
+          <sta-timeline-item variant="warning" status="Blocked">
             <time slot="opposite" datetime="2026-12-15T22:40">Yesterday, 22:40</time>
             A sign-in from a new device was blocked.
-          </gs-timeline-item>
-          <gs-timeline-item>
+          </sta-timeline-item>
+          <sta-timeline-item>
             <time slot="opposite" datetime="2026-12-09">Dec 9</time>
             <strong>Ada Moreno</strong> joined the account.
-          </gs-timeline-item>
-        </gs-timeline>
+          </sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-icons">
         <h2 class="stage9-label" id="ex-icons">Example: icons</h2>
-        <gs-timeline label="Project milestones" class="gs-width--full">
-          <gs-timeline-item variant="success" status="Done">
-            <gs-icon slot="marker" name="check"></gs-icon>
+        <sta-timeline label="Project milestones" class="sta-width--full">
+          <sta-timeline-item variant="success" status="Done">
+            <sta-icon slot="marker" name="check"></sta-icon>
             <time slot="opposite" datetime="2026-10">October</time>
             Research and interviews
-          </gs-timeline-item>
-          <gs-timeline-item variant="info" status="In progress">
-            <gs-icon slot="marker" name="play"></gs-icon>
+          </sta-timeline-item>
+          <sta-timeline-item variant="info" status="In progress">
+            <sta-icon slot="marker" name="play"></sta-icon>
             <time slot="opposite" datetime="2026-12">December</time>
             Beta with ten harbours
-          </gs-timeline-item>
-          <gs-timeline-item status="Planned">
-            <gs-icon slot="marker" name="more"></gs-icon>
+          </sta-timeline-item>
+          <sta-timeline-item status="Planned">
+            <sta-icon slot="marker" name="more"></sta-icon>
             <time slot="opposite" datetime="2027-03">March</time>
             Public launch
-          </gs-timeline-item>
-        </gs-timeline>
+          </sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-hide-status">
         <h2 class="stage9-label" id="ex-hide-status">Example: hide-status</h2>
-        <gs-timeline label="Checklist" class="gs-width--full">
-          <gs-timeline-item variant="success" status="Done" hide-status>
-            <gs-icon slot="marker" name="check"></gs-icon>
+        <sta-timeline label="Checklist" class="sta-width--full">
+          <sta-timeline-item variant="success" status="Done" hide-status>
+            <sta-icon slot="marker" name="check"></sta-icon>
             Lines and fenders checked
-          </gs-timeline-item>
-          <gs-timeline-item variant="danger" status="Failed" hide-status>
-            <gs-icon slot="marker" name="close"></gs-icon>
+          </sta-timeline-item>
+          <sta-timeline-item variant="danger" status="Failed" hide-status>
+            <sta-icon slot="marker" name="close"></sta-icon>
             Bilge pump test: the pump didn't start
-          </gs-timeline-item>
-        </gs-timeline>
+          </sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-layouts">
         <h2 class="stage9-label" id="ex-layouts">Example: layouts</h2>
-        <div class="gs-stack gs-gap--6 gs-width--full">
-          <gs-timeline layout="end" label="Layout end">
-            <gs-timeline-item status="Done"
-              ><time slot="opposite">09:00</time>Check in</gs-timeline-item
+        <div class="sta-stack sta-gap--6 sta-width--full">
+          <sta-timeline layout="end" label="Layout end">
+            <sta-timeline-item status="Done"
+              ><time slot="opposite">09:00</time>Check in</sta-timeline-item
             >
-            <gs-timeline-item status="Next"
-              ><time slot="opposite">10:30</time>Safety briefing</gs-timeline-item
+            <sta-timeline-item status="Next"
+              ><time slot="opposite">10:30</time>Safety briefing</sta-timeline-item
             >
-          </gs-timeline>
-          <gs-timeline layout="alternate" label="Layout alternate">
-            <gs-timeline-item variant="success" status="Done">
+          </sta-timeline>
+          <sta-timeline layout="alternate" label="Layout alternate">
+            <sta-timeline-item variant="success" status="Done">
               <time slot="opposite" datetime="2024">2024</time>
               First pontoon opened
-            </gs-timeline-item>
-            <gs-timeline-item variant="success" status="Done">
+            </sta-timeline-item>
+            <sta-timeline-item variant="success" status="Done">
               <time slot="opposite" datetime="2025">2025</time>
               Shore power on every berth
-            </gs-timeline-item>
-            <gs-timeline-item variant="info" status="In progress">
+            </sta-timeline-item>
+            <sta-timeline-item variant="info" status="In progress">
               <time slot="opposite" datetime="2026">2026</time>
               New harbour office
-            </gs-timeline-item>
-          </gs-timeline>
+            </sta-timeline-item>
+          </sta-timeline>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-horizontal">
         <h2 class="stage9-label" id="ex-horizontal">Example: horizontal</h2>
-        <gs-timeline orientation="horizontal" label="Season" class="gs-width--full">
-          <gs-timeline-item variant="success" status="Done">
+        <sta-timeline orientation="horizontal" label="Season" class="sta-width--full">
+          <sta-timeline-item variant="success" status="Done">
             <time slot="opposite" datetime="2026-03">March</time>
             Boats back in the water
-          </gs-timeline-item>
-          <gs-timeline-item variant="success" status="Done">
+          </sta-timeline-item>
+          <sta-timeline-item variant="success" status="Done">
             <time slot="opposite" datetime="2026-06">June</time>
             Summer regatta
-          </gs-timeline-item>
-          <gs-timeline-item variant="info" status="Now">
+          </sta-timeline-item>
+          <sta-timeline-item variant="info" status="Now">
             <time slot="opposite" datetime="2026-12">December</time>
             Winter storage
-          </gs-timeline-item>
-          <gs-timeline-item status="Planned">
+          </sta-timeline-item>
+          <sta-timeline-item status="Planned">
             <time slot="opposite" datetime="2027-02">February</time>
             Hull cleaning
-          </gs-timeline-item>
-          <gs-timeline-item status="Planned">
+          </sta-timeline-item>
+          <sta-timeline-item status="Planned">
             <time slot="opposite" datetime="2027-03">March</time>
             Launch day
-          </gs-timeline-item>
-        </gs-timeline>
+          </sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-narrow">
         <h2 class="stage9-label" id="ex-narrow">Example: narrow</h2>
         <section
-          class="gs-border gs-rounded--md"
+          class="sta-border sta-rounded--md"
           style="inline-size: 18rem; max-inline-size: 100%; padding: 1rem"
         >
-          <gs-timeline layout="alternate" label="Narrow">
-            <gs-timeline-item variant="success" status="Done">
+          <sta-timeline layout="alternate" label="Narrow">
+            <sta-timeline-item variant="success" status="Done">
               <time slot="opposite">Dec 1</time>
               Ordered
-            </gs-timeline-item>
-            <gs-timeline-item variant="info" status="In progress">
+            </sta-timeline-item>
+            <sta-timeline-item variant="info" status="In progress">
               <time slot="opposite">Dec 3</time>
               Shipped
-            </gs-timeline-item>
-          </gs-timeline>
+            </sta-timeline-item>
+          </sta-timeline>
         </section>
       </section>
       <section class="stage9-example" aria-labelledby="ex-alignment">
@@ -255,120 +257,120 @@
           /* Half of (the heading's line height minus the 12px marker): the marker sits on that line. */
           .headline-timeline {
             --heading-line: calc(
-              var(--gs-type-headline-sm-font-size) * var(--gs-type-headline-sm-line-height)
+              var(--sta-type-headline-sm-font-size) * var(--sta-type-headline-sm-line-height)
             );
-            --gs-timeline-marker-offset: calc((var(--heading-line) - var(--gs-space-3)) / 2);
+            --sta-timeline-marker-offset: calc((var(--heading-line) - var(--sta-space-3)) / 2);
           }
         </style>
-        <div class="gs-stack gs-gap--6 gs-width--full">
-          <gs-timeline marker-alignment="center" label="Centered markers">
-            <gs-timeline-item status="Done">Two short lines<br />of text</gs-timeline-item>
-            <gs-timeline-item status="Next">One line</gs-timeline-item>
-          </gs-timeline>
-          <gs-timeline class="headline-timeline" label="Larger headings">
-            <gs-timeline-item>
-              <h3 class="gs-type--headline-sm">Spring</h3>
+        <div class="sta-stack sta-gap--6 sta-width--full">
+          <sta-timeline marker-alignment="center" label="Centered markers">
+            <sta-timeline-item status="Done">Two short lines<br />of text</sta-timeline-item>
+            <sta-timeline-item status="Next">One line</sta-timeline-item>
+          </sta-timeline>
+          <sta-timeline class="headline-timeline" label="Larger headings">
+            <sta-timeline-item>
+              <h3 class="sta-type--headline-sm">Spring</h3>
               Haul-out and repairs.
-            </gs-timeline-item>
-            <gs-timeline-item>
-              <h3 class="gs-type--headline-sm">Summer</h3>
+            </sta-timeline-item>
+            <sta-timeline-item>
+              <h3 class="sta-type--headline-sm">Summer</h3>
               Regattas every weekend.
-            </gs-timeline-item>
-          </gs-timeline>
+            </sta-timeline-item>
+          </sta-timeline>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-interactive">
         <h2 class="stage9-label" id="ex-interactive">Example: interactive</h2>
-        <gs-timeline label="Support ticket 77" class="gs-width--full">
-          <gs-timeline-item status="Opened">
+        <sta-timeline label="Support ticket 77" class="sta-width--full">
+          <sta-timeline-item status="Opened">
             <time slot="opposite" datetime="2026-12-14">Dec 14</time>
             <a href="#">Grace Hopper</a> reported a broken gate code.
-          </gs-timeline-item>
-          <gs-timeline-item variant="info" status="Replied">
+          </sta-timeline-item>
+          <sta-timeline-item variant="info" status="Replied">
             <time slot="opposite" datetime="2026-12-15">Dec 15</time>
-            <gs-disclosure>
+            <sta-disclosure>
               <span slot="summary">Harbour office replied</span>
               The code was reset. The new one is on the noticeboard.
-            </gs-disclosure>
-          </gs-timeline-item>
-          <gs-timeline-item variant="success" status="Closed">
+            </sta-disclosure>
+          </sta-timeline-item>
+          <sta-timeline-item variant="success" status="Closed">
             <time slot="opposite" datetime="2026-12-16">Dec 16</time>
-            <gs-button size="s">Reopen</gs-button>
-          </gs-timeline-item>
-        </gs-timeline>
+            <sta-button size="s">Reopen</sta-button>
+          </sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-theming-tokens">
         <h2 class="stage9-label" id="ex-theming-tokens">Example: theming-tokens</h2>
         <style>
           .roomy-timeline {
-            --gs-timeline-gap: var(--gs-space-8);
-            --gs-timeline-axis-gap: var(--gs-space-4);
-            --gs-timeline-marker-size: var(--gs-space-4);
-            --gs-timeline-connector-color: var(--gs-color-text-subtle);
-            --gs-timeline-opposite-inline-size: 6rem;
+            --sta-timeline-gap: var(--sta-space-8);
+            --sta-timeline-axis-gap: var(--sta-space-4);
+            --sta-timeline-marker-size: var(--sta-space-4);
+            --sta-timeline-connector-color: var(--sta-color-text-subtle);
+            --sta-timeline-opposite-inline-size: 6rem;
           }
           .brand-item {
-            --gs-timeline-marker-bg: var(--gs-color-action-bg);
-            --gs-timeline-status-fg: var(--gs-color-link);
+            --sta-timeline-marker-bg: var(--sta-color-action-bg);
+            --sta-timeline-status-fg: var(--sta-color-link);
           }
         </style>
-        <gs-timeline class="roomy-timeline gs-width--full" label="Themed">
-          <gs-timeline-item status="Done"
-            ><time slot="opposite">Mon</time>Roomier spacing</gs-timeline-item
+        <sta-timeline class="roomy-timeline sta-width--full" label="Themed">
+          <sta-timeline-item status="Done"
+            ><time slot="opposite">Mon</time>Roomier spacing</sta-timeline-item
           >
-          <gs-timeline-item status="Featured" class="brand-item">
+          <sta-timeline-item status="Featured" class="brand-item">
             <time slot="opposite">Tue</time>
             Brand colors on one item
-          </gs-timeline-item>
-          <gs-timeline-item status="Next"
-            ><time slot="opposite">Wed</time>A stronger line</gs-timeline-item
+          </sta-timeline-item>
+          <sta-timeline-item status="Next"
+            ><time slot="opposite">Wed</time>A stronger line</sta-timeline-item
           >
-        </gs-timeline>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-theming-parts">
         <h2 class="stage9-label" id="ex-theming-parts">Example: theming-parts</h2>
         <style>
-          .square-markers gs-timeline-item::part(marker) {
-            border-radius: var(--gs-radius-sm);
+          .square-markers sta-timeline-item::part(marker) {
+            border-radius: var(--sta-radius-sm);
           }
-          .square-markers gs-timeline-item::part(connector) {
+          .square-markers sta-timeline-item::part(connector) {
             background: repeating-linear-gradient(
               to bottom,
-              var(--gs-color-border) 0 var(--gs-space-1),
-              transparent var(--gs-space-1) var(--gs-space-2)
+              var(--sta-color-border) 0 var(--sta-space-1),
+              transparent var(--sta-space-1) var(--sta-space-2)
             );
           }
         </style>
-        <gs-timeline class="square-markers gs-width--full" label="Square markers">
-          <gs-timeline-item status="Done">Draft</gs-timeline-item>
-          <gs-timeline-item status="Done">Review</gs-timeline-item>
-          <gs-timeline-item status="Next">Publish</gs-timeline-item>
-        </gs-timeline>
+        <sta-timeline class="square-markers sta-width--full" label="Square markers">
+          <sta-timeline-item status="Done">Draft</sta-timeline-item>
+          <sta-timeline-item status="Done">Review</sta-timeline-item>
+          <sta-timeline-item status="Next">Publish</sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-rtl">
         <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
-        <div dir="rtl" lang="ar" class="gs-stack gs-gap--6">
-          <gs-timeline layout="alternate" label="سجل الطلب">
-            <gs-timeline-item variant="success" status="تم">
+        <div dir="rtl" lang="ar" class="sta-stack sta-gap--6">
+          <sta-timeline layout="alternate" label="سجل الطلب">
+            <sta-timeline-item variant="success" status="تم">
               <time slot="opposite" datetime="2026-12-01">1 ديسمبر</time>
               تم الطلب
-            </gs-timeline-item>
-            <gs-timeline-item variant="info" status="قيد التنفيذ">
+            </sta-timeline-item>
+            <sta-timeline-item variant="info" status="قيد التنفيذ">
               <time slot="opposite" datetime="2026-12-03">3 ديسمبر</time>
               تم الشحن
-            </gs-timeline-item>
-            <gs-timeline-item status="متوقع">
+            </sta-timeline-item>
+            <sta-timeline-item status="متوقع">
               <time slot="opposite" datetime="2026-12-05">5 ديسمبر</time>
               التسليم
-            </gs-timeline-item>
-          </gs-timeline>
-          <gs-timeline orientation="horizontal" label="الموسم">
-            <gs-timeline-item variant="success" status="تم">مارس</gs-timeline-item>
-            <gs-timeline-item variant="success" status="تم">يونيو</gs-timeline-item>
-            <gs-timeline-item variant="info" status="الآن">ديسمبر</gs-timeline-item>
-            <gs-timeline-item status="مخطط">فبراير</gs-timeline-item>
-            <gs-timeline-item status="مخطط">مارس</gs-timeline-item>
-          </gs-timeline>
+            </sta-timeline-item>
+          </sta-timeline>
+          <sta-timeline orientation="horizontal" label="الموسم">
+            <sta-timeline-item variant="success" status="تم">مارس</sta-timeline-item>
+            <sta-timeline-item variant="success" status="تم">يونيو</sta-timeline-item>
+            <sta-timeline-item variant="info" status="الآن">ديسمبر</sta-timeline-item>
+            <sta-timeline-item status="مخطط">فبراير</sta-timeline-item>
+            <sta-timeline-item status="مخطط">مارس</sta-timeline-item>
+          </sta-timeline>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-unlabeled">
@@ -379,17 +381,21 @@
           A Tab stop with no name and no region role; the console shows one warning asking for a
           label.
         </p>
-        <gs-timeline orientation="horizontal">
-          <gs-timeline-item status="Done">One</gs-timeline-item>
-          <gs-timeline-item status="Done">Two</gs-timeline-item>
-          <gs-timeline-item status="Next">Three</gs-timeline-item>
-          <gs-timeline-item status="Planned">Four</gs-timeline-item>
-          <gs-timeline-item status="Planned">Five</gs-timeline-item>
-        </gs-timeline>
+        <sta-timeline orientation="horizontal">
+          <sta-timeline-item status="Done">One</sta-timeline-item>
+          <sta-timeline-item status="Done">Two</sta-timeline-item>
+          <sta-timeline-item status="Next">Three</sta-timeline-item>
+          <sta-timeline-item status="Planned">Four</sta-timeline-item>
+          <sta-timeline-item status="Planned">Five</sta-timeline-item>
+        </sta-timeline>
       </section>
       <section class="stage9-example" aria-labelledby="ex-native">
         <h2 class="stage9-label" id="ex-native">Baseline: a native ordered list</h2>
-        <ol aria-label="Native order history" role="list" class="gs-reset-list gs-stack gs-gap--4">
+        <ol
+          aria-label="Native order history"
+          role="list"
+          class="sta-reset-list sta-stack sta-gap--4"
+        >
           <li>
             <time datetime="2026-12-01">Dec 1</time> <span>Done</span> <strong>Ordered</strong>
           </li>

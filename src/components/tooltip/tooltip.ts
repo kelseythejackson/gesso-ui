@@ -13,10 +13,10 @@ import {
 import { styles } from './tooltip.styles.js';
 
 /**
- * Values accepted by `GsTooltip.placement`: `top` and `bottom` are the block sides; `start`
+ * Values accepted by `StaTooltip.placement`: `top` and `bottom` are the block sides; `start`
  * and `end` are the inline sides and follow the writing direction.
  */
-export type GsTooltipPlacement = 'top' | 'bottom' | 'start' | 'end';
+export type StaTooltipPlacement = 'top' | 'bottom' | 'start' | 'end';
 
 /**
  * Sets the host's role. A module function rather than an assignment in the constructor, which
@@ -27,7 +27,7 @@ function setTooltipRole(internals: ElementInternals): void {
 }
 
 /** The open tooltip, if any: one at a time (spec, B9). */
-const registry: { open: GsTooltip | null } = { open: null };
+const registry: { open: StaTooltip | null } = { open: null };
 
 /** The focused element, looking inside shadow roots. */
 function deepActiveElement(): Element | null {
@@ -36,7 +36,7 @@ function deepActiveElement(): Element | null {
   return el;
 }
 
-/** Whether a trigger is disabled (native `disabled`, or a Gesso control's `disabled`). */
+/** Whether a trigger is disabled (native `disabled`, or a Staple control's `disabled`). */
 function isDisabled(trigger: Element): boolean {
   return (
     trigger.matches(':disabled') || (trigger as Partial<{ disabled: boolean }>).disabled === true
@@ -60,27 +60,27 @@ function isDisabled(trigger: Element): boolean {
  *
  * @slot - The tooltip text. Text and inline phrasing only; no links, buttons, or form controls.
  *
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - A hover or keyboard focus is about to open it. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - Pointer leave, blur, Escape, or another tooltip opening is about to close it. Cancelable, except for Escape. `detail: { open: false }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened it; it is shown and positioned. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed it. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - A hover or keyboard focus is about to open it. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - Pointer leave, blur, Escape, or another tooltip opening is about to close it. Cancelable, except for Escape. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The user opened it; it is shown and positioned. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The user closed it. `detail: { open: false }`.
  *
  * @csspart base - The visible tooltip box, in the top layer.
  *
- * @cssprop --gs-tooltip-bg - Background. Falls back to `--gs-color-surface-inverse`.
- * @cssprop --gs-tooltip-fg - Text. Falls back to `--gs-color-text-inverse`.
- * @cssprop --gs-tooltip-border-width - Border width. Falls back to `--gs-border-width`.
- * @cssprop --gs-tooltip-border-color - Border color (3:1 against the page). Falls back to `--gs-color-surface-inverse`.
- * @cssprop --gs-tooltip-radius - Corners. Falls back to `--gs-radius-box`.
- * @cssprop --gs-tooltip-padding-block - Block padding. Falls back to `--gs-space-1`.
- * @cssprop --gs-tooltip-padding-inline - Inline padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-tooltip-offset - Gap between the trigger and the tooltip. Falls back to `--gs-space-1`.
- * @cssprop --gs-tooltip-max-inline-size - Line length before the text wraps. Falls back to `--gs-popup-max-inline-size`.
- * @cssprop --gs-tooltip-motion-duration - Fade and scale as it appears and goes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
- * @cssprop --gs-tooltip-shadow - Elevation. Falls back to `--gs-shadow-raised`; none in forced colors.
+ * @cssprop --sta-tooltip-bg - Background. Falls back to `--sta-color-surface-inverse`.
+ * @cssprop --sta-tooltip-fg - Text. Falls back to `--sta-color-text-inverse`.
+ * @cssprop --sta-tooltip-border-width - Border width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-tooltip-border-color - Border color (3:1 against the page). Falls back to `--sta-color-surface-inverse`.
+ * @cssprop --sta-tooltip-radius - Corners. Falls back to `--sta-radius-box`.
+ * @cssprop --sta-tooltip-padding-block - Block padding. Falls back to `--sta-space-1`.
+ * @cssprop --sta-tooltip-padding-inline - Inline padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-tooltip-offset - Gap between the trigger and the tooltip. Falls back to `--sta-space-1`.
+ * @cssprop --sta-tooltip-max-inline-size - Line length before the text wraps. Falls back to `--sta-popup-max-inline-size`.
+ * @cssprop --sta-tooltip-motion-duration - Fade and scale as it appears and goes. Falls back to `--sta-motion-duration-short` (0s under reduced motion).
+ * @cssprop --sta-tooltip-shadow - Elevation. Falls back to `--sta-shadow-raised`; none in forced colors.
  */
-@customElement('gs-tooltip')
-export class GsTooltip extends OpenContractMixin(LitElement) {
+@customElement('sta-tooltip')
+export class StaTooltip extends OpenContractMixin(LitElement) {
   static override styles = [anchoredPopupStyles, styles];
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -133,7 +133,7 @@ export class GsTooltip extends OpenContractMixin(LitElement) {
   }
 
   /** Preferred side of the trigger. `start` and `end` follow the writing direction. Flips when there is no room. */
-  @property({ reflect: true, useDefault: true }) placement: GsTooltipPlacement = 'top';
+  @property({ reflect: true, useDefault: true }) placement: StaTooltipPlacement = 'top';
 
   /** Milliseconds a pointer must rest on the trigger before the tooltip opens. */
   @property({ type: Number, attribute: 'hover-delay' }) hoverDelay = 500;
@@ -199,7 +199,7 @@ export class GsTooltip extends OpenContractMixin(LitElement) {
   }
 
   /**
-   * What the tooltip points at: the one element it describes (a Gesso control's inner button,
+   * What the tooltip points at: the one element it describes (a Staple control's inner button,
    * field, or range, from its `[ariaTarget]()` hook) when that has a box, else the trigger. A
    * host can be wider than its control (stretched in a flex column, or a label above a field),
    * and the tooltip would center on empty space. Several targets (Multi-Thumb Slider's two
@@ -333,17 +333,17 @@ export class GsTooltip extends OpenContractMixin(LitElement) {
 
   /**
    * Links the trigger's description target to this tooltip (spec, "Description controller"),
-   * whether or not the tooltip is visible. A Gesso trigger that has not rendered yet is linked
+   * whether or not the tooltip is visible. A Staple trigger that has not rendered yet is linked
    * once it has.
    */
   private linkTrigger(): void {
     this.unlinkTrigger();
     const trigger = this.trigger;
     if (!trigger || !this.isConnected) return;
-    // A Gesso trigger that isn't defined yet has none of its hooks (\`[ariaTarget]()\`,
+    // A Staple trigger that isn't defined yet has none of its hooks (\`[ariaTarget]()\`,
     // \`[descriptionSink]()\`), so linking now would describe the host for good. Link once it is
     // defined (found in Stage 10: a switch loaded after the tooltip lost its hint and error).
-    if (trigger.localName.startsWith('gs-') && !customElements.get(trigger.localName)) {
+    if (trigger.localName.startsWith('sta-') && !customElements.get(trigger.localName)) {
       void customElements.whenDefined(trigger.localName).then(() => {
         if (this.isConnected && this.trigger === trigger && this.linkedTrigger !== trigger) {
           this.linkTrigger();
@@ -400,6 +400,6 @@ export class GsTooltip extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-tooltip': GsTooltip;
+    'sta-tooltip': StaTooltip;
   }
 }

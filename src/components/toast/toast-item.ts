@@ -1,34 +1,34 @@
 /**
- * Package-internal contract between `gs-toast-region` and `gs-toast`, so neither module
+ * Package-internal contract between `sta-toast-region` and `sta-toast`, so neither module
  * imports the other's class (no import cycle; Tag's `tag-item.ts` rule). Not exported from the
  * package.
  */
 
 /** On a toast: the region says whether it waits behind `max` (`:state(queued)`). */
-export const toastQueued = Symbol('gesso.toastQueued');
+export const toastQueued = Symbol('staple.toastQueued');
 
 /** On a toast: the region's pause state (hover over it, focus inside it, page hidden). */
-export const toastPaused = Symbol('gesso.toastPaused');
+export const toastPaused = Symbol('staple.toastPaused');
 
 /** On a toast: whether it is shown (open and not queued). */
-export const toastShown = Symbol('gesso.toastShown');
+export const toastShown = Symbol('staple.toastShown');
 
 /** On a toast: set by `region.toast()`, so the toast removes itself once it has closed. */
-export const toastRemoveOnClose = Symbol('gesso.toastRemoveOnClose');
+export const toastRemoveOnClose = Symbol('staple.toastRemoveOnClose');
 
 /** On a region: a toast in it opened or closed, so the region recomputes which toasts show. */
-export const toastChanged = Symbol('gesso.toastChanged');
+export const toastChanged = Symbol('staple.toastChanged');
 
 /** On a region: where focus was before the hotkey moved it into the region, if anywhere. */
-export const toastHotkeyOrigin = Symbol('gesso.toastHotkeyOrigin');
+export const toastHotkeyOrigin = Symbol('staple.toastHotkeyOrigin');
 
 /**
  * @internal
  * Test hooks on a toast, as Carousel's `rotationTick`: `[toastTimer]()` reports the timer, and
  * `[toastTimeout]()` closes the toast as the timer would, so tests needn't wait five seconds.
  */
-export const toastTimer = Symbol('gesso.toastTimer');
-export const toastTimeout = Symbol('gesso.toastTimeout');
+export const toastTimer = Symbol('staple.toastTimer');
+export const toastTimeout = Symbol('staple.toastTimeout');
 
 /** What `[toastTimer]()` reports. */
 export interface ToastTimerState {

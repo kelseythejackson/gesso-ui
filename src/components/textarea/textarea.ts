@@ -15,24 +15,24 @@ import {
   TextFieldMixin,
 } from '../../internal/text-field.js';
 import { FIELD_VARIANTS, variantConverter } from '../../internal/variant.js';
-import type { GsFieldVariant } from '../../internal/variant.js';
+import type { StaFieldVariant } from '../../internal/variant.js';
 import { styles } from './textarea.styles.js';
 
-export type { GsFieldVariant } from '../../internal/variant.js';
+export type { StaFieldVariant } from '../../internal/variant.js';
 
 /** How the field sizes itself (decision C). */
-export type GsTextareaResize = 'auto' | 'vertical' | 'none';
+export type StaTextareaResize = 'auto' | 'vertical' | 'none';
 
-const RESIZES: readonly GsTextareaResize[] = ['auto', 'vertical', 'none'];
+const RESIZES: readonly StaTextareaResize[] = ['auto', 'vertical', 'none'];
 
 /** Unknown values read back as `auto`, the default. */
-function toResize(value: unknown): GsTextareaResize {
-  const resize = (typeof value === 'string' ? value.toLowerCase() : '') as GsTextareaResize;
+function toResize(value: unknown): StaTextareaResize {
+  const resize = (typeof value === 'string' ? value.toLowerCase() : '') as StaTextareaResize;
   return RESIZES.includes(resize) ? resize : 'auto';
 }
 
 /** The count's text in its three forms (decision B), as `countFormatter` returns it. */
-export interface GsTextareaCountText {
+export interface StaTextareaCountText {
   /** Shown under the field ("120 / 500"). */
   visible: string;
   /** Part of the field's description, read on focus ("120 of 500 characters"). */
@@ -42,17 +42,17 @@ export interface GsTextareaCountText {
 }
 
 /** Overrides the count's text for one field (decision G). `left` is `max - count`. */
-export type GsTextareaCountFormatter = (
+export type StaTextareaCountFormatter = (
   count: number,
   max: number,
   left: number,
-) => GsTextareaCountText;
+) => StaTextareaCountText;
 
 /**
  * Package-internal test hook: speaks the pending count announcement at once (as Combobox's
  * `statusTick`), so tests don't wait for the pause.
  */
-export const statusTick = Symbol('gesso.textarea.statusTick');
+export const statusTick = Symbol('staple.textarea.statusTick');
 
 /** How long typing must pause before the count is announced (decision B; Combobox's delay). */
 export const STATUS_DELAY = 1000;
@@ -125,7 +125,7 @@ const FORWARDED = ['inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 
  * @attr {string} error - Error message shown under the field and read with it; the form won't submit while it is set.
  * @attr {'outlined' | 'filled' | 'underlined'} variant - The field's look: `outlined` (default, a full border), `filled` (a raised background with a bottom edge), or `underlined` (a bottom edge only). Appearance only. Other values read as `outlined`.
  * @prop {HTMLFormElement | null} form - The owning form, or `null`.
- * @prop {(count: number, max: number, left: number) => GsTextareaCountText} countFormatter - The count's text: `{ visible, described, announced }`. Default: "120 / 500", then the locale's `characterCount` ("120 of 500 characters" in English) and `charactersLeft` ("20 characters left") terms.
+ * @prop {(count: number, max: number, left: number) => StaTextareaCountText} countFormatter - The count's text: `{ visible, described, announced }`. Default: "120 / 500", then the locale's `characterCount` ("120 of 500 characters" in English) and `charactersLeft` ("20 characters left") terms.
  *
  * @fires {Event} change - The user committed a new value: left the field after an edit. Native-shaped `Event` (bubbles, not composed).
  * @fires {Event} input - The value changed as the user typed (passes through from the inner textarea).
@@ -142,40 +142,40 @@ const FORWARDED = ['inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * @cssprop --gs-textarea-bg - Field background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-textarea-fg - Typed text and label. Falls back to `--gs-color-text`.
- * @cssprop --gs-textarea-placeholder-fg - Placeholder text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-textarea-border-color - Field edge (3:1 against the page). Falls back to `--gs-color-border`.
- * @cssprop --gs-textarea-border-color-hover - Field edge on hover. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-textarea-border-color-invalid - Field edge while an error is shown. Falls back to `--gs-color-danger-border`.
- * @cssprop --gs-textarea-border-width - Field edge width. Falls back to `--gs-border-width`.
- * @cssprop --gs-textarea-radius - Field corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-textarea-padding-inline - Field inline padding. Falls back to `--gs-space-3`.
- * @cssprop --gs-textarea-padding-block - Field block padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-textarea-gap - Space between label, field, hint, count, and error. Falls back to `--gs-space-2`.
- * @cssprop --gs-textarea-min-size - Minimum field height and button size. The field falls back to `--gs-size-control-min` (40px), its buttons to `--gs-target-size-min` (24 × 24).
- * @cssprop --gs-textarea-font-size - Typed text; never below 16px. Falls back to `--gs-font-size-md`.
- * @cssprop --gs-textarea-icon-size - Error icon. Falls back to `--gs-control-size`.
- * @cssprop --gs-textarea-hint-fg - Hint text and adornments. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-textarea-error-fg - Error text and icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-textarea-bg-disabled - Disabled field background. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-textarea-fg-disabled - Disabled text and edge. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-textarea-bg-readonly - Read-only field background. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-textarea-filled-bg - `variant="filled"`: field background. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-textarea-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge. Falls back to `--gs-border-width-strong`.
- * @cssprop --gs-textarea-count-fg - The count. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-textarea-count-fg-limit - The count at the limit. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-textarea-max-block-size - `resize="auto"`: a height cap in length units, for when `max-rows` isn't set (`max-rows` wins). Falls back to `none`.
- * @cssprop --gs-textarea-count-font-size - The count's text size. Falls back to `--gs-type-body-sm-font-size`.
- * @cssprop --gs-textarea-count-line-height - The count's line height. Falls back to `--gs-type-body-sm-line-height`.
- * @cssprop --gs-textarea-count-font-weight - The count's weight. Falls back to `--gs-type-body-sm-font-weight`.
- * @cssprop --gs-textarea-count-letter-spacing - The count's letter spacing. Falls back to `--gs-type-body-sm-letter-spacing`.
- * @cssprop --gs-textarea-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-textarea-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-textarea-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-textarea-bg - Field background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-textarea-fg - Typed text and label. Falls back to `--sta-color-text`.
+ * @cssprop --sta-textarea-placeholder-fg - Placeholder text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-textarea-border-color - Field edge (3:1 against the page). Falls back to `--sta-color-border`.
+ * @cssprop --sta-textarea-border-color-hover - Field edge on hover. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-textarea-border-color-invalid - Field edge while an error is shown. Falls back to `--sta-color-danger-border`.
+ * @cssprop --sta-textarea-border-width - Field edge width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-textarea-radius - Field corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-textarea-padding-inline - Field inline padding. Falls back to `--sta-space-3`.
+ * @cssprop --sta-textarea-padding-block - Field block padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-textarea-gap - Space between label, field, hint, count, and error. Falls back to `--sta-space-2`.
+ * @cssprop --sta-textarea-min-size - Minimum field height and button size. The field falls back to `--sta-size-control-min` (40px), its buttons to `--sta-target-size-min` (24 × 24).
+ * @cssprop --sta-textarea-font-size - Typed text; never below 16px. Falls back to `--sta-font-size-md`.
+ * @cssprop --sta-textarea-icon-size - Error icon. Falls back to `--sta-control-size`.
+ * @cssprop --sta-textarea-hint-fg - Hint text and adornments. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-textarea-error-fg - Error text and icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-textarea-bg-disabled - Disabled field background. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-textarea-fg-disabled - Disabled text and edge. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-textarea-bg-readonly - Read-only field background. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-textarea-filled-bg - `variant="filled"`: field background. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-textarea-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge. Falls back to `--sta-border-width-strong`.
+ * @cssprop --sta-textarea-count-fg - The count. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-textarea-count-fg-limit - The count at the limit. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-textarea-max-block-size - `resize="auto"`: a height cap in length units, for when `max-rows` isn't set (`max-rows` wins). Falls back to `none`.
+ * @cssprop --sta-textarea-count-font-size - The count's text size. Falls back to `--sta-type-body-sm-font-size`.
+ * @cssprop --sta-textarea-count-line-height - The count's line height. Falls back to `--sta-type-body-sm-line-height`.
+ * @cssprop --sta-textarea-count-font-weight - The count's weight. Falls back to `--sta-type-body-sm-font-weight`.
+ * @cssprop --sta-textarea-count-letter-spacing - The count's letter spacing. Falls back to `--sta-type-body-sm-letter-spacing`.
+ * @cssprop --sta-textarea-focus-ring-color - Focus ring color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-textarea-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-textarea-focus-ring-offset - Focus ring offset. Falls back to `--sta-focus-ring-offset`.
  */
-@customElement('gs-textarea')
-export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
+@customElement('sta-textarea')
+export class StaTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
   static override styles = styles;
 
   /** Focus goes to the inner native textarea: one tab stop, no host `tabindex`. */
@@ -215,14 +215,14 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
   @property({ attribute: 'max-rows', converter: maxRowsConverter, reflect: true })
   maxRows?: number;
 
-  private resizeValue: GsTextareaResize = 'auto';
+  private resizeValue: StaTextareaResize = 'auto';
 
   /** `auto` (default) grows with the content, `vertical` adds a handle, `none` is fixed (C). */
   @property({ reflect: true, useDefault: true })
-  get resize(): GsTextareaResize {
+  get resize(): StaTextareaResize {
     return this.resizeValue;
   }
-  set resize(value: GsTextareaResize) {
+  set resize(value: StaTextareaResize) {
     const old = this.resizeValue;
     this.resizeValue = toResize(value);
     this.requestUpdate('resize', old);
@@ -235,7 +235,7 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
    * Overrides the count's text for this field (decision G). Unset, the count uses the locale's
    * `characterCount` and `charactersLeft` terms ("120 of 500 characters", "20 characters left").
    */
-  @property({ attribute: false }) countFormatter?: GsTextareaCountFormatter;
+  @property({ attribute: false }) countFormatter?: StaTextareaCountFormatter;
 
   /**
    * The field's look: `outlined` (default), `filled`, or `underlined`. Appearance only. Reflects.
@@ -244,9 +244,9 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-textarea', FIELD_VARIANTS, 'outlined'),
+    converter: variantConverter('sta-textarea', FIELD_VARIANTS, 'outlined'),
   })
-  variant: GsFieldVariant = 'outlined';
+  variant: StaFieldVariant = 'outlined';
 
   /** Built-in text in the element's language (docs/localization.spec.md). */
   private readonly localize = new LocalizeController(this);
@@ -284,7 +284,7 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
   }
 
   /** The count's three texts (decision B): `countFormatter`, else "120 / 500" and the terms. */
-  private countText(): GsTextareaCountText {
+  private countText(): StaTextareaCountText {
     const count = this.value.length;
     const max = this.maxLength;
     const left = Math.max(0, max - count);
@@ -296,7 +296,7 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
     };
   }
 
-  /** @internal The element a `<gs-tooltip>` describes (description controller). */
+  /** @internal The element a `<sta-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.textarea;
   }
@@ -521,6 +521,6 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-textarea': GsTextarea;
+    'sta-textarea': StaTextarea;
   }
 }

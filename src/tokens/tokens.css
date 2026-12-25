@@ -1,7 +1,7 @@
 /*
- * Gesso design tokens: global and semantic tiers.
+ * Staple design tokens: global and semantic tiers.
  *
- * Palette: neutral (2026-12-21, the "Default" theme in the Gesso UI Exploration Figma file):
+ * Palette: neutral (2026-12-21, the "Default" theme in the Staple UI Exploration Figma file):
  * plain grays and a blue accent, so the library looks finished on any site before it is themed.
  * It replaced "Paint Pot" (warm paper, ink-violet neutrals, magenta accent). Token names are
  * stable API. Values may still change when a real token source (e.g. Figma Variables) is
@@ -13,7 +13,7 @@
  *   Semantic  UI roles; always reference a global token.
  *   Component not defined here; read in <name>.styles.ts with a semantic fallback.
  *
- * Themes: light by default. `data-gs-theme` on any element sets the color roles for that
+ * Themes: light by default. `data-sta-theme` on any element sets the color roles for that
  * subtree: "light", "dark", or "system" (follows prefers-color-scheme). Dark is opt-in, so a
  * page that never set up a dark background cannot get dark components on a light page.
  *
@@ -114,468 +114,468 @@
 
   /* Neutral scale: white to near-black, very slightly cool. 25 is a page tint for a page that
      wants its white surfaces to stand out; no role uses it. */
-  --gs-color-gray-0: #ffffff;
-  --gs-color-gray-25: #f7f7f8;
-  --gs-color-gray-50: #f1f1f3;
-  --gs-color-gray-100: #e9e9ec;
-  --gs-color-gray-200: #dcdde0;
-  --gs-color-gray-300: #a9acb3;
-  --gs-color-gray-400: #85888f;
-  --gs-color-gray-450: #7b7e85;
-  --gs-color-gray-500: #62656c;
-  --gs-color-gray-600: #5a5d64;
-  --gs-color-gray-700: #43464c;
-  --gs-color-gray-800: #303236;
-  --gs-color-gray-900: #1f2125;
-  --gs-color-gray-925: #1c1d20;
-  --gs-color-gray-950: #18191c;
+  --sta-color-gray-0: #ffffff;
+  --sta-color-gray-25: #f7f7f8;
+  --sta-color-gray-50: #f1f1f3;
+  --sta-color-gray-100: #e9e9ec;
+  --sta-color-gray-200: #dcdde0;
+  --sta-color-gray-300: #a9acb3;
+  --sta-color-gray-400: #85888f;
+  --sta-color-gray-450: #7b7e85;
+  --sta-color-gray-500: #62656c;
+  --sta-color-gray-600: #5a5d64;
+  --sta-color-gray-700: #43464c;
+  --sta-color-gray-800: #303236;
+  --sta-color-gray-900: #1f2125;
+  --sta-color-gray-925: #1c1d20;
+  --sta-color-gray-950: #18191c;
 
   /* Blue: the accent (actions, selection, focus, and links) and the info tone. 600 is the action
      color; 700 and 800 are its hover and pressed steps. In dark themes 400, 300, and 200. */
-  --gs-color-blue-50: #edf3fc;
-  --gs-color-blue-100: #e3ecf9;
-  --gs-color-blue-200: #b9d2f6;
-  --gs-color-blue-300: #9abdf1;
-  --gs-color-blue-400: #7ba7ea;
-  --gs-color-blue-500: #3a7bd9;
-  --gs-color-blue-600: #1f5fbf;
-  --gs-color-blue-700: #194e9d;
-  --gs-color-blue-800: #143f80;
-  --gs-color-blue-900: #1b3459;
-  --gs-color-blue-950: #17253a;
+  --sta-color-blue-50: #edf3fc;
+  --sta-color-blue-100: #e3ecf9;
+  --sta-color-blue-200: #b9d2f6;
+  --sta-color-blue-300: #9abdf1;
+  --sta-color-blue-400: #7ba7ea;
+  --sta-color-blue-500: #3a7bd9;
+  --sta-color-blue-600: #1f5fbf;
+  --sta-color-blue-700: #194e9d;
+  --sta-color-blue-800: #143f80;
+  --sta-color-blue-900: #1b3459;
+  --sta-color-blue-950: #17253a;
 
   /* Purple: visited links only. */
-  --gs-color-purple-300: #c9adf0;
-  --gs-color-purple-600: #6a3fa0;
+  --sta-color-purple-300: #c9adf0;
+  --sta-color-purple-600: #6a3fa0;
 
   /* Magenta: no role uses it since 2026-12-21 (it was the accent). Kept because token names are
      stable API: point the action, selected, link, and focus roles at it to bring it back. */
-  --gs-color-magenta-50: #fbf2f1;
-  --gs-color-magenta-100: #f7e8ea;
-  --gs-color-magenta-200: #f9c8da;
-  --gs-color-magenta-300: #febad5;
-  --gs-color-magenta-400: #fa9dc3;
-  --gs-color-magenta-500: #f280b1;
-  --gs-color-magenta-600: #b0266f;
-  --gs-color-magenta-700: #97215f;
-  --gs-color-magenta-800: #821c52;
-  --gs-color-magenta-900: #4c1e33;
-  --gs-color-magenta-950: #381826;
+  --sta-color-magenta-50: #fbf2f1;
+  --sta-color-magenta-100: #f7e8ea;
+  --sta-color-magenta-200: #f9c8da;
+  --sta-color-magenta-300: #febad5;
+  --sta-color-magenta-400: #fa9dc3;
+  --sta-color-magenta-500: #f280b1;
+  --sta-color-magenta-600: #b0266f;
+  --sta-color-magenta-700: #97215f;
+  --sta-color-magenta-800: #821c52;
+  --sta-color-magenta-900: #4c1e33;
+  --sta-color-magenta-950: #381826;
 
   /* Status hues for the success, warning, and danger tones (alerts). */
-  --gs-color-red-50: #fdefee;
-  --gs-color-red-100: #fde3e3;
-  --gs-color-red-300: #ff958d;
-  --gs-color-red-400: #ee6b62;
-  --gs-color-red-600: #c2322b;
-  --gs-color-red-700: #942019;
-  --gs-color-red-900: #6b1518;
-  --gs-color-red-950: #3a1b19;
-  --gs-color-amber-50: #fdf4e2;
-  --gs-color-amber-100: #feedc7;
-  --gs-color-amber-300: #f0cb7a;
-  --gs-color-amber-400: #e5b550;
-  --gs-color-amber-600: #946000;
-  --gs-color-amber-700: #6b4500;
-  --gs-color-amber-900: #553600;
-  --gs-color-amber-950: #2e2411;
-  --gs-color-green-50: #ebf6ef;
-  --gs-color-green-100: #def1e5;
-  --gs-color-green-200: #a5dbb9;
-  --gs-color-green-300: #92dcb2;
-  --gs-color-green-400: #77d09d;
-  --gs-color-green-500: #5cc489;
-  --gs-color-green-600: #1a7a45;
-  --gs-color-green-700: #16663a;
-  --gs-color-green-800: #12532f;
-  --gs-color-green-900: #1a3a27;
-  --gs-color-green-950: #14291d;
+  --sta-color-red-50: #fdefee;
+  --sta-color-red-100: #fde3e3;
+  --sta-color-red-300: #ff958d;
+  --sta-color-red-400: #ee6b62;
+  --sta-color-red-600: #c2322b;
+  --sta-color-red-700: #942019;
+  --sta-color-red-900: #6b1518;
+  --sta-color-red-950: #3a1b19;
+  --sta-color-amber-50: #fdf4e2;
+  --sta-color-amber-100: #feedc7;
+  --sta-color-amber-300: #f0cb7a;
+  --sta-color-amber-400: #e5b550;
+  --sta-color-amber-600: #946000;
+  --sta-color-amber-700: #6b4500;
+  --sta-color-amber-900: #553600;
+  --sta-color-amber-950: #2e2411;
+  --sta-color-green-50: #ebf6ef;
+  --sta-color-green-100: #def1e5;
+  --sta-color-green-200: #a5dbb9;
+  --sta-color-green-300: #92dcb2;
+  --sta-color-green-400: #77d09d;
+  --sta-color-green-500: #5cc489;
+  --sta-color-green-600: #1a7a45;
+  --sta-color-green-700: #16663a;
+  --sta-color-green-800: #12532f;
+  --sta-color-green-900: #1a3a27;
+  --sta-color-green-950: #14291d;
 
   /* Spacing scale (step name = size in px at a 16px root) */
-  --gs-scale-space-0: 0;
-  --gs-scale-space-2: 0.125rem;
-  --gs-scale-space-4: 0.25rem;
-  --gs-scale-space-8: 0.5rem;
-  --gs-scale-space-12: 0.75rem;
-  --gs-scale-space-16: 1rem;
-  --gs-scale-space-20: 1.25rem;
-  --gs-scale-space-24: 1.5rem;
-  --gs-scale-space-32: 2rem;
-  --gs-scale-space-48: 3rem;
+  --sta-scale-space-0: 0;
+  --sta-scale-space-2: 0.125rem;
+  --sta-scale-space-4: 0.25rem;
+  --sta-scale-space-8: 0.5rem;
+  --sta-scale-space-12: 0.75rem;
+  --sta-scale-space-16: 1rem;
+  --sta-scale-space-20: 1.25rem;
+  --sta-scale-space-24: 1.5rem;
+  --sta-scale-space-32: 2rem;
+  --sta-scale-space-48: 3rem;
 
   /* Radius scale (step name = size in px at a 16px root) */
-  --gs-scale-radius-0: 0;
-  --gs-scale-radius-2: 0.125rem;
-  --gs-scale-radius-4: 0.25rem;
-  --gs-scale-radius-6: 0.375rem;
-  --gs-scale-radius-8: 0.5rem;
-  --gs-scale-radius-10: 0.625rem;
-  --gs-scale-radius-12: 0.75rem;
-  --gs-scale-radius-14: 0.875rem;
-  --gs-scale-radius-full: 9999px;
+  --sta-scale-radius-0: 0;
+  --sta-scale-radius-2: 0.125rem;
+  --sta-scale-radius-4: 0.25rem;
+  --sta-scale-radius-6: 0.375rem;
+  --sta-scale-radius-8: 0.5rem;
+  --sta-scale-radius-10: 0.625rem;
+  --sta-scale-radius-12: 0.75rem;
+  --sta-scale-radius-14: 0.875rem;
+  --sta-scale-radius-full: 9999px;
 
   /* Border width scale (px) */
-  --gs-scale-border-width-1: 1px;
-  --gs-scale-border-width-2: 2px;
+  --sta-scale-border-width-1: 1px;
+  --sta-scale-border-width-2: 2px;
 
   /* Size scale (step name = size in px at a 16px root) */
-  --gs-scale-size-3: 0.1875rem;
-  --gs-scale-size-16: 1rem;
-  --gs-scale-size-18: 1.125rem;
-  --gs-scale-size-22: 1.375rem;
-  --gs-scale-size-24: 1.5rem;
-  --gs-scale-size-32: 2rem;
-  --gs-scale-size-40: 2.5rem;
-  --gs-scale-size-48: 3rem;
-  --gs-scale-size-56: 3.5rem;
-  --gs-scale-size-160: 10rem;
-  --gs-scale-size-192: 12rem;
-  --gs-scale-size-240: 15rem;
-  --gs-scale-size-256: 16rem;
-  --gs-scale-size-320: 20rem;
-  --gs-scale-size-384: 24rem;
-  --gs-scale-size-512: 32rem;
-  --gs-scale-size-576: 36rem;
+  --sta-scale-size-3: 0.1875rem;
+  --sta-scale-size-16: 1rem;
+  --sta-scale-size-18: 1.125rem;
+  --sta-scale-size-22: 1.375rem;
+  --sta-scale-size-24: 1.5rem;
+  --sta-scale-size-32: 2rem;
+  --sta-scale-size-40: 2.5rem;
+  --sta-scale-size-48: 3rem;
+  --sta-scale-size-56: 3.5rem;
+  --sta-scale-size-160: 10rem;
+  --sta-scale-size-192: 12rem;
+  --sta-scale-size-240: 15rem;
+  --sta-scale-size-256: 16rem;
+  --sta-scale-size-320: 20rem;
+  --sta-scale-size-384: 24rem;
+  --sta-scale-size-512: 32rem;
+  --sta-scale-size-576: 36rem;
 
   /* Shadow scale (step name = largest blur radius in px) */
-  --gs-scale-shadow-8: 0 0.125rem 0.5rem rgb(17 17 20 / 0.2);
-  --gs-scale-shadow-16: 0 1px 2px rgb(18 18 18 / 0.08), 0 0.375rem 1rem rgb(18 18 18 / 0.12);
-  --gs-scale-shadow-16-dark: 0 1px 2px rgb(0 0 0 / 0.4), 0 0.5rem 1rem rgb(0 0 0 / 0.5);
-  --gs-scale-shadow-28: 0 1px 2px rgb(28 29 32 / 0.08), 0 0.625rem 1.75rem rgb(28 29 32 / 0.16);
-  --gs-scale-shadow-28-dark: 0 1px 2px rgb(0 0 0 / 0.4), 0 0.625rem 1.75rem rgb(0 0 0 / 0.6);
+  --sta-scale-shadow-8: 0 0.125rem 0.5rem rgb(17 17 20 / 0.2);
+  --sta-scale-shadow-16: 0 1px 2px rgb(18 18 18 / 0.08), 0 0.375rem 1rem rgb(18 18 18 / 0.12);
+  --sta-scale-shadow-16-dark: 0 1px 2px rgb(0 0 0 / 0.4), 0 0.5rem 1rem rgb(0 0 0 / 0.5);
+  --sta-scale-shadow-28: 0 1px 2px rgb(28 29 32 / 0.08), 0 0.625rem 1.75rem rgb(28 29 32 / 0.16);
+  --sta-scale-shadow-28-dark: 0 1px 2px rgb(0 0 0 / 0.4), 0 0.625rem 1.75rem rgb(0 0 0 / 0.6);
 
   /* Key shadows: a soft 1px edge below. The pressed forms keep the layer at zero offset and blur,
      so the change can ease. */
-  --gs-scale-shadow-key: 0 1px 2px rgb(28 29 32 / 0.16);
-  --gs-scale-shadow-key-pressed: 0 0 0 rgb(28 29 32 / 0.16);
-  --gs-scale-shadow-key-dark: 0 1px 2px rgb(0 0 0 / 0.5);
-  --gs-scale-shadow-key-pressed-dark: 0 0 0 rgb(0 0 0 / 0.5);
+  --sta-scale-shadow-key: 0 1px 2px rgb(28 29 32 / 0.16);
+  --sta-scale-shadow-key-pressed: 0 0 0 rgb(28 29 32 / 0.16);
+  --sta-scale-shadow-key-dark: 0 1px 2px rgb(0 0 0 / 0.5);
+  --sta-scale-shadow-key-pressed-dark: 0 0 0 rgb(0 0 0 / 0.5);
 
   /* Font weight scale */
-  --gs-scale-font-weight-400: 400;
-  --gs-scale-font-weight-500: 500;
-  --gs-scale-font-weight-600: 600;
+  --sta-scale-font-weight-400: 400;
+  --sta-scale-font-weight-500: 500;
+  --sta-scale-font-weight-600: 600;
 
   /* Font size scale (step name = size in px at a 16px root) */
-  --gs-scale-font-12: 0.75rem;
-  --gs-scale-font-14: 0.875rem;
-  --gs-scale-font-16: 1rem;
-  --gs-scale-font-18: 1.125rem;
-  --gs-scale-font-20: 1.25rem;
-  --gs-scale-font-22: 1.375rem;
-  --gs-scale-font-24: 1.5rem;
-  --gs-scale-font-28: 1.75rem;
-  --gs-scale-font-32: 2rem;
-  --gs-scale-font-36: 2.25rem;
-  --gs-scale-font-40: 2.5rem;
-  --gs-scale-font-48: 3rem;
+  --sta-scale-font-12: 0.75rem;
+  --sta-scale-font-14: 0.875rem;
+  --sta-scale-font-16: 1rem;
+  --sta-scale-font-18: 1.125rem;
+  --sta-scale-font-20: 1.25rem;
+  --sta-scale-font-22: 1.375rem;
+  --sta-scale-font-24: 1.5rem;
+  --sta-scale-font-28: 1.75rem;
+  --sta-scale-font-32: 2rem;
+  --sta-scale-font-36: 2.25rem;
+  --sta-scale-font-40: 2.5rem;
+  --sta-scale-font-48: 3rem;
 
   /* Fluid font sizes (step name = px at a 16px root, from 40em to 80em wide). The preferred
      value keeps a rem term, so text still grows with browser zoom and text size (WCAG 1.4.4). */
-  --gs-scale-font-fluid-22-24: clamp(
-    var(--gs-scale-font-22),
+  --sta-scale-font-fluid-22-24: clamp(
+    var(--sta-scale-font-22),
     1.25rem + 0.3125vw,
-    var(--gs-scale-font-24)
+    var(--sta-scale-font-24)
   );
-  --gs-scale-font-fluid-28-32: clamp(
-    var(--gs-scale-font-28),
+  --sta-scale-font-fluid-28-32: clamp(
+    var(--sta-scale-font-28),
     1.5rem + 0.625vw,
-    var(--gs-scale-font-32)
+    var(--sta-scale-font-32)
   );
-  --gs-scale-font-fluid-32-40: clamp(
-    var(--gs-scale-font-32),
+  --sta-scale-font-fluid-32-40: clamp(
+    var(--sta-scale-font-32),
     1.5rem + 1.25vw,
-    var(--gs-scale-font-40)
+    var(--sta-scale-font-40)
   );
-  --gs-scale-font-fluid-36-48: clamp(
-    var(--gs-scale-font-36),
+  --sta-scale-font-fluid-36-48: clamp(
+    var(--sta-scale-font-36),
     1.5rem + 1.875vw,
-    var(--gs-scale-font-48)
+    var(--sta-scale-font-48)
   );
 
   /* Line height scale (step name = ratio × 100) */
-  --gs-scale-leading-110: 1.1;
-  --gs-scale-leading-120: 1.2;
-  --gs-scale-leading-125: 1.25;
-  --gs-scale-leading-130: 1.3;
-  --gs-scale-leading-140: 1.4;
-  --gs-scale-leading-150: 1.5;
-  --gs-scale-leading-175: 1.75;
+  --sta-scale-leading-110: 1.1;
+  --sta-scale-leading-120: 1.2;
+  --sta-scale-leading-125: 1.25;
+  --sta-scale-leading-130: 1.3;
+  --sta-scale-leading-140: 1.4;
+  --sta-scale-leading-150: 1.5;
+  --sta-scale-leading-175: 1.75;
 
   /* Letter spacing scale (step name = em × 100) */
-  --gs-scale-tracking-n1: -0.01em;
-  --gs-scale-tracking-0: 0em;
-  --gs-scale-tracking-4: 0.04em;
+  --sta-scale-tracking-n1: -0.01em;
+  --sta-scale-tracking-0: 0em;
+  --sta-scale-tracking-4: 0.04em;
 
   /* Line length scale (step name = characters) */
-  --gs-scale-measure-65: 65ch;
+  --sta-scale-measure-65: 65ch;
 
   /* Motion scale (step name = duration in ms) */
-  --gs-scale-duration-0: 0s;
-  --gs-scale-duration-120: 120ms;
-  --gs-scale-duration-200: 200ms;
-  --gs-scale-duration-1500: 1500ms;
-  --gs-scale-easing-out: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --sta-scale-duration-0: 0s;
+  --sta-scale-duration-120: 120ms;
+  --sta-scale-duration-200: 200ms;
+  --sta-scale-duration-1500: 1500ms;
+  --sta-scale-easing-out: cubic-bezier(0.2, 0.9, 0.1, 1);
   /* Zoom scale (step name = percent) */
-  --gs-scale-zoom-96: 0.96;
-  --gs-scale-zoom-100: 1;
+  --sta-scale-zoom-96: 0.96;
+  --sta-scale-zoom-100: 1;
 
   /* Focus ring primitives */
-  --gs-scale-outline-width-2: 2px;
-  --gs-scale-outline-width-3: 3px;
-  --gs-scale-outline-offset-2: 2px;
-  --gs-scale-outline-color-accent: var(--gs-color-green-600);
+  --sta-scale-outline-width-2: 2px;
+  --sta-scale-outline-width-3: 3px;
+  --sta-scale-outline-offset-2: 2px;
+  --sta-scale-outline-color-accent: var(--sta-color-green-600);
 
   /* ------------------------------------------------------------------ */
   /* Semantic tier: the same in every theme                              */
   /* ------------------------------------------------------------------ */
 
   /* Spacing */
-  --gs-space-0: var(--gs-scale-space-0);
-  --gs-space-1: var(--gs-scale-space-4);
-  --gs-space-2: var(--gs-scale-space-8);
-  --gs-space-3: var(--gs-scale-space-12);
-  --gs-space-4: var(--gs-scale-space-16);
-  --gs-space-5: var(--gs-scale-space-20);
-  --gs-space-6: var(--gs-scale-space-24);
-  --gs-space-8: var(--gs-scale-space-32);
+  --sta-space-0: var(--sta-scale-space-0);
+  --sta-space-1: var(--sta-scale-space-4);
+  --sta-space-2: var(--sta-scale-space-8);
+  --sta-space-3: var(--sta-scale-space-12);
+  --sta-space-4: var(--sta-scale-space-16);
+  --sta-space-5: var(--sta-scale-space-20);
+  --sta-space-6: var(--sta-scale-space-24);
+  --sta-space-8: var(--sta-scale-space-32);
 
   /* Radius by size */
-  --gs-radius-none: var(--gs-scale-radius-0);
-  --gs-radius-sm: var(--gs-scale-radius-2);
-  --gs-radius-md: var(--gs-scale-radius-4);
-  --gs-radius-lg: var(--gs-scale-radius-8);
-  --gs-radius-full: var(--gs-scale-radius-full);
+  --sta-radius-none: var(--sta-scale-radius-0);
+  --sta-radius-sm: var(--sta-scale-radius-2);
+  --sta-radius-md: var(--sta-scale-radius-4);
+  --sta-radius-lg: var(--sta-scale-radius-8);
+  --sta-radius-full: var(--sta-scale-radius-full);
 
   /* Radius by role: small marks (checkbox, tooltip), buttons (and the buttons inside fields),
      fields, popups, panels (cards, alerts), and tabs (inside their track, whose radius adds the
      track padding) */
-  --gs-radius-box: var(--gs-scale-radius-4);
-  --gs-radius-button: var(--gs-scale-radius-6);
-  --gs-radius-control: var(--gs-scale-radius-6);
-  --gs-radius-popup: var(--gs-scale-radius-8);
-  --gs-radius-panel: var(--gs-scale-radius-8);
-  --gs-radius-tab: var(--gs-scale-radius-4);
+  --sta-radius-box: var(--sta-scale-radius-4);
+  --sta-radius-button: var(--sta-scale-radius-6);
+  --sta-radius-control: var(--sta-scale-radius-6);
+  --sta-radius-popup: var(--sta-scale-radius-8);
+  --sta-radius-panel: var(--sta-scale-radius-8);
+  --sta-radius-tab: var(--sta-scale-radius-4);
 
   /* Borders */
-  --gs-border-width: var(--gs-scale-border-width-1);
+  --sta-border-width: var(--sta-scale-border-width-1);
   /* A boundary drawn on one side only (an underlined field), so it carries the 3:1 edge */
-  --gs-border-width-strong: var(--gs-scale-border-width-2);
+  --sta-border-width-strong: var(--sta-scale-border-width-2);
 
   /* Type: components inherit the page font; only the weight of control labels is set
      (medium for button labels, tabs, and field labels; strong for headings and emphasis) */
-  --gs-font-weight-normal: var(--gs-scale-font-weight-400);
-  --gs-font-weight-medium: var(--gs-scale-font-weight-500);
-  --gs-font-weight-strong: var(--gs-scale-font-weight-600);
+  --sta-font-weight-normal: var(--sta-scale-font-weight-400);
+  --sta-font-weight-medium: var(--sta-scale-font-weight-500);
+  --sta-font-weight-strong: var(--sta-scale-font-weight-600);
 
   /* Type scale for utilities and prose (src/utilities); components inherit the page's size */
-  --gs-font-size-xs: var(--gs-scale-font-12);
-  --gs-font-size-sm: var(--gs-scale-font-14);
-  --gs-font-size-md: var(--gs-scale-font-16);
-  --gs-font-size-lg: var(--gs-scale-font-18);
-  --gs-font-size-xl: var(--gs-scale-font-20);
-  --gs-font-size-2xl: var(--gs-scale-font-24);
-  --gs-font-size-3xl: var(--gs-scale-font-32);
-  --gs-line-height-tight: var(--gs-scale-leading-120);
-  --gs-line-height-normal: var(--gs-scale-leading-150);
-  --gs-line-height-loose: var(--gs-scale-leading-175);
-  --gs-letter-spacing-tight: var(--gs-scale-tracking-n1);
-  --gs-letter-spacing-normal: var(--gs-scale-tracking-0);
-  --gs-letter-spacing-wide: var(--gs-scale-tracking-4);
+  --sta-font-size-xs: var(--sta-scale-font-12);
+  --sta-font-size-sm: var(--sta-scale-font-14);
+  --sta-font-size-md: var(--sta-scale-font-16);
+  --sta-font-size-lg: var(--sta-scale-font-18);
+  --sta-font-size-xl: var(--sta-scale-font-20);
+  --sta-font-size-2xl: var(--sta-scale-font-24);
+  --sta-font-size-3xl: var(--sta-scale-font-32);
+  --sta-line-height-tight: var(--sta-scale-leading-120);
+  --sta-line-height-normal: var(--sta-scale-leading-150);
+  --sta-line-height-loose: var(--sta-scale-leading-175);
+  --sta-letter-spacing-tight: var(--sta-scale-tracking-n1);
+  --sta-letter-spacing-normal: var(--sta-scale-tracking-0);
+  --sta-letter-spacing-wide: var(--sta-scale-tracking-4);
 
   /* Type roles (docs/text-field-type-variant.plan.md, section 2): size, line height, weight, and
      letter spacing per role. Display and headline sizes are fluid; the others are fixed. Page
-     text uses them through the gs-type--<role> utilities; components only for secondary text
+     text uses them through the sta-type--<role> utilities; components only for secondary text
      (CLAUDE.md section 4). Caption is for non-essential text only, never errors. Roles point at
      the semantic size, weight, and spacing steps (not global ones) on purpose, so a theme that
      changes those steps changes the roles too. */
-  --gs-type-display-lg-font-size: var(--gs-scale-font-fluid-36-48);
-  --gs-type-display-lg-line-height: var(--gs-scale-leading-110);
-  --gs-type-display-lg-font-weight: var(--gs-font-weight-strong);
-  --gs-type-display-lg-letter-spacing: var(--gs-letter-spacing-tight);
-  --gs-type-display-md-font-size: var(--gs-scale-font-fluid-32-40);
-  --gs-type-display-md-line-height: var(--gs-scale-leading-110);
-  --gs-type-display-md-font-weight: var(--gs-font-weight-strong);
-  --gs-type-display-md-letter-spacing: var(--gs-letter-spacing-tight);
-  --gs-type-headline-lg-font-size: var(--gs-scale-font-fluid-28-32);
-  --gs-type-headline-lg-line-height: var(--gs-line-height-tight);
-  --gs-type-headline-lg-font-weight: var(--gs-font-weight-strong);
-  --gs-type-headline-lg-letter-spacing: var(--gs-letter-spacing-tight);
-  --gs-type-headline-md-font-size: var(--gs-scale-font-fluid-22-24);
-  --gs-type-headline-md-line-height: var(--gs-line-height-tight);
-  --gs-type-headline-md-font-weight: var(--gs-font-weight-strong);
-  --gs-type-headline-md-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-headline-sm-font-size: var(--gs-font-size-xl);
-  --gs-type-headline-sm-line-height: var(--gs-scale-leading-130);
-  --gs-type-headline-sm-font-weight: var(--gs-font-weight-strong);
-  --gs-type-headline-sm-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-title-md-font-size: var(--gs-font-size-lg);
-  --gs-type-title-md-line-height: var(--gs-scale-leading-140);
-  --gs-type-title-md-font-weight: var(--gs-font-weight-strong);
-  --gs-type-title-md-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-title-sm-font-size: var(--gs-font-size-md);
-  --gs-type-title-sm-line-height: var(--gs-scale-leading-140);
-  --gs-type-title-sm-font-weight: var(--gs-font-weight-strong);
-  --gs-type-title-sm-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-body-lg-font-size: var(--gs-font-size-lg);
-  --gs-type-body-lg-line-height: var(--gs-line-height-normal);
-  --gs-type-body-lg-font-weight: var(--gs-font-weight-normal);
-  --gs-type-body-lg-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-body-md-font-size: var(--gs-font-size-md);
-  --gs-type-body-md-line-height: var(--gs-line-height-normal);
-  --gs-type-body-md-font-weight: var(--gs-font-weight-normal);
-  --gs-type-body-md-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-body-sm-font-size: var(--gs-font-size-sm);
-  --gs-type-body-sm-line-height: var(--gs-line-height-normal);
-  --gs-type-body-sm-font-weight: var(--gs-font-weight-normal);
-  --gs-type-body-sm-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-label-md-font-size: var(--gs-font-size-md);
-  --gs-type-label-md-line-height: var(--gs-scale-leading-125);
-  --gs-type-label-md-font-weight: var(--gs-font-weight-medium);
-  --gs-type-label-md-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-label-sm-font-size: var(--gs-font-size-sm);
-  --gs-type-label-sm-line-height: var(--gs-scale-leading-125);
-  --gs-type-label-sm-font-weight: var(--gs-font-weight-medium);
-  --gs-type-label-sm-letter-spacing: var(--gs-letter-spacing-normal);
-  --gs-type-caption-font-size: var(--gs-font-size-xs);
-  --gs-type-caption-line-height: var(--gs-scale-leading-140);
-  --gs-type-caption-font-weight: var(--gs-font-weight-normal);
-  --gs-type-caption-letter-spacing: var(--gs-letter-spacing-wide);
+  --sta-type-display-lg-font-size: var(--sta-scale-font-fluid-36-48);
+  --sta-type-display-lg-line-height: var(--sta-scale-leading-110);
+  --sta-type-display-lg-font-weight: var(--sta-font-weight-strong);
+  --sta-type-display-lg-letter-spacing: var(--sta-letter-spacing-tight);
+  --sta-type-display-md-font-size: var(--sta-scale-font-fluid-32-40);
+  --sta-type-display-md-line-height: var(--sta-scale-leading-110);
+  --sta-type-display-md-font-weight: var(--sta-font-weight-strong);
+  --sta-type-display-md-letter-spacing: var(--sta-letter-spacing-tight);
+  --sta-type-headline-lg-font-size: var(--sta-scale-font-fluid-28-32);
+  --sta-type-headline-lg-line-height: var(--sta-line-height-tight);
+  --sta-type-headline-lg-font-weight: var(--sta-font-weight-strong);
+  --sta-type-headline-lg-letter-spacing: var(--sta-letter-spacing-tight);
+  --sta-type-headline-md-font-size: var(--sta-scale-font-fluid-22-24);
+  --sta-type-headline-md-line-height: var(--sta-line-height-tight);
+  --sta-type-headline-md-font-weight: var(--sta-font-weight-strong);
+  --sta-type-headline-md-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-headline-sm-font-size: var(--sta-font-size-xl);
+  --sta-type-headline-sm-line-height: var(--sta-scale-leading-130);
+  --sta-type-headline-sm-font-weight: var(--sta-font-weight-strong);
+  --sta-type-headline-sm-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-title-md-font-size: var(--sta-font-size-lg);
+  --sta-type-title-md-line-height: var(--sta-scale-leading-140);
+  --sta-type-title-md-font-weight: var(--sta-font-weight-strong);
+  --sta-type-title-md-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-title-sm-font-size: var(--sta-font-size-md);
+  --sta-type-title-sm-line-height: var(--sta-scale-leading-140);
+  --sta-type-title-sm-font-weight: var(--sta-font-weight-strong);
+  --sta-type-title-sm-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-body-lg-font-size: var(--sta-font-size-lg);
+  --sta-type-body-lg-line-height: var(--sta-line-height-normal);
+  --sta-type-body-lg-font-weight: var(--sta-font-weight-normal);
+  --sta-type-body-lg-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-body-md-font-size: var(--sta-font-size-md);
+  --sta-type-body-md-line-height: var(--sta-line-height-normal);
+  --sta-type-body-md-font-weight: var(--sta-font-weight-normal);
+  --sta-type-body-md-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-body-sm-font-size: var(--sta-font-size-sm);
+  --sta-type-body-sm-line-height: var(--sta-line-height-normal);
+  --sta-type-body-sm-font-weight: var(--sta-font-weight-normal);
+  --sta-type-body-sm-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-label-md-font-size: var(--sta-font-size-md);
+  --sta-type-label-md-line-height: var(--sta-scale-leading-125);
+  --sta-type-label-md-font-weight: var(--sta-font-weight-medium);
+  --sta-type-label-md-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-label-sm-font-size: var(--sta-font-size-sm);
+  --sta-type-label-sm-line-height: var(--sta-scale-leading-125);
+  --sta-type-label-sm-font-weight: var(--sta-font-weight-medium);
+  --sta-type-label-sm-letter-spacing: var(--sta-letter-spacing-normal);
+  --sta-type-caption-font-size: var(--sta-font-size-xs);
+  --sta-type-caption-line-height: var(--sta-scale-leading-140);
+  --sta-type-caption-font-weight: var(--sta-font-weight-normal);
+  --sta-type-caption-letter-spacing: var(--sta-letter-spacing-wide);
 
   /* Comfortable line length for long-form text (prose) */
-  --gs-measure: var(--gs-scale-measure-65);
-  --gs-font-family-code: ui-monospace, monospace;
+  --sta-measure: var(--sta-scale-measure-65);
+  --sta-font-family-code: ui-monospace, monospace;
 
   /* Visual size of a small control's box, e.g. a checkbox (not its pointer target) */
-  --gs-control-size: var(--gs-scale-size-16);
+  --sta-control-size: var(--sta-scale-size-16);
 
   /* Minimum pointer target size (WCAG 2.2 SC 2.5.8, CLAUDE.md 3.6: 24×24 CSS px) */
-  --gs-target-size-min: var(--gs-scale-size-24);
+  --sta-target-size-min: var(--sta-scale-size-24);
 
   /* Minimum block size of a control with a text label or value: buttons, text fields, select
      and combobox triggers (40px). Small marks (checkbox, switch, tabs) keep the target size. */
-  --gs-size-control-min: var(--gs-scale-size-40);
+  --sta-size-control-min: var(--sta-scale-size-40);
 
   /* Button sizes around that 40px (size="m"): xs is the 24px target floor, never smaller */
-  --gs-size-control-xs: var(--gs-scale-size-24);
-  --gs-size-control-sm: var(--gs-scale-size-32);
-  --gs-size-control-lg: var(--gs-scale-size-48);
-  --gs-size-control-xl: var(--gs-scale-size-56);
+  --sta-size-control-xs: var(--sta-scale-size-24);
+  --sta-size-control-sm: var(--sta-scale-size-32);
+  --sta-size-control-lg: var(--sta-scale-size-48);
+  --sta-size-control-xl: var(--sta-scale-size-56);
 
   /* Checkbox box and radio circle (18px), inside the 24px target */
-  --gs-size-check: var(--gs-scale-size-18);
+  --sta-size-check: var(--sta-scale-size-18);
 
   /* Switch track (40 × 22px) and thumb (16px, 3px from the track's outer edge) */
-  --gs-size-switch-inline: var(--gs-scale-size-40);
-  --gs-size-switch-block: var(--gs-scale-size-22);
-  --gs-size-switch-thumb: var(--gs-scale-size-16);
+  --sta-size-switch-inline: var(--sta-scale-size-40);
+  --sta-size-switch-block: var(--sta-scale-size-22);
+  --sta-size-switch-thumb: var(--sta-scale-size-16);
 
   /* Width of the inline-start bar that marks the active item in a list */
-  --gs-indicator-width: var(--gs-scale-size-3);
+  --sta-indicator-width: var(--sta-scale-size-3);
 
   /* Popups: tooltips, listboxes, menus (anchored to a trigger, in the top layer) */
-  --gs-popup-max-inline-size: var(--gs-scale-size-320);
-  --gs-popup-max-block-size: var(--gs-scale-size-320);
+  --sta-popup-max-inline-size: var(--sta-scale-size-320);
+  --sta-popup-max-block-size: var(--sta-scale-size-320);
 
   /* Dialogs: the default width of a modal dialog (it never outgrows the viewport) */
-  --gs-size-dialog: var(--gs-scale-size-512);
+  --sta-size-dialog: var(--sta-scale-size-512);
 
   /* Drawers: the width of a start or end drawer, and the most height of a top or bottom one (it
      never outgrows the viewport; drawer.spec.md decision E) */
-  --gs-size-drawer: var(--gs-scale-size-320);
+  --sta-size-drawer: var(--sta-scale-size-320);
 
   /* Toasts: the width of a toast above the narrow layout (it never outgrows the viewport) */
-  --gs-size-toast: var(--gs-scale-size-384);
+  --sta-size-toast: var(--sta-scale-size-384);
 
   /* Meters: the shortest a meter's bar gets when nothing gives it a width (a native <meter> has a
      built-in width; a drawn bar doesn't) */
-  --gs-size-meter: var(--gs-scale-size-160);
+  --sta-size-meter: var(--sta-scale-size-160);
 
   /* Avatars: the default size of an avatar, the control height (avatar.spec.md, decision H) */
-  --gs-size-avatar: var(--gs-scale-size-40);
+  --sta-size-avatar: var(--sta-scale-size-40);
 
   /* File uploads: the narrowest a file upload gets when nothing gives it a width (its width
      container gives it no width of its own); never wider than its container */
-  --gs-size-file-upload: var(--gs-scale-size-320);
+  --sta-size-file-upload: var(--sta-scale-size-320);
 
   /* Paginations: the narrowest a pagination gets when nothing gives it a width (its width
      container gives it no width of its own); wide enough for the compact row on one line, and
      never wider than its container (pagination.spec.md, amendment S2) */
-  --gs-size-pagination: var(--gs-scale-size-320);
+  --sta-size-pagination: var(--sta-scale-size-320);
 
   /* Timelines: the narrowest a timeline gets when nothing gives it a width (its own container
      gives it none), and the narrowest each horizontal item gets, so a long timeline scrolls
      instead of squeezing items to their longest word (timeline.spec.md, amendment V1) */
-  --gs-size-timeline: var(--gs-scale-size-192);
+  --sta-size-timeline: var(--sta-scale-size-192);
 
   /* Steps: the narrowest each horizontal step gets, so a label and its hint fit under the marker
      (four steps need 664px before the compact form), and the narrowest the whole component gets
      when nothing gives it a width (steps.visual.md, open item 3) */
-  --gs-size-steps-item: var(--gs-scale-size-160);
-  --gs-size-steps: var(--gs-scale-size-256);
+  --sta-size-steps-item: var(--sta-scale-size-160);
+  --sta-size-steps: var(--sta-scale-size-256);
 
   /* Color pickers: the saturation-and-brightness area, 3:2; it shrinks to a narrower container
      (color-picker.spec.md, Tokens) */
-  --gs-size-color-area: var(--gs-scale-size-240);
-  --gs-size-color-area-block: var(--gs-scale-size-160);
+  --sta-size-color-area: var(--sta-scale-size-240);
+  --sta-size-color-area-block: var(--sta-scale-size-160);
 
   /* Listboxes: the height of a listbox before it scrolls (about eight options) */
-  --gs-size-listbox: var(--gs-scale-size-256);
+  --sta-size-listbox: var(--sta-scale-size-256);
 
   /* Tables: the height of a table with a sticky header row before it scrolls */
-  --gs-size-table: var(--gs-scale-size-384);
+  --sta-size-table: var(--sta-scale-size-384);
 
   /* Icons in running text (Link's new-tab, external, and download icons): sized from the text
      around them, so they scale with it, with a small gap before them */
-  --gs-size-icon-inline: 0.875em;
-  --gs-space-icon-inline: 0.25em;
+  --sta-size-icon-inline: 0.875em;
+  --sta-space-icon-inline: 0.25em;
 
-  /* Icons (gs-icon): one em of the text around them; the built-in drawings' stroke in their
+  /* Icons (sta-icon): one em of the text around them; the built-in drawings' stroke in their
      16 × 16 viewBox (1.5px at 16px); and the offset that centers an icon on the capitals of the
      text beside it (measured, icon.spec.md amendment V4) */
-  --gs-size-icon: 1em;
-  --gs-stroke-width-icon: 1.5;
-  --gs-space-icon-baseline: -0.125em;
+  --sta-size-icon: 1em;
+  --sta-stroke-width-icon: 1.5;
+  --sta-space-icon-baseline: -0.125em;
 
   /* Spinbuttons: the default width of a number field with its buttons (a few digits; it doesn't
      stretch like a text field) */
-  --gs-size-spinbutton: var(--gs-scale-size-160);
+  --sta-size-spinbutton: var(--sta-scale-size-160);
 
   /* Grids: the narrowest column an auto-fit / auto-fill grid makes before wrapping (utilities) */
-  --gs-size-grid-min: var(--gs-scale-size-256);
+  --sta-size-grid-min: var(--sta-scale-size-256);
 
-  /* Widths: a scale for content blocks (forms, panels, notices), used by the gs-width and
-     gs-max-width utilities */
-  --gs-width-xs: var(--gs-scale-size-256);
-  --gs-width-sm: var(--gs-scale-size-320);
-  --gs-width-md: var(--gs-scale-size-384);
-  --gs-width-lg: var(--gs-scale-size-512);
-  --gs-width-xl: var(--gs-scale-size-576);
+  /* Widths: a scale for content blocks (forms, panels, notices), used by the sta-width and
+     sta-max-width utilities */
+  --sta-width-xs: var(--sta-scale-size-256);
+  --sta-width-sm: var(--sta-scale-size-320);
+  --sta-width-md: var(--sta-scale-size-384);
+  --sta-width-lg: var(--sta-scale-size-512);
+  --sta-width-xl: var(--sta-scale-size-576);
 
   /* Motion: answers a user action; nothing moves on its own */
-  --gs-motion-duration-short: var(--gs-scale-duration-120);
-  --gs-motion-duration-medium: var(--gs-scale-duration-200);
-  --gs-motion-easing: var(--gs-scale-easing-out);
+  --sta-motion-duration-short: var(--sta-scale-duration-120);
+  --sta-motion-duration-medium: var(--sta-scale-duration-200);
+  --sta-motion-easing: var(--sta-scale-easing-out);
   /* The size an overlay grows from as it fades in, and shrinks to as it fades out (popups,
      menus, tooltips, dialogs) */
-  --gs-motion-overlay-scale: var(--gs-scale-zoom-96);
+  --sta-motion-overlay-scale: var(--sta-scale-zoom-96);
   /* One loop of an indicator that runs while something loads (Progress, indeterminate), and one
      run of a badge's pulse or bounce (three runs, then it stops). The exceptions to "nothing
      moves on its own"; not zeroed under reduced motion, where each swaps its movement for a
      fade instead. */
-  --gs-motion-duration-loop: var(--gs-scale-duration-1500);
+  --sta-motion-duration-loop: var(--sta-scale-duration-1500);
 
   /* Focus ring (CLAUDE.md 3.5: visible, at least 3:1 against adjacent colors) */
-  --gs-focus-ring-width: var(--gs-scale-outline-width-2);
-  --gs-focus-ring-offset: var(--gs-scale-outline-offset-2);
+  --sta-focus-ring-width: var(--sta-scale-outline-width-2);
+  --sta-focus-ring-offset: var(--sta-scale-outline-offset-2);
 }
 
 /* Reduced motion: no transitions at all. No component waits for transitionend. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --gs-motion-duration-short: var(--gs-scale-duration-0);
-    --gs-motion-duration-medium: var(--gs-scale-duration-0);
-    --gs-motion-overlay-scale: var(--gs-scale-zoom-100);
+    --sta-motion-duration-short: var(--sta-scale-duration-0);
+    --sta-motion-duration-medium: var(--sta-scale-duration-0);
+    --sta-motion-overlay-scale: var(--sta-scale-zoom-100);
   }
 }
 
@@ -584,273 +584,273 @@
 /* ------------------------------------------------------------------ */
 
 :root,
-[data-gs-theme='light'] {
+[data-sta-theme='light'] {
   /* Surfaces and text */
-  --gs-color-surface: var(--gs-color-gray-0);
-  --gs-color-surface-raised: var(--gs-color-gray-50);
-  --gs-color-surface-hover: var(--gs-color-gray-100);
-  --gs-color-surface-inverse: var(--gs-color-gray-900);
-  --gs-color-text: var(--gs-color-gray-925);
-  --gs-color-text-subtle: var(--gs-color-gray-600);
-  --gs-color-text-inverse: var(--gs-color-gray-0);
-  --gs-color-border: var(--gs-color-gray-400);
-  --gs-color-border-subtle: var(--gs-color-gray-200);
+  --sta-color-surface: var(--sta-color-gray-0);
+  --sta-color-surface-raised: var(--sta-color-gray-50);
+  --sta-color-surface-hover: var(--sta-color-gray-100);
+  --sta-color-surface-inverse: var(--sta-color-gray-900);
+  --sta-color-text: var(--sta-color-gray-925);
+  --sta-color-text-subtle: var(--sta-color-gray-600);
+  --sta-color-text-inverse: var(--sta-color-gray-0);
+  --sta-color-border: var(--sta-color-gray-400);
+  --sta-color-border-subtle: var(--sta-color-gray-200);
 
   /* A raised key: a selected segment (tabs), a secondary key (Copy Button) */
-  --gs-color-surface-key: var(--gs-color-gray-0);
+  --sta-color-surface-key: var(--sta-color-gray-0);
 
   /* Primary action */
-  --gs-color-action-bg: var(--gs-color-blue-600);
-  --gs-color-action-bg-hover: var(--gs-color-blue-700);
-  --gs-color-action-bg-pressed: var(--gs-color-blue-800);
-  --gs-color-action-fg: var(--gs-color-gray-0);
+  --sta-color-action-bg: var(--sta-color-blue-600);
+  --sta-color-action-bg-hover: var(--sta-color-blue-700);
+  --sta-color-action-bg-pressed: var(--sta-color-blue-800);
+  --sta-color-action-fg: var(--sta-color-gray-0);
 
   /* A selected tint (listbox options); highlighted list items use the action colors */
-  --gs-color-selected-bg: var(--gs-color-blue-100);
-  --gs-color-selected-fg: var(--gs-color-blue-800);
+  --sta-color-selected-bg: var(--sta-color-blue-100);
+  --sta-color-selected-fg: var(--sta-color-blue-800);
 
   /* Disabled (exempt from 1.4.3, kept above 4.5:1 anyway) */
-  --gs-color-disabled-bg: var(--gs-color-gray-100);
-  --gs-color-disabled-fg: var(--gs-color-gray-500);
+  --sta-color-disabled-bg: var(--sta-color-gray-100);
+  --sta-color-disabled-fg: var(--sta-color-gray-500);
 
   /* Popups */
-  --gs-shadow-raised: var(--gs-scale-shadow-28);
+  --sta-shadow-raised: var(--sta-scale-shadow-28);
 
   /* Keys (buttons, a selected segment): an edge below that collapses while pressed */
-  --gs-shadow-control: var(--gs-scale-shadow-key);
-  --gs-shadow-control-pressed: var(--gs-scale-shadow-key-pressed);
+  --sta-shadow-control: var(--sta-scale-shadow-key);
+  --sta-shadow-control-pressed: var(--sta-scale-shadow-key-pressed);
 
   /* Status tones (alerts): a tinted background, tinted text, a border and icon at 3:1 or more */
-  --gs-color-info-bg: var(--gs-color-blue-50);
-  --gs-color-info-fg: var(--gs-color-blue-800);
-  --gs-color-info-border: var(--gs-color-blue-600);
-  --gs-color-info-icon: var(--gs-color-blue-600);
-  --gs-color-success-bg: var(--gs-color-green-50);
-  --gs-color-success-fg: var(--gs-color-green-800);
-  --gs-color-success-border: var(--gs-color-green-600);
-  --gs-color-success-icon: var(--gs-color-green-600);
-  --gs-color-warning-bg: var(--gs-color-amber-50);
-  --gs-color-warning-fg: var(--gs-color-amber-700);
-  --gs-color-warning-border: var(--gs-color-amber-600);
-  --gs-color-warning-icon: var(--gs-color-amber-600);
-  --gs-color-danger-bg: var(--gs-color-red-50);
-  --gs-color-danger-fg: var(--gs-color-red-700);
-  --gs-color-danger-border: var(--gs-color-red-600);
-  --gs-color-danger-icon: var(--gs-color-red-600);
+  --sta-color-info-bg: var(--sta-color-blue-50);
+  --sta-color-info-fg: var(--sta-color-blue-800);
+  --sta-color-info-border: var(--sta-color-blue-600);
+  --sta-color-info-icon: var(--sta-color-blue-600);
+  --sta-color-success-bg: var(--sta-color-green-50);
+  --sta-color-success-fg: var(--sta-color-green-800);
+  --sta-color-success-border: var(--sta-color-green-600);
+  --sta-color-success-icon: var(--sta-color-green-600);
+  --sta-color-warning-bg: var(--sta-color-amber-50);
+  --sta-color-warning-fg: var(--sta-color-amber-700);
+  --sta-color-warning-border: var(--sta-color-amber-600);
+  --sta-color-warning-icon: var(--sta-color-amber-600);
+  --sta-color-danger-bg: var(--sta-color-red-50);
+  --sta-color-danger-fg: var(--sta-color-red-700);
+  --sta-color-danger-border: var(--sta-color-red-600);
+  --sta-color-danger-icon: var(--sta-color-red-600);
 
   /* Solid tones (buttons): a filled background, its hover and pressed steps, and text at
      4.5:1 or more on all three. Neutral is the default button. */
-  --gs-color-neutral-solid-bg: var(--gs-color-gray-900);
-  --gs-color-neutral-solid-bg-hover: var(--gs-color-gray-700);
-  --gs-color-neutral-solid-bg-pressed: var(--gs-color-gray-600);
-  --gs-color-neutral-solid-fg: var(--gs-color-gray-0);
-  --gs-color-success-solid-bg: var(--gs-color-green-600);
-  --gs-color-success-solid-bg-hover: var(--gs-color-green-700);
-  --gs-color-success-solid-bg-pressed: var(--gs-color-green-800);
-  --gs-color-success-solid-fg: var(--gs-color-gray-0);
-  --gs-color-warning-solid-bg: var(--gs-color-amber-600);
-  --gs-color-warning-solid-bg-hover: var(--gs-color-amber-700);
-  --gs-color-warning-solid-bg-pressed: var(--gs-color-amber-900);
-  --gs-color-warning-solid-fg: var(--gs-color-gray-0);
-  --gs-color-danger-solid-bg: var(--gs-color-red-600);
-  --gs-color-danger-solid-bg-hover: var(--gs-color-red-700);
-  --gs-color-danger-solid-bg-pressed: var(--gs-color-red-900);
-  --gs-color-danger-solid-fg: var(--gs-color-gray-0);
+  --sta-color-neutral-solid-bg: var(--sta-color-gray-900);
+  --sta-color-neutral-solid-bg-hover: var(--sta-color-gray-700);
+  --sta-color-neutral-solid-bg-pressed: var(--sta-color-gray-600);
+  --sta-color-neutral-solid-fg: var(--sta-color-gray-0);
+  --sta-color-success-solid-bg: var(--sta-color-green-600);
+  --sta-color-success-solid-bg-hover: var(--sta-color-green-700);
+  --sta-color-success-solid-bg-pressed: var(--sta-color-green-800);
+  --sta-color-success-solid-fg: var(--sta-color-gray-0);
+  --sta-color-warning-solid-bg: var(--sta-color-amber-600);
+  --sta-color-warning-solid-bg-hover: var(--sta-color-amber-700);
+  --sta-color-warning-solid-bg-pressed: var(--sta-color-amber-900);
+  --sta-color-warning-solid-fg: var(--sta-color-gray-0);
+  --sta-color-danger-solid-bg: var(--sta-color-red-600);
+  --sta-color-danger-solid-bg-hover: var(--sta-color-red-700);
+  --sta-color-danger-solid-bg-pressed: var(--sta-color-red-900);
+  --sta-color-danger-solid-fg: var(--sta-color-gray-0);
 
   /* Behind a modal dialog: the page, dimmed */
-  --gs-color-backdrop: color-mix(in srgb, var(--gs-color-gray-950) 40%, transparent);
+  --sta-color-backdrop: color-mix(in srgb, var(--sta-color-gray-950) 40%, transparent);
 
   /* Links in prose (underlined, so not color alone) */
-  --gs-color-link: var(--gs-color-blue-600);
-  --gs-color-link-visited: var(--gs-color-purple-600);
+  --sta-color-link: var(--sta-color-blue-600);
+  --sta-color-link-visited: var(--sta-color-purple-600);
 
   /* Focus ring */
-  --gs-focus-ring-color: var(--gs-color-blue-600);
+  --sta-focus-ring-color: var(--sta-color-blue-600);
 }
 
 /* ------------------------------------------------------------------ */
 /* Semantic tier: color roles, dark theme (opt-in)                     */
 /* ------------------------------------------------------------------ */
 
-[data-gs-theme='dark'] {
+[data-sta-theme='dark'] {
   /* Surfaces and text */
-  --gs-color-surface: var(--gs-color-gray-950);
-  --gs-color-surface-raised: var(--gs-color-gray-900);
-  --gs-color-surface-hover: var(--gs-color-gray-800);
-  --gs-color-surface-inverse: var(--gs-color-gray-100);
-  --gs-color-text: var(--gs-color-gray-100);
-  --gs-color-text-subtle: var(--gs-color-gray-300);
-  --gs-color-text-inverse: var(--gs-color-gray-950);
-  --gs-color-border: var(--gs-color-gray-450);
-  --gs-color-border-subtle: var(--gs-color-gray-700);
+  --sta-color-surface: var(--sta-color-gray-950);
+  --sta-color-surface-raised: var(--sta-color-gray-900);
+  --sta-color-surface-hover: var(--sta-color-gray-800);
+  --sta-color-surface-inverse: var(--sta-color-gray-100);
+  --sta-color-text: var(--sta-color-gray-100);
+  --sta-color-text-subtle: var(--sta-color-gray-300);
+  --sta-color-text-inverse: var(--sta-color-gray-950);
+  --sta-color-border: var(--sta-color-gray-450);
+  --sta-color-border-subtle: var(--sta-color-gray-700);
 
   /* A raised key: a selected segment (tabs), a secondary key (Copy Button) */
-  --gs-color-surface-key: var(--gs-color-gray-700);
+  --sta-color-surface-key: var(--sta-color-gray-700);
 
   /* Primary action */
-  --gs-color-action-bg: var(--gs-color-blue-400);
-  --gs-color-action-bg-hover: var(--gs-color-blue-300);
-  --gs-color-action-bg-pressed: var(--gs-color-blue-200);
-  --gs-color-action-fg: var(--gs-color-gray-950);
+  --sta-color-action-bg: var(--sta-color-blue-400);
+  --sta-color-action-bg-hover: var(--sta-color-blue-300);
+  --sta-color-action-bg-pressed: var(--sta-color-blue-200);
+  --sta-color-action-fg: var(--sta-color-gray-950);
 
   /* A selected tint (listbox options); highlighted list items use the action colors */
-  --gs-color-selected-bg: var(--gs-color-blue-900);
-  --gs-color-selected-fg: var(--gs-color-blue-200);
+  --sta-color-selected-bg: var(--sta-color-blue-900);
+  --sta-color-selected-fg: var(--sta-color-blue-200);
 
   /* Disabled (exempt from 1.4.3, kept above 4.5:1 anyway) */
-  --gs-color-disabled-bg: var(--gs-color-gray-900);
-  --gs-color-disabled-fg: var(--gs-color-gray-400);
+  --sta-color-disabled-bg: var(--sta-color-gray-900);
+  --sta-color-disabled-fg: var(--sta-color-gray-400);
 
   /* Popups */
-  --gs-shadow-raised: var(--gs-scale-shadow-28-dark);
+  --sta-shadow-raised: var(--sta-scale-shadow-28-dark);
 
   /* Keys (buttons, a selected segment): an edge below that collapses while pressed */
-  --gs-shadow-control: var(--gs-scale-shadow-key-dark);
-  --gs-shadow-control-pressed: var(--gs-scale-shadow-key-pressed-dark);
+  --sta-shadow-control: var(--sta-scale-shadow-key-dark);
+  --sta-shadow-control-pressed: var(--sta-scale-shadow-key-pressed-dark);
 
   /* Status tones (alerts): a tinted background, tinted text, a border and icon at 3:1 or more */
-  --gs-color-info-bg: var(--gs-color-blue-950);
-  --gs-color-info-fg: var(--gs-color-blue-200);
-  --gs-color-info-border: var(--gs-color-blue-300);
-  --gs-color-info-icon: var(--gs-color-blue-300);
-  --gs-color-success-bg: var(--gs-color-green-950);
-  --gs-color-success-fg: var(--gs-color-green-200);
-  --gs-color-success-border: var(--gs-color-green-500);
-  --gs-color-success-icon: var(--gs-color-green-500);
-  --gs-color-warning-bg: var(--gs-color-amber-950);
-  --gs-color-warning-fg: var(--gs-color-amber-300);
-  --gs-color-warning-border: var(--gs-color-amber-400);
-  --gs-color-warning-icon: var(--gs-color-amber-400);
-  --gs-color-danger-bg: var(--gs-color-red-950);
-  --gs-color-danger-fg: var(--gs-color-red-300);
-  --gs-color-danger-border: var(--gs-color-red-400);
-  --gs-color-danger-icon: var(--gs-color-red-400);
+  --sta-color-info-bg: var(--sta-color-blue-950);
+  --sta-color-info-fg: var(--sta-color-blue-200);
+  --sta-color-info-border: var(--sta-color-blue-300);
+  --sta-color-info-icon: var(--sta-color-blue-300);
+  --sta-color-success-bg: var(--sta-color-green-950);
+  --sta-color-success-fg: var(--sta-color-green-200);
+  --sta-color-success-border: var(--sta-color-green-500);
+  --sta-color-success-icon: var(--sta-color-green-500);
+  --sta-color-warning-bg: var(--sta-color-amber-950);
+  --sta-color-warning-fg: var(--sta-color-amber-300);
+  --sta-color-warning-border: var(--sta-color-amber-400);
+  --sta-color-warning-icon: var(--sta-color-amber-400);
+  --sta-color-danger-bg: var(--sta-color-red-950);
+  --sta-color-danger-fg: var(--sta-color-red-300);
+  --sta-color-danger-border: var(--sta-color-red-400);
+  --sta-color-danger-icon: var(--sta-color-red-400);
 
   /* Solid tones (buttons): a filled background, its hover and pressed steps, and text at
      4.5:1 or more on all three. Neutral is the default button. */
-  --gs-color-neutral-solid-bg: var(--gs-color-gray-100);
-  --gs-color-neutral-solid-bg-hover: var(--gs-color-gray-200);
-  --gs-color-neutral-solid-bg-pressed: var(--gs-color-gray-300);
-  --gs-color-neutral-solid-fg: var(--gs-color-gray-950);
-  --gs-color-success-solid-bg: var(--gs-color-green-500);
-  --gs-color-success-solid-bg-hover: var(--gs-color-green-400);
-  --gs-color-success-solid-bg-pressed: var(--gs-color-green-300);
-  --gs-color-success-solid-fg: var(--gs-color-gray-950);
-  --gs-color-warning-solid-bg: var(--gs-color-amber-400);
-  --gs-color-warning-solid-bg-hover: var(--gs-color-amber-300);
-  --gs-color-warning-solid-bg-pressed: var(--gs-color-amber-100);
-  --gs-color-warning-solid-fg: var(--gs-color-gray-950);
-  --gs-color-danger-solid-bg: var(--gs-color-red-400);
-  --gs-color-danger-solid-bg-hover: var(--gs-color-red-300);
-  --gs-color-danger-solid-bg-pressed: var(--gs-color-red-100);
-  --gs-color-danger-solid-fg: var(--gs-color-gray-950);
+  --sta-color-neutral-solid-bg: var(--sta-color-gray-100);
+  --sta-color-neutral-solid-bg-hover: var(--sta-color-gray-200);
+  --sta-color-neutral-solid-bg-pressed: var(--sta-color-gray-300);
+  --sta-color-neutral-solid-fg: var(--sta-color-gray-950);
+  --sta-color-success-solid-bg: var(--sta-color-green-500);
+  --sta-color-success-solid-bg-hover: var(--sta-color-green-400);
+  --sta-color-success-solid-bg-pressed: var(--sta-color-green-300);
+  --sta-color-success-solid-fg: var(--sta-color-gray-950);
+  --sta-color-warning-solid-bg: var(--sta-color-amber-400);
+  --sta-color-warning-solid-bg-hover: var(--sta-color-amber-300);
+  --sta-color-warning-solid-bg-pressed: var(--sta-color-amber-100);
+  --sta-color-warning-solid-fg: var(--sta-color-gray-950);
+  --sta-color-danger-solid-bg: var(--sta-color-red-400);
+  --sta-color-danger-solid-bg-hover: var(--sta-color-red-300);
+  --sta-color-danger-solid-bg-pressed: var(--sta-color-red-100);
+  --sta-color-danger-solid-fg: var(--sta-color-gray-950);
 
   /* Behind a modal dialog: the page, dimmed further */
-  --gs-color-backdrop: color-mix(in srgb, var(--gs-color-gray-950) 65%, transparent);
+  --sta-color-backdrop: color-mix(in srgb, var(--sta-color-gray-950) 65%, transparent);
 
   /* Links in prose (underlined, so not color alone) */
-  --gs-color-link: var(--gs-color-blue-400);
-  --gs-color-link-visited: var(--gs-color-purple-300);
+  --sta-color-link: var(--sta-color-blue-400);
+  --sta-color-link-visited: var(--sta-color-purple-300);
 
   /* Focus ring */
-  --gs-focus-ring-color: var(--gs-color-blue-400);
+  --sta-focus-ring-color: var(--sta-color-blue-400);
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-gs-theme='system'] {
+  [data-sta-theme='system'] {
     /* Surfaces and text */
-    --gs-color-surface: var(--gs-color-gray-950);
-    --gs-color-surface-raised: var(--gs-color-gray-900);
-    --gs-color-surface-hover: var(--gs-color-gray-800);
-    --gs-color-surface-inverse: var(--gs-color-gray-100);
-    --gs-color-text: var(--gs-color-gray-100);
-    --gs-color-text-subtle: var(--gs-color-gray-300);
-    --gs-color-text-inverse: var(--gs-color-gray-950);
-    --gs-color-border: var(--gs-color-gray-450);
-    --gs-color-border-subtle: var(--gs-color-gray-700);
+    --sta-color-surface: var(--sta-color-gray-950);
+    --sta-color-surface-raised: var(--sta-color-gray-900);
+    --sta-color-surface-hover: var(--sta-color-gray-800);
+    --sta-color-surface-inverse: var(--sta-color-gray-100);
+    --sta-color-text: var(--sta-color-gray-100);
+    --sta-color-text-subtle: var(--sta-color-gray-300);
+    --sta-color-text-inverse: var(--sta-color-gray-950);
+    --sta-color-border: var(--sta-color-gray-450);
+    --sta-color-border-subtle: var(--sta-color-gray-700);
 
     /* A raised key: a selected segment (tabs), a secondary key (Copy Button) */
-    --gs-color-surface-key: var(--gs-color-gray-700);
+    --sta-color-surface-key: var(--sta-color-gray-700);
 
     /* Primary action */
-    --gs-color-action-bg: var(--gs-color-blue-400);
-    --gs-color-action-bg-hover: var(--gs-color-blue-300);
-    --gs-color-action-bg-pressed: var(--gs-color-blue-200);
-    --gs-color-action-fg: var(--gs-color-gray-950);
+    --sta-color-action-bg: var(--sta-color-blue-400);
+    --sta-color-action-bg-hover: var(--sta-color-blue-300);
+    --sta-color-action-bg-pressed: var(--sta-color-blue-200);
+    --sta-color-action-fg: var(--sta-color-gray-950);
 
     /* A selected tint (listbox options); highlighted list items use the action colors */
-    --gs-color-selected-bg: var(--gs-color-blue-900);
-    --gs-color-selected-fg: var(--gs-color-blue-200);
+    --sta-color-selected-bg: var(--sta-color-blue-900);
+    --sta-color-selected-fg: var(--sta-color-blue-200);
 
     /* Disabled (exempt from 1.4.3, kept above 4.5:1 anyway) */
-    --gs-color-disabled-bg: var(--gs-color-gray-900);
-    --gs-color-disabled-fg: var(--gs-color-gray-400);
+    --sta-color-disabled-bg: var(--sta-color-gray-900);
+    --sta-color-disabled-fg: var(--sta-color-gray-400);
 
     /* Popups */
-    --gs-shadow-raised: var(--gs-scale-shadow-28-dark);
+    --sta-shadow-raised: var(--sta-scale-shadow-28-dark);
 
     /* Keys (buttons, a selected segment): an edge below that collapses while pressed */
-    --gs-shadow-control: var(--gs-scale-shadow-key-dark);
-    --gs-shadow-control-pressed: var(--gs-scale-shadow-key-pressed-dark);
+    --sta-shadow-control: var(--sta-scale-shadow-key-dark);
+    --sta-shadow-control-pressed: var(--sta-scale-shadow-key-pressed-dark);
 
     /* Status tones (alerts): a tinted background, tinted text, a border and icon at 3:1 or more */
-    --gs-color-info-bg: var(--gs-color-blue-950);
-    --gs-color-info-fg: var(--gs-color-blue-200);
-    --gs-color-info-border: var(--gs-color-blue-300);
-    --gs-color-info-icon: var(--gs-color-blue-300);
-    --gs-color-success-bg: var(--gs-color-green-950);
-    --gs-color-success-fg: var(--gs-color-green-200);
-    --gs-color-success-border: var(--gs-color-green-500);
-    --gs-color-success-icon: var(--gs-color-green-500);
-    --gs-color-warning-bg: var(--gs-color-amber-950);
-    --gs-color-warning-fg: var(--gs-color-amber-300);
-    --gs-color-warning-border: var(--gs-color-amber-400);
-    --gs-color-warning-icon: var(--gs-color-amber-400);
-    --gs-color-danger-bg: var(--gs-color-red-950);
-    --gs-color-danger-fg: var(--gs-color-red-300);
-    --gs-color-danger-border: var(--gs-color-red-400);
-    --gs-color-danger-icon: var(--gs-color-red-400);
+    --sta-color-info-bg: var(--sta-color-blue-950);
+    --sta-color-info-fg: var(--sta-color-blue-200);
+    --sta-color-info-border: var(--sta-color-blue-300);
+    --sta-color-info-icon: var(--sta-color-blue-300);
+    --sta-color-success-bg: var(--sta-color-green-950);
+    --sta-color-success-fg: var(--sta-color-green-200);
+    --sta-color-success-border: var(--sta-color-green-500);
+    --sta-color-success-icon: var(--sta-color-green-500);
+    --sta-color-warning-bg: var(--sta-color-amber-950);
+    --sta-color-warning-fg: var(--sta-color-amber-300);
+    --sta-color-warning-border: var(--sta-color-amber-400);
+    --sta-color-warning-icon: var(--sta-color-amber-400);
+    --sta-color-danger-bg: var(--sta-color-red-950);
+    --sta-color-danger-fg: var(--sta-color-red-300);
+    --sta-color-danger-border: var(--sta-color-red-400);
+    --sta-color-danger-icon: var(--sta-color-red-400);
 
     /* Solid tones (buttons): a filled background, its hover and pressed steps, and text at
        4.5:1 or more on all three. Neutral is the default button. */
-    --gs-color-neutral-solid-bg: var(--gs-color-gray-100);
-    --gs-color-neutral-solid-bg-hover: var(--gs-color-gray-200);
-    --gs-color-neutral-solid-bg-pressed: var(--gs-color-gray-300);
-    --gs-color-neutral-solid-fg: var(--gs-color-gray-950);
-    --gs-color-success-solid-bg: var(--gs-color-green-500);
-    --gs-color-success-solid-bg-hover: var(--gs-color-green-400);
-    --gs-color-success-solid-bg-pressed: var(--gs-color-green-300);
-    --gs-color-success-solid-fg: var(--gs-color-gray-950);
-    --gs-color-warning-solid-bg: var(--gs-color-amber-400);
-    --gs-color-warning-solid-bg-hover: var(--gs-color-amber-300);
-    --gs-color-warning-solid-bg-pressed: var(--gs-color-amber-100);
-    --gs-color-warning-solid-fg: var(--gs-color-gray-950);
-    --gs-color-danger-solid-bg: var(--gs-color-red-400);
-    --gs-color-danger-solid-bg-hover: var(--gs-color-red-300);
-    --gs-color-danger-solid-bg-pressed: var(--gs-color-red-100);
-    --gs-color-danger-solid-fg: var(--gs-color-gray-950);
+    --sta-color-neutral-solid-bg: var(--sta-color-gray-100);
+    --sta-color-neutral-solid-bg-hover: var(--sta-color-gray-200);
+    --sta-color-neutral-solid-bg-pressed: var(--sta-color-gray-300);
+    --sta-color-neutral-solid-fg: var(--sta-color-gray-950);
+    --sta-color-success-solid-bg: var(--sta-color-green-500);
+    --sta-color-success-solid-bg-hover: var(--sta-color-green-400);
+    --sta-color-success-solid-bg-pressed: var(--sta-color-green-300);
+    --sta-color-success-solid-fg: var(--sta-color-gray-950);
+    --sta-color-warning-solid-bg: var(--sta-color-amber-400);
+    --sta-color-warning-solid-bg-hover: var(--sta-color-amber-300);
+    --sta-color-warning-solid-bg-pressed: var(--sta-color-amber-100);
+    --sta-color-warning-solid-fg: var(--sta-color-gray-950);
+    --sta-color-danger-solid-bg: var(--sta-color-red-400);
+    --sta-color-danger-solid-bg-hover: var(--sta-color-red-300);
+    --sta-color-danger-solid-bg-pressed: var(--sta-color-red-100);
+    --sta-color-danger-solid-fg: var(--sta-color-gray-950);
 
     /* Behind a modal dialog: the page, dimmed further */
-    --gs-color-backdrop: color-mix(in srgb, var(--gs-color-gray-950) 65%, transparent);
+    --sta-color-backdrop: color-mix(in srgb, var(--sta-color-gray-950) 65%, transparent);
 
     /* Links in prose (underlined, so not color alone) */
-    --gs-color-link: var(--gs-color-blue-400);
-    --gs-color-link-visited: var(--gs-color-purple-300);
+    --sta-color-link: var(--sta-color-blue-400);
+    --sta-color-link-visited: var(--sta-color-purple-300);
 
     /* Focus ring */
-    --gs-focus-ring-color: var(--gs-color-blue-400);
+    --sta-focus-ring-color: var(--sta-color-blue-400);
   }
 }
 
 /* Native controls and scrollbars inside a themed subtree follow its theme. */
-[data-gs-theme='light'] {
+[data-sta-theme='light'] {
   color-scheme: light;
 }
 
-[data-gs-theme='dark'] {
+[data-sta-theme='dark'] {
   color-scheme: dark;
 }
 
-[data-gs-theme='system'] {
+[data-sta-theme='system'] {
   color-scheme: light dark;
 }

@@ -1,6 +1,6 @@
 ---
-title: Translating Gesso
-description: Translate the text Gesso's components show and announce on their own, for every component at once.
+title: Translating Staple
+description: Translate the text Staple's components show and announce on their own, for every component at once.
 ---
 
 A few components show or announce text of their own: Dialog's close button is named "Close",
@@ -15,7 +15,7 @@ and dates the way a language does, see [Formatting numbers and dates](/formattin
 ## Register a translation
 
 ```js
-import { registerTranslation } from 'gesso-ui'; // or 'gesso-ui/localize'
+import { registerTranslation } from 'staple-ui'; // or 'staple-ui/localize'
 
 registerTranslation({
   $code: 'fr',
@@ -70,7 +70,7 @@ registerTranslation({
   a translation can handle plurals and word order. `Intl.PluralRules` helps with plurals.
 - Components already on the page update when you register.
 
-Gesso ships English only: a screen reader announcing a wrong or awkward phrase is worse than
+Staple ships English only: a screen reader announcing a wrong or awkward phrase is worse than
 English the page can fix, so have someone fluent check a translation, and listen to it with a
 screen reader.
 
@@ -86,7 +86,7 @@ folder as the autoloader:
 </script>
 ```
 
-Every copy of Gesso on a page (the full bundle, the autoloaded modules, a micro-frontend's own
+Every copy of Staple on a page (the full bundle, the autoloaded modules, a micro-frontend's own
 copy) shares one set of translations.
 
 ## Which language a component uses
@@ -104,9 +104,9 @@ a component picks it up the next time it updates.
 ```html
 <html lang="fr">
   …
-  <gs-dialog label="Paramètres">…</gs-dialog>
+  <sta-dialog label="Paramètres">…</sta-dialog>
   <!-- "Fermer" -->
-  <gs-dialog label="Settings" lang="en">…</gs-dialog>
+  <sta-dialog label="Settings" lang="en">…</sta-dialog>
   <!-- "Close" -->
 </html>
 ```
@@ -117,7 +117,7 @@ Each piece of text also has an attribute (or a formatter property) on its compon
 over the translation, for that one element:
 
 ```html
-<gs-dialog label="Paramètres" close-label="Quitter">…</gs-dialog>
+<sta-dialog label="Paramètres" close-label="Quitter">…</sta-dialog>
 <!-- "Quitter" -->
 ```
 
@@ -158,4 +158,4 @@ over the translation, for that one element:
 | `comparisonValue`   | "Before 60%, After 40%" (`(before, after, beforeLabel, afterLabel) => string`)           | Comparison (`valueFormatter`)                              |
 | `loading`           | Loading                                                                                  | Progress (`label`, with `hide-label` to keep it invisible) |
 
-In TypeScript, `GsTranslation` and `GsTranslationTerms` type a translation.
+In TypeScript, `StaTranslation` and `StaTranslationTerms` type a translation.

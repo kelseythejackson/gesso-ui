@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-card. Every value is a component token with a semantic fallback from
+ * Styles for sta-card. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only, so the card mirrors in RTL.
  *
@@ -33,24 +33,24 @@ export const styles = css`
   [part='base'] {
     display: flex;
     flex-direction: column;
-    gap: var(--gs-card-gap, var(--gs-space-3));
+    gap: var(--sta-card-gap, var(--sta-space-3));
     box-sizing: border-box;
     block-size: 100%;
-    padding: var(--gs-card-padding, var(--gs-space-6));
+    padding: var(--sta-card-padding, var(--sta-space-6));
     border-style: solid;
-    border-width: var(--gs-card-border-width, var(--gs-border-width));
-    border-color: var(--gs-card-border-color, var(--gs-color-border-subtle));
-    border-radius: var(--gs-card-radius, var(--gs-radius-panel));
-    background-color: var(--gs-card-bg, var(--gs-color-surface));
-    color: var(--gs-card-fg, var(--gs-color-text));
-    box-shadow: var(--gs-card-shadow, none);
+    border-width: var(--sta-card-border-width, var(--sta-border-width));
+    border-color: var(--sta-card-border-color, var(--sta-color-border-subtle));
+    border-radius: var(--sta-card-radius, var(--sta-radius-panel));
+    background-color: var(--sta-card-bg, var(--sta-color-surface));
+    color: var(--sta-card-fg, var(--sta-color-text));
+    box-shadow: var(--sta-card-shadow, none);
   }
 
   [part='heading'],
   [part='media'],
   [part='body'],
   [part='actions'] {
-    min-inline-size: var(--gs-space-0);
+    min-inline-size: var(--sta-space-0);
   }
 
   /* Empty sections take no space (and no gap). Beats each part's own display. */
@@ -60,25 +60,25 @@ export const styles = css`
 
   /* The author's heading keeps its own level and size; only the browser's margins go. */
   [part='heading'] ::slotted(*) {
-    margin: var(--gs-space-0);
+    margin: var(--sta-space-0);
   }
 
   /* Media first visually, edge to edge: it cancels the card's padding on three sides. */
   [part='media'] {
     order: -1;
-    margin-block-start: calc(-1 * var(--gs-card-padding, var(--gs-space-6)));
-    margin-inline: calc(-1 * var(--gs-card-padding, var(--gs-space-6)));
+    margin-block-start: calc(-1 * var(--sta-card-padding, var(--sta-space-6)));
+    margin-inline: calc(-1 * var(--sta-card-padding, var(--sta-space-6)));
     /* Inside the card's border, so the inner corner is the radius minus the border. */
     border-start-start-radius: calc(
-      var(--gs-card-radius, var(--gs-radius-panel)) - var(
-          --gs-card-border-width,
-          var(--gs-border-width)
+      var(--sta-card-radius, var(--sta-radius-panel)) - var(
+          --sta-card-border-width,
+          var(--sta-border-width)
         )
     );
     border-start-end-radius: calc(
-      var(--gs-card-radius, var(--gs-radius-panel)) - var(
-          --gs-card-border-width,
-          var(--gs-border-width)
+      var(--sta-card-radius, var(--sta-radius-panel)) - var(
+          --sta-card-border-width,
+          var(--sta-border-width)
         )
     );
     overflow: hidden;
@@ -92,23 +92,23 @@ export const styles = css`
   }
 
   [part='body'] ::slotted(:first-child) {
-    margin-block-start: var(--gs-space-0);
+    margin-block-start: var(--sta-space-0);
   }
 
   [part='body'] ::slotted(:last-child) {
-    margin-block-end: var(--gs-space-0);
+    margin-block-end: var(--sta-space-0);
   }
 
   [part='actions'] {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--gs-card-gap, var(--gs-space-3));
+    gap: var(--sta-card-gap, var(--sta-space-3));
     margin-block-start: auto;
   }
 
   /*
-   * Focus ring (feed.spec.md, decision H): a card is focusable in a <gs-feed> (or when an
+   * Focus ring (feed.spec.md, decision H): a card is focusable in a <sta-feed> (or when an
    * author adds tabindex), and a focused article must show where the reader is (CLAUDE.md 3.5).
    * Drawn on the base so it follows the card's corners. Only on :focus-visible, so a click that
    * focuses a card shows no ring.
@@ -119,20 +119,20 @@ export const styles = css`
 
   :host(:focus-visible) [part='base'] {
     outline-style: solid;
-    outline-width: var(--gs-card-focus-ring-width, var(--gs-focus-ring-width));
-    outline-color: var(--gs-card-focus-ring-color, var(--gs-focus-ring-color));
-    outline-offset: var(--gs-card-focus-ring-offset, var(--gs-focus-ring-offset));
+    outline-width: var(--sta-card-focus-ring-width, var(--sta-focus-ring-width));
+    outline-color: var(--sta-card-focus-ring-color, var(--sta-focus-ring-color));
+    outline-offset: var(--sta-card-focus-ring-offset, var(--sta-focus-ring-offset));
   }
 
   @media (forced-colors: active) {
     :host {
-      --gs-card-border-color: CanvasText;
-      --gs-card-focus-ring-color: Highlight;
+      --sta-card-border-color: CanvasText;
+      --sta-card-focus-ring-color: Highlight;
     }
 
     /*
      * CSS Color Adjustment computes box-shadow to none here, and Chromium and Firefox do so, but
-     * WebKit keeps an author's --gs-card-shadow (measured, Stage 6). Removed directly, so no
+     * WebKit keeps an author's --sta-card-shadow (measured, Stage 6). Removed directly, so no
      * token value can bring it back; the border carries the edge.
      */
     [part='base'] {

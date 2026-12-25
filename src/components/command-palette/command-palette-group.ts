@@ -15,16 +15,16 @@ function setGroupRole(internals: ElementInternals): void {
  * @internal Package-internal hook: the palette tells the group whether all its items are hidden by
  * the filter, so the heading hides with them (decision G). Not public API.
  */
-export const paletteGroupState = Symbol('gesso.commandPaletteGroupState');
+export const paletteGroupState = Symbol('staple.commandPaletteGroupState');
 
 /**
- * A labeled group of `<gs-command-palette-item>` elements in a `<gs-command-palette>`
+ * A labeled group of `<sta-command-palette-item>` elements in a `<sta-command-palette>`
  * (command-palette.spec.md). Stays in the light DOM, as its items do, with the `group` role in its
  * own `ElementInternals`, named by its heading.
  *
  * @summary Command palette group. Spec: src/components/command-palette/command-palette.spec.md
  *
- * @slot - `gs-command-palette-item` elements.
+ * @slot - `sta-command-palette-item` elements.
  * @slot label - Markup for the heading; wins over the `label` attribute.
  *
  * @attr {string} label - The group's visible heading and accessible name.
@@ -33,8 +33,8 @@ export const paletteGroupState = Symbol('gesso.commandPaletteGroupState');
  * @csspart base - The group.
  * @csspart label - The heading.
  */
-@customElement('gs-command-palette-group')
-export class GsCommandPaletteGroup extends LitElement {
+@customElement('sta-command-palette-group')
+export class StaCommandPaletteGroup extends LitElement {
   static override styles = groupStyles;
 
   /** The group's visible heading and accessible name. */
@@ -102,6 +102,6 @@ export class GsCommandPaletteGroup extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-command-palette-group': GsCommandPaletteGroup;
+    'sta-command-palette-group': StaCommandPaletteGroup;
   }
 }

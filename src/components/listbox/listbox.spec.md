@@ -1,10 +1,10 @@
-# `gs-listbox` specification
+# `sta-listbox` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–N, each the
 recommended option). **Requested:** the same day ("build the listbox"). Backlog row 29, after
 Carousel (28) and before Combobox (30): a standalone listbox (single and multiple selection)
-built on Select's `gs-option`, whose listbox code Combobox then reuses.
+built on Select's `sta-option`, whose listbox code Combobox then reuses.
 
 Items marked **verify** were not confirmed for this draft. Items marked **measured** were tested
 on 2026-11-30 with Playwright in Chromium, Firefox, and WebKit on macOS: a native
@@ -68,24 +68,24 @@ styled much (whether customizable select, `appearance: base-select`, will cover 
 `size` listboxes, and when, is **verify**; Select decision M found it Chromium-only for the
 drop-down). This is the gap Listbox fills (CLAUDE.md section 1: a native element that doesn't
 behave consistently): APG's recommended multi-select keys in every engine, styleable options,
-and the same `gs-option` as Select.
+and the same `sta-option` as Select.
 
 ## Roles, states, and properties
 
-| Item               | Value(s)                                                                                               | APG requirement                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Listbox            | role `listbox`                                                                                         | Required                                                                           |
-| Name               | `aria-labelledby` a visible label, else `aria-label`                                                   | Required (when not part of another widget)                                         |
-| Multiple selection | `aria-multiselectable="true"`; absent or false for single                                              | Required for multi-select                                                          |
-| Option             | role `option`, named by its text                                                                       | Required; owned by the listbox or a group in it                                    |
-| Selected           | `aria-selected` true on selected options; false on selectable unselected ones (needed in multi-select) | Use `aria-selected` or `aria-checked`, never both; pick one convention site-wide   |
-| Group              | role `group`, named by `aria-labelledby` / `aria-label`, containing at least one option                | Optional                                                                           |
-| Active option      | `aria-activedescendant` on the focused listbox, or DOM focus on the option (roving)                    | One of the two                                                                     |
-| Orientation        | `aria-orientation="horizontal"` for a horizontal listbox (default vertical)                            | When horizontal                                                                    |
-| Set size, position | `aria-setsize` / `aria-posinset`                                                                       | Only when not every option is in the DOM (not planned: Gesso renders every option) |
-| Disabled option    | `aria-disabled="true"` (not covered by the pattern page; ARIA allows it on `option`)                   | Not in the pattern                                                                 |
-| Required, invalid  | `aria-required`, `aria-invalid` (allowed on `listbox` by ARIA; not in the pattern)                     | Not in the pattern; needed for form use                                            |
-| Disabled listbox   | `aria-disabled="true"`, not focusable                                                                  | Not in the pattern                                                                 |
+| Item               | Value(s)                                                                                               | APG requirement                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Listbox            | role `listbox`                                                                                         | Required                                                                            |
+| Name               | `aria-labelledby` a visible label, else `aria-label`                                                   | Required (when not part of another widget)                                          |
+| Multiple selection | `aria-multiselectable="true"`; absent or false for single                                              | Required for multi-select                                                           |
+| Option             | role `option`, named by its text                                                                       | Required; owned by the listbox or a group in it                                     |
+| Selected           | `aria-selected` true on selected options; false on selectable unselected ones (needed in multi-select) | Use `aria-selected` or `aria-checked`, never both; pick one convention site-wide    |
+| Group              | role `group`, named by `aria-labelledby` / `aria-label`, containing at least one option                | Optional                                                                            |
+| Active option      | `aria-activedescendant` on the focused listbox, or DOM focus on the option (roving)                    | One of the two                                                                      |
+| Orientation        | `aria-orientation="horizontal"` for a horizontal listbox (default vertical)                            | When horizontal                                                                     |
+| Set size, position | `aria-setsize` / `aria-posinset`                                                                       | Only when not every option is in the DOM (not planned: Staple renders every option) |
+| Disabled option    | `aria-disabled="true"` (not covered by the pattern page; ARIA allows it on `option`)                   | Not in the pattern                                                                  |
+| Required, invalid  | `aria-required`, `aria-invalid` (allowed on `listbox` by ARIA; not in the pattern)                     | Not in the pattern; needed for form use                                             |
+| Disabled listbox   | `aria-disabled="true"`, not focusable                                                                  | Not in the pattern                                                                  |
 
 ## Keyboard
 
@@ -124,25 +124,25 @@ listbox does not submit on Enter (**verify** per engine; Stage 5 measures it).
 
 ## Flagged risks
 
-| Source (section 5 row or "new")             | Difficulty                                                                                                                                                                                                                                                                                                                                                 | Mitigation (Stage 2 decides)                                                                                                                                                                                                                                    |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Combobox, Select (option model)             | Select mirrors text-only `gs-option` data into shadow options (decision B). A standalone listbox could instead use the light-DOM options themselves: `ariaActiveDescendantElement` exists in all three engines (**measured**), and Chromium resolves it from a shadow listbox to a slotted light-DOM option with an internals `option` role (**measured**) | (a) mirror like Select, text only, sharing Select's listbox code; (b) slotted `gs-option`s as the options (internals role through a package-internal hook, so they stay data in Select), allowing icons; Combobox follows whichever. Changing later is breaking |
-| new: name from a visible label              | A listbox doesn't take its name from content; a host role can't be labeled by a shadow `<label>` (a reference into a shadow tree); Chromium names a shadow listbox from a shadow `aria-labelledby` (**measured**)                                                                                                                                          | Composite branch of CLAUDE.md 3.3 (a shadow `role="listbox"` with the label slot beside it), as Select's combobox; or a host role named by `label` only                                                                                                         |
-| All (testing)                               | `ariaSnapshot` doesn't see internals roles; CDP doesn't report the active descendant's target name (returned a related node with no text, **measured**)                                                                                                                                                                                                    | Assert the reflected element in the DOM; CDP for name, role, selected, multiselectable; Stage 9 for announcements                                                                                                                                               |
-| new: native multi-select keys differ        | Authors and users may expect their platform's native keys (Shift + click, Meta / Control + click; plain arrows replacing the selection)                                                                                                                                                                                                                    | Keys: APG's recommended model (the rearrangeable example) in every engine; pointer: native's Shift + click range and Meta (macOS) / Control + click toggle; or a plain click toggles in multiple mode. Stage 2                                                  |
-| new: selection follows focus (single)       | APG warns it can hurt where selecting does work (each selection loads something); native single listboxes do it (**measured**)                                                                                                                                                                                                                             | Follows focus by default (native and the examples), with an option to require Space / Enter; Stage 2                                                                                                                                                            |
-| new: `aria-selected` vs `aria-checked`      | APG suggests checked for multi-select, selected for single, one convention site-wide; native uses selected for both                                                                                                                                                                                                                                        | `aria-selected` for both (native, the rearrangeable example, and Select already); Stage 2                                                                                                                                                                       |
-| Form-associated hosts (Switch, Select)      | Chromium exposes a form-associated host as invalid before any interaction                                                                                                                                                                                                                                                                                  | Same `ariaInvalid = 'false'` until user-invalid, from `form-control.ts`                                                                                                                                                                                         |
-| new: multiple values in a form              | A multiple listbox submits one `name=value` entry per selected option                                                                                                                                                                                                                                                                                      | `internals.setFormValue(FormData)` with one entry each; restore and reset (`formStateRestoreCallback`, `formResetCallback`) from the options' default selection, as Select                                                                                      |
-| Select (validity)                           | No visible native control supplies validity or anchors the message                                                                                                                                                                                                                                                                                         | A hidden native `<select>` (with `multiple`) as `validationTarget()`, as Select; anchor to the listbox                                                                                                                                                          |
-| new: groups                                 | Select has no option groups; a group needs a name and must hold its options in the accessibility tree; mirroring or slotting both change                                                                                                                                                                                                                   | A `gs-option-group` (or `gs-optgroup`) with a `label`, or no groups in this build (Select gets them later with Combobox); Stage 2                                                                                                                               |
-| Toolbar (`toolbarItem`)                     | A listbox inside a toolbar uses all four arrows                                                                                                                                                                                                                                                                                                            | Implement the `toolbarItem` hook: keeps Up / Down (or Left / Right when horizontal), Home / End, type-ahead keys; or leave it out (APG doesn't put listboxes in toolbars); Stage 2                                                                              |
-| All (child upgrade order, slotted content)  | Options inserted with the listbox upgrade later; options added, removed, or changed later                                                                                                                                                                                                                                                                  | `customElements.upgrade(this)`; read children in `willUpdate`; `OPTION_CHANGE_EVENT` and a `MutationObserver`, as Select                                                                                                                                        |
-| Description controller                      | A `<gs-tooltip>` on the listbox                                                                                                                                                                                                                                                                                                                            | `[ariaTarget]()` returns the element with the listbox role                                                                                                                                                                                                      |
-| All (scrolling regions)                     | A scrolling listbox is itself focusable, so axe's `scrollable-region-focusable` is met                                                                                                                                                                                                                                                                     | The listbox element is the scroller; a max-height token                                                                                                                                                                                                         |
-| new: pointer                                | Click selects and makes the option active; a drag across options selects a range natively (**verify**); hover never moves the active option (Select decision K)                                                                                                                                                                                            | Click and modified click per the decision above; no drag selection; Stage 2                                                                                                                                                                                     |
-| Forced colors, target size, not color alone | Selected and active states must be visible in forced colors, and not by color alone (the examples' 2px border, check mark); options at least 24px tall                                                                                                                                                                                                     | A check mark for selected, an outline for the active option while focused; `Highlight` for selected in forced colors; minimum option height from the target-size token                                                                                          |
-| Naming (CLAUDE.md section 2)                | `gs-option` is named as shared by Select and Combobox                                                                                                                                                                                                                                                                                                      | Listbox joins the exception; a CLAUDE.md diff at Stage 10                                                                                                                                                                                                       |
+| Source (section 5 row or "new")             | Difficulty                                                                                                                                                                                                                                                                                                                                                  | Mitigation (Stage 2 decides)                                                                                                                                                                                                                                     |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Combobox, Select (option model)             | Select mirrors text-only `sta-option` data into shadow options (decision B). A standalone listbox could instead use the light-DOM options themselves: `ariaActiveDescendantElement` exists in all three engines (**measured**), and Chromium resolves it from a shadow listbox to a slotted light-DOM option with an internals `option` role (**measured**) | (a) mirror like Select, text only, sharing Select's listbox code; (b) slotted `sta-option`s as the options (internals role through a package-internal hook, so they stay data in Select), allowing icons; Combobox follows whichever. Changing later is breaking |
+| new: name from a visible label              | A listbox doesn't take its name from content; a host role can't be labeled by a shadow `<label>` (a reference into a shadow tree); Chromium names a shadow listbox from a shadow `aria-labelledby` (**measured**)                                                                                                                                           | Composite branch of CLAUDE.md 3.3 (a shadow `role="listbox"` with the label slot beside it), as Select's combobox; or a host role named by `label` only                                                                                                          |
+| All (testing)                               | `ariaSnapshot` doesn't see internals roles; CDP doesn't report the active descendant's target name (returned a related node with no text, **measured**)                                                                                                                                                                                                     | Assert the reflected element in the DOM; CDP for name, role, selected, multiselectable; Stage 9 for announcements                                                                                                                                                |
+| new: native multi-select keys differ        | Authors and users may expect their platform's native keys (Shift + click, Meta / Control + click; plain arrows replacing the selection)                                                                                                                                                                                                                     | Keys: APG's recommended model (the rearrangeable example) in every engine; pointer: native's Shift + click range and Meta (macOS) / Control + click toggle; or a plain click toggles in multiple mode. Stage 2                                                   |
+| new: selection follows focus (single)       | APG warns it can hurt where selecting does work (each selection loads something); native single listboxes do it (**measured**)                                                                                                                                                                                                                              | Follows focus by default (native and the examples), with an option to require Space / Enter; Stage 2                                                                                                                                                             |
+| new: `aria-selected` vs `aria-checked`      | APG suggests checked for multi-select, selected for single, one convention site-wide; native uses selected for both                                                                                                                                                                                                                                         | `aria-selected` for both (native, the rearrangeable example, and Select already); Stage 2                                                                                                                                                                        |
+| Form-associated hosts (Switch, Select)      | Chromium exposes a form-associated host as invalid before any interaction                                                                                                                                                                                                                                                                                   | Same `ariaInvalid = 'false'` until user-invalid, from `form-control.ts`                                                                                                                                                                                          |
+| new: multiple values in a form              | A multiple listbox submits one `name=value` entry per selected option                                                                                                                                                                                                                                                                                       | `internals.setFormValue(FormData)` with one entry each; restore and reset (`formStateRestoreCallback`, `formResetCallback`) from the options' default selection, as Select                                                                                       |
+| Select (validity)                           | No visible native control supplies validity or anchors the message                                                                                                                                                                                                                                                                                          | A hidden native `<select>` (with `multiple`) as `validationTarget()`, as Select; anchor to the listbox                                                                                                                                                           |
+| new: groups                                 | Select has no option groups; a group needs a name and must hold its options in the accessibility tree; mirroring or slotting both change                                                                                                                                                                                                                    | A `sta-option-group` (or `sta-optgroup`) with a `label`, or no groups in this build (Select gets them later with Combobox); Stage 2                                                                                                                              |
+| Toolbar (`toolbarItem`)                     | A listbox inside a toolbar uses all four arrows                                                                                                                                                                                                                                                                                                             | Implement the `toolbarItem` hook: keeps Up / Down (or Left / Right when horizontal), Home / End, type-ahead keys; or leave it out (APG doesn't put listboxes in toolbars); Stage 2                                                                               |
+| All (child upgrade order, slotted content)  | Options inserted with the listbox upgrade later; options added, removed, or changed later                                                                                                                                                                                                                                                                   | `customElements.upgrade(this)`; read children in `willUpdate`; `OPTION_CHANGE_EVENT` and a `MutationObserver`, as Select                                                                                                                                         |
+| Description controller                      | A `<sta-tooltip>` on the listbox                                                                                                                                                                                                                                                                                                                            | `[ariaTarget]()` returns the element with the listbox role                                                                                                                                                                                                       |
+| All (scrolling regions)                     | A scrolling listbox is itself focusable, so axe's `scrollable-region-focusable` is met                                                                                                                                                                                                                                                                      | The listbox element is the scroller; a max-height token                                                                                                                                                                                                          |
+| new: pointer                                | Click selects and makes the option active; a drag across options selects a range natively (**verify**); hover never moves the active option (Select decision K)                                                                                                                                                                                             | Click and modified click per the decision above; no drag selection; Stage 2                                                                                                                                                                                      |
+| Forced colors, target size, not color alone | Selected and active states must be visible in forced colors, and not by color alone (the examples' 2px border, check mark); options at least 24px tall                                                                                                                                                                                                      | A check mark for selected, an outline for the active option while focused; `Highlight` for selected in forced colors; minimum option height from the target-size token                                                                                           |
+| Naming (CLAUDE.md section 2)                | `sta-option` is named as shared by Select and Combobox                                                                                                                                                                                                                                                                                                      | Listbox joins the exception; a CLAUDE.md diff at Stage 10                                                                                                                                                                                                        |
 
 ## Semantics placement (Stage 2 proposes decision A)
 
@@ -151,7 +151,7 @@ listbox does not submit on Enter (**verify** per engine; Stage 5 measures it).
 - If the options stay data (risk (a)), the listbox and its options render in the shadow root
   (composite branch of CLAUDE.md 3.3), as Select's list.
 - If the light-DOM options are the options (risk (b)), the listbox is a shadow element around the
-  slot (so a shadow label can name it), each `gs-option` gets `option` and `aria-selected`
+  slot (so a shadow label can name it), each `sta-option` gets `option` and `aria-selected`
   through its own `ElementInternals`, and the shadow listbox's `ariaActiveDescendantElement`
   points out to the active option (an ancestor-tree reference, which CLAUDE.md 3.3 allows).
 - Nothing on any host as `role` / `aria-*` attributes.
@@ -160,15 +160,15 @@ listbox does not submit on Enter (**verify** per engine; Stage 5 measures it).
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Option model.** **Mirror the text-only `gs-option`s into shadow options, as Select
+- **A. Option model.** **Mirror the text-only `sta-option`s into shadow options, as Select
   does** (decision B there). Select's list code (the active option, the next enabled option,
   paging, type-ahead, scrolling into view, mirroring) moves to a shared
   `src/internal/listbox-model.ts`, used by Select, Listbox, and later Combobox. Select's tests must
   pass unchanged. This keeps one option model across all three and keeps references in one shadow
-  tree, the screen reader path Select already uses. Alternative: the slotted `gs-option`s are
+  tree, the screen reader path Select already uses. Alternative: the slotted `sta-option`s are
   the options (internals `option` role through a package-internal hook; the shadow listbox's
   `ariaActiveDescendantElement` points out to them). That allows icons in options, but its
-  announcement is unproven (only Chromium measured), and `gs-option` would need two modes
+  announcement is unproven (only Chromium measured), and `sta-option` would need two modes
   (data in Select, a role in Listbox).
 - **B. Multiple selection keys.** **APG's recommended model, as the rearrangeable example**:
   - plain arrows, Home / End, Page Up / Page Down, and type-ahead move without changing the
@@ -199,15 +199,15 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   "optionally selected" is not done).
 - **F. State attribute.** **`aria-selected` in both modes**, `true` or `false` on every enabled
   option (native, Select, the rearrangeable example), not `aria-checked`.
-- **G. Groups.** **`<gs-option-group label="…">` in this build**, mirrored into a shadow
+- **G. Groups.** **`<sta-option-group label="…">` in this build**, mirrored into a shadow
   `role="group"` labeled by its visible heading (the grouped example). It is shared, so it has no
-  parent name (CLAUDE.md section 2 exception, as `gs-option`). Select can take groups later
+  parent name (CLAUDE.md section 2 exception, as `sta-option`). Select can take groups later
   without a breaking change. Alternative: no groups in this build.
 - **H. Orientation.** **Vertical only in this build.** APG has no horizontal example, and adding
   `orientation` later is not breaking.
 - **I. Form value.** **Mirror native `select`:**
   - `value` is the first selected option's value, or `''`;
-  - `selectedOptions` and `options` are read-only arrays of `gs-option`;
+  - `selectedOptions` and `options` are read-only arrays of `sta-option`;
   - a form gets one `name=value` entry per selected option (`setFormValue(FormData)`);
   - `required` reports `valueMissing` when nothing is selected;
   - the hidden native `<select>` (`multiple` when the listbox is) supplies validity and the
@@ -215,14 +215,14 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   - reset restores the default selection, and form state restore reapplies the saved values.
 - **J. Events.** **Native-shaped `input`, then `change`, after each user action that changes the
   selection** (section 6). In automatic single mode, every arrow that selects fires them
-  (measured: native does). No `gs-` event. Nothing fires for code changes or for an action
+  (measured: native does). No `sta-` event. Nothing fires for code changes or for an action
   that leaves the selection as it was.
 - **K. Label.** **`label` attribute or `label` slot, and `hide-label`** (section 6 Labels rule).
   These sit in a shadow `<label>` that names the shadow listbox by `aria-labelledby` (the
   composite branch, measured in Chromium). An external `<label for>` focuses the listbox but
   doesn't name it, as Select. No `hint` in this build; it can be added later without a breaking
-  change. A `<gs-tooltip>` describes the listbox through `[ariaTarget]()`.
-- **L. Size.** **A maximum height token (`--gs-listbox-max-block-size`, default 16rem through a new `--gs-size-listbox`) and
+  change. A `<sta-tooltip>` describes the listbox through `[ariaTarget]()`.
+- **L. Size.** **A maximum height token (`--sta-listbox-max-block-size`, default 16rem through a new `--sta-size-listbox`) and
   scrolling**, with no `size` attribute. With fewer options the list is as tall as they are.
   Alternative: a `size` attribute counting rows, as native.
 - **M. Toolbar.** **No `toolbarItem` hook.** APG doesn't put a listbox in a toolbar. Without the
@@ -232,24 +232,24 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
 
 ## API (approved 2026-11-30)
 
-`<gs-listbox>` (class `GsListbox`) holding `<gs-option>` children, optionally inside
-`<gs-option-group>` (class `GsOptionGroup`, decision G). The listbox, its options, and its
+`<sta-listbox>` (class `StaListbox`) holding `<sta-option>` children, optionally inside
+`<sta-option-group>` (class `StaOptionGroup`, decision G). The listbox, its options, and its
 groups render in the listbox's shadow root (decision A).
 
 ```html
-<gs-listbox label="Toppings" name="toppings" multiple>
-  <gs-option-group label="Vegetables">
-    <gs-option value="pep" selected>Peppers</gs-option>
-    <gs-option value="oni">Onions</gs-option>
-  </gs-option-group>
-  <gs-option-group label="Meat">
-    <gs-option value="ham">Ham</gs-option>
-    <gs-option value="sal" disabled>Salami</gs-option>
-  </gs-option-group>
-</gs-listbox>
+<sta-listbox label="Toppings" name="toppings" multiple>
+  <sta-option-group label="Vegetables">
+    <sta-option value="pep" selected>Peppers</sta-option>
+    <sta-option value="oni">Onions</sta-option>
+  </sta-option-group>
+  <sta-option-group label="Meat">
+    <sta-option value="ham">Ham</sta-option>
+    <sta-option value="sal" disabled>Salami</sta-option>
+  </sta-option-group>
+</sta-listbox>
 ```
 
-### `<gs-listbox>` properties and attributes
+### `<sta-listbox>` properties and attributes
 
 | Property                                                          | Attribute    | Type                      | Default       | Reflects | Native equivalent                     | Description                                                                                                                                                                    |
 | ----------------------------------------------------------------- | ------------ | ------------------------- | ------------- | -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -261,21 +261,21 @@ groups render in the listbox's shadow root (decision A).
 | `required`                                                        | `required`   | `boolean`                 | `false`       | Yes      | `select.required`                     | At least one option must be selected                                                                                                                                           |
 | `label`                                                           | `label`      | `string`                  | none          | No       | none                                  | Visible label as plain text; the `label` slot wins (decision K)                                                                                                                |
 | `hideLabel`                                                       | `hide-label` | `boolean`                 | `false`       | Yes      | none                                  | Hides the label visually; it stays the accessible name                                                                                                                         |
-| `options`, `selectedOptions`                                      | none         | `GsOption[]`              | n/a           | n/a      | `select.options` / `.selectedOptions` | Read-only, in document order (groups included)                                                                                                                                 |
+| `options`, `selectedOptions`                                      | none         | `StaOption[]`             | n/a           | n/a      | `select.options` / `.selectedOptions` | Read-only, in document order (groups included)                                                                                                                                 |
 | `form`, `labels`, `validity`, `validationMessage`, `willValidate` | none         | as native                 | n/a           | n/a      | same                                  | From the shared mixin                                                                                                                                                          |
 
 Methods: `checkValidity()`, `reportValidity()`, `setCustomValidity()` (shared mixin);
 `selectAll()` and `deselectAll()` (multiple mode; no events). Setting an option's `selected` in
 single mode deselects the others; in multiple mode it doesn't (native).
 
-### `<gs-option-group>`
+### `<sta-option-group>`
 
 | Property   | Attribute  | Type      | Default | Reflects | Native equivalent   | Description                                     |
 | ---------- | ---------- | --------- | ------- | -------- | ------------------- | ----------------------------------------------- |
 | `label`    | `label`    | `string`  | `''`    | No       | `optgroup.label`    | The group's visible heading and accessible name |
 | `disabled` | `disabled` | `boolean` | `false` | Yes      | `optgroup.disabled` | Every option in the group is disabled           |
 
-`gs-option` is unchanged (`value`, `selected` / `defaultSelected`, `disabled`).
+`sta-option` is unchanged (`value`, `selected` / `defaultSelected`, `disabled`).
 
 ### Events
 
@@ -288,10 +288,10 @@ single mode deselects the others; in multiple mode it doesn't (native).
 
 ### Slots
 
-| Slot      | Purpose                                                                              |
-| --------- | ------------------------------------------------------------------------------------ |
-| (default) | `gs-option` and `gs-option-group` elements: data only, mirrored into the shadow list |
-| `label`   | Visible label, for markup; wins over the `label` attribute                           |
+| Slot      | Purpose                                                                                |
+| --------- | -------------------------------------------------------------------------------------- |
+| (default) | `sta-option` and `sta-option-group` elements: data only, mirrored into the shadow list |
+| `label`   | Visible label, for markup; wins over the `label` attribute                             |
 
 ### Parts
 
@@ -300,38 +300,38 @@ single mode deselects the others; in multiple mode it doesn't (native).
 | `base`        | `<div>`                                                 | Root; the label above the listbox                                                             |
 | `label`       | `<label>` around the `label` slot                       | Visible label                                                                                 |
 | `listbox`     | `<div role="listbox" tabindex="0">`                     | The listbox; the focus ring and the scroller                                                  |
-| `group`       | `<div role="group">`                                    | One per `gs-option-group`                                                                     |
+| `group`       | `<div role="group">`                                    | One per `sta-option-group`                                                                    |
 | `group-label` | `<div>`                                                 | The group's heading, which names it                                                           |
 | `option`      | `<div role="option">` per option                        | Also `option-active`, `option-selected`, and `option-disabled` as extra part names, as Select |
 | `check`       | `<span aria-hidden="true">` with an SVG, in each option | Selected indicator (so selection isn't color alone); shown only on selected options           |
 
 ### Tokens
 
-| Component token                                        | Semantic fallback                                                      | Used for                                                          |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `--gs-listbox-bg`                                      | `--gs-color-surface`                                                   | Listbox background                                                |
-| `--gs-listbox-fg`                                      | `--gs-color-text`                                                      | Option and label text                                             |
-| `--gs-listbox-border-color`                            | `--gs-color-border`                                                    | Listbox border (3:1)                                              |
-| `--gs-listbox-border-width`                            | `--gs-border-width`                                                    | Listbox border                                                    |
-| `--gs-listbox-radius`                                  | `--gs-radius-control`                                                  | Listbox corners                                                   |
-| `--gs-listbox-padding`                                 | `--gs-space-1`                                                         | Space inside the listbox edge                                     |
-| `--gs-listbox-gap`                                     | `--gs-space-2`                                                         | Between the label and the listbox                                 |
-| `--gs-listbox-max-block-size`                          | `--gs-size-listbox` (new semantic token, `--gs-scale-size-256`, 16rem) | Height before it scrolls (decision L)                             |
-| `--gs-listbox-border-color-hover`                      | `--gs-color-action-bg` (added in Stage 6)                              | Outline of a hovered option, as Select                            |
-| `--gs-listbox-bg-disabled`                             | `--gs-color-disabled-bg` (added in Stage 6)                            | A disabled listbox's background                                   |
-| `--gs-listbox-option-padding-inline`                   | `--gs-space-3`                                                         | Option inline padding                                             |
-| `--gs-listbox-option-padding-block`                    | `--gs-space-2`                                                         | Option block padding                                              |
-| `--gs-listbox-option-min-size`                         | `--gs-target-size-min`                                                 | Option minimum height (24px)                                      |
-| `--gs-listbox-option-bg-selected`                      | `--gs-color-selected-bg`                                               | Selected option background                                        |
-| `--gs-listbox-option-fg-selected`                      | `--gs-color-selected-fg`                                               | Selected option text                                              |
-| `--gs-listbox-group-label-fg`                          | `--gs-color-text-subtle`                                               | Group heading text                                                |
-| `--gs-listbox-fg-disabled`                             | `--gs-color-disabled-fg`                                               | Disabled options and a disabled listbox                           |
-| `--gs-listbox-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`                                                    | The listbox's ring, and the active option's outline while focused |
+| Component token                                         | Semantic fallback                                                        | Used for                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `--sta-listbox-bg`                                      | `--sta-color-surface`                                                    | Listbox background                                                |
+| `--sta-listbox-fg`                                      | `--sta-color-text`                                                       | Option and label text                                             |
+| `--sta-listbox-border-color`                            | `--sta-color-border`                                                     | Listbox border (3:1)                                              |
+| `--sta-listbox-border-width`                            | `--sta-border-width`                                                     | Listbox border                                                    |
+| `--sta-listbox-radius`                                  | `--sta-radius-control`                                                   | Listbox corners                                                   |
+| `--sta-listbox-padding`                                 | `--sta-space-1`                                                          | Space inside the listbox edge                                     |
+| `--sta-listbox-gap`                                     | `--sta-space-2`                                                          | Between the label and the listbox                                 |
+| `--sta-listbox-max-block-size`                          | `--sta-size-listbox` (new semantic token, `--sta-scale-size-256`, 16rem) | Height before it scrolls (decision L)                             |
+| `--sta-listbox-border-color-hover`                      | `--sta-color-action-bg` (added in Stage 6)                               | Outline of a hovered option, as Select                            |
+| `--sta-listbox-bg-disabled`                             | `--sta-color-disabled-bg` (added in Stage 6)                             | A disabled listbox's background                                   |
+| `--sta-listbox-option-padding-inline`                   | `--sta-space-3`                                                          | Option inline padding                                             |
+| `--sta-listbox-option-padding-block`                    | `--sta-space-2`                                                          | Option block padding                                              |
+| `--sta-listbox-option-min-size`                         | `--sta-target-size-min`                                                  | Option minimum height (24px)                                      |
+| `--sta-listbox-option-bg-selected`                      | `--sta-color-selected-bg`                                                | Selected option background                                        |
+| `--sta-listbox-option-fg-selected`                      | `--sta-color-selected-fg`                                                | Selected option text                                              |
+| `--sta-listbox-group-label-fg`                          | `--sta-color-text-subtle`                                                | Group heading text                                                |
+| `--sta-listbox-fg-disabled`                             | `--sta-color-disabled-fg`                                                | Disabled options and a disabled listbox                           |
+| `--sta-listbox-focus-ring-color` / `-width` / `-offset` | `--sta-focus-ring-*`                                                     | The listbox's ring, and the active option's outline while focused |
 
 The active option shows an inset outline in the focus-ring color only while the listbox has
 focus, and is scrolled into view. A selected option has its background and a check mark. In
 forced colors, selected options are `Highlight` / `HighlightText`, the active option has a
-`CanvasText` outline, and disabled options are `GrayText`. Hover draws an outline in `--gs-listbox-border-color-hover`, as Select (corrected in Stage 6: Select does have one). Logical properties only;
+`CanvasText` outline, and disabled options are `GrayText`. Hover draws an outline in `--sta-listbox-border-color-hover`, as Select (corrected in Stage 6: Select does have one). Logical properties only;
 the check sits at inline-start. Nothing animates.
 
 ### Semantics
@@ -365,15 +365,15 @@ anchor for ranges is the most recently selected option, by key or click.
 ## Stage 3 results (2026-11-30)
 
 - **Files:**
-  - `listbox.ts` (`GsListbox`, registered as `gs-listbox`; re-exports `GsOption` and
-    `GsOptionGroup`).
-  - `option-group.ts` (`GsOptionGroup`, registered as `gs-option-group`). It is a data
-    element like `gs-option`. It passes its options' change notifications on to the listbox
+  - `listbox.ts` (`StaListbox`, registered as `sta-listbox`; re-exports `StaOption` and
+    `StaOptionGroup`).
+  - `option-group.ts` (`StaOptionGroup`, registered as `sta-option-group`). It is a data
+    element like `sta-option`. It passes its options' change notifications on to the listbox
     and sends its own when `label` or `disabled` changes.
   - `listbox.styles.ts` (host display and `[hidden]`).
   - `listbox.test.ts` (one smoke test).
-  - Exported from `src/index.ts` (both classes and `GsListboxActivation`), and as
-    `gesso-ui/listbox` in `package.json`.
+  - Exported from `src/index.ts` (both classes and `StaListboxActivation`), and as
+    `staple-ui/listbox` in `package.json`.
 - **Classes:**
   - Every property in the API tables is typed, with JSDoc for the manifest.
   - `options` reads options inside groups too, and `selectedOptions` and `value` read the
@@ -387,8 +387,8 @@ anchor for ranges is the most recently selected option, by key or click.
 - **Checks:**
   - Typecheck, ESLint, and Prettier are clean.
   - `npm run build` emits `dist/components/listbox/`.
-  - The manifest lists `gs-listbox` (7 attributes, `input` and `change`, 7 parts, 2 slots)
-    and `gs-option-group` (2 attributes, 1 slot).
+  - The manifest lists `sta-listbox` (7 attributes, `input` and `change`, 7 parts, 2 slots)
+    and `sta-option-group` (2 attributes, 1 slot).
   - The smoke test passes in Chromium, Firefox, and WebKit. It covers registration, the
     rendered base and role, options in groups, the selection, the defaults, the `value` setter,
     `selectAll()`, and `deselectAll()`.
@@ -397,9 +397,9 @@ anchor for ranges is the most recently selected option, by key or click.
 
 - **Mirroring (decision A):**
   - The listbox renders a shadow `<div part="listbox" role="listbox">`. Inside it, each
-    `gs-option` becomes a `<div part="option" role="option" id="option-N">`, named by its
+    `sta-option` becomes a `<div part="option" role="option" id="option-N">`, named by its
     text.
-  - Each `gs-option-group` becomes a `<div part="group" role="group">`, labeled by its
+  - Each `sta-option-group` becomes a `<div part="group" role="group">`, labeled by its
     `<div part="group-label">` heading.
   - Options and groups appear in tree order.
   - Every ID is in the one shadow root.
@@ -420,7 +420,7 @@ anchor for ranges is the most recently selected option, by key or click.
     text is that slot's fallback content.
   - With neither the slot nor the attribute, the label is hidden and not referenced.
   - `hide-label` keeps the reference.
-  - A `<gs-tooltip>` describes the listbox through `[ariaTarget]()`.
+  - A `<sta-tooltip>` describes the listbox through `[ariaTarget]()`.
 - **Invalid:**
   - `aria-invalid` on the listbox appears only once the control is user-invalid (after an
     `invalid` event).
@@ -529,7 +529,7 @@ anchor for ranges is the most recently selected option, by key or click.
   System colors appear only as token values in the forced-colors block. Logical properties
   only.
   - The label sits above the listbox. The listbox has a border, scrolls past
-    `--gs-listbox-max-block-size`, and takes no text selection.
+    `--sta-listbox-max-block-size`, and takes no text selection.
   - Each option is a two-column grid with the check mark at inline-start. Unselected options
     keep that column empty, so text lines up.
   - Group headings are small, strong, and subtle.
@@ -549,10 +549,10 @@ anchor for ranges is the most recently selected option, by key or click.
   option's Highlight. In the first pass it was drawn at the option's edge, where it met the
   white Canvas and disappeared (seen in the Firefox screenshot). Disabled text is GrayText.
 - **Tokens beyond the approved table:**
-  - The new semantic token `--gs-size-listbox` (`--gs-scale-size-256`, 16rem) is in
+  - The new semantic token `--sta-size-listbox` (`--sta-scale-size-256`, 16rem) is in
     `tokens.css`, as decision L said.
-  - Two new component tokens: `--gs-listbox-border-color-hover` (the hover outline, as
-    Select's) and `--gs-listbox-bg-disabled` (a disabled listbox's background, as Select's).
+  - Two new component tokens: `--sta-listbox-border-color-hover` (the hover outline, as
+    Select's) and `--sta-listbox-bg-disabled` (a disabled listbox's background, as Select's).
   - The API table's line that hover changes only the cursor was wrong about Select, and is
     corrected above.
 - **Contrast** (tested in light and dark):
@@ -588,7 +588,7 @@ forced,rtl}.png`, plus zoomed forced-colors shots. Each shows a single listbox w
   passes too: 1787 tests per engine, with Firefox's 2 known drag skips (CLAUDE.md section 5).
   ESLint and Prettier are clean.
 - **Added in this stage (11 tests):**
-  - defaults and reflection for every property, and for `gs-option-group`;
+  - defaults and reflection for every property, and for `sta-option-group`;
   - the form-associated API (`form`, `labels`, `willValidate`, `checkValidity()` firing
     `invalid`, `setCustomValidity()`);
   - no `aria-orientation`;
@@ -597,7 +597,7 @@ forced,rtl}.png`, plus zoomed forced-colors shots. Each shows a single listbox w
     mode; a disabled group; a scrolled long list);
   - keys and type-ahead across groups;
   - Escape left to the page;
-  - inside a horizontal `gs-toolbar` (decision M: the listbox keeps Up / Down, and Left /
+  - inside a horizontal `sta-toolbar` (decision M: the listbox keeps Up / Down, and Left /
     Right move between the controls);
   - no events for a key that changes nothing;
   - options added while focused, and an empty listbox.
@@ -608,7 +608,7 @@ forced,rtl}.png`, plus zoomed forced-colors shots. Each shows a single listbox w
 | Listbox            | "Listbox: role listbox on a shadow div…"; CDP in Stage 4                                  |
 | Name               | "Name: aria-labelledby…", "Name: hide-label…", "hide-label: visually hidden…"             |
 | Multiple selection | "Multiple selection: aria-multiselectable…"                                               |
-| Option             | "Option: one shadow option per gs-option…"                                                |
+| Option             | "Option: one shadow option per sta-option…"                                               |
 | Selected           | "Selected: aria-selected true or false…"; "selected: the selected tokens…"                |
 | Group              | "Group: role group labeled by its visible heading…"; "keys cross group boundaries…"       |
 | Active option      | "Active option: aria-activedescendant…"; the keyboard tests (they read it after each key) |
@@ -629,8 +629,8 @@ forced,rtl}.png`, plus zoomed forced-colors shots. Each shows a single listbox w
 
 - **JSDoc:** both elements document every attribute, property, slot, event, part, and token
   (`@attr`, `@prop`, `@slot`, `@fires`, `@csspart`, `@cssprop`). The manifest lists
-  `gs-listbox` (7 attributes, `input` and `change`, 7 parts, 2 slots, 20 CSS properties) and
-  `gs-option-group`. The internal events and `[ariaTarget]` are `@internal`.
+  `sta-listbox` (7 attributes, `input` and `change`, 7 parts, 2 slots, 20 CSS properties) and
+  `sta-option-group`. The internal events and `[ariaTarget]` are `@internal`.
 - **`listbox.docs.md`:**
   - usage, and when to use Listbox, Select, radios or checkboxes, or a native `<select multiple>`
     (with the measured differences);
@@ -639,8 +639,8 @@ forced,rtl}.png`, plus zoomed forced-colors shots. Each shows a single listbox w
     and Enter to submit, hidden label, controlled from script (`selectAll()` /
     `deselectAll()`), a long scrolling list, right-to-left, and themed;
   - a keyboard table for both modes;
-  - the API (properties, methods, events, slots, parts, tokens, `gs-option-group`,
-    `gs-option` in a listbox);
+  - the API (properties, methods, events, slots, parts, tokens, `sta-option-group`,
+    `sta-option` in a listbox);
   - accessibility notes, known limits (Control + click on a Mac; Enter in Firefox; no
     horizontal listbox, rich options, drag selection, or search), and do / don't.
 - **Select docs:** "Select or native" now points to Listbox for `multiple`, groups, and lists
@@ -680,18 +680,18 @@ Checks run:
 | Focus is visible, never lost, and restored where required                           | Met         | Keyboard ring on the listbox; outline on the active option while focused (CanvasText, inset, in forced colors); a removed or disabled active option is replaced; focus stays on the listbox; disabling a focused listbox drops focus as native (CLAUDE.md 3.5 exception, documented)                                       |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 12 axe runs in three engines: single, multiple with groups, disabled, required and user-invalid, hide-label, label attribute, empty, and 5 while in use (focused single, manual, multiple; a disabled group; a scrolled long list)                                                                                         |
 | Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/listbox-example.html` are ready, and every result cell is empty. The pass settles whether each pairing follows `aria-activedescendant`, and how "not selected" and group names are spoken                                                                                                     |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 20 `--gs-listbox-*` tokens and the new `--gs-size-listbox`; 7 parts; forced colors (including the inset active ring), RTL (check mark on the right), and no motion, all tested                                                                                                                                             |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 20 `--sta-listbox-*` tokens and the new `--sta-size-listbox`; 7 parts; forced colors (including the inset active ring), RTL (check mark on the right), and no motion, all tested                                                                                                                                           |
 | Works in plain HTML with no framework; form behavior tested                         | Partly      | Form behavior tested: value in both modes, one entry per option, `name`, disabled, fieldset, `required`, reset, restore, Enter. The plain-HTML test page is run in Stage 9                                                                                                                                                 |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Both elements are in `custom-elements.json` with every attribute, event, slot, part, and token. 11 examples cover single, multiple, groups, manual, disabled, form and required, hidden label, script, long list, RTL, and tokens                                                                                          |
 | No breaking change without a changelog entry                                        | Met         | New components; `.changeset/listbox.md` (minor). Select's list movement moved to `src/internal/listbox-model.ts`, with no change to Select's behavior (its 106 tests unchanged and passing)                                                                                                                                |
-| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: the `gs-option` and `gs-option-group` naming exceptions (section 2), a Listbox row and the shared module in the Combobox row (section 5), and Listbox in the form-events and Labels lists (section 6)                                                                      |
+| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: the `sta-option` and `sta-option-group` naming exceptions (section 2), a Listbox row and the shared module in the Combobox row (section 5), and Listbox in the form-events and Labels lists (section 6)                                                                    |
 
 **CLAUDE.md changes** (applied 2026-11-30 after approval; diff in the session scratchpad,
 `listbox-claude.diff`):
 
 1. **Section 2, naming:**
-   - `gs-option` is now shared by Select, Listbox, and Combobox.
-   - New exception: `gs-option-group` (decision G).
+   - `sta-option` is now shared by Select, Listbox, and Combobox.
+   - New exception: `sta-option-group` (decision G).
 2. **Section 5:**
    - A Listbox row: the native multi-select inconsistencies, native Enter, group notifications,
      pointer focus, Control + click on macOS, and the forced-colors outline.
@@ -703,10 +703,10 @@ Checks run:
 **Also open for the reviewer to accept:**
 
 - the two key behaviors above;
-- the two component tokens added in Stage 6 (`--gs-listbox-border-color-hover`,
-  `--gs-listbox-bg-disabled`);
+- the two component tokens added in Stage 6 (`--sta-listbox-border-color-hover`,
+  `--sta-listbox-bg-disabled`);
 - the shared `listbox-model.ts`, now used by Select;
-- `gs-option-group` living in `src/components/listbox/` rather than beside `option.ts`.
+- `sta-option-group` living in `src/components/listbox/` rather than beside `option.ts`.
 
 ## Screen reader results
 
@@ -870,7 +870,7 @@ Versions tested: iOS \_\_\_, device \_\_\_
 | Focus              | Keyboard focus: the list's ring and the active option's outline; a click: the outline only; one Tab stop per listbox                                                  |        |      |         |                |              |
 | Scrolling          | "long": the list scrolls past 16rem; the active option stays in view with the keys; a click far down doesn't jump the list                                            |        |      |         |                |              |
 | Form               | "form": Save with nothing selected shows the browser's message at the listbox; with options selected, "Saved: …" lists them; Reset restores the default (none)        |        |      |         |                |              |
-| Enter              | In "form", Enter in the listbox submits. Firefox's native list doesn't; record that Gesso does                                                                        |        |      |         |                |              |
+| Enter              | In "form", Enter in the listbox submits. Firefox's native list doesn't; record that Staple does                                                                       |        |      |         |                |              |
 | Forced colors      | Windows: Settings, Accessibility, Contrast themes, pick one. Selected options highlighted, the active outline visible on them, disabled options dimmed. Others: "n/a" |        |      |         |                |              |
 | RTL                | "rtl": the label and options start at the right; the check mark is on the right                                                                                       |        |      |         |                |              |
 | Touch              | iOS: tapping selects (toggles in multiple); the list scrolls with a finger without selecting. Others: "n/a"                                                           |        |      |         |                |              |

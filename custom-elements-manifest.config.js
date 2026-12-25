@@ -16,7 +16,7 @@ const INTERNAL = 'src/internal/';
 /** Removes src/internal modules and references to them; inherited members stay. */
 function dropInternalModules() {
   return {
-    name: 'gs-drop-internal-modules',
+    name: 'sta-drop-internal-modules',
     packageLinkPhase({ customElementsManifest }) {
       const isInternal = (ref) => (ref?.module ?? '').replace(/^\//, '').startsWith(INTERNAL);
       customElementsManifest.modules = customElementsManifest.modules
@@ -47,7 +47,7 @@ function dropInternalModules() {
 function omitInherited() {
   const omitted = new Map();
   return {
-    name: 'gs-omit-inherited',
+    name: 'sta-omit-inherited',
     analyzePhase({ ts, node, moduleDoc }) {
       if (!ts.isClassDeclaration(node) || !node.name) return;
       const names = ts
@@ -131,7 +131,7 @@ function stripContributorNotes() {
     for (const value of Object.values(node)) walk(value);
   };
   return {
-    name: 'gs-strip-contributor-notes',
+    name: 'sta-strip-contributor-notes',
     packageLinkPhase({ customElementsManifest }) {
       walk(customElementsManifest.modules);
     },

@@ -19,9 +19,9 @@ function setGroupRole(internals: ElementInternals): void {
  * Overrides the built-in "<label> removed" status for one group (the `tagRemoved` term), given
  * the removed tag's text. Return `undefined` to use the term.
  */
-export type GsTagGroupStatusFormatter = (label: string) => string | undefined;
+export type StaTagGroupStatusFormatter = (label: string) => string | undefined;
 
-/** A tag whose `gs-remove` fired and that the page hasn't removed yet. */
+/** A tag whose `sta-remove` fired and that the page hasn't removed yet. */
 interface PendingRemoval {
   /** Its text when the event fired, for the status. */
   label: string;
@@ -38,7 +38,7 @@ function focusDropped(): boolean {
 }
 
 /**
- * A named list of `<gs-tag>` elements that wraps onto as many rows as it needs. When the user
+ * A named list of `<sta-tag>` elements that wraps onto as many rows as it needs. When the user
  * removes a tag, the group moves focus to the next tag's remove button, else the previous one's,
  * else itself, and announces the removal. There is no WAI-ARIA APG pattern for tags
  * (tag.spec.md, Deviations).
@@ -47,19 +47,19 @@ function focusDropped(): boolean {
  *
  * @attr {string} label - The list's accessible name, not shown. Where the page has a visible heading, reference it with `aria-labelledby` on the group instead.
  *
- * @slot - `<gs-tag>` elements.
+ * @slot - `<sta-tag>` elements.
  *
  * @csspart base - The wrapping row of tags.
  *
- * @cssprop --gs-tag-group-gap - Space between tags, both axes. Falls back to `--gs-space-2`.
- * @cssprop --gs-tag-group-radius - The group's focus ring corners, when it takes focus after its last tag is removed. Falls back to `--gs-radius-box`.
- * @cssprop --gs-tag-min-block-size - The row's minimum height, shared with the tags, so an empty focused group still has a ring with a shape. Falls back to `--gs-size-control-xs` (24px).
- * @cssprop --gs-tag-focus-ring-color - The group's focus ring, shared with the tags' remove buttons. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-tag-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-tag-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-tag-group-gap - Space between tags, both axes. Falls back to `--sta-space-2`.
+ * @cssprop --sta-tag-group-radius - The group's focus ring corners, when it takes focus after its last tag is removed. Falls back to `--sta-radius-box`.
+ * @cssprop --sta-tag-min-block-size - The row's minimum height, shared with the tags, so an empty focused group still has a ring with a shape. Falls back to `--sta-size-control-xs` (24px).
+ * @cssprop --sta-tag-focus-ring-color - The group's focus ring, shared with the tags' remove buttons. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-tag-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-tag-focus-ring-offset - Focus ring offset. Falls back to `--sta-focus-ring-offset`.
  */
-@customElement('gs-tag-group')
-export class GsTagGroup extends LitElement {
+@customElement('sta-tag-group')
+export class StaTagGroup extends LitElement {
   static override styles = groupStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -69,7 +69,7 @@ export class GsTagGroup extends LitElement {
   /** The status region's text: empty, then "Apples removed" a frame after a removal. */
   @state() private statusText = '';
 
-  /** Tags whose `gs-remove` fired, until the page removes them (decision E). */
+  /** Tags whose `sta-remove` fired, until the page removes them (decision E). */
   private readonly pending = new Map<TagItem, PendingRemoval>();
 
   /** Sees tags leave; `focusout` can't be used, as only Chromium fires it on removal. */
@@ -84,7 +84,7 @@ export class GsTagGroup extends LitElement {
     // on the author's page, and an author's own aria-labelledby on the host names the list.
     setGroupRole(this.internals);
     // Registered first, so it runs before a page listener on the group removes the tag.
-    this.addEventListener('gs-remove', (event) => this.handleRemove(event));
+    this.addEventListener('sta-remove', (event) => this.handleRemove(event));
   }
 
   override connectedCallback(): void {
@@ -105,7 +105,7 @@ export class GsTagGroup extends LitElement {
   /**
    * Overrides the `tagRemoved` term for this group ("Apples removed"). `undefined` until set.
    */
-  @property({ attribute: false }) statusFormatter: GsTagGroupStatusFormatter | undefined;
+  @property({ attribute: false }) statusFormatter: StaTagGroupStatusFormatter | undefined;
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     // An author's aria-label or aria-labelledby on the host wins over this (it carries the role).
@@ -138,7 +138,7 @@ export class GsTagGroup extends LitElement {
   }
 
   /**
-   * A tag removed after its `gs-remove`: focus moves to the next tag's remove button, else the
+   * A tag removed after its `sta-remove`: focus moves to the next tag's remove button, else the
    * previous one's, else the group, if focus fell to the body; then the removal is announced
    * (decisions E and F). A tag moved (still connected) keeps no mark; a tag removed in code with no
    * event is not in `pending`, so nothing happens.
@@ -212,6 +212,6 @@ export class GsTagGroup extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-tag-group': GsTagGroup;
+    'sta-tag-group': StaTagGroup;
   }
 }

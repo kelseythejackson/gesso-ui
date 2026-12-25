@@ -2,7 +2,7 @@ import { css } from 'lit';
 import { textFieldStyles, textFieldVariantStyles } from '../../internal/text-field.styles.js';
 
 /**
- * Styles for gs-textarea. The field's layout, states, focus, forced colors, and motion are the
+ * Styles for sta-textarea. The field's layout, states, focus, forced colors, and motion are the
  * shared text field's (`src/internal/text-field.styles.ts`, shared with Input and Spinbutton);
  * this file maps Textarea's tokens onto it, each with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4), and adds what only Textarea has: rows, growing and
@@ -11,49 +11,58 @@ import { textFieldStyles, textFieldVariantStyles } from '../../internal/text-fie
  */
 const tokens = css`
   :host {
-    --_gap: var(--gs-textarea-gap, var(--gs-space-2));
-    --_fg: var(--gs-textarea-fg, var(--gs-color-text));
-    --_bg: var(--gs-textarea-bg, var(--gs-color-surface));
-    --_bg-readonly: var(--gs-textarea-bg-readonly, var(--gs-color-surface-raised));
-    --_bg-disabled: var(--gs-textarea-bg-disabled, var(--gs-color-disabled-bg));
-    --_fg-disabled: var(--gs-textarea-fg-disabled, var(--gs-color-disabled-fg));
-    --_placeholder-fg: var(--gs-textarea-placeholder-fg, var(--gs-color-text-subtle));
-    --_hint-fg: var(--gs-textarea-hint-fg, var(--gs-color-text-subtle));
-    --_error-fg: var(--gs-textarea-error-fg, var(--gs-color-danger-icon));
-    --_border-width: var(--gs-textarea-border-width, var(--gs-border-width));
-    --_border-color: var(--gs-textarea-border-color, var(--gs-color-border));
-    --_border-color-hover: var(--gs-textarea-border-color-hover, var(--gs-color-action-bg));
-    --_border-color-invalid: var(--gs-textarea-border-color-invalid, var(--gs-color-danger-border));
-    --_radius: var(--gs-textarea-radius, var(--gs-radius-control));
+    --_gap: var(--sta-textarea-gap, var(--sta-space-2));
+    --_fg: var(--sta-textarea-fg, var(--sta-color-text));
+    --_bg: var(--sta-textarea-bg, var(--sta-color-surface));
+    --_bg-readonly: var(--sta-textarea-bg-readonly, var(--sta-color-surface-raised));
+    --_bg-disabled: var(--sta-textarea-bg-disabled, var(--sta-color-disabled-bg));
+    --_fg-disabled: var(--sta-textarea-fg-disabled, var(--sta-color-disabled-fg));
+    --_placeholder-fg: var(--sta-textarea-placeholder-fg, var(--sta-color-text-subtle));
+    --_hint-fg: var(--sta-textarea-hint-fg, var(--sta-color-text-subtle));
+    --_error-fg: var(--sta-textarea-error-fg, var(--sta-color-danger-icon));
+    --_border-width: var(--sta-textarea-border-width, var(--sta-border-width));
+    --_border-color: var(--sta-textarea-border-color, var(--sta-color-border));
+    --_border-color-hover: var(--sta-textarea-border-color-hover, var(--sta-color-action-bg));
+    --_border-color-invalid: var(
+      --sta-textarea-border-color-invalid,
+      var(--sta-color-danger-border)
+    );
+    --_radius: var(--sta-textarea-radius, var(--sta-radius-control));
     /* The buttons inside the field (clear, show password, step) are 6px buttons until a theme
        sets the field's own radius; then they follow it. */
-    --_button-radius: var(--gs-textarea-radius, var(--gs-radius-button));
-    --_padding-inline: var(--gs-textarea-padding-inline, var(--gs-space-3));
-    --_padding-block: var(--gs-textarea-padding-block, var(--gs-space-2));
-    --_min-size: var(--gs-textarea-min-size, var(--gs-target-size-min));
-    --_control-min-size: var(--gs-textarea-min-size, var(--gs-size-control-min));
-    --_font-size: var(--gs-textarea-font-size, var(--gs-font-size-md));
-    --_icon-size: var(--gs-textarea-icon-size, var(--gs-control-size));
-    --_ring-color: var(--gs-textarea-focus-ring-color, var(--gs-focus-ring-color));
-    --_ring-width: var(--gs-textarea-focus-ring-width, var(--gs-focus-ring-width));
-    --_ring-offset: var(--gs-textarea-focus-ring-offset, var(--gs-focus-ring-offset));
-    --_filled-bg: var(--gs-textarea-filled-bg, var(--gs-color-surface-raised));
-    --_underline-width: var(--gs-textarea-underline-width, var(--gs-border-width-strong));
-    --_count-fg: var(--gs-textarea-count-fg, var(--gs-color-text-subtle));
-    --_count-fg-limit: var(--gs-textarea-count-fg-limit, var(--gs-color-danger-icon));
-    --_max-block-size: var(--gs-textarea-max-block-size, none);
+    --_button-radius: var(--sta-textarea-radius, var(--sta-radius-button));
+    --_padding-inline: var(--sta-textarea-padding-inline, var(--sta-space-3));
+    --_padding-block: var(--sta-textarea-padding-block, var(--sta-space-2));
+    --_min-size: var(--sta-textarea-min-size, var(--sta-target-size-min));
+    --_control-min-size: var(--sta-textarea-min-size, var(--sta-size-control-min));
+    --_font-size: var(--sta-textarea-font-size, var(--sta-font-size-md));
+    --_icon-size: var(--sta-textarea-icon-size, var(--sta-control-size));
+    --_ring-color: var(--sta-textarea-focus-ring-color, var(--sta-focus-ring-color));
+    --_ring-width: var(--sta-textarea-focus-ring-width, var(--sta-focus-ring-width));
+    --_ring-offset: var(--sta-textarea-focus-ring-offset, var(--sta-focus-ring-offset));
+    --_filled-bg: var(--sta-textarea-filled-bg, var(--sta-color-surface-raised));
+    --_underline-width: var(--sta-textarea-underline-width, var(--sta-border-width-strong));
+    --_count-fg: var(--sta-textarea-count-fg, var(--sta-color-text-subtle));
+    --_count-fg-limit: var(--sta-textarea-count-fg-limit, var(--sta-color-danger-icon));
+    --_max-block-size: var(--sta-textarea-max-block-size, none);
   }
 `;
 
 const own = css`
   :host {
     /* The count is secondary text: the body-sm type role (CLAUDE.md section 4). */
-    --_count-font-size: var(--gs-textarea-count-font-size, var(--gs-type-body-sm-font-size));
-    --_count-line-height: var(--gs-textarea-count-line-height, var(--gs-type-body-sm-line-height));
-    --_count-font-weight: var(--gs-textarea-count-font-weight, var(--gs-type-body-sm-font-weight));
+    --_count-font-size: var(--sta-textarea-count-font-size, var(--sta-type-body-sm-font-size));
+    --_count-line-height: var(
+      --sta-textarea-count-line-height,
+      var(--sta-type-body-sm-line-height)
+    );
+    --_count-font-weight: var(
+      --sta-textarea-count-font-weight,
+      var(--sta-type-body-sm-font-weight)
+    );
     --_count-letter-spacing: var(
-      --gs-textarea-count-letter-spacing,
-      var(--gs-type-body-sm-letter-spacing)
+      --sta-textarea-count-letter-spacing,
+      var(--sta-type-body-sm-letter-spacing)
     );
   }
 

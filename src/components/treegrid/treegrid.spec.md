@@ -1,4 +1,4 @@
-# `gs-treegrid` specification
+# `sta-treegrid` specification
 
 **Status:** Stage 8 done 2026-12-01 (documentation); Stage 9 plan and test page written 2026-12-01, manual pass pending (human tester); Stage 10 dry run done 2026-12-01, CLAUDE.md diff applied
 **Approval:** Kelsey Jackson, 2026-12-01, in chat: "Approve as drafted" (decisions A–N, each the
@@ -61,7 +61,7 @@ also checked to set and read back in Firefox and WebKit. Script: the session scr
   - "Read this first": not for production, with support gaps in browsers and assistive
     technology, above all on touch devices.
 
-## What exists (measured, and in Gesso)
+## What exists (measured, and in Staple)
 
 - **No native element is a treegrid.** A `<table>` can't show or hide child rows or say a row's
   level, and has no keyboard model. So no CLAUDE.md section 1 exception is needed: this fills a
@@ -83,7 +83,7 @@ also checked to set and read back in Firefox and WebKit. Script: the session scr
 - **Not measured:** whether each engine relates a custom-element cell to its column header for
   the announcement when moving between columns (ARIA's grid algorithm should; **verify** in
   Stage 9); and how Firefox and WebKit build the tree for Models F and S (**verify**).
-- **In Gesso already:**
+- **In Staple already:**
   - Treeview: the tree model, with nested items, manual slot assignment, declared level /
     position / set size (`treeItemState`), and the visible-items walk;
   - the open contract (`open-contract.ts`), per branch;
@@ -91,7 +91,7 @@ also checked to set and read back in Firefox and WebKit. Script: the session scr
   - Table: a native table's semantics, `scroll-region.ts` for the scroll container, and
     `aria-sort` on headers;
   - Listbox's and Treeview's selection models;
-  - Toolbar's `toolbarItem` contract: which keys a nested Gesso control keeps, and how it is a
+  - Toolbar's `toolbarItem` contract: which keys a nested Staple control keeps, and how it is a
     Tab stop.
 
 ## Roles, states, and properties
@@ -145,36 +145,36 @@ also checked to set and read back in Firefox and WebKit. Script: the session scr
 
 ## Flagged risks
 
-| Source (section 5 row or "new")               | Difficulty                                                                                                                                                                                                                                                                                                                      | Mitigation (Stage 2 decides)                                                                                                                                                                                                                                                                                                                 |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| new: markup model                             | Three working models (measured), each with a cost. N: Gesso writes `role`, `aria-*`, and `tabindex` on every author `<tr>` and `<td>` (Table's decision C allowed only `th[data-sort]`). F: the hierarchy is a flat list with declared levels. S: nested rows, as Treeview, but columns must line up across nested shadow roots | Stage 2 picks one. N keeps native table layout, spans, and framework-rendered rows; F matches ARIA's flat rows and flat data; S matches Treeview's authoring and hides a closed branch with one element. S and F lay out columns with CSS grid and `subgrid` through `display: contents` hosts (**verify** in all three engines)             |
-| Table                                         | The parser drops rows written inside a custom element (measured again); shadow styles can't reach a slotted table's cells                                                                                                                                                                                                       | For N, Table's approach: wrap a whole native `<table>` and adopt one zero-specificity stylesheet into its root. For F and S, no table elements, so no parser issue                                                                                                                                                                           |
-| Tree view                                     | A row's name from content would include its child rows if they sat inside it; level computed through shadow trees is measured only in Chromium                                                                                                                                                                                  | S keeps child rows outside the shadow `row` (measured: flat rows, own names). Declare `ariaLevel` / `ariaPosInSet` / `ariaSetSize` on every row, as Treeview (CDP reports level only; assert the rest, confirm in Stage 9)                                                                                                                   |
-| new: two focus targets                        | Rows and cells both take focus, in one of three models (rows first, cells first, cells only); the arrow keys mean different things on each                                                                                                                                                                                      | One model or an attribute; Stage 2. Roving over rows and cells together, one Tab stop. In S, the focusable row is the shadow `<div role="row">` (CLAUDE.md 3.3, composite branch), or the host with role `row` and the child rows moved out (F)                                                                                              |
-| new: widgets in cells                         | A cell with one widget gives focus to the widget; Tab walks the focused row's widgets, so widgets in other rows must leave the Tab order and come back as focus moves; controls inside cells use the arrow keys (Toolbar's finding)                                                                                             | Reuse the `toolbarItem` contract (`keeps()`, `stops()`, `setStop()`) for Gesso controls in cells, with native controls keeping their own keys; widgets outside the focused row get `tabindex="-1"` (author markup written to, or limited to Gesso controls); the Grid inside-a-cell mode (Enter / F2, Escape) for cells with several widgets |
-| All (roving over shadow hosts)                | A host with `tabindex="-1"` removes its whole shadow tree from the Tab order; hosts that don't delegate focus are focused themselves                                                                                                                                                                                            | Rove each target's own focusable element: the row element (host or shadow), the cell host, or the widget; as Toolbar does                                                                                                                                                                                                                    |
-| Open-state components                         | Each parent row is an open/close state with the contract's cancelable events, reflection, and focus moved out of a closing branch                                                                                                                                                                                               | `OpenContractMixin` on the row, as `gs-tree-item`; events bubble to one listener on the grid                                                                                                                                                                                                                                                 |
-| new: hidden descendants                       | A closed row's descendants must leave the accessibility tree, the Tab order, and every key (Down, Page Down, Control + End count visible rows only)                                                                                                                                                                             | S: the child rows' container is `hidden`. F and N: hide each descendant row; the visible-rows walk from Treeview                                                                                                                                                                                                                             |
-| new: Page Up / Page Down                      | "An author-set number of rows", and scrolling so the edge row moves to the other edge                                                                                                                                                                                                                                           | Listbox's `pageIndex()` (the rows that fit in the scroll container), or a fixed count; Stage 2                                                                                                                                                                                                                                               |
-| new: selection                                | None, single, or multiple, of rows or of cells; APG's selection keys are many and optional                                                                                                                                                                                                                                      | Rows only (Treeview's `selection` none / single / multiple, `aria-selected` on rows), cell and column selection out of scope; or none at first; Stage 2                                                                                                                                                                                      |
-| new: sorting, lazy rows, counts               | Sorting a hierarchy sorts within each parent; lazily loaded children (Treeview's `branch` and `busy`); `aria-rowcount` when rows aren't in the DOM                                                                                                                                                                              | Treeview's `branch` / `busy` for lazy children; sorting and virtualization out of scope (as Table's virtualization), or Table's `data-sort` model per level; Stage 2                                                                                                                                                                         |
-| All (testing)                                 | CDP doesn't report `aria-posinset` / `aria-setsize` (Feed) or `aria-sort` (Table); `ariaSnapshot` doesn't see internals roles; Playwright's WebKit doesn't arrow-scroll a focused scroller                                                                                                                                      | Assert internals values and DOM attributes; CDP for name, role, level, expanded, selected; Stage 9 for column-header announcements and the rest                                                                                                                                                                                              |
-| Forced colors (Tree view's backplate finding) | A selected row or cell drawn Highlight / HighlightText loses its text behind Chromium's backplate; focus on a row and on a cell must look different                                                                                                                                                                             | `forced-color-adjust: none` on Highlight rows, as Treeview; a row focus ring around the whole row and a cell ring inside the cell                                                                                                                                                                                                            |
-| new: screen reader support                    | The example warns of gaps; screen readers vary in reading treegrid rows, levels, and column headers, and in application mode                                                                                                                                                                                                    | A full Stage 9 matrix, with the docs recommending Treeview or Table when the data allows (APG: a treegrid whose cells aren't focusable should be a tree view)                                                                                                                                                                                |
-| Scrolling regions                             | Wide or tall grids scroll; a scroll container with nothing focusable must be a stop in Safari                                                                                                                                                                                                                                   | A treegrid always holds focusable rows or cells, so its container needs no stop of its own; scroll the focused row or cell into view (Listbox's `scrollOptionIntoView`)                                                                                                                                                                      |
-| Naming (CLAUDE.md section 2)                  | Sub-elements follow `gs-<parent>-<child>`                                                                                                                                                                                                                                                                                       | `gs-treegrid`, with `gs-treegrid-row` and `gs-treegrid-cell` in Models F and S; no exception needed                                                                                                                                                                                                                                          |
+| Source (section 5 row or "new")               | Difficulty                                                                                                                                                                                                                                                                                                                       | Mitigation (Stage 2 decides)                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| new: markup model                             | Three working models (measured), each with a cost. N: Staple writes `role`, `aria-*`, and `tabindex` on every author `<tr>` and `<td>` (Table's decision C allowed only `th[data-sort]`). F: the hierarchy is a flat list with declared levels. S: nested rows, as Treeview, but columns must line up across nested shadow roots | Stage 2 picks one. N keeps native table layout, spans, and framework-rendered rows; F matches ARIA's flat rows and flat data; S matches Treeview's authoring and hides a closed branch with one element. S and F lay out columns with CSS grid and `subgrid` through `display: contents` hosts (**verify** in all three engines)               |
+| Table                                         | The parser drops rows written inside a custom element (measured again); shadow styles can't reach a slotted table's cells                                                                                                                                                                                                        | For N, Table's approach: wrap a whole native `<table>` and adopt one zero-specificity stylesheet into its root. For F and S, no table elements, so no parser issue                                                                                                                                                                             |
+| Tree view                                     | A row's name from content would include its child rows if they sat inside it; level computed through shadow trees is measured only in Chromium                                                                                                                                                                                   | S keeps child rows outside the shadow `row` (measured: flat rows, own names). Declare `ariaLevel` / `ariaPosInSet` / `ariaSetSize` on every row, as Treeview (CDP reports level only; assert the rest, confirm in Stage 9)                                                                                                                     |
+| new: two focus targets                        | Rows and cells both take focus, in one of three models (rows first, cells first, cells only); the arrow keys mean different things on each                                                                                                                                                                                       | One model or an attribute; Stage 2. Roving over rows and cells together, one Tab stop. In S, the focusable row is the shadow `<div role="row">` (CLAUDE.md 3.3, composite branch), or the host with role `row` and the child rows moved out (F)                                                                                                |
+| new: widgets in cells                         | A cell with one widget gives focus to the widget; Tab walks the focused row's widgets, so widgets in other rows must leave the Tab order and come back as focus moves; controls inside cells use the arrow keys (Toolbar's finding)                                                                                              | Reuse the `toolbarItem` contract (`keeps()`, `stops()`, `setStop()`) for Staple controls in cells, with native controls keeping their own keys; widgets outside the focused row get `tabindex="-1"` (author markup written to, or limited to Staple controls); the Grid inside-a-cell mode (Enter / F2, Escape) for cells with several widgets |
+| All (roving over shadow hosts)                | A host with `tabindex="-1"` removes its whole shadow tree from the Tab order; hosts that don't delegate focus are focused themselves                                                                                                                                                                                             | Rove each target's own focusable element: the row element (host or shadow), the cell host, or the widget; as Toolbar does                                                                                                                                                                                                                      |
+| Open-state components                         | Each parent row is an open/close state with the contract's cancelable events, reflection, and focus moved out of a closing branch                                                                                                                                                                                                | `OpenContractMixin` on the row, as `sta-tree-item`; events bubble to one listener on the grid                                                                                                                                                                                                                                                  |
+| new: hidden descendants                       | A closed row's descendants must leave the accessibility tree, the Tab order, and every key (Down, Page Down, Control + End count visible rows only)                                                                                                                                                                              | S: the child rows' container is `hidden`. F and N: hide each descendant row; the visible-rows walk from Treeview                                                                                                                                                                                                                               |
+| new: Page Up / Page Down                      | "An author-set number of rows", and scrolling so the edge row moves to the other edge                                                                                                                                                                                                                                            | Listbox's `pageIndex()` (the rows that fit in the scroll container), or a fixed count; Stage 2                                                                                                                                                                                                                                                 |
+| new: selection                                | None, single, or multiple, of rows or of cells; APG's selection keys are many and optional                                                                                                                                                                                                                                       | Rows only (Treeview's `selection` none / single / multiple, `aria-selected` on rows), cell and column selection out of scope; or none at first; Stage 2                                                                                                                                                                                        |
+| new: sorting, lazy rows, counts               | Sorting a hierarchy sorts within each parent; lazily loaded children (Treeview's `branch` and `busy`); `aria-rowcount` when rows aren't in the DOM                                                                                                                                                                               | Treeview's `branch` / `busy` for lazy children; sorting and virtualization out of scope (as Table's virtualization), or Table's `data-sort` model per level; Stage 2                                                                                                                                                                           |
+| All (testing)                                 | CDP doesn't report `aria-posinset` / `aria-setsize` (Feed) or `aria-sort` (Table); `ariaSnapshot` doesn't see internals roles; Playwright's WebKit doesn't arrow-scroll a focused scroller                                                                                                                                       | Assert internals values and DOM attributes; CDP for name, role, level, expanded, selected; Stage 9 for column-header announcements and the rest                                                                                                                                                                                                |
+| Forced colors (Tree view's backplate finding) | A selected row or cell drawn Highlight / HighlightText loses its text behind Chromium's backplate; focus on a row and on a cell must look different                                                                                                                                                                              | `forced-color-adjust: none` on Highlight rows, as Treeview; a row focus ring around the whole row and a cell ring inside the cell                                                                                                                                                                                                              |
+| new: screen reader support                    | The example warns of gaps; screen readers vary in reading treegrid rows, levels, and column headers, and in application mode                                                                                                                                                                                                     | A full Stage 9 matrix, with the docs recommending Treeview or Table when the data allows (APG: a treegrid whose cells aren't focusable should be a tree view)                                                                                                                                                                                  |
+| Scrolling regions                             | Wide or tall grids scroll; a scroll container with nothing focusable must be a stop in Safari                                                                                                                                                                                                                                    | A treegrid always holds focusable rows or cells, so its container needs no stop of its own; scroll the focused row or cell into view (Listbox's `scrollOptionIntoView`)                                                                                                                                                                        |
+| Naming (CLAUDE.md section 2)                  | Sub-elements follow `sta-<parent>-<child>`                                                                                                                                                                                                                                                                                       | `sta-treegrid`, with `sta-treegrid-row` and `sta-treegrid-cell` in Models F and S; no exception needed                                                                                                                                                                                                                                         |
 
 ## Semantics placement (Stage 2 decides)
 
 - No native element is a treegrid. CLAUDE.md 3.3 gives:
-  - **Model N:** the native table keeps its structure; Gesso adds the treegrid roles and states
+  - **Model N:** the native table keeps its structure; Staple adds the treegrid roles and states
     to the author's elements (a section 3.3 deviation like Table's decision C, needing approval).
   - **Model F:** host roles through `ElementInternals` (second branch): `treegrid`, `row` with
     `ariaLevel` / `ariaExpanded` / `ariaSelected`, `gridcell` / `columnheader` / `rowheader`.
   - **Model S:** the composite branch for rows: the `row` role and its states on a shadow
     element, because the host must hold child rows that can't sit inside a row. Cells as host
     roles.
-- Nothing as `role` / `aria-*` attributes on any Gesso host.
+- Nothing as `role` / `aria-*` attributes on any Staple host.
 
 ## Questions for Stage 2
 
@@ -207,13 +207,13 @@ Model S's layout and focus were **measured** in Chromium, Firefox, and WebKit (s
 
 Approved as drafted on 2026-12-01: each decision below is the recommended option (bold).
 
-- **A. Markup model.** **Model S: `<gs-treegrid>` holding `<gs-treegrid-row>`s, each
-  holding its `<gs-treegrid-cell>`s and then its child rows**, mirroring Treeview's nested
+- **A. Markup model.** **Model S: `<sta-treegrid>` holding `<sta-treegrid-row>`s, each
+  holding its `<sta-treegrid-cell>`s and then its child rows**, mirroring Treeview's nested
   items. Closing a branch hides one element. Levels, positions, and set sizes come from nesting,
   and the columns line up through `subgrid` (measured).
   - Cost: no cell spans (`colspan` / `rowspan`). Rows are written as elements, not from a native
     `<table>`.
-  - Alternatives: Model N, the author's native table with Gesso writing roles, states, and
+  - Alternatives: Model N, the author's native table with Staple writing roles, states, and
     `tabindex` on every `<tr>` and `<td>` (spans work, but it rewrites far more author markup than
     Table's decision C); Model F, flat rows with a `level` attribute on each.
 - **B. Row semantics in the shadow root.** **The row's host has no role. Its shadow root holds
@@ -230,12 +230,12 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   - Alternatives: cells first, or cells only (which moves `aria-expanded` to the first cell), as
     a `focus` attribute. Not now; they can be added without breaking anything.
 - **D. Widgets in cells.**
-  - **A cell holding exactly one focusable element (a link, a button, or a Gesso Button, Copy
+  - **A cell holding exactly one focusable element (a link, a button, or a Staple Button, Copy
     Button, Link, Checkbox, or Switch) isn't focusable itself; the arrows move focus to the
     widget (APG).** A cell with none or several is focused itself.
-  - **Tab walks the focused row's widgets, then leaves the grid (APG).** For that, Gesso sets
+  - **Tab walks the focused row's widgets, then leaves the grid (APG).** For that, Staple sets
     `tabindex="-1"` on focusable elements in other rows and puts back the author's value when
-    their row is focused. Gesso controls use the `toolbarItem` contract's `setStop()` instead.
+    their row is focused. Staple controls use the `toolbarItem` contract's `setStop()` instead.
     Writing `tabindex` on author elements is a deviation, like Table's decision C, and needs
     your approval.
   - **Out of scope:** widgets that use arrow keys or typing (Input, Spinbutton, Select,
@@ -243,9 +243,9 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
     mode (Enter / F2 in, Escape out). The docs say so.
   - Alternative: never put widgets in the Tab order (Tab always leaves the grid, as the Grid
     pattern), with no author markup written.
-- **E. Branches.** **Each row has the open contract, as `gs-tree-item`: `open` reflected;
-  `show()`, `hide()`, `toggle()`; cancelable `gs-before-open` / `gs-before-close`, then
-  `gs-open` / `gs-close`, from the row and bubbling.** Right and Left on a row open and
+- **E. Branches.** **Each row has the open contract, as `sta-tree-item`: `open` reflected;
+  `show()`, `hide()`, `toggle()`; cancelable `sta-before-open` / `sta-before-close`, then
+  `sta-open` / `sta-close`, from the row and bubbling.** Right and Left on a row open and
   close it; a click on the chevron toggles. Focus inside a closing branch moves to its row.
   `branch` and `busy` for lazy children, as Treeview's decision I.
 - **F. Left Arrow on a closed parent or a leaf row.** **Moves to the parent row (the example,
@@ -257,14 +257,14 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   (Control + Space, Shift + Left / Right) are out of scope.
 - **H. Default action and events.**
   - **Enter on a row:** a parent toggles; a leaf is selected (when selectable) and fires
-    **`gs-activate`** (`{ row, cell: null }`).
+    **`sta-activate`** (`{ row, cell: null }`).
   - **Enter on a cell without a widget:** the same as its row, with `cell` set. A widget keeps
     its own Enter.
   - **A click on a cell** focuses it (or its widget) and selects its row when selectable
     (Shift + click a range, Command / Control + click toggles, in multiple). The chevron's click
     toggles the branch. A click doesn't activate: in a grid that would make every click on a row
     an action. Pages put a link or a button in a cell for that.
-  - **`gs-select`** (`{ row }`) on user selection changes. Its own detail type, as Tree.
+  - **`sta-select`** (`{ row }`) on user selection changes. Its own detail type, as Tree.
 - **I. Page Up / Page Down.** **Listbox's `pageIndex()`: as many visible rows as fit in the
   scroll container, keeping the column when on a cell.**
 - **J. Header row and row headers.** **`header` on the first row makes its cells
@@ -272,12 +272,12 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   needn't be focusable). `row-header` on a cell makes it a `rowheader`.** No sorting, so no
   focusable headers.
 - **K. Columns and sizing.** **Every row has the same number of cells. The grid's columns come
-  from `--gs-treegrid-columns` (default: one `auto` column per cell, counted from the first
-  row). The base part scrolls when `--gs-treegrid-max-block-size` is set, and the focused row
+  from `--sta-treegrid-columns` (default: one `auto` column per cell, counted from the first
+  row). The base part scrolls when `--sta-treegrid-max-block-size` is set, and the focused row
   or cell is scrolled into view.** It always holds focusable rows, so it needs no scroll stop of
   its own (CLAUDE.md 5, scrolling regions).
 - **L. Indentation and look.** **The first cell of each row draws the indent
-  (`--gs-treegrid-indent` × (level − 1)) and the chevron, or a spacer on leaves, in its own
+  (`--sta-treegrid-indent` × (level − 1)) and the chevron, or a spacer on leaves, in its own
   shadow root, set by the row through a package-internal hook.** Rows get a bottom border, a
   hover tint, and Treeview's selected background and inline-start bar. A focused row gets an
   outline around the whole row, and a focused cell a ring inside the cell, so the two look
@@ -290,7 +290,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 
 ### Deviations from APG
 
-| APG says                                              | Gesso does                                    | Why                                                                    |
+| APG says                                              | Staple does                                   | Why                                                                    |
 | ----------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
 | Left Arrow on a closed or leaf row: nothing (pattern) | Moves to the parent row                       | APG's own example does, and Treeview does; a quick way back up         |
 | Single selection: the focused item is selected        | Selection doesn't follow focus                | Treeview's rule; following focus is optional and APG warns it can hurt |
@@ -300,56 +300,56 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 ## API (approved 2026-12-01)
 
 ```html
-<gs-treegrid label="Inbox" selection="single">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Subject</gs-treegrid-cell>
-    <gs-treegrid-cell>From</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row open>
-    <gs-treegrid-cell row-header>Treegrids are awesome</gs-treegrid-cell>
-    <gs-treegrid-cell><a href="mailto:ana@example.com">Ana</a></gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Re: Treegrids are awesome</gs-treegrid-cell>
-      <gs-treegrid-cell><a href="mailto:ben@example.com">Ben</a></gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row branch>
-    <gs-treegrid-cell row-header>Older thread</gs-treegrid-cell>
-    <gs-treegrid-cell>Cy</gs-treegrid-cell>
-  </gs-treegrid-row>
-</gs-treegrid>
+<sta-treegrid label="Inbox" selection="single">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Subject</sta-treegrid-cell>
+    <sta-treegrid-cell>From</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row open>
+    <sta-treegrid-cell row-header>Treegrids are awesome</sta-treegrid-cell>
+    <sta-treegrid-cell><a href="mailto:ana@example.com">Ana</a></sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Re: Treegrids are awesome</sta-treegrid-cell>
+      <sta-treegrid-cell><a href="mailto:ben@example.com">Ben</a></sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row branch>
+    <sta-treegrid-cell row-header>Older thread</sta-treegrid-cell>
+    <sta-treegrid-cell>Cy</sta-treegrid-cell>
+  </sta-treegrid-row>
+</sta-treegrid>
 ```
 
-### `<gs-treegrid>` properties and attributes
+### `<sta-treegrid>` properties and attributes
 
 | Property       | Attribute    | Type                               | Default  | Reflects | Description                                                     |
 | -------------- | ------------ | ---------------------------------- | -------- | -------- | --------------------------------------------------------------- |
 | `label`        | `label`      | `string`                           | none     | No       | Invisible name, when there is no visible heading (M)            |
 | `labelledby`   | `labelledby` | `string`                           | none     | No       | The ID of a visible heading in the same tree; wins over `label` |
 | `selection`    | `selection`  | `'none' \| 'single' \| 'multiple'` | `'none'` | Yes      | G                                                               |
-| `rows`         | none         | `GsTreegridRow[]`                  | n/a      | n/a      | Read-only: every body row, in tree order (not the header row)   |
-| `visibleRows`  | none         | `GsTreegridRow[]`                  | n/a      | n/a      | Read-only: the rows not inside a closed branch                  |
-| `selectedRows` | none         | `GsTreegridRow[]`                  | n/a      | n/a      | Read-only: the selected rows, in tree order                     |
+| `rows`         | none         | `StaTreegridRow[]`                 | n/a      | n/a      | Read-only: every body row, in tree order (not the header row)   |
+| `visibleRows`  | none         | `StaTreegridRow[]`                 | n/a      | n/a      | Read-only: the rows not inside a closed branch                  |
+| `selectedRows` | none         | `StaTreegridRow[]`                 | n/a      | n/a      | Read-only: the selected rows, in tree order                     |
 
 Methods: `expandAll()` and `collapseAll()` (no events).
 
-### `<gs-treegrid-row>` properties and attributes
+### `<sta-treegrid-row>` properties and attributes
 
-| Property   | Attribute  | Type               | Default | Reflects | Description                                                          |
-| ---------- | ---------- | ------------------ | ------- | -------- | -------------------------------------------------------------------- |
-| `open`     | `open`     | `boolean`          | `false` | Yes      | Its branch is open (open contract, E); ignored on leaves             |
-| `selected` | `selected` | `boolean`          | `false` | Yes      | Selected (with the treegrid's `selection`); setting it fires nothing |
-| `disabled` | `disabled` | `boolean`          | `false` | Yes      | Focusable, but can't be selected or activated (Treeview's H)         |
-| `branch`   | `branch`   | `boolean`          | `false` | Yes      | A parent before it has child rows (lazy children, E)                 |
-| `busy`     | `busy`     | `boolean`          | `false` | Yes      | Its children are loading (`aria-busy`, an indicator)                 |
-| `header`   | `header`   | `boolean`          | `false` | Yes      | The column header row; first row only (J)                            |
-| `level`    | none       | `number`           | n/a     | n/a      | Read-only: 1 for root rows                                           |
-| `rows`     | none       | `GsTreegridRow[]`  | n/a     | n/a      | Read-only: its child rows                                            |
-| `cells`    | none       | `GsTreegridCell[]` | n/a     | n/a      | Read-only: its cells                                                 |
+| Property   | Attribute  | Type                | Default | Reflects | Description                                                          |
+| ---------- | ---------- | ------------------- | ------- | -------- | -------------------------------------------------------------------- |
+| `open`     | `open`     | `boolean`           | `false` | Yes      | Its branch is open (open contract, E); ignored on leaves             |
+| `selected` | `selected` | `boolean`           | `false` | Yes      | Selected (with the treegrid's `selection`); setting it fires nothing |
+| `disabled` | `disabled` | `boolean`           | `false` | Yes      | Focusable, but can't be selected or activated (Treeview's H)         |
+| `branch`   | `branch`   | `boolean`           | `false` | Yes      | A parent before it has child rows (lazy children, E)                 |
+| `busy`     | `busy`     | `boolean`           | `false` | Yes      | Its children are loading (`aria-busy`, an indicator)                 |
+| `header`   | `header`   | `boolean`           | `false` | Yes      | The column header row; first row only (J)                            |
+| `level`    | none       | `number`            | n/a     | n/a      | Read-only: 1 for root rows                                           |
+| `rows`     | none       | `StaTreegridRow[]`  | n/a     | n/a      | Read-only: its child rows                                            |
+| `cells`    | none       | `StaTreegridCell[]` | n/a     | n/a      | Read-only: its cells                                                 |
 
 Methods: `show()`, `hide()`, `toggle(force?)` (open contract, no events).
 
-### `<gs-treegrid-cell>` properties and attributes
+### `<sta-treegrid-cell>` properties and attributes
 
 | Property    | Attribute    | Type      | Default | Reflects | Description                            |
 | ----------- | ------------ | --------- | ------- | -------- | -------------------------------------- |
@@ -357,45 +357,45 @@ Methods: `show()`, `hide()`, `toggle(force?)` (open contract, no events).
 
 ### Events
 
-| Event                                                         | On       | Detail          | Fired when                                                      |
-| ------------------------------------------------------------- | -------- | --------------- | --------------------------------------------------------------- |
-| `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` | the row  | `{ open }`      | The user opens or closes a branch (bubbles: listen on the grid) |
-| `gs-select`                                                   | the grid | `{ row }`       | The user changes the selection (G)                              |
-| `gs-activate`                                                 | the grid | `{ row, cell }` | Enter on a leaf row, or on a cell without a widget in one (H)   |
+| Event                                                             | On       | Detail          | Fired when                                                      |
+| ----------------------------------------------------------------- | -------- | --------------- | --------------------------------------------------------------- |
+| `sta-before-open` / `sta-open` / `sta-before-close` / `sta-close` | the row  | `{ open }`      | The user opens or closes a branch (bubbles: listen on the grid) |
+| `sta-select`                                                      | the grid | `{ row }`       | The user changes the selection (G)                              |
+| `sta-activate`                                                    | the grid | `{ row, cell }` | Enter on a leaf row, or on a cell without a widget in one (H)   |
 
-All bubble and are composed; only the before-events are cancelable. `gs-select` and
-`gs-activate` are already in `HTMLElementEventMap` (Tabs and Tree), so Treegrid exports its
+All bubble and are composed; only the before-events are cancelable. `sta-select` and
+`sta-activate` are already in `HTMLElementEventMap` (Tabs and Tree), so Treegrid exports its
 own detail types (CLAUDE.md 5, event typing).
 
 ### Slots and parts
 
-- **`gs-treegrid`:** default slot for rows; part `base` (the grid and scroll container).
-- **`gs-treegrid-row`:** default slot, assigned manually (cells to the row, child rows to the
+- **`sta-treegrid`:** default slot for rows; part `base` (the grid and scroll container).
+- **`sta-treegrid-row`:** default slot, assigned manually (cells to the row, child rows to the
   group, as Treeview's decision B); parts `base` (`display: contents`), `row`, and `group`.
-- **`gs-treegrid-cell`:** default slot for content; parts `base`, `toggle` (the chevron,
+- **`sta-treegrid-cell`:** default slot for content; parts `base`, `toggle` (the chevron,
   first cell of a parent), `spacer` (first cell of a leaf), `busy`, and `content`.
 
 ### Tokens
 
-| Token                                                   | Fallback                                         | Used for                           |
-| ------------------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
-| `--gs-treegrid-columns`                                 | one `auto` per cell (computed)                   | The grid's column template (K)     |
-| `--gs-treegrid-max-block-size`                          | `none`                                           | Height before the grid scrolls (K) |
-| `--gs-treegrid-indent`                                  | `--gs-space-6`                                   | Indent per level (L)               |
-| `--gs-treegrid-cell-padding-block` / `-inline`          | `--gs-space-2` / `--gs-space-3` (as Table)       | Cell padding                       |
-| `--gs-treegrid-row-min-size`                            | `--gs-target-size-min`                           | Row height (24px target)           |
-| `--gs-treegrid-fg` / `-bg`                              | `--gs-color-text` / `--gs-color-surface`         | Text and background                |
-| `--gs-treegrid-header-fg` / `-bg`                       | `--gs-color-text` / `--gs-color-surface-raised`  | The header row (as Table)          |
-| `--gs-treegrid-border-color` / `-width`                 | `--gs-color-border-subtle` / `--gs-border-width` | Row borders (as Table)             |
-| `--gs-treegrid-bg-hover`                                | `--gs-color-surface-hover`                       | Row hover                          |
-| `--gs-treegrid-bg-selected` / `-fg-selected`            | `--gs-color-selected-bg` / `-fg`                 | Selected rows                      |
-| `--gs-treegrid-indicator-color` / `-width`              | `--gs-color-action-bg` / `--gs-indicator-width`  | The selected row's bar             |
-| `--gs-treegrid-fg-disabled`                             | `--gs-color-disabled-fg`                         | Disabled rows                      |
-| `--gs-treegrid-chevron-size`                            | `--gs-control-size`                              | Chevron and spacer                 |
-| `--gs-treegrid-radius`                                  | `--gs-radius-control`                            | The container's corners            |
-| `--gs-treegrid-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`                              | Row and cell focus (L)             |
+| Token                                                    | Fallback                                           | Used for                           |
+| -------------------------------------------------------- | -------------------------------------------------- | ---------------------------------- |
+| `--sta-treegrid-columns`                                 | one `auto` per cell (computed)                     | The grid's column template (K)     |
+| `--sta-treegrid-max-block-size`                          | `none`                                             | Height before the grid scrolls (K) |
+| `--sta-treegrid-indent`                                  | `--sta-space-6`                                    | Indent per level (L)               |
+| `--sta-treegrid-cell-padding-block` / `-inline`          | `--sta-space-2` / `--sta-space-3` (as Table)       | Cell padding                       |
+| `--sta-treegrid-row-min-size`                            | `--sta-target-size-min`                            | Row height (24px target)           |
+| `--sta-treegrid-fg` / `-bg`                              | `--sta-color-text` / `--sta-color-surface`         | Text and background                |
+| `--sta-treegrid-header-fg` / `-bg`                       | `--sta-color-text` / `--sta-color-surface-raised`  | The header row (as Table)          |
+| `--sta-treegrid-border-color` / `-width`                 | `--sta-color-border-subtle` / `--sta-border-width` | Row borders (as Table)             |
+| `--sta-treegrid-bg-hover`                                | `--sta-color-surface-hover`                        | Row hover                          |
+| `--sta-treegrid-bg-selected` / `-fg-selected`            | `--sta-color-selected-bg` / `-fg`                  | Selected rows                      |
+| `--sta-treegrid-indicator-color` / `-width`              | `--sta-color-action-bg` / `--sta-indicator-width`  | The selected row's bar             |
+| `--sta-treegrid-fg-disabled`                             | `--sta-color-disabled-fg`                          | Disabled rows                      |
+| `--sta-treegrid-chevron-size`                            | `--sta-control-size`                               | Chevron and spacer                 |
+| `--sta-treegrid-radius`                                  | `--sta-radius-control`                             | The container's corners            |
+| `--sta-treegrid-focus-ring-color` / `-width` / `-offset` | `--sta-focus-ring-*`                               | Row and cell focus (L)             |
 
-The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
+The chevron turns over `--sta-motion-duration-short` (0s under reduced motion).
 
 ### Semantics
 
@@ -411,7 +411,7 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
   (`aria-hidden`; the state is `aria-busy` on the row), then the content slot.
 - **The grid's state** (level, position, set size, roving, selection, the first-cell flag)
   reaches rows and cells through package-internal hooks (as `treeItemState`).
-- Nothing as `role` / `aria-*` attributes on any host. **Gesso writes `tabindex` on the author's
+- Nothing as `role` / `aria-*` attributes on any host. **Staple writes `tabindex` on the author's
   focusable elements inside cells (D), with your approval.**
 
 ### Keyboard summary
@@ -425,30 +425,30 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
 | Page Down / Page Up     | A page of visible rows (I)                                                                                   | The same, keeping the column                           |
 | Home / End              | First / last visible row                                                                                     | First / last cell in the row                           |
 | Control + Home / End    | First / last visible row                                                                                     | Same column, first / last visible row                  |
-| Enter                   | Parent: toggle. Leaf: select (if selectable), `gs-activate`                                                  | As its row, with `cell` (a widget keeps its own Enter) |
+| Enter                   | Parent: toggle. Leaf: select (if selectable), `sta-activate`                                                 | As its row, with `cell` (a widget keeps its own Enter) |
 | Space                   | Single: select. Multiple: toggle                                                                             | As its row (a widget keeps its own Space)              |
 | Multiple selection keys | Treeview's (Shift + Down / Up, Shift + Space, Control / Command + A, Control / Command + Shift + Home / End) | Shift + Space selects its row                          |
 
 ## Stage 3 results (2026-12-01)
 
 - **Files:**
-  - `treegrid.ts`: `GsTreegrid`, registered as `gs-treegrid`. It re-exports the row and
+  - `treegrid.ts`: `StaTreegrid`, registered as `sta-treegrid`. It re-exports the row and
     the cell.
-  - `treegrid-row.ts`: `GsTreegridRow`, registered as `gs-treegrid-row`.
-  - `treegrid-cell.ts`: `GsTreegridCell`, registered as `gs-treegrid-cell`.
+  - `treegrid-row.ts`: `StaTreegridRow`, registered as `sta-treegrid-row`.
+  - `treegrid-cell.ts`: `StaTreegridCell`, registered as `sta-treegrid-cell`.
   - `treegrid.styles.ts`: structure only. The grid's base is a grid; the row's host, base, and
     group are `display: contents`; the shadow row spans every column with `subgrid` (decision K,
     as measured in Stage 2); a closed group is hidden.
   - `treegrid.test.ts`: one smoke test.
-  - Exports: from `src/index.ts` (the three classes, `GsTreegridSelection`,
-    `GsTreegridSelectEventDetail`, and `GsTreegridActivateEventDetail`), and as
-    `gesso-ui/treegrid` in `package.json`.
+  - Exports: from `src/index.ts` (the three classes, `StaTreegridSelection`,
+    `StaTreegridSelectEventDetail`, and `StaTreegridActivateEventDetail`), and as
+    `staple-ui/treegrid` in `package.json`.
 - **Classes:**
   - Every property in the API is typed, with JSDoc for the manifest.
   - **Treegrid:** `label`, `labelledby`, and `selection` (other values read as `none`,
     reflected); `rows`, `visibleRows`, and `selectedRows` (depth first, the header row left out);
     `expandAll()` and `collapseAll()` (no events). The column count comes from the first row's
-    cells (`--_columns`), under `--gs-treegrid-columns`. A subtree `MutationObserver`
+    cells (`--_columns`), under `--sta-treegrid-columns`. A subtree `MutationObserver`
     re-renders when rows change.
   - **Row:** the open contract (`open`, `show()`, `hide()`, `toggle()`), plus `selected`,
     `disabled`, `branch`, `busy`, and `header` (all reflected), and the read-only `level`,
@@ -472,9 +472,9 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
   - Typecheck, ESLint, and Prettier are clean.
   - `npm run build` emits `dist/components/treegrid/`.
   - The manifest lists:
-    - `gs-treegrid`: 3 attributes, `gs-select` and `gs-activate`, 1 part;
-    - `gs-treegrid-row`: 6 attributes, the 4 open-contract events, 3 parts;
-    - `gs-treegrid-cell`: 1 attribute, 2 parts.
+    - `sta-treegrid`: 3 attributes, `sta-select` and `sta-activate`, 1 part;
+    - `sta-treegrid-row`: 6 attributes, the 4 open-contract events, 3 parts;
+    - `sta-treegrid-cell`: 1 attribute, 2 parts.
   - The smoke test passes in Chromium, Firefox, and WebKit. It covers:
     - registration and row order;
     - slot assignment and levels;
@@ -512,11 +512,11 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
 - **Cells (J, L):** a second hook, `treegridCellState`, from each row to its cells:
   - Roles: `columnheader` in the header row, else `rowheader` with `row-header`, else
     `gridcell`.
-  - The first cell of a body row indents by depth (`--gs-treegrid-indent` × (level − 1)) and
+  - The first cell of a body row indents by depth (`--sta-treegrid-indent` × (level − 1)) and
     draws the chevron (parents) or a spacer (leaves). A busy row's first cell also draws the
     busy indicator. All three are `aria-hidden`; the states are on the row.
   - So the indent has a size, the chevron, spacer, and indicator are sized from
-    `--gs-treegrid-chevron-size` now (Treeview's lesson); the rest of the styling is
+    `--sta-treegrid-chevron-size` now (Treeview's lesson); the rest of the styling is
     Stage 6.
 - **Single selection (G):** a row selected in code or markup tells its treegrid through a
   package-internal, bubbling, non-composed event (`TREEGRID_ROW_SELECT_EVENT`), and the treegrid
@@ -562,11 +562,11 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
   - Focus landing anywhere (a click, `focus()`, a widget) moves the stop there (`focusin`).
 - **Cells and widgets (D):**
   - A cell's widgets are native focusable elements, elements with a non-negative `tabindex` of
-    their own, and Gesso controls (a `toolbarItem` hook, or a shadow root that delegates
+    their own, and Staple controls (a `toolbarItem` hook, or a shadow root that delegates
     focus). The walk doesn't look inside a widget.
   - A cell with one widget has no `tabindex`, and the arrows focus the widget.
   - The stop row's widgets keep their own `tabindex`, so Tab walks them and then leaves the
-    grid. Widgets in other rows get `tabindex="-1"` (Gesso controls through their
+    grid. Widgets in other rows get `tabindex="-1"` (Staple controls through their
     `toolbarItem` `setStop()`), and get their own value back when their row is the stop again
     or when they leave the treegrid.
   - **Found:** a cell host with `tabindex="-1"` took its slotted widgets out of the Tab order
@@ -585,7 +585,7 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
   toggles. A branch closing around focus (keys or code) focuses its row (detected in the row's
   `willUpdate`). A stop row hidden in a closed branch is replaced by its nearest visible
   ancestor, and a removed one by the row now in its place.
-- **Events (H):** `gs-select` (`{ row }`) on user selection changes; `gs-activate`
+- **Events (H):** `sta-select` (`{ row }`) on user selection changes; `sta-activate`
   (`{ row, cell }`) on Enter on a leaf row or one of its cells (`cell` null on the row).
 
 **For you as reviewer** (choices the approved API left open):
@@ -626,17 +626,17 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
 
 - **Styles** (`treegrid.styles.ts`):
   - Every value is a component token with a semantic fallback. The treegrid host maps the 23
-    `--gs-treegrid-*` tokens to private `--_tg-*` properties, which rows and cells inherit
+    `--sta-treegrid-*` tokens to private `--_tg-*` properties, which rows and cells inherit
     through the flat tree. System colors appear only as token values in the forced-colors block,
     plus one `forced-color-adjust`. Logical properties only.
-  - **Layout:** the base is the grid (`--gs-treegrid-columns`), capped by
-    `--gs-treegrid-max-block-size` and scrolling, with the treegrid's background and rounded
+  - **Layout:** the base is the grid (`--sta-treegrid-columns`), capped by
+    `--sta-treegrid-max-block-size` and scrolling, with the treegrid's background and rounded
     corners. Rows are at least 24px tall, with a border at their block end. Cells have token
     padding.
-  - **First cell:** indented by `--gs-treegrid-indent` × (level − 1). Parents get a chevron
+  - **First cell:** indented by `--sta-treegrid-indent` × (level − 1). Parents get a chevron
     and leaves a spacer, so text lines up (tested: 24px per level, leaves aligned with parents).
     The chevron's box is 24px square (WCAG 2.5.8), with the drawing sized by
-    `--gs-treegrid-chevron-size`. It points to the inline end when closed and down when
+    `--sta-treegrid-chevron-size`. It points to the inline end when closed and down when
     open (an `open` custom state on the first cell), mirrored in right-to-left, and turns over
     the short motion token (0s under reduced motion).
   - **States:**
@@ -659,14 +659,14 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
   uses `overflow-wrap: break-word`. A narrow viewport scrolls the grid sideways inside its base
   (a data grid is exempt from reflow, WCAG 1.4.10), and the page doesn't scroll (measured, and
   tested).
-- **Tokens:** 23 `--gs-treegrid-*`, all documented with `@cssprop` on `gs-treegrid`,
+- **Tokens:** 23 `--sta-treegrid-*`, all documented with `@cssprop` on `sta-treegrid`,
   matching the styles exactly (checked by script).
 - **Contrast** (tested in light and dark): selected text is at least 4.5:1 on the selected
   background; the row and cell focus rings are at least 3:1 against the surface.
 - **Screenshots:** the session scratchpad has `treegrid-{chromium,firefox,webkit}-{light,dark,
 forced,rtl}.png`, `treegrid-*-cellfocus.png`, and `treegrid-chromium-narrow.png`. They show
   three levels, an open, a closed, and a `branch` busy row, a selected row, a disabled row, a
-  header row, a link and a Gesso Button in cells, and keyboard focus on a row (and on a cell).
+  header row, a link and a Staple Button in cells, and keyboard focus on a row (and on a cell).
   All are as described.
 - **Tests:** 10 styling tests (40 in all), passing in Chromium, Firefox, and WebKit, twice in a
   row. They cover:
@@ -691,7 +691,7 @@ forced,rtl}.png`, `treegrid-*-cellfocus.png`, and `treegrid-chromium-narrow.png`
   - reflection (the treegrid's `selection`; the row's `open`, `selected`, `disabled`, `branch`,
     `busy`, and `header`; the cell's `row-header`; `label` and `labelledby` not reflected);
   - the event shapes, including the cancelable before-events;
-  - a canceled `gs-before-open` (keys and the chevron) keeping the row closed;
+  - a canceled `sta-before-open` (keys and the chevron) keeping the row closed;
   - lazy children end to end: a `branch` row opens with its event, the page sets `busy` and adds
     a row, the row is reachable at level 2, and `aria-busy` clears;
   - Right on an open, still-empty branch moving into its first cell, and Left on a root leaf
@@ -699,10 +699,10 @@ forced,rtl}.png`, `treegrid-*-cellfocus.png`, and `treegrid-chromium-narrow.png`
   - a disabled parent still opening and closing, never selected or activated;
   - Tab out from a cell and from a row, and Shift + Tab back to it;
   - switching from multiple to single selection keeping the last selected row;
-  - the column count and `--gs-treegrid-columns`;
-  - widgets: a Gesso Switch (through its `toolbarItem` hook), a Gesso Button (delegated
+  - the column count and `--sta-treegrid-columns`;
+  - widgets: a Staple Switch (through its `toolbarItem` hook), a Staple Button (delegated
     focus), and an author's own `tabindex="0"` taken out of and back into the Tab order; a
-    disabled button not counted as a widget; arrows reaching the Gesso controls; the header row
+    disabled button not counted as a widget; arrows reaching the Staple controls; the header row
     taking no focus;
   - axe in 4 more states while in use (a deep cell focused, a multiple range, a widget focused,
     right-to-left);
@@ -740,9 +740,9 @@ forced,rtl}.png`, `treegrid-*-cellfocus.png`, and `treegrid-chromium-narrow.png`
 
 - **JSDoc:** all three elements document every attribute, property, event, slot, part, and token
   (a manifest check found nothing undocumented). The manifest lists:
-  - `gs-treegrid`: 3 attributes, `gs-select` and `gs-activate`, 1 part, 23 tokens;
-  - `gs-treegrid-row`: 6 attributes, the 4 open-contract events, 3 parts, and `focus()`;
-  - `gs-treegrid-cell`: 1 attribute, 5 parts.
+  - `sta-treegrid`: 3 attributes, `sta-select` and `sta-activate`, 1 part, 23 tokens;
+  - `sta-treegrid-row`: 6 attributes, the 4 open-contract events, 3 parts, and `focus()`;
+  - `sta-treegrid-cell`: 1 attribute, 5 parts.
 
   The hooks (`treegridRowState`, `treegridRowStop`, `treegridRowRequestOpen`,
   `treegridCellState`), `isParent`, `isHeader`, and `rowElement` are `@internal`.
@@ -754,16 +754,16 @@ forced,rtl}.png`, `treegrid-*-cellfocus.png`, and `treegrid-chromium-narrow.png`
     hierarchy (screen readers read tables more reliably), a treegrid for rows with children,
     columns, and actions.
   - **8 runnable examples:**
-    - default (an inbox with links), with `gs-activate`;
-    - single selection, with `gs-select`;
+    - default (an inbox with links), with `sta-activate`;
+    - single selection, with `sta-select`;
     - multiple selection, with a disabled row;
-    - buttons and links in cells (Gesso Switch and Button), with Tab through the row;
+    - buttons and links in cells (Staple Switch and Button), with Tab through the row;
     - lazy child rows with `branch` and `busy`;
     - column sizes, scrolling, and `expandAll()` / `collapseAll()`, with a `labelledby` heading;
     - right-to-left;
     - themed.
   - **Reference:** two keyboard tables (on a row, on a cell), the API (the treegrid, then
-    `## API: gs-treegrid-row` and `## API: gs-treegrid-cell`, which the site generates
+    `## API: sta-treegrid-row` and `## API: sta-treegrid-cell`, which the site generates
     from the manifest), accessibility notes (including that screen reader support for treegrids
     varies), known limits, and do / don't.
 - **Site:**
@@ -771,7 +771,7 @@ forced,rtl}.png`, `treegrid-*-cellfocus.png`, and `treegrid-chromium-narrow.png`
     keys, semantics), removed from the planned list;
   - a line-art illustration (a grid with a header line, a chevron, and a highlighted row);
   - the home page now says "Thirty-one built, two planned";
-  - Tree view's docs now link to Treegrid where they said "not yet in Gesso".
+  - Tree view's docs now link to Treegrid where they said "not yet in Staple".
   - After restarting the docs server, all 8 treegrids render on `/components/treegrid/`, each
     with the right Tab stop (the selected row where there is one).
   - Checked with real keys on the page: in the widgets example, Tab from the first row went to
@@ -779,7 +779,7 @@ forced,rtl}.png`, `treegrid-*-cellfocus.png`, and `treegrid-chromium-narrow.png`
     "Order 1001" opened it, and two rows loaded at level 2 with `busy` cleared.
   - The column-sizing example's `fr` columns only show at full width, and the site's example
     frame shrinks examples to fit (CLAUDE.md section 5, docs tooling), so that example puts
-    `gs-width--full` on the treegrid.
+    `sta-width--full` on the treegrid.
   - This page load's requests all returned 200. One console error, from a hot reload before the
     restart (an old `?t=` timestamp), didn't recur.
 - **Changeset:** `.changeset/treegrid.md` (minor).
@@ -808,7 +808,7 @@ Checks run:
 | Focus is visible, never lost, and restored where required                           | Met             | A row outline and a cell ring (tested, with contrast). A row closing around focus focuses it; a removed focused row gives focus to the next; Shift + Tab returns to the last focused row or cell                                                                              |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met             | 10 axe runs in three engines: none / single / multiple selection, a closed row, disabled and busy, `labelledby`, a deep cell focused, a multiple range, a widget focused, right-to-left                                                                                       |
 | Screen reader results recorded for the full matrix                                  | **Open**        | Stage 9: the plan and `demos/treegrid-example.html` are ready, and every result cell is empty. The pass settles the Firefox and WebKit trees, header announcements, `aria-busy`, NVDA's focus mode, and the right-to-left arrow question                                      |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | 23 `--gs-treegrid-*` tokens, documented and matching the styles; 1 part on the treegrid, 3 on the row, 5 on the cell; forced colors (including the backplate opt-out), RTL, reduced motion, and the 320px width tested                                                        |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | 23 `--sta-treegrid-*` tokens, documented and matching the styles; 1 part on the treegrid, 3 on the row, 5 on the cell; forced colors (including the backplate opt-out), RTL, reduced motion, and the 320px width tested                                                       |
 | Works in plain HTML with no framework; form behavior tested                         | Partly          | Not form-associated. The docs examples run in plain HTML on the docs site; the test page is run in Stage 9                                                                                                                                                                    |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met             | All three elements are in `custom-elements.json`, nothing undocumented. 8 examples cover no selection, single, multiple with a disabled row, widgets, lazy and busy, scrolling and script control with `labelledby`, RTL, and tokens                                          |
 | No breaking change without a changelog entry                                        | Met             | New components; `.changeset/treegrid.md` (minor). Tree view's docs gained a link only                                                                                                                                                                                         |
@@ -828,9 +828,9 @@ Checks run:
    - **The roving over shadow hosts row:** a host's `tabindex="-1"` also takes its slotted
      light-DOM children out of the Tab order (found in Treegrid's cells); such a host gets no
      `tabindex` while it isn't the stop.
-   - **The event typing row:** `gs-select` is shared by Tree view and Treegrid too, and
-     `gs-activate` by Tree view and Treegrid.
-3. **Section 6, open contract:** a treegrid's `gs-treegrid-row` joins the list.
+   - **The event typing row:** `sta-select` is shared by Tree view and Treegrid too, and
+     `sta-activate` by Tree view and Treegrid.
+3. **Section 6, open contract:** a treegrid's `sta-treegrid-row` joins the list.
 
 **Also open for the reviewer to accept:**
 
@@ -853,7 +853,7 @@ which cannot run screen readers. Every "Actual" and "Result" cell is for the hum
    2026-12-01 and exports the treegrid).
 2. `demos/treegrid-example.html` was generated on 2026-12-01 from the 8 examples
    in `treegrid.docs.md`, in order, and loads the utility stylesheets the examples use
-   (`gs-width--full`). Each example has an `<h2>` label under the page's `<h1>`; a "Start here"
+   (`sta-width--full`). Each example has an `<h2>` label under the page's `<h1>`; a "Start here"
    field at the top and an "End here" field at the bottom give Tab fixed points. If the docs
    examples change, regenerate it the same way (`gen-treegrid-page.py` in the session
    scratchpad). The build agent couldn't serve this page (local servers are blocked for it), so
@@ -900,7 +900,7 @@ Open questions this pass settles:
   Stage 4);
 - whether `aria-busy` is announced;
 - whether NVDA switches to focus mode in the treegrid by itself;
-- whether Left / Right should swap in right-to-left (Gesso swaps them to follow the screen; Tree
+- whether Left / Right should swap in right-to-left (Staple swaps them to follow the screen; Tree
   view doesn't; record what each screen reader user expects).
 
 ### Scenarios (same for every pairing)
@@ -1031,8 +1031,8 @@ Defects and workarounds: <list, or "none">
 
 ## Amendment (2026-12-08): solid highlight, no bar
 
-A selected row is now a solid highlight in the action colors (`--gs-treegrid-bg-selected` / `-fg-selected` fall back to
-`--gs-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
+A selected row is now a solid highlight in the action colors (`--sta-treegrid-bg-selected` / `-fg-selected` fall back to
+`--sta-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
 dark, so it meets 3:1 and isn't shown by color alone. The bar at the inline-start edge is removed
-(requested by the maintainer), with `--gs-treegrid-indicator-color` and `-width`, which were public tokens: a breaking change,
+(requested by the maintainer), with `--sta-treegrid-indicator-color` and `-width`, which were public tokens: a breaking change,
 recorded in the changelog. On a selected row the focus ring is drawn in the row's text color, since the focus color matches the fill. Forced colors are unchanged (Highlight / HighlightText).

@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,7 +56,7 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-table>
+        <sta-table>
           <table>
             <caption>
               Opening hours
@@ -85,15 +85,15 @@
               </tr>
             </tbody>
           </table>
-        </gs-table>
+        </sta-table>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: sortable</h2>
-        <gs-table>
+        <sta-table>
           <table>
             <caption>
               Team
-              <span class="gs-visually-hidden">, column headers with buttons are sortable</span>
+              <span class="sta-visually-hidden">, column headers with buttons are sortable</span>
             </caption>
             <thead>
               <tr>
@@ -130,11 +130,11 @@
               </tr>
             </tbody>
           </table>
-        </gs-table>
+        </sta-table>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: striped-compact</h2>
-        <gs-table striped compact>
+        <sta-table striped compact>
           <table>
             <caption>
               Release history
@@ -169,12 +169,12 @@
               </tr>
             </tbody>
           </table>
-        </gs-table>
+        </sta-table>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: wide</h2>
         <div style="max-inline-size: 22rem">
-          <gs-table>
+          <sta-table>
             <table>
               <caption>
                 Monthly visitors
@@ -211,12 +211,12 @@
                 </tr>
               </tbody>
             </table>
-          </gs-table>
+          </sta-table>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: sticky</h2>
-        <gs-table sticky-header striped>
+        <sta-table sticky-header striped>
           <table>
             <caption>
               Elements
@@ -311,11 +311,11 @@
               </tr>
             </tbody>
           </table>
-        </gs-table>
+        </sta-table>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: own-data</h2>
-        <gs-table id="tb-own">
+        <sta-table id="tb-own">
           <table>
             <caption>
               Orders
@@ -328,7 +328,7 @@
             </thead>
             <tbody></tbody>
           </table>
-        </gs-table>
+        </sta-table>
         <script>
           {
             const el = document.querySelector('#tb-own');
@@ -339,7 +339,7 @@
             ];
             const keys = ['customer', 'total'];
             const render = () => {
-              // querySelector, not el.table: this may run before <gs-table> is defined.
+              // querySelector, not el.table: this may run before <sta-table> is defined.
               el.querySelector('table').tBodies[0].replaceChildren(
                 ...orders.map((o) => {
                   const row = document.createElement('tr');
@@ -352,7 +352,7 @@
               );
             };
             render();
-            el.addEventListener('gs-before-sort', (event) => {
+            el.addEventListener('sta-before-sort', (event) => {
               event.preventDefault(); // we sort the data ourselves
               const { column, direction } = event.detail;
               const key = keys[column];
@@ -366,7 +366,7 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <gs-table id="tb-events">
+        <sta-table id="tb-events">
           <table>
             <caption>
               Cities
@@ -392,10 +392,10 @@
               </tr>
             </tbody>
           </table>
-        </gs-table>
+        </sta-table>
         <p id="tb-events-out">Not sorted yet.</p>
         <script>
-          document.querySelector('#tb-events').addEventListener('gs-sort', (event) => {
+          document.querySelector('#tb-events').addEventListener('sta-sort', (event) => {
             const { header, direction } = event.detail;
             document.querySelector('#tb-events-out').textContent =
               `Sorted by ${header.textContent.trim()}, ${direction}.`;
@@ -405,7 +405,7 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: localized</h2>
         <div dir="rtl" lang="ar">
-          <gs-table id="tb-ar">
+          <sta-table id="tb-ar">
             <table>
               <caption>
                 المدن
@@ -431,7 +431,7 @@
                 </tr>
               </tbody>
             </table>
-          </gs-table>
+          </sta-table>
         </div>
         <script>
           document.querySelector('#tb-ar').sortFormatter = (header, direction) =>
@@ -442,10 +442,10 @@
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .tb-themed {
-            --gs-table-header-bg: #111d45;
-            --gs-table-header-fg: #ffffff;
-            --gs-table-stripe-bg: #eef2fd;
-            --gs-table-border-color: #c7d2fe;
+            --sta-table-header-bg: #111d45;
+            --sta-table-header-fg: #ffffff;
+            --sta-table-stripe-bg: #eef2fd;
+            --sta-table-border-color: #c7d2fe;
           }
           .tb-themed td:last-child {
             text-align: end;
@@ -453,7 +453,7 @@
           }
         </style>
         <div class="tb-themed">
-          <gs-table striped>
+          <sta-table striped>
             <table>
               <caption>
                 Budget
@@ -479,7 +479,7 @@
                 </tr>
               </tbody>
             </table>
-          </gs-table>
+          </sta-table>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

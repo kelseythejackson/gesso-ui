@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,36 +55,36 @@
       </p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-copy-button value="npm install gesso-ui">Copy</gs-copy-button>
+        <sta-copy-button value="npm install staple-ui">Copy</sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: from</h2>
-        <pre id="cb-install"><code>npm install gesso-ui</code></pre>
-        <gs-copy-button from="cb-install">Copy code</gs-copy-button>
+        <pre id="cb-install"><code>npm install staple-ui</code></pre>
+        <sta-copy-button from="cb-install">Copy code</sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: from-input</h2>
-        <div class="gs-cluster gs-gap--3 gs-align--end gs-width--lg">
-          <gs-input
+        <div class="sta-cluster sta-gap--3 sta-align--end sta-width--lg">
+          <sta-input
             id="cb-link"
             value="https://example.com/invite/4c7f"
             readonly
             style="flex: 1"
             label="Share link"
-          ></gs-input
-          ><gs-copy-button from="cb-link">Copy link</gs-copy-button>
+          ></sta-input
+          ><sta-copy-button from="cb-link">Copy link</sta-copy-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icon-only</h2>
         <p>
-          <code>npm install gesso-ui</code>
-          <gs-copy-button
+          <code>npm install staple-ui</code>
+          <sta-copy-button
             id="cb-icon"
-            value="npm install gesso-ui"
+            value="npm install staple-ui"
             label="Copy install command"
-          ></gs-copy-button>
-          <gs-tooltip for="cb-icon">Copies: npm install gesso-ui</gs-tooltip>
+          ></sta-copy-button>
+          <sta-tooltip for="cb-icon">Copies: npm install staple-ui</sta-tooltip>
         </p>
       </div>
       <div class="stage9-example">
@@ -99,30 +99,30 @@
             font-size: 0.875em;
           }
         </style>
-        <gs-copy-button class="cb-visible" value="GESSO-2026">Copy code</gs-copy-button>
+        <sta-copy-button class="cb-visible" value="STAPLE-2026">Copy code</sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <gs-copy-button from="cb-no-such-id">Copy</gs-copy-button>
+        <sta-copy-button from="cb-no-such-id">Copy</sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <gs-copy-button value="x" disabled>Copy</gs-copy-button>
+        <sta-copy-button value="x" disabled>Copy</sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: labels</h2>
-        <gs-copy-button
-          value="npm install gesso-ui"
+        <sta-copy-button
+          value="npm install staple-ui"
           copied-label="Copié"
           error-label="Échec de la copie. Sélectionnez le texte et copiez-le."
           feedback-duration="3000"
         >
           Copier
-        </gs-copy-button>
+        </sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icons</h2>
-        <gs-copy-button value="#121212">
+        <sta-copy-button value="#121212">
           <svg slot="copy-icon" viewBox="0 0 16 16" fill="currentColor">
             <circle cx="8" cy="8" r="6" />
           </svg>
@@ -136,25 +136,25 @@
             <path d="m3 8.5 3 3L13 5" />
           </svg>
           Copy color
-        </gs-copy-button>
+        </sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-copy-button value="npm install gesso-ui">انسخ الأمر</gs-copy-button>
+          <sta-copy-button value="npm install staple-ui">انسخ الأمر</sta-copy-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .cb-pill {
-            --gs-copy-button-radius: 999px;
-            --gs-copy-button-padding-inline: 1rem;
-            --gs-copy-button-bg: var(--gs-color-surface-raised);
-            --gs-copy-button-icon-size: 1.125em;
+            --sta-copy-button-radius: 999px;
+            --sta-copy-button-padding-inline: 1rem;
+            --sta-copy-button-bg: var(--sta-color-surface-raised);
+            --sta-copy-button-icon-size: 1.125em;
           }
         </style>
-        <gs-copy-button class="cb-pill" value="import 'gesso-ui';">Copy import</gs-copy-button>
+        <sta-copy-button class="cb-pill" value="import 'staple-ui';">Copy import</sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
@@ -166,7 +166,7 @@
             font-weight: 600;
           }
         </style>
-        <gs-copy-button class="cb-quiet" value="x">Copy</gs-copy-button>
+        <sta-copy-button class="cb-quiet" value="x">Copy</sta-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Check what was copied</h2>

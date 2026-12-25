@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -67,49 +67,49 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-gs-theme', e.target.value),
+            document.documentElement.setAttribute('data-sta-theme', e.target.value),
           );
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-default">
         <h2 class="stage9-label" id="ex-default">Example: default</h2>
-        <div class="gs-stack gs-gap--2">
+        <div class="sta-stack sta-gap--2">
           <h3 id="applied" style="margin: 0">Applied filters</h3>
-          <gs-tag-group id="applied-filter-tags" aria-labelledby="applied">
-            <gs-tag removable value="color-red">Color: red</gs-tag>
-            <gs-tag removable value="size-m">Size: M</gs-tag>
-            <gs-tag removable value="in-stock">In stock</gs-tag>
-            <gs-tag removable value="under-50">Under $50</gs-tag>
-          </gs-tag-group>
+          <sta-tag-group id="applied-filter-tags" aria-labelledby="applied">
+            <sta-tag removable value="color-red">Color: red</sta-tag>
+            <sta-tag removable value="size-m">Size: M</sta-tag>
+            <sta-tag removable value="in-stock">In stock</sta-tag>
+            <sta-tag removable value="under-50">Under $50</sta-tag>
+          </sta-tag-group>
         </div>
         <script>
           document
             .querySelector('#applied-filter-tags')
-            .addEventListener('gs-remove', (event) => event.target.remove());
+            .addEventListener('sta-remove', (event) => event.target.remove());
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-fixed">
         <h2 class="stage9-label" id="ex-fixed">Example: fixed</h2>
-        <gs-tag-group label="Keywords">
-          <gs-tag>Accessibility</gs-tag>
-          <gs-tag>Web components</gs-tag>
-          <gs-tag>Design systems</gs-tag>
-        </gs-tag-group>
+        <sta-tag-group label="Keywords">
+          <sta-tag>Accessibility</sta-tag>
+          <sta-tag>Web components</sta-tag>
+          <sta-tag>Design systems</sta-tag>
+        </sta-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-tones">
         <h2 class="stage9-label" id="ex-tones">Example: tones</h2>
-        <gs-tag-group label="Order status">
-          <gs-tag>Draft</gs-tag>
-          <gs-tag variant="info">In review</gs-tag>
-          <gs-tag variant="success">Paid</gs-tag>
-          <gs-tag variant="warning">Ships late</gs-tag>
-          <gs-tag variant="danger">Payment failed</gs-tag>
-        </gs-tag-group>
+        <sta-tag-group label="Order status">
+          <sta-tag>Draft</sta-tag>
+          <sta-tag variant="info">In review</sta-tag>
+          <sta-tag variant="success">Paid</sta-tag>
+          <sta-tag variant="warning">Ships late</sta-tag>
+          <sta-tag variant="danger">Payment failed</sta-tag>
+        </sta-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-icon">
         <h2 class="stage9-label" id="ex-icon">Example: icon</h2>
-        <gs-tag-group label="Recipients" id="recipients">
-          <gs-tag removable value="ana">
+        <sta-tag-group label="Recipients" id="recipients">
+          <sta-tag removable value="ana">
             <svg
               slot="start"
               aria-hidden="true"
@@ -122,8 +122,8 @@
               <path d="M2.5 14a5.5 5.5 0 0 1 11 0z" />
             </svg>
             Ana Lima
-          </gs-tag>
-          <gs-tag removable value="sam" variant="info">
+          </sta-tag>
+          <sta-tag removable value="sam" variant="info">
             <svg
               slot="start"
               aria-hidden="true"
@@ -136,31 +136,31 @@
               <path d="M2.5 14a5.5 5.5 0 0 1 11 0z" />
             </svg>
             Sam Okafor
-          </gs-tag>
-        </gs-tag-group>
+          </sta-tag>
+        </sta-tag-group>
         <script>
           document
             .querySelector('#recipients')
-            .addEventListener('gs-remove', (event) => event.target.remove());
+            .addEventListener('sta-remove', (event) => event.target.remove());
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-disabled">
         <h2 class="stage9-label" id="ex-disabled">Example: disabled</h2>
-        <gs-tag-group label="Team">
-          <gs-tag removable>Design</gs-tag>
-          <gs-tag removable disabled>Owner (can't be removed)</gs-tag>
-          <gs-tag removable>Engineering</gs-tag>
-        </gs-tag-group>
+        <sta-tag-group label="Team">
+          <sta-tag removable>Design</sta-tag>
+          <sta-tag removable disabled>Owner (can't be removed)</sta-tag>
+          <sta-tag removable>Engineering</sta-tag>
+        </sta-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-confirm">
         <h2 class="stage9-label" id="ex-confirm">Example: confirm</h2>
-        <gs-tag-group label="Saved searches" id="saved">
-          <gs-tag removable value="1">Red shoes</gs-tag>
-          <gs-tag removable value="2">Garden chairs</gs-tag>
-          <gs-tag removable value="3">Desk lamps</gs-tag>
-        </gs-tag-group>
+        <sta-tag-group label="Saved searches" id="saved">
+          <sta-tag removable value="1">Red shoes</sta-tag>
+          <sta-tag removable value="2">Garden chairs</sta-tag>
+          <sta-tag removable value="3">Desk lamps</sta-tag>
+        </sta-tag-group>
         <script>
-          document.querySelector('#saved').addEventListener('gs-remove', (event) => {
+          document.querySelector('#saved').addEventListener('sta-remove', (event) => {
             const tag = event.target;
             if (!confirm(`Delete the saved search “${tag.textContent.trim()}”?`)) return;
             // A pretend server call, half a second long.
@@ -170,66 +170,66 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-words">
         <h2 class="stage9-label" id="ex-words">Example: words</h2>
-        <gs-tag-group label="Keywords" id="kw">
-          <gs-tag removable remove-label="Remove keyword Beta" value="beta">Beta</gs-tag>
-          <gs-tag removable remove-label="Remove keyword Release" value="release">Release</gs-tag>
-        </gs-tag-group>
+        <sta-tag-group label="Keywords" id="kw">
+          <sta-tag removable remove-label="Remove keyword Beta" value="beta">Beta</sta-tag>
+          <sta-tag removable remove-label="Remove keyword Release" value="release">Release</sta-tag>
+        </sta-tag-group>
         <script>
           {
             const kw = document.querySelector('#kw');
             kw.statusFormatter = (label) => `Keyword ${label} removed`;
-            kw.addEventListener('gs-remove', (event) => event.target.remove());
+            kw.addEventListener('sta-remove', (event) => event.target.remove());
           }
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-narrow">
         <h2 class="stage9-label" id="ex-narrow">Example: narrow</h2>
         <div style="inline-size: 16rem; max-inline-size: 100%">
-          <gs-tag-group label="Categories">
-            <gs-tag removable>Garden tools and outdoor equipment</gs-tag>
-            <gs-tag removable>Lighting</gs-tag>
-            <gs-tag>Sale</gs-tag>
-          </gs-tag-group>
+          <sta-tag-group label="Categories">
+            <sta-tag removable>Garden tools and outdoor equipment</sta-tag>
+            <sta-tag removable>Lighting</sta-tag>
+            <sta-tag>Sale</sta-tag>
+          </sta-tag-group>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-rtl">
         <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-tag-group label="عوامل التصفية">
-            <gs-tag removable>اللون: أحمر</gs-tag>
-            <gs-tag removable variant="info">المقاس: متوسط</gs-tag>
-          </gs-tag-group>
+          <sta-tag-group label="عوامل التصفية">
+            <sta-tag removable>اللون: أحمر</sta-tag>
+            <sta-tag removable variant="info">المقاس: متوسط</sta-tag>
+          </sta-tag-group>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-theming-tokens">
         <h2 class="stage9-label" id="ex-theming-tokens">Example: theming-tokens</h2>
         <style>
           .roomy-tags {
-            --gs-tag-group-gap: var(--gs-space-3);
-            --gs-tag-padding-inline: var(--gs-space-3);
-            --gs-tag-radius: var(--gs-radius-box);
+            --sta-tag-group-gap: var(--sta-space-3);
+            --sta-tag-padding-inline: var(--sta-space-3);
+            --sta-tag-radius: var(--sta-radius-box);
           }
           .brand-tag {
-            --gs-tag-bg: var(--gs-color-action-bg);
-            --gs-tag-fg: var(--gs-color-action-fg);
-            --gs-tag-border-color: var(--gs-color-action-bg);
+            --sta-tag-bg: var(--sta-color-action-bg);
+            --sta-tag-fg: var(--sta-color-action-fg);
+            --sta-tag-border-color: var(--sta-color-action-bg);
           }
         </style>
-        <gs-tag-group class="roomy-tags" label="Themed">
-          <gs-tag removable>Roomy</gs-tag>
-          <gs-tag removable class="brand-tag">Brand colors</gs-tag>
-        </gs-tag-group>
+        <sta-tag-group class="roomy-tags" label="Themed">
+          <sta-tag removable>Roomy</sta-tag>
+          <sta-tag removable class="brand-tag">Brand colors</sta-tag>
+        </sta-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-standalone">
         <h2 class="stage9-label" id="ex-standalone">Extra: a tag on its own (no group)</h2>
         <p>
-          Owner: <gs-tag removable value="ana" id="solo-tag">Ana Lima</gs-tag>
-          <gs-tag>Team lead</gs-tag>
+          Owner: <sta-tag removable value="ana" id="solo-tag">Ana Lima</sta-tag>
+          <sta-tag>Team lead</sta-tag>
         </p>
         <script>
           document
             .querySelector('#solo-tag')
-            .addEventListener('gs-remove', (e) => e.target.remove());
+            .addEventListener('sta-remove', (e) => e.target.remove());
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-native">
@@ -237,14 +237,14 @@
         <ul
           id="native-list"
           aria-label="Native filters"
-          class="gs-cluster gs-gap--2"
+          class="sta-cluster sta-gap--2"
           style="list-style: none; padding: 0; margin: 0"
         >
           <li>Color: red <button type="button" aria-label="Remove Color: red">×</button></li>
           <li>Size: M <button type="button" aria-label="Remove Size: M">×</button></li>
           <li>In stock <button type="button" aria-label="Remove In stock">×</button></li>
         </ul>
-        <p id="native-status" role="status" class="gs-visually-hidden"></p>
+        <p id="native-status" role="status" class="sta-visually-hidden"></p>
         <script>
           {
             const list = document.querySelector('#native-list');

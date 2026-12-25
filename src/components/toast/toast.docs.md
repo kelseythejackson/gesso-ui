@@ -1,8 +1,8 @@
 # Toast
 
-`<gs-toast>` is a short notification that appears in a corner of the screen and goes away on
+`<sta-toast>` is a short notification that appears in a corner of the screen and goes away on
 its own: "Draft saved", "Message archived. Undo", "Couldn't sync". Screen readers announce it
-without moving focus. Toasts live in one `<gs-toast-region>` per page, which stacks them,
+without moving focus. Toasts live in one `<sta-toast-region>` per page, which stacks them,
 shows a few at a time, and gives keyboard users a way in (F8).
 
 A toast gives people time to read it. It stays at least 5 seconds (6 by default), waits while the
@@ -15,19 +15,19 @@ Specification and design decisions: [`toast.spec.md`](./toast.spec.md). Visual s
 ```html
 <!-- example: hero -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
+  <div class="sta-split sta-align--center">
     <strong>November occupancy</strong>
-    <div class="gs-cluster gs-gap--2">
-      <gs-button id="hero-save">Save draft</gs-button>
-      <gs-button id="hero-export" variant="primary">Export report</gs-button>
+    <div class="sta-cluster sta-gap--2">
+      <sta-button id="hero-save">Save draft</sta-button>
+      <sta-button id="hero-export" variant="primary">Export report</sta-button>
     </div>
   </div>
-  <p class="gs-fg--subtle">Berths 86% occupied, visitor nights up 12% on last year.</p>
+  <p class="sta-fg--subtle">Berths 86% occupied, visitor nights up 12% on last year.</p>
 </section>
-<gs-toast-region id="hero-toasts"></gs-toast-region>
+<sta-toast-region id="hero-toasts"></sta-toast-region>
 <script>
   {
     const region = document.querySelector('#hero-toasts');
@@ -47,35 +47,35 @@ Specification and design decisions: [`toast.spec.md`](./toast.spec.md). Visual s
 With a bundler:
 
 ```js
-import 'gesso-ui/toast'; // registers <gs-toast> and <gs-toast-region>
+import 'staple-ui/toast'; // registers <sta-toast> and <sta-toast-region>
 ```
 
 Put one region on the page, near the end of `<body>`, and show toasts from your code:
 
 ```html
-<gs-toast-region></gs-toast-region>
+<sta-toast-region></sta-toast-region>
 <script type="module">
-  const region = document.querySelector('gs-toast-region');
+  const region = document.querySelector('sta-toast-region');
   region.toast('Draft saved.');
   region.toast('Report ready.', { variant: 'success', heading: 'Export finished' });
 </script>
 ```
 
 `region.toast()` makes a text toast and removes it once it has closed. For a toast with markup or
-buttons, write a `<gs-toast>` inside the region and call `show()`, or give it `open`:
+buttons, write a `<sta-toast>` inside the region and call `show()`, or give it `open`:
 
 ```html
-<gs-toast-region>
-  <gs-toast variant="info">
+<sta-toast-region>
+  <sta-toast variant="info">
     <span slot="heading">New version</span>
     Reload to get the latest changes.
-    <gs-button slot="actions" size="s">Reload</gs-button>
-  </gs-toast>
-</gs-toast-region>
+    <sta-button slot="actions" size="s">Reload</sta-button>
+  </sta-toast>
+</sta-toast-region>
 ```
 
 In a framework, render the toasts inside the region from your data with `open` set, and remove
-each one from your data in its `gs-close` handler.
+each one from your data in its `sta-close` handler.
 
 ### Toast or something else?
 
@@ -103,8 +103,8 @@ F8 to move focus into it, and it waits.
 
 ```html
 <!-- example: default -->
-<gs-button id="save-draft">Save draft</gs-button>
-<gs-toast-region id="draft-toasts"></gs-toast-region>
+<sta-button id="save-draft">Save draft</sta-button>
+<sta-toast-region id="draft-toasts"></sta-toast-region>
 <script>
   document.querySelector('#save-draft').addEventListener('click', () => {
     document.querySelector('#draft-toasts').toast('Draft saved.');
@@ -120,14 +120,14 @@ shape, so it isn't color alone, but the icon isn't announced: the words must say
 
 ```html
 <!-- example: tones -->
-<div class="gs-cluster gs-gap--2">
-  <gs-button data-tone="">Neutral</gs-button>
-  <gs-button data-tone="info">Info</gs-button>
-  <gs-button data-tone="success">Success</gs-button>
-  <gs-button data-tone="warning">Warning</gs-button>
-  <gs-button data-tone="danger">Danger</gs-button>
+<div class="sta-cluster sta-gap--2">
+  <sta-button data-tone="">Neutral</sta-button>
+  <sta-button data-tone="info">Info</sta-button>
+  <sta-button data-tone="success">Success</sta-button>
+  <sta-button data-tone="warning">Warning</sta-button>
+  <sta-button data-tone="danger">Danger</sta-button>
 </div>
-<gs-toast-region id="tone-toasts" max="5"></gs-toast-region>
+<sta-toast-region id="tone-toasts" max="5"></sta-toast-region>
 <script>
   {
     const region = document.querySelector('#tone-toasts');
@@ -160,34 +160,34 @@ toast can be closed without anyone reading it.
 ```html
 <!-- example: actions -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Inbox</strong>
-  <ul id="inbox" class="gs-reset-list gs-stack gs-gap--3">
-    <li class="gs-split gs-align--center gs-nowrap">
-      <div class="gs-stack gs-gap--1">
+  <ul id="inbox" class="sta-reset-list sta-stack sta-gap--3">
+    <li class="sta-split sta-align--center sta-nowrap">
+      <div class="sta-stack sta-gap--1">
         <strong>Grace Hopper</strong>
-        <span class="gs-fg--subtle gs-text--sm">Lamp posts on pontoon C</span>
+        <span class="sta-fg--subtle sta-text--sm">Lamp posts on pontoon C</span>
       </div>
-      <gs-button size="s" label="Archive message from Grace Hopper" class="archive"
+      <sta-button size="s" label="Archive message from Grace Hopper" class="archive"
         ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
           <path d="M1 2h14v4H1zM2 7h12v8H2zm4 2v2h4V9z" /></svg
-      ></gs-button>
+      ></sta-button>
     </li>
-    <li class="gs-split gs-align--center gs-nowrap">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center sta-nowrap">
+      <div class="sta-stack sta-gap--1">
         <strong>Sam Rivera</strong>
-        <span class="gs-fg--subtle gs-text--sm">Invoice for berth B12</span>
+        <span class="sta-fg--subtle sta-text--sm">Invoice for berth B12</span>
       </div>
-      <gs-button size="s" label="Archive message from Sam Rivera" class="archive"
+      <sta-button size="s" label="Archive message from Sam Rivera" class="archive"
         ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
           <path d="M1 2h14v4H1zM2 7h12v8H2zm4 2v2h4V9z" /></svg
-      ></gs-button>
+      ></sta-button>
     </li>
   </ul>
 </section>
-<gs-toast-region id="undo-toasts"></gs-toast-region>
+<sta-toast-region id="undo-toasts"></sta-toast-region>
 <script>
   for (const button of document.querySelectorAll('#inbox .archive')) {
     button.addEventListener('click', () => {
@@ -195,9 +195,9 @@ toast can be closed without anyone reading it.
       const next = row.nextElementSibling ?? row.previousElementSibling;
       row.hidden = true;
       next?.querySelector('.archive').focus();
-      const toast = document.createElement('gs-toast');
-      toast.innerHTML = 'Message archived.<gs-button slot="actions" size="s">Undo</gs-button>';
-      toast.querySelector('gs-button').addEventListener('click', async () => {
+      const toast = document.createElement('sta-toast');
+      toast.innerHTML = 'Message archived.<sta-button slot="actions" size="s">Undo</sta-button>';
+      toast.querySelector('sta-button').addEventListener('click', async () => {
         // hide() moves focus on first (to the next toast, else back where it came from).
         toast.hide();
         await toast.updateComplete;
@@ -206,7 +206,7 @@ toast can be closed without anyone reading it.
         document.querySelector('#undo-toasts').toast('Message restored.');
       });
       // A toast you append stays on the page after it closes: remove it yourself.
-      toast.addEventListener('gs-close', () => toast.remove());
+      toast.addEventListener('sta-close', () => toast.remove());
       document.querySelector('#undo-toasts').append(toast);
       toast.show();
     });
@@ -214,7 +214,7 @@ toast can be closed without anyone reading it.
 </script>
 ```
 
-`hide()` fires no events, so the `gs-close` listener above runs only when the person closes
+`hide()` fires no events, so the `sta-close` listener above runs only when the person closes
 the toast (×, Escape); the Undo handler removes the toast itself once it has closed.
 
 ### Failures that interrupt
@@ -226,24 +226,24 @@ Keep it for failures the person needs to know about now. Everything else stays p
 ```html
 <!-- example: assertive -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong>Berth bookings</strong>
-      <span class="gs-fg--subtle gs-text--sm">Last synced 2 hours ago</span>
+      <span class="sta-fg--subtle sta-text--sm">Last synced 2 hours ago</span>
     </div>
-    <gs-button id="sync">Sync now</gs-button>
+    <sta-button id="sync">Sync now</sta-button>
   </div>
 </section>
-<gs-toast-region id="sync-toasts"></gs-toast-region>
+<sta-toast-region id="sync-toasts"></sta-toast-region>
 <script>
   document.querySelector('#sync').addEventListener('click', () => {
     const toast = document
       .querySelector('#sync-toasts')
       .toast('Couldn’t sync. Check your connection.', { variant: 'danger', assertive: true });
-    const retry = document.createElement('gs-button');
+    const retry = document.createElement('sta-button');
     retry.slot = 'actions';
     retry.size = 's';
     retry.textContent = 'Retry';
@@ -269,7 +269,7 @@ or for something it covers only in part.
 
 ```html
 <!-- example: placement -->
-<div class="gs-cluster gs-gap--2">
+<div class="sta-cluster sta-gap--2">
   <label for="where">Placement</label>
   <select id="where">
     <option>top-start</option>
@@ -279,9 +279,9 @@ or for something it covers only in part.
     <option>bottom-center</option>
     <option selected>bottom-end</option>
   </select>
-  <gs-button id="show-placed">Show a toast</gs-button>
+  <sta-button id="show-placed">Show a toast</sta-button>
 </div>
-<gs-toast-region id="placed-toasts"></gs-toast-region>
+<sta-toast-region id="placed-toasts"></sta-toast-region>
 <script>
   {
     const region = document.querySelector('#placed-toasts');
@@ -304,11 +304,11 @@ shown.
 
 ```html
 <!-- example: timing -->
-<div class="gs-cluster gs-gap--2">
-  <gs-button id="many">Show five toasts</gs-button>
-  <gs-button id="stays">Show one that stays</gs-button>
+<div class="sta-cluster sta-gap--2">
+  <sta-button id="many">Show five toasts</sta-button>
+  <sta-button id="stays">Show one that stays</sta-button>
 </div>
-<gs-toast-region id="timed-toasts" max="2"></gs-toast-region>
+<sta-toast-region id="timed-toasts" max="2"></sta-toast-region>
 <script>
   {
     const region = document.querySelector('#timed-toasts');
@@ -334,15 +334,15 @@ on the screen changes, and focus stays where it was.
 
 ```html
 <!-- example: dialog -->
-<gs-button id="open-settings">Settings</gs-button>
-<gs-dialog id="settings">
+<sta-button id="open-settings">Settings</sta-button>
+<sta-dialog id="settings">
   <h2 slot="heading">Settings</h2>
-  <div class="gs-stack gs-gap--2">
-    <gs-switch id="booking-emails" checked label="Email me when a booking changes"></gs-switch>
-    <p class="gs-fg--subtle gs-text--sm">Changes are saved as you make them.</p>
+  <div class="sta-stack sta-gap--2">
+    <sta-switch id="booking-emails" checked label="Email me when a booking changes"></sta-switch>
+    <p class="sta-fg--subtle sta-text--sm">Changes are saved as you make them.</p>
   </div>
-</gs-dialog>
-<gs-toast-region id="dialog-toasts"></gs-toast-region>
+</sta-dialog>
+<sta-toast-region id="dialog-toasts"></sta-toast-region>
 <script>
   document.querySelector('#open-settings').addEventListener('click', () => {
     document.querySelector('#settings').show();
@@ -355,20 +355,20 @@ on the screen changes, and focus stays where it was.
 
 ### Knowing why a toast closed
 
-`gs-before-close` and `gs-close` say what closed the toast in `detail.cause`:
-`close-button`, `escape`, or `timeout`. Cancel `gs-before-close` to keep it open; a timed
+`sta-before-close` and `sta-close` say what closed the toast in `detail.cause`:
+`close-button`, `escape`, or `timeout`. Cancel `sta-before-close` to keep it open; a timed
 toast then waits a whole `duration` again. `show()`, `hide()`, and `toggle(force?)` from your
 code change `open` and fire neither; `toggle()` returns the new state.
 
 ```html
 <!-- example: events -->
-<gs-button id="show-logged">Show a toast</gs-button>
+<sta-button id="show-logged">Show a toast</sta-button>
 <p id="close-log">No toast closed yet.</p>
-<gs-toast-region id="logged-toasts"></gs-toast-region>
+<sta-toast-region id="logged-toasts"></sta-toast-region>
 <script>
   {
     const region = document.querySelector('#logged-toasts');
-    region.addEventListener('gs-close', (event) => {
+    region.addEventListener('sta-close', (event) => {
       document.querySelector('#close-log').textContent = `Closed by: ${event.detail.cause}.`;
     });
     document.querySelector('#show-logged').addEventListener('click', () => {
@@ -388,8 +388,8 @@ to turn it off. The close button is named "Close: " and the toast's heading, els
 
 ```html
 <!-- example: words -->
-<gs-button id="show-worded">Show a toast</gs-button>
-<gs-toast-region id="worded-toasts" label="Order updates (F9)" hotkey="F9"> </gs-toast-region>
+<sta-button id="show-worded">Show a toast</sta-button>
+<sta-toast-region id="worded-toasts" label="Order updates (F9)" hotkey="F9"> </sta-toast-region>
 <script>
   document.querySelector('#show-worded').addEventListener('click', () => {
     const toast = document.querySelector('#worded-toasts').toast('Order 1042 has shipped.');
@@ -405,25 +405,25 @@ reader users find it.
 
 Every color, size, and gap is a token. Tokens set on a toast win over its tone; tokens set on the
 region reach every toast in it. The close button never gets smaller than 24×24, whatever
-`--gs-toast-close-size` says.
+`--sta-toast-close-size` says.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .compact-toasts {
-    --gs-toast-inline-size: 20rem;
-    --gs-toast-padding: var(--gs-space-3);
-    --gs-toast-region-gap: var(--gs-space-1);
-    --gs-toast-radius: var(--gs-radius-box);
+    --sta-toast-inline-size: 20rem;
+    --sta-toast-padding: var(--sta-space-3);
+    --sta-toast-region-gap: var(--sta-space-1);
+    --sta-toast-radius: var(--sta-radius-box);
   }
   .brand-toast {
-    --gs-toast-bg: var(--gs-color-action-bg);
-    --gs-toast-fg: var(--gs-color-action-fg);
-    --gs-toast-border-color: var(--gs-color-action-bg);
+    --sta-toast-bg: var(--sta-color-action-bg);
+    --sta-toast-fg: var(--sta-color-action-fg);
+    --sta-toast-border-color: var(--sta-color-action-bg);
   }
 </style>
-<gs-button id="show-themed">Show themed toasts</gs-button>
-<gs-toast-region id="themed-toasts" class="compact-toasts"></gs-toast-region>
+<sta-button id="show-themed">Show themed toasts</sta-button>
+<sta-toast-region id="themed-toasts" class="compact-toasts"></sta-toast-region>
 <script>
   document.querySelector('#show-themed').addEventListener('click', () => {
     const region = document.querySelector('#themed-toasts');
@@ -471,11 +471,11 @@ complete reference. Summary:
 | `closeFormatter` | none        | `(text: string) => string`                     | none    | Words the close button's name from the heading or message.                     |
 
 Methods: `show()`, `hide()`, `toggle(force?)` (no events), and `focus()` (the first action, else
-×). Events: `gs-before-close` (cancelable) and `gs-close`, with `detail.cause`. Slots:
+×). Events: `sta-before-close` (cancelable) and `sta-close`, with `detail.cause`. Slots:
 default (the message), `heading`, `actions`, `icon`. Parts: `base`, `icon`, `message`, `heading`,
 `content`, `actions`, `close`. Custom states: `:state(paused)`, `:state(queued)`.
 
-## API: gs-toast-region
+## API: sta-toast-region
 
 | Property    | Attribute   | Type     | Default        | Description                                               |
 | ----------- | ----------- | -------- | -------------- | --------------------------------------------------------- |
@@ -485,7 +485,7 @@ default (the message), `heading`, `actions`, `icon`. Parts: `base`, `icon`, `mes
 | `hotkey`    | `hotkey`    | `string` | `'F8'`         | The key that focuses the newest toast; `""` turns it off. |
 
 Method: `toast(message, { variant, assertive, duration, heading })` returns the new toast. Slot:
-default (`<gs-toast>` elements). Part: `base`. Custom states: `:state(in-dialog)`, `:state(flipped)`.
+default (`<sta-toast>` elements). Part: `base`. Custom states: `:state(in-dialog)`, `:state(flipped)`.
 
 ## Accessibility notes
 

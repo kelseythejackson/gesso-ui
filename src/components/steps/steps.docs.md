@@ -1,7 +1,7 @@
 # Steps
 
-`<gs-steps>` shows where people are in a process of several steps, such as a checkout, a sign-up,
-or a setup wizard. Each `<gs-step>` shows a numbered marker and a label, and its status is a word
+`<sta-steps>` shows where people are in a process of several steps, such as a checkout, a sign-up,
+or a setup wizard. Each `<sta-step>` shows a numbered marker and a label, and its status is a word
 read with it ("Shipping, Completed"), never color alone. Completed steps can be links or buttons
 back to that step. The steps are an ordered list, inside a navigation landmark when a step can be
 chosen, and the current step is marked `aria-current="step"`. When the row doesn't fit, it becomes
@@ -13,12 +13,12 @@ Specification and design decisions: [`steps.spec.md`](./steps.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="gs-width--full">
-  <gs-steps label="Checkout" current="2">
-    <gs-step href="#cart">Cart</gs-step>
-    <gs-step href="#shipping" hint="Standard, 3–5 days">Shipping</gs-step>
-    <gs-step href="#payment">Payment</gs-step>
-  </gs-steps>
+<div class="sta-width--full">
+  <sta-steps label="Checkout" current="2">
+    <sta-step href="#cart">Cart</sta-step>
+    <sta-step href="#shipping" hint="Standard, 3–5 days">Shipping</sta-step>
+    <sta-step href="#payment">Payment</sta-step>
+  </sta-steps>
 </div>
 ```
 
@@ -27,7 +27,7 @@ Specification and design decisions: [`steps.spec.md`](./steps.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/steps'; // registers <gs-steps> and <gs-step>
+import 'staple-ui/steps'; // registers <sta-steps> and <sta-step>
 ```
 
 Steps only show progress. Your page shows the step's content and its own Back and Next buttons.
@@ -37,26 +37,26 @@ on each page. Only completed steps and the current one become links. Later steps
 they're reached.
 
 ```html
-<gs-steps label="Checkout" current="1">
-  <gs-step href="/checkout/cart">Cart</gs-step>
-  <gs-step href="/checkout/shipping">Shipping</gs-step>
-  <gs-step href="/checkout/payment">Payment</gs-step>
-</gs-steps>
+<sta-steps label="Checkout" current="1">
+  <sta-step href="/checkout/cart">Cart</sta-step>
+  <sta-step href="/checkout/shipping">Shipping</sta-step>
+  <sta-step href="/checkout/payment">Payment</sta-step>
+</sta-steps>
 ```
 
 **Buttons**, for steps that change in place: add `selectable`. Choosing a completed step sets
-`current` and fires `gs-select`; show that step's content there. Your Back and Next buttons call
+`current` and fires `sta-select`; show that step's content there. Your Back and Next buttons call
 `previous()` and `next()`.
 
 ```html
-<gs-steps label="Sign up" selectable>
-  <gs-step>Account</gs-step>
-  <gs-step>Profile</gs-step>
-  <gs-step>Confirm</gs-step>
-</gs-steps>
+<sta-steps label="Sign up" selectable>
+  <sta-step>Account</sta-step>
+  <sta-step>Profile</sta-step>
+  <sta-step>Confirm</sta-step>
+</sta-steps>
 <script type="module">
-  const steps = document.querySelector('gs-steps');
-  steps.addEventListener('gs-select', (event) => showPanel(event.detail.index));
+  const steps = document.querySelector('sta-steps');
+  steps.addEventListener('sta-select', (event) => showPanel(event.detail.index));
 </script>
 ```
 
@@ -82,18 +82,18 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: wizard -->
-<section class="gs-stack gs-gap--4 gs-width--full">
-  <gs-steps id="signup-steps" label="Sign up" selectable>
-    <gs-step>Account</gs-step>
-    <gs-step hint="Optional">Profile</gs-step>
-    <gs-step>Confirm</gs-step>
-  </gs-steps>
-  <p id="signup-panel" class="gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
+<section class="sta-stack sta-gap--4 sta-width--full">
+  <sta-steps id="signup-steps" label="Sign up" selectable>
+    <sta-step>Account</sta-step>
+    <sta-step hint="Optional">Profile</sta-step>
+    <sta-step>Confirm</sta-step>
+  </sta-steps>
+  <p id="signup-panel" class="sta-border sta-rounded--md" style="padding: 1rem 1.25rem">
     Choose an email address and a password.
   </p>
-  <div class="gs-cluster gs-gap--2">
-    <gs-button id="signup-back">Back</gs-button>
-    <gs-button id="signup-next" variant="primary">Next</gs-button>
+  <div class="sta-cluster sta-gap--2">
+    <sta-button id="signup-back">Back</sta-button>
+    <sta-button id="signup-next" variant="primary">Next</sta-button>
   </div>
 </section>
 <script>
@@ -107,7 +107,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
       'Your account is ready.',
     ];
     const show = () => (panel.textContent = text[steps.current]);
-    steps.addEventListener('gs-select', show);
+    steps.addEventListener('sta-select', show);
     document.querySelector('#signup-back').addEventListener('click', () => {
       steps.previous();
       show();
@@ -128,12 +128,12 @@ say the same. They skip disabled steps; `next()` on the last step makes every st
 
 ```html
 <!-- example: indicator -->
-<div class="gs-width--full">
-  <gs-steps label="Setup progress" current="1">
-    <gs-step>Connect</gs-step>
-    <gs-step>Import</gs-step>
-    <gs-step>Invite</gs-step>
-  </gs-steps>
+<div class="sta-width--full">
+  <sta-steps label="Setup progress" current="1">
+    <sta-step>Connect</sta-step>
+    <sta-step>Import</sta-step>
+    <sta-step>Invite</sta-step>
+  </sta-steps>
 </div>
 ```
 
@@ -145,12 +145,12 @@ chosen unless it's `disabled`, so people can go back and fix it. `status="comple
 
 ```html
 <!-- example: errors -->
-<div class="gs-width--full">
-  <gs-steps label="Application" selectable current="2">
-    <gs-step>Details</gs-step>
-    <gs-step status="error" hint="Upload a proof of address">Documents</gs-step>
-    <gs-step>Review</gs-step>
-  </gs-steps>
+<div class="sta-width--full">
+  <sta-steps label="Application" selectable current="2">
+    <sta-step>Details</sta-step>
+    <sta-step status="error" hint="Upload a proof of address">Documents</sta-step>
+    <sta-step>Review</sta-step>
+  </sta-steps>
 </div>
 ```
 
@@ -165,12 +165,12 @@ its status still shows.
 
 ```html
 <!-- example: nonlinear -->
-<div class="gs-width--full">
-  <gs-steps label="Event setup" selectable nonlinear current="0">
-    <gs-step>Details</gs-step>
-    <gs-step disabled hint="Opens after tickets are set">Seating</gs-step>
-    <gs-step>Publish</gs-step>
-  </gs-steps>
+<div class="sta-width--full">
+  <sta-steps label="Event setup" selectable nonlinear current="0">
+    <sta-step>Details</sta-step>
+    <sta-step disabled hint="Opens after tickets are set">Seating</sta-step>
+    <sta-step>Publish</sta-step>
+  </sta-steps>
 </div>
 ```
 
@@ -181,12 +181,12 @@ A column never becomes the one-line summary, so use it in a side column or where
 
 ```html
 <!-- example: vertical -->
-<gs-steps label="Onboarding" orientation="vertical" selectable current="1">
-  <gs-step>Create a workspace</gs-step>
-  <gs-step hint="Add as many as you like">Invite your team</gs-step>
-  <gs-step>Connect your calendar</gs-step>
-  <gs-step>Pick a plan</gs-step>
-</gs-steps>
+<sta-steps label="Onboarding" orientation="vertical" selectable current="1">
+  <sta-step>Create a workspace</sta-step>
+  <sta-step hint="Add as many as you like">Invite your team</sta-step>
+  <sta-step>Connect your calendar</sta-step>
+  <sta-step>Pick a plan</sta-step>
+</sta-steps>
 ```
 
 ### Compact
@@ -198,24 +198,24 @@ buttons.
 
 Steps takes the full width of its container, whatever its steps need. In a container that sizes
 itself to its content, such as an inline-block or an `auto` grid track, it is 16rem wide
-(`--gs-steps-min-inline-size`), so give that container a width. A step with `hidden` is left out:
+(`--sta-steps-min-inline-size`), so give that container a width. A step with `hidden` is left out:
 it isn't drawn, numbered, or counted, and `current` counts only the steps shown.
 
 ```html
 <!-- example: compact -->
-<div class="gs-stack gs-gap--4 gs-width--full">
+<div class="sta-stack sta-gap--4 sta-width--full">
   <div style="inline-size: 20rem">
-    <gs-steps label="Checkout" current="1">
-      <gs-step href="#cart">Cart</gs-step>
-      <gs-step href="#shipping">Shipping</gs-step>
-      <gs-step href="#payment">Payment</gs-step>
-      <gs-step href="#review">Review</gs-step>
-    </gs-steps>
+    <sta-steps label="Checkout" current="1">
+      <sta-step href="#cart">Cart</sta-step>
+      <sta-step href="#shipping">Shipping</sta-step>
+      <sta-step href="#payment">Payment</sta-step>
+      <sta-step href="#review">Review</sta-step>
+    </sta-steps>
   </div>
-  <gs-steps label="Return" compact current="0">
-    <gs-step>Choose items</gs-step>
-    <gs-step>Pick a reason</gs-step>
-  </gs-steps>
+  <sta-steps label="Return" compact current="0">
+    <sta-step>Choose items</sta-step>
+    <sta-step>Pick a reason</sta-step>
+  </sta-steps>
 </div>
 ```
 
@@ -228,12 +228,12 @@ and error steps show their check or cross instead.
 
 ```html
 <!-- example: icons -->
-<div class="gs-width--full">
-  <gs-steps label="Delivery" current="1">
-    <gs-step><gs-icon slot="marker" name="info"></gs-icon>Ordered</gs-step>
-    <gs-step><gs-icon slot="marker" name="download"></gs-icon>Packed</gs-step>
-    <gs-step><gs-icon slot="marker" name="chevron-end"></gs-icon>Shipped</gs-step>
-  </gs-steps>
+<div class="sta-width--full">
+  <sta-steps label="Delivery" current="1">
+    <sta-step><sta-icon slot="marker" name="info"></sta-icon>Ordered</sta-step>
+    <sta-step><sta-icon slot="marker" name="download"></sta-icon>Packed</sta-step>
+    <sta-step><sta-icon slot="marker" name="chevron-end"></sta-icon>Shipped</sta-step>
+  </sta-steps>
 </div>
 ```
 
@@ -245,12 +245,12 @@ language of the page (or the nearest `lang`).
 
 ```html
 <!-- example: words -->
-<div class="gs-width--full">
-  <gs-steps id="words-steps" label="Booking" compact current="1">
-    <gs-step>Dates</gs-step>
-    <gs-step>Guests</gs-step>
-    <gs-step>Pay</gs-step>
-  </gs-steps>
+<div class="sta-width--full">
+  <sta-steps id="words-steps" label="Booking" compact current="1">
+    <sta-step>Dates</sta-step>
+    <sta-step>Guests</sta-step>
+    <sta-step>Pay</sta-step>
+  </sta-steps>
 </div>
 <script>
   {
@@ -263,7 +263,7 @@ language of the page (or the nearest `lang`).
 ```
 
 The built-in words are locale terms (`steps`, `stepComplete`, `stepIncomplete`, `stepError`,
-`stepOf`); see [Translating Gesso](/localization/) to translate them for the whole page.
+`stepOf`); see [Translating Staple](/localization/) to translate them for the whole page.
 
 ### Moving focus to the step's content
 
@@ -272,18 +272,18 @@ When choosing a step should take people to its content, move focus there yoursel
 
 ```html
 <!-- example: quiet -->
-<section class="gs-stack gs-gap--3 gs-width--full">
-  <gs-steps id="survey-steps" label="Survey" selectable quiet current="2">
-    <gs-step>About you</gs-step>
-    <gs-step>Your visit</gs-step>
-    <gs-step>Comments</gs-step>
-  </gs-steps>
+<section class="sta-stack sta-gap--3 sta-width--full">
+  <sta-steps id="survey-steps" label="Survey" selectable quiet current="2">
+    <sta-step>About you</sta-step>
+    <sta-step>Your visit</sta-step>
+    <sta-step>Comments</sta-step>
+  </sta-steps>
   <h3 id="survey-heading" tabindex="-1">Comments</h3>
 </section>
 <script>
   {
     const heading = document.querySelector('#survey-heading');
-    document.querySelector('#survey-steps').addEventListener('gs-select', (event) => {
+    document.querySelector('#survey-steps').addEventListener('sta-select', (event) => {
       heading.textContent = event.detail.step.textContent.trim();
       heading.focus();
     });
@@ -297,40 +297,40 @@ The row starts at the right in a right-to-left page, and the numbers use the lan
 
 ```html
 <!-- example: rtl -->
-<div dir="rtl" lang="ar" class="gs-width--full">
-  <gs-steps label="الدفع" current="1">
-    <gs-step href="#a">السلة</gs-step>
-    <gs-step href="#b">الشحن</gs-step>
-    <gs-step href="#c">الدفع</gs-step>
-  </gs-steps>
+<div dir="rtl" lang="ar" class="sta-width--full">
+  <sta-steps label="الدفع" current="1">
+    <sta-step href="#a">السلة</sta-step>
+    <sta-step href="#b">الشحن</sta-step>
+    <sta-step href="#c">الدفع</sta-step>
+  </sta-steps>
 </div>
 ```
 
 ### Theming
 
-Set the `--gs-steps-*` tokens on the set (or on one step), or use `::part()` for anything they
+Set the `--sta-steps-*` tokens on the set (or on one step), or use `::part()` for anything they
 don't cover.
 
 ```html
 <!-- example: theming -->
 <style>
   .square-steps {
-    --gs-steps-marker-size: var(--gs-size-control-min);
-    --gs-steps-control-radius: var(--gs-radius-sm);
-    --gs-steps-complete-marker-bg: var(--gs-color-success-solid-bg);
-    --gs-steps-complete-marker-fg: var(--gs-color-success-solid-fg);
-    --gs-steps-connector-complete-color: var(--gs-color-success-solid-bg);
+    --sta-steps-marker-size: var(--sta-size-control-min);
+    --sta-steps-control-radius: var(--sta-radius-sm);
+    --sta-steps-complete-marker-bg: var(--sta-color-success-solid-bg);
+    --sta-steps-complete-marker-fg: var(--sta-color-success-solid-fg);
+    --sta-steps-connector-complete-color: var(--sta-color-success-solid-bg);
   }
-  .square-steps gs-step::part(marker) {
-    border-radius: var(--gs-radius-sm);
+  .square-steps sta-step::part(marker) {
+    border-radius: var(--sta-radius-sm);
   }
 </style>
-<div class="gs-width--full">
-  <gs-steps class="square-steps" label="Themed" current="2">
-    <gs-step>One</gs-step>
-    <gs-step>Two</gs-step>
-    <gs-step>Three</gs-step>
-  </gs-steps>
+<div class="sta-width--full">
+  <sta-steps class="square-steps" label="Themed" current="2">
+    <sta-step>One</sta-step>
+    <sta-step>Two</sta-step>
+    <sta-step>Three</sta-step>
+  </sta-steps>
 </div>
 ```
 
@@ -366,21 +366,21 @@ complete reference. Summary:
 | `nonlinear`        | `nonlinear`   | `boolean`                                                | `false`          | Any step can be chosen, not only completed ones. Reflects.             |
 | `compact`          | `compact`     | `boolean`                                                | `false`          | Always the one-line summary. Reflects.                                 |
 | `quiet`            | `quiet`       | `boolean`                                                | `false`          | No status message after a change.                                      |
-| `statusFormatter`  | none          | `(status: GsStepStatus) => string`                       | locale terms     | Each status's word.                                                    |
+| `statusFormatter`  | none          | `(status: StaStepStatus) => string`                      | locale terms     | Each status's word.                                                    |
 | `summaryFormatter` | none          | `(step: string, total: string, label: string) => string` | locale: `stepOf` | The one-line summary and the status message.                           |
-| `currentStep`      | none          | `GsStep \| null`                                         | read-only        | The current step; `null` when all are complete.                        |
+| `currentStep`      | none          | `StaStep \| null`                                        | read-only        | The current step; `null` when all are complete.                        |
 
 Methods: `next()` and `previous()` move `current` to the next or previous step that isn't
-disabled, and say the new step in button mode; they fire no events. Events: `gs-before-select`
-(cancelable) and then `gs-select`, both with `detail: { index, previousIndex, step, href }`,
-bubbling and composed, after a user chooses another step. In button mode `gs-select` comes after
+disabled, and say the new step in button mode; they fire no events. Events: `sta-before-select`
+(cancelable) and then `sta-select`, both with `detail: { index, previousIndex, step, href }`,
+bubbling and composed, after a user chooses another step. In button mode `sta-select` comes after
 `current` has changed; for a link it comes as the browser follows it, and canceling
-`gs-before-select` stops the link. Neither fires for the current step, a modified click, a
-canceled `click`, or changes made in code. Slot: default (the `<gs-step>` elements). Parts:
+`sta-before-select` stops the link. Neither fires for the current step, a modified click, a
+canceled `click`, or changes made in code. Slot: default (the `<sta-step>` elements). Parts:
 `base`, `list`, `item`, `summary`, `status`. Custom states: `:state(compact)`,
 `:state(complete)`.
 
-## API: gs-step
+## API: sta-step
 
 | Property   | Attribute  | Type                                    | Default   | Description                                                         |
 | ---------- | ---------- | --------------------------------------- | --------- | ------------------------------------------------------------------- |
@@ -389,7 +389,7 @@ canceled `click`, or changes made in code. Slot: default (the `<gs-step>` elemen
 | `disabled` | `disabled` | `boolean`                               | `false`   | Never chosen; shown as an ordinary step. Reflects.                  |
 | `label`    | `label`    | `string`                                | none      | Plain-text label, when the step has no content.                     |
 | `hint`     | `hint`     | `string`                                | none      | Plain-text hint, read as the step's description.                    |
-| `index`    | none       | `number`                                | read-only | Its position, 0-based; `-1` outside a `gs-steps`.                   |
+| `index`    | none       | `number`                                | read-only | Its position, 0-based; `-1` outside a `sta-steps`.                  |
 
 Slots: default (the label), `hint` (hint markup; wins over the attribute), `marker` (an icon,
 never read). Parts: `base`, `control`, `marker`, `label`, `hint`, `connector`.
@@ -400,18 +400,18 @@ never read). Parts: `base`, `control`, `marker`, `label`, `hint`, `connector`.
 
 For page styles that depend on a step's status or the set's form:
 
-| Selector                    | Matches                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `gs-steps:state(compact)`   | Drawn as the one-line summary, set or because it's narrow |
-| `gs-steps:state(complete)`  | Every step is complete                                    |
-| `gs-step:state(current)`    | The current step                                          |
-| `gs-step:state(complete)`   | A complete step, set or from `current`                    |
-| `gs-step:state(incomplete)` | An incomplete step                                        |
-| `gs-step:state(error)`      | A step with `status="error"`                              |
-| `gs-step:state(choosable)`  | A link or a button                                        |
-| `gs-step:state(link)`       | A link                                                    |
-| `gs-step:state(first)`      | The first step                                            |
-| `gs-step:state(last)`       | The last step, which draws no line after it               |
+| Selector                     | Matches                                                   |
+| ---------------------------- | --------------------------------------------------------- |
+| `sta-steps:state(compact)`   | Drawn as the one-line summary, set or because it's narrow |
+| `sta-steps:state(complete)`  | Every step is complete                                    |
+| `sta-step:state(current)`    | The current step                                          |
+| `sta-step:state(complete)`   | A complete step, set or from `current`                    |
+| `sta-step:state(incomplete)` | An incomplete step                                        |
+| `sta-step:state(error)`      | A step with `status="error"`                              |
+| `sta-step:state(choosable)`  | A link or a button                                        |
+| `sta-step:state(link)`       | A link                                                    |
+| `sta-step:state(first)`      | The first step                                            |
+| `sta-step:state(last)`       | The last step, which draws no line after it               |
 
 ## Accessibility notes
 
@@ -445,7 +445,7 @@ For page styles that depend on a step's status or the set's form:
 - **The links and buttons are rendered inside the element**, so they aren't in `document.links`,
   and they need JavaScript; without it the labels show as plain text. Link features you'd add to
   your own `<a>` (`target`, `download`, a router's link element) aren't available; use
-  `gs-before-select` for a router.
+  `sta-before-select` for a router.
 - **A link click whose propagation a page listener stopped** fires no events, because the browser
   is already following the link and it can't be canceled.
 - **The one-line summary has no links or buttons:** keep your page's Back and Next buttons.

@@ -1,11 +1,11 @@
-# `gs-radio-group` visual specification
+# `sta-radio-group` visual specification
 
 **Status:** Draft 2026-12-14, amended the same day (V4: no check mark), for amendment V1 in `radio-group.spec.md` (`variant="segmented"`,
 V1–V12). The radio group itself is built; its default look predates Stage 2b and is not covered
-here. Mockup in Figma: Gesso, page "Radio Group – segmented mockup".
+here. Mockup in Figma: Staple, page "Radio Group – segmented mockup".
 **Inputs:** amendment V1 in `radio-group.spec.md` (approved 2026-12-14); the built styles in
 `radio-group.styles.ts` (which tokens each state reads today); `src/tokens/tokens.css` (values
-resolved in Chromium on 2026-12-14, `data-gs-theme="light"` and `"dark"`).
+resolved in Chromium on 2026-12-14, `data-sta-theme="light"` and `"dark"`).
 **Approval:** Kelsey Jackson, 2026-12-14, in chat: "Approve 1–3" (open items 1–3 as recommended; the
 check mark was dropped earlier the same day: "the checkmark isn't necessary").
 
@@ -18,71 +18,71 @@ check mark was dropped earlier the same day: "the checkmark isn't necessary").
 | 3   | Target devices: desktop and tablet with a pointer, and touch phones (the narrow layout).                                                                                                                       | CLAUDE.md section 2 browser list                                         |
 | 4   | `tokens.css` wins over Figma's variables where they differ. The mockup's colors are the `tokens.css` values below, typed in where a variable doesn't match.                                                    | `docs/decisions.md`                                                      |
 | 5   | The group's label, hint, and error are drawn as in the default look; only the radios change.                                                                                                                   | V2: semantics and the field parts are unchanged                          |
-| 6   | Segment block padding is `--gs-space-2` (8px), so a one-line segment is 40px (`--gs-size-control-min`) and a segment with a hint grows. The spec names the minimum height but not the padding.                 | V7; Button's `m` size                                                    |
+| 6   | Segment block padding is `--sta-space-2` (8px), so a one-line segment is 40px (`--sta-size-control-min`) and a segment with a hint grows. The spec names the minimum height but not the padding.               | V7; Button's `m` size                                                    |
 | 7   | The focus ring is drawn **outside** the segment with a `surface` halo, not inset (open item 1).                                                                                                                | Computed: the ring and the checked fill are 1:1. Approved (amends V3)    |
 | 8   | The switch from a row to a column is decided by measuring, not by a width token (open item 2).                                                                                                                 | A container query can't read a custom property. Approved (amends V6, V8) |
 
 ## 1. Component overview
 
-|                |                                                                                                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Purpose        | One choice from a short set, drawn as a row (or column) of joined buttons; the same radio group underneath                                                              |
-| Primary users  | Pointer and touch users (large targets), keyboard users (one Tab stop, arrows), screen reader users ("radio button, 2 of 3"), forced-colors users (Highlight fill)      |
-| Where it lives | Forms (shipping method, billing period), filters and sort orders above a list, view switches over the same content (list / grid), toolbars (align start / center / end) |
-| Not            | Tabs: when each choice shows a different panel, use `gs-tabs` (V9). Not a multi-select (use checkboxes). Not for long labels, many options, or per-radio hints in a row |
+|                |                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Purpose        | One choice from a short set, drawn as a row (or column) of joined buttons; the same radio group underneath                                                               |
+| Primary users  | Pointer and touch users (large targets), keyboard users (one Tab stop, arrows), screen reader users ("radio button, 2 of 3"), forced-colors users (Highlight fill)       |
+| Where it lives | Forms (shipping method, billing period), filters and sort orders above a list, view switches over the same content (list / grid), toolbars (align start / center / end)  |
+| Not            | Tabs: when each choice shows a different panel, use `sta-tabs` (V9). Not a multi-select (use checkboxes). Not for long labels, many options, or per-radio hints in a row |
 
 ## 2. Visual style guide
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-| Role                                | Token                        | Light     | Dark      | Used for                                           |
-| ----------------------------------- | ---------------------------- | --------- | --------- | -------------------------------------------------- |
-| Neutral                             | `--gs-color-surface`         | `#fffdf8` | `#171524` | Unchecked segment; the focus ring's halo           |
-| Neutral                             | `--gs-color-surface-raised`  | `#f6f3f0` | `#201d31` | Unchecked segment on hover; read-only segments     |
-| Neutral                             | `--gs-color-text`            | `#262338` | `#edeae8` | Unchecked label                                    |
-| Neutral                             | `--gs-color-text-subtle`     | `#5b5867` | `#aba9ae` | Unchecked hint; the checked read-only fill         |
-| Neutral                             | `--gs-color-border`          | `#8b8891` | `#7a7782` | Segment edges and the lines between segments       |
-| Primary                             | `--gs-color-action-bg`       | `#b0266f` | `#f280b1` | Checked fill and edge                              |
-| Primary                             | `--gs-color-action-bg-hover` | `#97215f` | `#fa9dc3` | Checked fill on hover                              |
-| Primary                             | `--gs-color-action-fg`       | `#ffffff` | `#171524` | Checked label and hint                             |
-| Primary                             | `--gs-focus-ring-color`      | `#b0266f` | `#f280b1` | Keyboard focus ring                                |
-| Neutral                             | `--gs-color-disabled-bg`     | `#edeae8` | `#201d31` | Disabled segment fill; the checked disabled label  |
-| Neutral                             | `--gs-color-disabled-fg`     | `#666371` | `#8b8891` | Disabled label and edge; the checked disabled fill |
-| Error                               | `--gs-color-danger-icon`     | `#c93a31` | `#ee6b62` | The group's error message and icon (unchanged)     |
-| Secondary, accent, success, warning | —                            | —         | —         | Not used                                           |
+| Role                                | Token                         | Light     | Dark      | Used for                                           |
+| ----------------------------------- | ----------------------------- | --------- | --------- | -------------------------------------------------- |
+| Neutral                             | `--sta-color-surface`         | `#fffdf8` | `#171524` | Unchecked segment; the focus ring's halo           |
+| Neutral                             | `--sta-color-surface-raised`  | `#f6f3f0` | `#201d31` | Unchecked segment on hover; read-only segments     |
+| Neutral                             | `--sta-color-text`            | `#262338` | `#edeae8` | Unchecked label                                    |
+| Neutral                             | `--sta-color-text-subtle`     | `#5b5867` | `#aba9ae` | Unchecked hint; the checked read-only fill         |
+| Neutral                             | `--sta-color-border`          | `#8b8891` | `#7a7782` | Segment edges and the lines between segments       |
+| Primary                             | `--sta-color-action-bg`       | `#b0266f` | `#f280b1` | Checked fill and edge                              |
+| Primary                             | `--sta-color-action-bg-hover` | `#97215f` | `#fa9dc3` | Checked fill on hover                              |
+| Primary                             | `--sta-color-action-fg`       | `#ffffff` | `#171524` | Checked label and hint                             |
+| Primary                             | `--sta-focus-ring-color`      | `#b0266f` | `#f280b1` | Keyboard focus ring                                |
+| Neutral                             | `--sta-color-disabled-bg`     | `#edeae8` | `#201d31` | Disabled segment fill; the checked disabled label  |
+| Neutral                             | `--sta-color-disabled-fg`     | `#666371` | `#8b8891` | Disabled label and edge; the checked disabled fill |
+| Error                               | `--sta-color-danger-icon`     | `#c93a31` | `#ee6b62` | The group's error message and icon (unchanged)     |
+| Secondary, accent, success, warning | —                             | —         | —         | Not used                                           |
 
 Each color reaches the segment through the group's existing tokens (V8): the checked colors
-through `--gs-radio-group-bg-checked` and `-indicator-color`, which fall back to Checkbox's and
+through `--sta-radio-group-bg-checked` and `-indicator-color`, which fall back to Checkbox's and
 then to `action-bg` / `action-fg`, so a Checkbox theme recolors both looks.
 
 ### 2.2 Typography
 
-| Role       | Used for                       | Token prefix               | Size                | Weight          | Line height                             | Letter spacing |
-| ---------- | ------------------------------ | -------------------------- | ------------------- | --------------- | --------------------------------------- | -------------- |
-| Label      | Segment labels                 | Inherited (the page's)     | 16px in the mockup  | Inherited (400) | 1.25 (`--gs-type-label-md-line-height`) | 0              |
-| Body small | A radio's hint in a segment    | As the default look's hint | As the default look | Inherited       | As the default look                     | 0              |
-| Label      | The group's label, hint, error | Unchanged                  | Unchanged           | Unchanged       | Unchanged                               | Unchanged      |
+| Role       | Used for                       | Token prefix               | Size                | Weight          | Line height                              | Letter spacing |
+| ---------- | ------------------------------ | -------------------------- | ------------------- | --------------- | ---------------------------------------- | -------------- |
+| Label      | Segment labels                 | Inherited (the page's)     | 16px in the mockup  | Inherited (400) | 1.25 (`--sta-type-label-md-line-height`) | 0              |
+| Body small | A radio's hint in a segment    | As the default look's hint | As the default look | Inherited       | As the default look                      | 0              |
+| Label      | The group's label, hint, error | Unchanged                  | Unchanged           | Unchanged       | Unchanged                                | Unchanged      |
 
 The line height is the label role's, as Button's (CLAUDE.md section 5, Button sizes), so a
 page's tall line height can't make a segment taller than 40px.
 
 ### 2.3 Spacing
 
-| Token          | Value | Where                                                              |
-| -------------- | ----- | ------------------------------------------------------------------ |
-| `--gs-space-2` | 8px   | Segment block padding                                              |
-| `--gs-space-4` | 16px  | Segment inline padding (`--gs-radio-group-segment-padding-inline`) |
-| `--gs-space-0` | 0     | Gap between segments: they share an edge                           |
+| Token           | Value | Where                                                               |
+| --------------- | ----- | ------------------------------------------------------------------- |
+| `--sta-space-2` | 8px   | Segment block padding                                               |
+| `--sta-space-4` | 16px  | Segment inline padding (`--sta-radio-group-segment-padding-inline`) |
+| `--sta-space-0` | 0     | Gap between segments: they share an edge                            |
 
-The group's own gaps (label, hint, radios, error) are unchanged (`--gs-radio-group-gap`).
+The group's own gaps (label, hint, radios, error) are unchanged (`--sta-radio-group-gap`).
 
 ### 2.4 Radius, borders, shadows, elevation
 
-| Item          | Token                                                    | Value    | Where                                                                                      |
-| ------------- | -------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
-| Outer corners | `--gs-radio-group-segment-radius` → `--gs-radius-button` | 6px      | Row: the first segment's start corners, the last one's end corners. Column: top and bottom |
-| Edge          | `--gs-radio-group-border-width` → `--gs-border-width`    | 1px      | Every segment; neighbors share one line                                                    |
-| Focus ring    | `--gs-focus-ring-width`, `--gs-focus-ring-offset`        | 2px, 2px | Outside the segment, with a 2px `surface` halo in the offset (open item 1)                 |
+| Item          | Token                                                      | Value    | Where                                                                                      |
+| ------------- | ---------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| Outer corners | `--sta-radio-group-segment-radius` → `--sta-radius-button` | 6px      | Row: the first segment's start corners, the last one's end corners. Column: top and bottom |
+| Edge          | `--sta-radio-group-border-width` → `--sta-border-width`    | 1px      | Every segment; neighbors share one line                                                    |
+| Focus ring    | `--sta-focus-ring-width`, `--sta-focus-ring-offset`        | 2px, 2px | Outside the segment, with a 2px `surface` halo in the offset (open item 1)                 |
 
 Elevation: none. A focused segment is raised above its neighbors in stacking order only
 (`z-index`), so its ring isn't covered.
@@ -110,8 +110,8 @@ unchanged. The `indicator` part (the default look's dot) isn't drawn in `segment
 | User-invalid / `error` | Unchanged              | Unchanged                          | Unchanged         | Only the error message shows, as the default look                                    |
 | Loading                | None of its own        |                                    |                   | A radio group has no loading state                                                   |
 
-Motion: fill, edge, and text colors ease over `--gs-motion-duration-short` (120ms,
-`--gs-motion-easing`), as the circle does; `0s` under `prefers-reduced-motion`.
+Motion: fill, edge, and text colors ease over `--sta-motion-duration-short` (120ms,
+`--sta-motion-easing`), as the circle does; `0s` under `prefers-reduced-motion`.
 
 ## 4. Layout and variants
 
@@ -197,18 +197,18 @@ Something went wrong ⓘ                                ← error (unchanged)
 
 ### 6.2 Focus indicator
 
-A 2px ring in `--gs-focus-ring-color`, 2px outside the segment (`--gs-focus-ring-offset`), with
-the offset filled by a 2px `--gs-color-surface` halo, so the ring is always next to the halo
+A 2px ring in `--sta-focus-ring-color`, 2px outside the segment (`--sta-focus-ring-offset`), with
+the offset filled by a 2px `--sta-color-surface` halo, so the ring is always next to the halo
 (6.16:1 / 7.27:1) whatever it crosses: the page, an unchecked neighbor, or a checked one. The
 focused segment is drawn above its neighbors. Forced colors: the ring is Highlight and the halo is
 removed (`box-shadow: none`, set directly; CLAUDE.md section 5, forced colors row).
 
 ### 6.3 Targets
 
-| Target                                       | Size                                                                                                      |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| A segment                                    | At least 40px tall (`--gs-size-control-min`), and as wide as its label plus 32px padding; well over 24×24 |
-| A segment with a short label (one character) | 40px tall, about 42px wide                                                                                |
+| Target                                       | Size                                                                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A segment                                    | At least 40px tall (`--sta-size-control-min`), and as wide as its label plus 32px padding; well over 24×24 |
+| A segment with a short label (one character) | 40px tall, about 42px wide                                                                                 |
 
 ### 6.4 Also
 
@@ -225,18 +225,18 @@ removed (`box-shadow: none`, set directly; CLAUDE.md section 5, forced colors ro
 
 ## 7. Theming hooks
 
-| Custom property                                                         | Fallback                                                     | Controls                                   |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------ |
-| `--gs-radio-group-segment-bg`                                           | `--gs-color-surface`                                         | Unchecked segment fill                     |
-| `--gs-radio-group-segment-fg`                                           | `--gs-color-text`                                            | Unchecked label                            |
-| `--gs-radio-group-segment-bg-hover`                                     | `--gs-color-surface-raised`                                  | Unchecked fill on hover                    |
-| `--gs-radio-group-segment-radius`                                       | `--gs-radius-button`                                         | Outer corners                              |
-| `--gs-radio-group-segment-padding-inline`                               | `--gs-space-4`                                               | Inline padding                             |
-| `--gs-radio-group-bg-checked`, `-bg-checked-hover`, `-indicator-color`  | Checkbox's, then `action-bg`, `action-bg-hover`, `action-fg` | Checked fill, hover fill, label (existing) |
-| `--gs-radio-group-border-color`, `-border-width`                        | Checkbox's, then `border`, `border-width`                    | Edges (existing)                           |
-| `--gs-radio-group-bg-readonly`, `-bg-checked-readonly`, disabled tokens | As now                                                       | Read-only and disabled (existing)          |
-| `--gs-radio-group-focus-ring-*`                                         | As now                                                       | Ring color, width, offset (existing)       |
-| ~~`--gs-radio-group-segmented-min-inline-size`~~                        | —                                                            | Dropped (open item 2)                      |
+| Custom property                                                          | Fallback                                                     | Controls                                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------ |
+| `--sta-radio-group-segment-bg`                                           | `--sta-color-surface`                                        | Unchecked segment fill                     |
+| `--sta-radio-group-segment-fg`                                           | `--sta-color-text`                                           | Unchecked label                            |
+| `--sta-radio-group-segment-bg-hover`                                     | `--sta-color-surface-raised`                                 | Unchecked fill on hover                    |
+| `--sta-radio-group-segment-radius`                                       | `--sta-radius-button`                                        | Outer corners                              |
+| `--sta-radio-group-segment-padding-inline`                               | `--sta-space-4`                                              | Inline padding                             |
+| `--sta-radio-group-bg-checked`, `-bg-checked-hover`, `-indicator-color`  | Checkbox's, then `action-bg`, `action-bg-hover`, `action-fg` | Checked fill, hover fill, label (existing) |
+| `--sta-radio-group-border-color`, `-border-width`                        | Checkbox's, then `border`, `border-width`                    | Edges (existing)                           |
+| `--sta-radio-group-bg-readonly`, `-bg-checked-readonly`, disabled tokens | As now                                                       | Read-only and disabled (existing)          |
+| `--sta-radio-group-focus-ring-*`                                         | As now                                                       | Ring color, width, offset (existing)       |
+| ~~`--sta-radio-group-segmented-min-inline-size`~~                        | —                                                            | Dropped (open item 2)                      |
 
 Parts for `::part()`: unchanged (`base`, `label`, `hint`, `radios`, `radio`, `control`,
 `indicator`, `radio-label`, `radio-hint`, `error`, `error-icon`). In `segmented`, `radio` is the
@@ -253,15 +253,15 @@ Items 1–3 approved 2026-12-14 as recommended and folded into the spec (V3, V6,
    focused segment above its neighbors. Alternative: an inset ring in `action-fg` on the checked
    segment only (two ring colors to theme).
 2. **Measure instead of a width token (amends V6 and V8).** A container query's condition can't
-   read a custom property, so `--gs-radio-group-segmented-min-inline-size` can't set the switch
+   read a custom property, so `--sta-radio-group-segmented-min-inline-size` can't set the switch
    point. Recommendation: drop that token; a `ResizeObserver` on the `radios` part (and the
    segments) checks whether the joined row fits and sets a `stacked` custom state, measured in
    the next frame as Toolbar's overflow does (CLAUDE.md section 5, Toolbar row); `:state(stacked)`
    draws the column. It follows the content, so long labels and zoom switch sooner. Alternative:
    a fixed container query at a rem width, which is a raw value and ignores label length.
-3. **Segment block padding `--gs-space-2` (assumption 6).** Recommendation: as drawn, no token
+3. **Segment block padding `--sta-space-2` (assumption 6).** Recommendation: as drawn, no token
    of its own (the 40px minimum governs one-line segments). Alternative: a
-   `--gs-radio-group-segment-padding-block` token.
+   `--sta-radio-group-segment-padding-block` token.
 4. **Follow-up, Figma variables.** Where the Figma file's color variables don't match the
    `tokens.css` values above, the mockup uses typed-in values; updating the variables is a
    separate task.

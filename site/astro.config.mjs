@@ -1,5 +1,5 @@
 // @ts-check
-// Gesso docs site: Astro Starlight (docs/decisions.md, decision 7).
+// Staple docs site: Astro Starlight (docs/decisions.md, decision 7).
 // Run from the repository root with `npm run docs:dev` or `npm run docs:build`. The scripts
 // `cd site` rather than pass `--root site`: Astro 7 can start dev/preview as a background
 // process from the project root, and a relative --root would then resolve to site/site.
@@ -34,9 +34,9 @@ export default defineConfig({
   markdown: { rehypePlugins: [rehypeBase] },
   integrations: [
     starlight({
-      title: 'Gesso',
+      title: 'Staple',
       description: 'Accessible, platform-agnostic web components built with Lit.',
-      // Gesso's type (docs/naming/visual-identity.md, option T2): Young Serif for headings,
+      // Staple's type (docs/naming/visual-identity.md, option T2): Young Serif for headings,
       // Instrument Sans for text, IBM Plex Mono for code. Young Serif has one weight (400).
       head: [
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
@@ -52,7 +52,7 @@ export default defineConfig({
           },
         },
       ],
-      // Gesso design tokens first, then site styles that read them.
+      // Staple design tokens first, then site styles that read them.
       // The utilities load last so their classes win ties with the site's example canvas rules.
       customCss: [
         '../src/tokens/tokens.css',
@@ -60,7 +60,7 @@ export default defineConfig({
         '../src/utilities/layout.css',
         '../src/utilities/style.css',
       ],
-      // Registers Gesso components on every page (see Head.astro); the home page's hero is ours.
+      // Registers Staple components on every page (see Head.astro); the home page's hero is ours.
       // The header, sidebar, and component page titles follow Figma ("Chosen: Search first, offset
       // fill"): Header.astro, Sidebar.astro, PageTitle.astro.
       components: {
@@ -70,12 +70,12 @@ export default defineConfig({
         Sidebar: './src/components/Sidebar.astro',
         PageTitle: './src/components/PageTitle.astro',
       },
-      // Code blocks get a gs-button "Copy code" control instead (see Head.astro).
+      // Code blocks get a sta-button "Copy code" control instead (see Head.astro).
       expressiveCode: { frames: { showCopyToClipboardButton: false } },
       // Sections by audience and task: use, theme, check accessibility, contribute.
       sidebar: [
         { label: 'Get started', link: '/get-started/' },
-        { label: 'Translating Gesso', link: '/localization/' },
+        { label: 'Translating Staple', link: '/localization/' },
         { label: 'Formatting numbers and dates', link: '/formatting/' },
         { label: 'Screen reader announcements', link: '/announcements/' },
         { label: 'Use with a framework', link: '/frameworks/' },

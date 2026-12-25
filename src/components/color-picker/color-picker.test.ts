@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { GsColorPicker, COLOR_PICKER_FORMATS, resetColorPickerWarnings } from './color-picker.js';
+import { StaColorPicker, COLOR_PICKER_FORMATS, resetColorPickerWarnings } from './color-picker.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
 // Stage 3 smoke tests: the element registers and renders, and holds the approved API's defaults
@@ -22,14 +22,14 @@ async function warnings(run: () => Promise<void>): Promise<string[]> {
   return seen;
 }
 
-describe('gs-color-picker (scaffold)', () => {
+describe('sta-color-picker (scaffold)', () => {
   it('registers and exports the approved formats', async () => {
-    await expect(customElements.get('gs-color-picker') === GsColorPicker).to.equal(true);
+    await expect(customElements.get('sta-color-picker') === StaColorPicker).to.equal(true);
     await expect(COLOR_PICKER_FORMATS.join()).to.equal('hex,rgb,hsl,oklch');
   });
 
   it('starts with the approved defaults and writes no attributes on its host', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker></gs-color-picker>`);
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker></sta-color-picker>`);
     await expect(el.value).to.equal('#000000');
     await expect(el.defaultValue).to.equal('#000000');
     await expect(el.format).to.equal('hex');
@@ -46,8 +46,8 @@ describe('gs-color-picker (scaffold)', () => {
   });
 
   it('reads the value attribute as the default and follows it until the value is set', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker value="#1e40af" name="accent"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker value="#1e40af" name="accent"></sta-color-picker>`,
     );
     await expect(el.defaultValue).to.equal('#1e40af');
     await expect(el.value).to.equal('#1e40af');
@@ -62,9 +62,9 @@ describe('gs-color-picker (scaffold)', () => {
 
   it('submits its value with its name, and form reset restores the default', async () => {
     const form = await fixture<HTMLFormElement>(
-      html`<form><gs-color-picker name="accent" value="#1e40af"></gs-color-picker></form>`,
+      html`<form><sta-color-picker name="accent" value="#1e40af"></sta-color-picker></form>`,
     );
-    const el = form.querySelector('gs-color-picker')!;
+    const el = form.querySelector('sta-color-picker')!;
     await el.updateComplete;
     await expect(new FormData(form).get('accent')).to.equal('#1e40af');
     el.value = '#047857';
@@ -77,7 +77,7 @@ describe('gs-color-picker (scaffold)', () => {
   });
 
   it('reflects its boolean and format attributes', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker></gs-color-picker>`);
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker></sta-color-picker>`);
     el.alpha = true;
     el.inline = true;
     el.eyedropper = true;
@@ -97,17 +97,17 @@ describe('gs-color-picker (scaffold)', () => {
   it('reads an unknown format as hex and warns once', async () => {
     resetVariantWarnings();
     const seen = await warnings(async () => {
-      const a = await fixture<GsColorPicker>(
-        html`<gs-color-picker format="cmyk"></gs-color-picker>`,
+      const a = await fixture<StaColorPicker>(
+        html`<sta-color-picker format="cmyk"></sta-color-picker>`,
       );
-      const b = await fixture<GsColorPicker>(
-        html`<gs-color-picker format="cmyk"></gs-color-picker>`,
+      const b = await fixture<StaColorPicker>(
+        html`<sta-color-picker format="cmyk"></sta-color-picker>`,
       );
       await expect(a.format).to.equal('hex');
       await expect(b.format).to.equal('hex');
       await expect(a.getAttribute('format')).to.equal('cmyk');
     });
-    await expect(seen.filter((m) => m.includes('gs-color-picker')).length).to.equal(1);
+    await expect(seen.filter((m) => m.includes('sta-color-picker')).length).to.equal(1);
   });
 });
 
@@ -115,10 +115,10 @@ describe('gs-color-picker (scaffold)', () => {
 // Chromium's real tree was read through CDP (spec, Stage 4 results); these tests assert the DOM
 // that tree comes from, in all three engines, and axe for each state.
 
-const part = (el: GsColorPicker, name: string) =>
+const part = (el: StaColorPicker, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 /** The accessible name from `aria-labelledby`, as text: each referenced element's text, joined. */
-function labelledBy(el: GsColorPicker, control: Element): string {
+function labelledBy(el: StaColorPicker, control: Element): string {
   const ids = (control.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean);
   return ids
     .map((id) => {
@@ -135,13 +135,13 @@ function labelledBy(el: GsColorPicker, control: Element): string {
     .join(' ');
 }
 
-const SWATCHES = html`<gs-option value="#1e40af">Brand blue</gs-option
-  ><gs-option value="#b0266f">Berry</gs-option><gs-option value="#047857">Green</gs-option>`;
+const SWATCHES = html`<sta-option value="#1e40af">Brand blue</sta-option
+  ><sta-option value="#b0266f">Berry</sta-option><sta-option value="#047857">Green</sta-option>`;
 
-describe('gs-color-picker semantics', () => {
+describe('sta-color-picker semantics', () => {
   it('popup: a named text field and a trigger that controls a named dialog', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="Accent color" value="#1e40af">${SWATCHES}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="Accent color" value="#1e40af">${SWATCHES}</sta-color-picker>`,
     );
     const field = part(el, 'field') as HTMLInputElement;
     const trigger = part(el, 'trigger')!;
@@ -165,7 +165,7 @@ describe('gs-color-picker semantics', () => {
     // The field comes before the trigger, so focus() and Tab start at the field.
     el.focus();
     await expect(el.shadowRoot!.activeElement === field).to.equal(true);
-    // No role or aria-* on the host (CLAUDE.md 3.3), and the gs-option children aren't shown.
+    // No role or aria-* on the host (CLAUDE.md 3.3), and the sta-option children aren't shown.
     await expect(
       el
         .getAttributeNames()
@@ -176,8 +176,8 @@ describe('gs-color-picker semantics', () => {
   });
 
   it('opening shows the panel and sets aria-expanded', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="Accent color"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="Accent color"></sta-color-picker>`,
     );
     part(el, 'trigger')!.click();
     await el.updateComplete;
@@ -190,8 +190,13 @@ describe('gs-color-picker semantics', () => {
   });
 
   it('names each slider with the label and its axis, with value and value text', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="Accent color" value="#1e40af80" alpha inline></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker
+        label="Accent color"
+        value="#1e40af80"
+        alpha
+        inline
+      ></sta-color-picker>`,
     );
     const expected = {
       saturation: ['Accent color Saturation', '83', '83%', '100'],
@@ -216,8 +221,8 @@ describe('gs-color-picker semantics', () => {
   });
 
   it('inline: a group named by the label, with no trigger or panel', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="Accent color" inline>${SWATCHES}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="Accent color" inline>${SWATCHES}</sta-color-picker>`,
     );
     const base = part(el, 'base')!;
     await expect(base.localName).to.equal('fieldset');
@@ -236,8 +241,8 @@ describe('gs-color-picker semantics', () => {
   });
 
   it('swatches: a named radio group, each radio named by its option, checked by color', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="Accent color" value="#B0266F">${SWATCHES}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="Accent color" value="#B0266F">${SWATCHES}</sta-color-picker>`,
     );
     const group = part(el, 'swatches')!;
     await expect(group.getAttribute('role')).to.equal('radiogroup');
@@ -252,7 +257,7 @@ describe('gs-color-picker semantics', () => {
     await el.updateComplete;
     await expect(radios.some((r) => r.checked)).to.equal(false);
     // Options added later become swatches.
-    const extra = document.createElement('gs-option');
+    const extra = document.createElement('sta-option');
     extra.setAttribute('value', '#123456');
     extra.textContent = 'Navy';
     el.append(extra);
@@ -262,13 +267,15 @@ describe('gs-color-picker semantics', () => {
     await expect(after.length).to.equal(4);
     await expect(after[3].checked).to.equal(true);
     // Without swatches, no group.
-    const none = await fixture<GsColorPicker>(html`<gs-color-picker label="X"></gs-color-picker>`);
+    const none = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="X"></sta-color-picker>`,
+    );
     await expect(part(none, 'swatches') === null).to.equal(true);
   });
 
   it('overrides each built-in name, and formats value text with valueFormatter', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker
         label="Fond"
         inline
         alpha
@@ -277,7 +284,7 @@ describe('gs-color-picker semantics', () => {
         hue-label="Teinte"
         alpha-label="Opacité"
         swatches-label="Nuancier"
-        >${SWATCHES}</gs-color-picker
+        >${SWATCHES}</sta-color-picker
       >`,
     );
     el.valueFormatter = (value, axis) => `${axis} ${value}`;
@@ -288,16 +295,16 @@ describe('gs-color-picker semantics', () => {
     await expect(labelledBy(el, part(el, 'alpha')!)).to.equal('Fond Opacité');
     await expect(labelledBy(el, part(el, 'swatches')!)).to.equal('Fond Nuancier');
     await expect(part(el, 'hue')!.getAttribute('aria-valuetext')).to.equal('hue 0');
-    const popup = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="Fond" trigger-label="Choisir"></gs-color-picker>`,
+    const popup = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="Fond" trigger-label="Choisir"></sta-color-picker>`,
     );
     await expect(labelledBy(popup, part(popup, 'trigger')!)).to.equal('Fond Choisir');
   });
 
   it('describes the field with the hint and error, and the label slot wins', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="Ignored" hint="Used for links." error="Pick a darker color."
-        ><span slot="label">Accent <em>color</em></span></gs-color-picker
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="Ignored" hint="Used for links." error="Pick a darker color."
+        ><span slot="label">Accent <em>color</em></span></sta-color-picker
       >`,
     );
     const field = part(el, 'field') as HTMLInputElement;
@@ -308,8 +315,8 @@ describe('gs-color-picker semantics', () => {
   });
 
   it('disabled and read-only reach every inner control', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline alpha disabled>${SWATCHES}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline alpha disabled>${SWATCHES}</sta-color-picker>`,
     );
     const controls = [...el.shadowRoot!.querySelectorAll<HTMLInputElement>('input, button')];
     await expect(controls.every((c) => c.disabled || c.matches(':disabled'))).to.equal(true);
@@ -323,8 +330,8 @@ describe('gs-color-picker semantics', () => {
       );
     }
     // A popup that is read-only doesn't open.
-    const popup = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" readonly></gs-color-picker>`,
+    const popup = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" readonly></sta-color-picker>`,
     );
     part(popup, 'trigger')!.click();
     popup.show();
@@ -334,17 +341,17 @@ describe('gs-color-picker semantics', () => {
 
   it('a disabled fieldset disables it', async () => {
     const wrapper = await fixture<HTMLFieldSetElement>(
-      html`<fieldset disabled><gs-color-picker label="A"></gs-color-picker></fieldset>`,
+      html`<fieldset disabled><sta-color-picker label="A"></sta-color-picker></fieldset>`,
     );
-    const el = wrapper.querySelector('gs-color-picker')!;
+    const el = wrapper.querySelector('sta-color-picker')!;
     await el.updateComplete;
     await expect((part(el, 'field') as HTMLInputElement).disabled).to.equal(true);
     await expect((part(el, 'trigger') as HTMLButtonElement).disabled).to.equal(true);
   });
 
   it('shows the eyedropper only where the browser has one', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline eyedropper></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline eyedropper></sta-color-picker>`,
     );
     const button = part(el, 'eyedropper');
     await expect(button !== null).to.equal('EyeDropper' in window);
@@ -355,7 +362,9 @@ describe('gs-color-picker semantics', () => {
   it('sanitizes a value it cannot read to #000000 and warns once', async () => {
     resetColorPickerWarnings();
     const seen = await warnings(async () => {
-      const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+      const el = await fixture<StaColorPicker>(
+        html`<sta-color-picker label="A"></sta-color-picker>`,
+      );
       el.value = 'blurple';
       el.value = 'blurple';
       await expect(el.value).to.equal('#000000');
@@ -370,16 +379,16 @@ describe('gs-color-picker semantics', () => {
   it('warns once when it has no label, and for other children', async () => {
     resetColorPickerWarnings();
     const seen = await warnings(async () => {
-      await fixture(html`<gs-color-picker><p>Hi</p></gs-color-picker>`);
-      await fixture(html`<gs-color-picker><p>Hi</p></gs-color-picker>`);
+      await fixture(html`<sta-color-picker><p>Hi</p></sta-color-picker>`);
+      await fixture(html`<sta-color-picker><p>Hi</p></sta-color-picker>`);
     });
     await expect(seen.filter((m) => m.includes('no label')).length).to.equal(1);
     await expect(seen.filter((m) => m.includes('ignored')).length).to.equal(1);
   });
 
   it('exposes whether the color is light or dark as custom states', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" value="#1e40af"></sta-color-picker>`,
     );
     await expect(el.matches(':state(dark)')).to.equal(true);
     el.value = '#fffdf8';
@@ -390,9 +399,9 @@ describe('gs-color-picker semantics', () => {
 
   it('typed text that is not a color is badInput with the colorInvalid message', async () => {
     const form = await fixture<HTMLFormElement>(
-      html`<form><gs-color-picker label="A" name="c" value="#1e40af"></gs-color-picker></form>`,
+      html`<form><sta-color-picker label="A" name="c" value="#1e40af"></sta-color-picker></form>`,
     );
-    const el = form.querySelector('gs-color-picker')!;
+    const el = form.querySelector('sta-color-picker')!;
     await el.updateComplete;
     const field = part(el, 'field') as HTMLInputElement;
     field.value = '#1e40ag';
@@ -408,49 +417,51 @@ describe('gs-color-picker semantics', () => {
   });
 });
 
-describe('gs-color-picker axe', () => {
+describe('sta-color-picker axe', () => {
   const states = {
-    'popup closed': html`<gs-color-picker
+    'popup closed': html`<sta-color-picker
       label="Accent color"
       hint="Used for links."
       value="#1e40af"
-      >${SWATCHES}</gs-color-picker
+      >${SWATCHES}</sta-color-picker
     >`,
-    'inline with alpha and swatches': html`<gs-color-picker
+    'inline with alpha and swatches': html`<sta-color-picker
       label="Accent color"
       inline
       alpha
       eyedropper
       value="#1e40af80"
-      >${SWATCHES}</gs-color-picker
+      >${SWATCHES}</sta-color-picker
     >`,
-    error: html`<gs-color-picker
+    error: html`<sta-color-picker
       label="Accent color"
       error="Pick another color."
-    ></gs-color-picker>`,
-    'disabled inline': html`<gs-color-picker label="Accent color" inline disabled
-      >${SWATCHES}</gs-color-picker
+    ></sta-color-picker>`,
+    'disabled inline': html`<sta-color-picker label="Accent color" inline disabled
+      >${SWATCHES}</sta-color-picker
     >`,
-    'read-only': html`<gs-color-picker label="Accent color" readonly>${SWATCHES}</gs-color-picker>`,
-    'hidden label': html`<gs-color-picker
+    'read-only': html`<sta-color-picker label="Accent color" readonly
+      >${SWATCHES}</sta-color-picker
+    >`,
+    'hidden label': html`<sta-color-picker
       label="Accent color"
       hide-label
       inline
-    ></gs-color-picker>`,
+    ></sta-color-picker>`,
   };
   for (const [name, template] of Object.entries(states)) {
     it(`passes: ${name}`, async () => {
       const wrapper = await fixture<HTMLElement>(html`<div>${template}</div>`);
-      await wrapper.querySelector('gs-color-picker')!.updateComplete;
+      await wrapper.querySelector('sta-color-picker')!.updateComplete;
       await expect(wrapper).to.be.accessible();
     });
   }
 
   it('passes open', async () => {
     const wrapper = await fixture<HTMLElement>(
-      html`<div><gs-color-picker label="Accent color" alpha>${SWATCHES}</gs-color-picker></div>`,
+      html`<div><sta-color-picker label="Accent color" alpha>${SWATCHES}</sta-color-picker></div>`,
     );
-    const el = wrapper.querySelector('gs-color-picker')!;
+    const el = wrapper.querySelector('sta-color-picker')!;
     el.show();
     await el.updateComplete;
     await expect(wrapper).to.be.accessible();
@@ -468,11 +479,11 @@ const frames = (n = 2) =>
     step(n);
   });
 
-const range = (el: GsColorPicker, axis: string) => part(el, axis) as HTMLInputElement;
-const active = (el: GsColorPicker) => el.shadowRoot!.activeElement?.getAttribute('part') ?? 'none';
+const range = (el: StaColorPicker, axis: string) => part(el, axis) as HTMLInputElement;
+const active = (el: StaColorPicker) => el.shadowRoot!.activeElement?.getAttribute('part') ?? 'none';
 
 /** Counts the host's `input` and `change` events. */
-function count(el: GsColorPicker) {
+function count(el: StaColorPicker) {
   const seen = { input: 0, change: 0 };
   el.addEventListener('input', () => seen.input++);
   el.addEventListener('change', () => seen.change++);
@@ -483,11 +494,11 @@ async function press(key: string) {
   await sendKeys({ press: key });
 }
 
-describe('gs-color-picker keyboard: area', () => {
+describe('sta-color-picker keyboard: area', () => {
   // #1e40af: saturation 83, brightness 69, hue 226.
   it('Right / Left Arrow move saturation, and focus moves to it from brightness', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af"></sta-color-picker>`,
     );
     const seen = count(el);
     range(el, 'saturation').focus();
@@ -509,8 +520,8 @@ describe('gs-color-picker keyboard: area', () => {
   });
 
   it('Right Arrow decreases saturation in right-to-left', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker dir="rtl" label="A" inline value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker dir="rtl" label="A" inline value="#1e40af"></sta-color-picker>`,
     );
     range(el, 'saturation').focus();
     await press('ArrowRight');
@@ -519,8 +530,8 @@ describe('gs-color-picker keyboard: area', () => {
   });
 
   it('Up / Down Arrow move brightness, and focus moves to it from saturation', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af"></sta-color-picker>`,
     );
     range(el, 'saturation').focus();
     await press('ArrowUp');
@@ -541,8 +552,8 @@ describe('gs-color-picker keyboard: area', () => {
   });
 
   it('Page Up / Page Down move the focused axis by 10', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af"></sta-color-picker>`,
     );
     range(el, 'saturation').focus();
     await press('PageDown');
@@ -556,8 +567,8 @@ describe('gs-color-picker keyboard: area', () => {
   });
 
   it('Home / End move the focused axis to 0 / 100', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af"></sta-color-picker>`,
     );
     range(el, 'saturation').focus();
     await press('End');
@@ -571,8 +582,8 @@ describe('gs-color-picker keyboard: area', () => {
   });
 
   it('modified keys are left to the engine, and read-only changes nothing', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline readonly value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline readonly value="#1e40af"></sta-color-picker>`,
     );
     const seen = count(el);
     range(el, 'saturation').focus();
@@ -585,8 +596,8 @@ describe('gs-color-picker keyboard: area', () => {
       '83 69',
     );
     await expect(`${seen.input} ${seen.change} ${el.value}`).to.equal('0 0 #1e40af');
-    const editable = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af"></gs-color-picker>`,
+    const editable = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af"></sta-color-picker>`,
     );
     range(editable, 'saturation').focus();
     const down = new KeyboardEvent('keydown', {
@@ -601,10 +612,10 @@ describe('gs-color-picker keyboard: area', () => {
   });
 });
 
-describe('gs-color-picker keyboard: hue and opacity', () => {
+describe('sta-color-picker keyboard: hue and opacity', () => {
   it('follow Slider: arrows step, Page keys by a tenth, Home / End, Left / Right mirrored in right-to-left', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline alpha value="#1e40af80"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline alpha value="#1e40af80"></sta-color-picker>`,
     );
     const hue = range(el, 'hue');
     hue.focus();
@@ -635,17 +646,17 @@ describe('gs-color-picker keyboard: hue and opacity', () => {
   });
 });
 
-describe('gs-color-picker keyboard: field', () => {
+describe('sta-color-picker keyboard: field', () => {
   it('Enter commits typed text, then submits the form when nothing is left to commit', async () => {
     const form = await fixture<HTMLFormElement>(
-      html`<form><gs-color-picker label="A" name="c" value="#1e40af"></gs-color-picker></form>`,
+      html`<form><sta-color-picker label="A" name="c" value="#1e40af"></sta-color-picker></form>`,
     );
     let submits = 0;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       submits++;
     });
-    const el = form.querySelector('gs-color-picker')!;
+    const el = form.querySelector('sta-color-picker')!;
     await el.updateComplete;
     const seen = count(el);
     const field = part(el, 'field') as HTMLInputElement;
@@ -668,8 +679,8 @@ describe('gs-color-picker keyboard: field', () => {
   });
 
   it('Escape with uncommitted text puts the value back and is consumed; otherwise it passes on', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" value="#1e40af"></sta-color-picker>`,
     );
     let reached = 0;
     el.parentElement!.addEventListener('keydown', (e) => {
@@ -686,17 +697,17 @@ describe('gs-color-picker keyboard: field', () => {
   });
 });
 
-const SWATCH_SET = html`<gs-option value="#1e40af">Blue</gs-option
-  ><gs-option value="#b0266f" disabled>Berry</gs-option
-  ><gs-option value="#047857">Green</gs-option>`;
+const SWATCH_SET = html`<sta-option value="#1e40af">Blue</sta-option
+  ><sta-option value="#b0266f" disabled>Berry</sta-option
+  ><sta-option value="#047857">Green</sta-option>`;
 
-describe('gs-color-picker keyboard: swatches', () => {
-  const swatch = (el: GsColorPicker, i: number) =>
+describe('sta-color-picker keyboard: swatches', () => {
+  const swatch = (el: StaColorPicker, i: number) =>
     el.shadowRoot!.querySelectorAll<HTMLInputElement>('[part="swatches"] input')[i];
 
   it('arrows move to the next or previous swatch, wrapping, skipping disabled, and pick it', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af">${SWATCH_SET}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af">${SWATCH_SET}</sta-color-picker>`,
     );
     const seen = count(el);
     swatch(el, 0).focus();
@@ -713,9 +724,9 @@ describe('gs-color-picker keyboard: swatches', () => {
   });
 
   it('Left / Right follow the direction; read-only moves without picking', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker dir="rtl" label="A" inline value="#1e40af"
-        >${SWATCH_SET}</gs-color-picker
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker dir="rtl" label="A" inline value="#1e40af"
+        >${SWATCH_SET}</sta-color-picker
       >`,
     );
     swatch(el, 0).focus();
@@ -731,8 +742,8 @@ describe('gs-color-picker keyboard: swatches', () => {
   });
 
   it('Space picks the focused swatch when none is checked', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#123456">${SWATCH_SET}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#123456">${SWATCH_SET}</sta-color-picker>`,
     );
     swatch(el, 2).focus();
     await press('Space');
@@ -743,7 +754,7 @@ describe('gs-color-picker keyboard: swatches', () => {
   it('Enter clicks the form default button', async () => {
     const form = await fixture<HTMLFormElement>(
       html`<form>
-        <gs-color-picker label="A" inline value="#1e40af">${SWATCH_SET}</gs-color-picker>
+        <sta-color-picker label="A" inline value="#1e40af">${SWATCH_SET}</sta-color-picker>
         <button type="submit">Save</button>
       </form>`,
     );
@@ -752,7 +763,7 @@ describe('gs-color-picker keyboard: swatches', () => {
       e.preventDefault();
       submits++;
     });
-    const el = form.querySelector('gs-color-picker')!;
+    const el = form.querySelector('sta-color-picker')!;
     await el.updateComplete;
     swatch(el, 0).focus();
     await press('Enter');
@@ -761,15 +772,15 @@ describe('gs-color-picker keyboard: swatches', () => {
   });
 });
 
-describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
+describe('sta-color-picker keyboard: trigger, panel, and eyedropper', () => {
   it('Enter and Space on the trigger open and close the panel; focus goes to the area, then back', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" value="#1e40af"></sta-color-picker>`,
     );
     const order: string[] = [];
-    el.addEventListener('gs-before-open', () => order.push('before-open'));
-    el.addEventListener('gs-open', () => order.push(`open:${active(el)}`));
-    el.addEventListener('gs-close', () => order.push(`close:${active(el)}`));
+    el.addEventListener('sta-before-open', () => order.push('before-open'));
+    el.addEventListener('sta-open', () => order.push(`open:${active(el)}`));
+    el.addEventListener('sta-close', () => order.push(`close:${active(el)}`));
     part(el, 'trigger')!.focus();
     await press('Enter');
     await el.updateComplete;
@@ -784,9 +795,9 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
     await expect(order.join()).to.equal('before-open,open:saturation,close:trigger');
   });
 
-  it('a canceled gs-before-open or trigger click keeps it closed', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
-    el.addEventListener('gs-before-open', (e) => e.preventDefault(), { once: true });
+  it('a canceled sta-before-open or trigger click keeps it closed', async () => {
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker label="A"></sta-color-picker>`);
+    el.addEventListener('sta-before-open', (e) => e.preventDefault(), { once: true });
     part(el, 'trigger')!.click();
     await el.updateComplete;
     await expect(el.open).to.equal(false);
@@ -797,8 +808,8 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
   });
 
   it('Escape anywhere in the panel closes it and focus goes to the trigger; consumed only while open', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" alpha>${SWATCH_SET}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" alpha>${SWATCH_SET}</sta-color-picker>`,
     );
     let reached = 0;
     el.parentElement!.addEventListener('keydown', (e) => {
@@ -818,15 +829,15 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
   });
 
   it('focus leaving the picker closes the panel; moving to the field keeps it open', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<div><gs-color-picker label="A"></gs-color-picker><button>After</button></div>`,
-    ).then((d) => d.querySelector('gs-color-picker')!);
+    const el = await fixture<StaColorPicker>(
+      html`<div><sta-color-picker label="A"></sta-color-picker><button>After</button></div>`,
+    ).then((d) => d.querySelector('sta-color-picker')!);
     part(el, 'trigger')!.click();
     await el.updateComplete;
     part(el, 'field')!.focus();
     await expect(el.open).to.equal(true);
     let cancelable: boolean | undefined;
-    el.addEventListener('gs-before-close', (e) => (cancelable = e.cancelable));
+    el.addEventListener('sta-before-close', (e) => (cancelable = e.cancelable));
     el.parentElement!.querySelector('button')!.focus();
     await el.updateComplete;
     await expect(`${el.open} ${cancelable}`).to.equal('false false');
@@ -836,11 +847,11 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
   it('a press outside closes the panel', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <gs-color-picker label="A"></gs-color-picker>
+        <sta-color-picker label="A"></sta-color-picker>
         <p style="margin-top:400px">Out</p>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-color-picker')!;
+    const el = wrapper.querySelector('sta-color-picker')!;
     part(el, 'trigger')!.click();
     await el.updateComplete;
     wrapper
@@ -855,9 +866,9 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
 
   it('a press on a focusable element outside keeps focus there', async () => {
     const wrapper = await fixture<HTMLElement>(
-      html`<div><input aria-label="Out" /><gs-color-picker label="A"></gs-color-picker></div>`,
+      html`<div><input aria-label="Out" /><sta-color-picker label="A"></sta-color-picker></div>`,
     );
-    const el = wrapper.querySelector('gs-color-picker')!;
+    const el = wrapper.querySelector('sta-color-picker')!;
     part(el, 'trigger')!.click();
     await el.updateComplete;
     await expect(active(el)).to.equal('saturation');
@@ -876,10 +887,10 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
   it('an external label and host.click() focus the field', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <label for="cp">Outside</label><gs-color-picker id="cp" label="A"></gs-color-picker>
+        <label for="cp">Outside</label><sta-color-picker id="cp" label="A"></sta-color-picker>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-color-picker')!;
+    const el = wrapper.querySelector('sta-color-picker')!;
     await el.updateComplete;
     wrapper.querySelector('label')!.click();
     await expect(active(el)).to.equal('field');
@@ -889,7 +900,7 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
   });
 
   it('closing in code with focus in the panel moves focus to the trigger', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker label="A"></sta-color-picker>`);
     el.show();
     await el.updateComplete;
     range(el, 'hue').focus();
@@ -907,14 +918,14 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
       }
     };
     try {
-      const el = await fixture<GsColorPicker>(
-        html`<gs-color-picker
+      const el = await fixture<StaColorPicker>(
+        html`<sta-color-picker
           label="A"
           inline
           eyedropper
           alpha
           value="#1e40af80"
-        ></gs-color-picker>`,
+        ></sta-color-picker>`,
       );
       const seen = count(el);
       part(el, 'eyedropper')!.focus();
@@ -934,15 +945,15 @@ describe('gs-color-picker keyboard: trigger, panel, and eyedropper', () => {
   });
 });
 
-describe('gs-color-picker focus', () => {
+describe('sta-color-picker focus', () => {
   it('Tab order: field then trigger (popup), as a native button in this engine', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <input id="before" /><gs-color-picker label="A"></gs-color-picker
+        <input id="before" /><sta-color-picker label="A"></sta-color-picker
         ><button id="native">N</button>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-color-picker')!;
+    const el = wrapper.querySelector('sta-color-picker')!;
     await el.updateComplete;
     (wrapper.querySelector('#before') as HTMLInputElement).focus();
     await press('Tab');
@@ -962,9 +973,9 @@ describe('gs-color-picker focus', () => {
 
   it('inline Tab order is area, hue, opacity, field, swatches, eyedropper in DOM order', async () => {
     (window as { EyeDropper?: unknown }).EyeDropper ??= class {};
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline alpha eyedropper value="#1e40af"
-        >${SWATCH_SET}</gs-color-picker
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline alpha eyedropper value="#1e40af"
+        >${SWATCH_SET}</sta-color-picker
       >`,
     );
     const stops = [...el.shadowRoot!.querySelectorAll<HTMLElement>('input, button')]
@@ -978,8 +989,8 @@ describe('gs-color-picker focus', () => {
 
   it('removing alpha or eyedropper while focused moves focus to the field', async () => {
     (window as { EyeDropper?: unknown }).EyeDropper ??= class {};
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline alpha eyedropper></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline alpha eyedropper></sta-color-picker>`,
     );
     range(el, 'alpha').focus();
     el.alpha = false;
@@ -992,8 +1003,8 @@ describe('gs-color-picker focus', () => {
   });
 
   it('a press on the area focuses it and dragging sets both axes; release fires change', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#ff0000"><style></style></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#ff0000"><style></style></sta-color-picker>`,
     );
     const area = part(el, 'area')!;
     area.style.inlineSize = '200px';
@@ -1027,7 +1038,7 @@ describe('gs-color-picker focus', () => {
   });
 });
 
-describe('gs-color-picker styling (Stage 6)', () => {
+describe('sta-color-picker styling (Stage 6)', () => {
   /** One instance stays connected so WebKit re-evaluates the component's media rules (CLAUDE.md section 5). */
   let keeper: HTMLElement;
 
@@ -1042,9 +1053,9 @@ describe('gs-color-picker styling (Stage 6)', () => {
     // Transitions would make color reads depend on timing (CLAUDE.md section 5, testing).
     const still = document.createElement('style');
     still.id = 'still';
-    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
+    still.textContent = ':root { --sta-motion-duration-short: 0s; }';
     document.head.append(still);
-    keeper = document.createElement('gs-color-picker');
+    keeper = document.createElement('sta-color-picker');
     keeper.setAttribute('label', 'Keeper');
     document.body.append(keeper);
   });
@@ -1081,8 +1092,8 @@ describe('gs-color-picker styling (Stage 6)', () => {
   const page = (theme: string, inner: unknown) =>
     fixture<HTMLElement>(
       html`<div
-        data-gs-theme=${theme}
-        style="background: var(--gs-color-surface); padding: 16px; inline-size: 320px"
+        data-sta-theme=${theme}
+        style="background: var(--sta-color-surface); padding: 16px; inline-size: 320px"
       >
         ${inner}
       </div>`,
@@ -1092,10 +1103,10 @@ describe('gs-color-picker styling (Stage 6)', () => {
     (window as { EyeDropper?: unknown }).EyeDropper ??= class {};
     const wrap = await page(
       'light',
-      html`<gs-color-picker label="A" inline alpha eyedropper>${SWATCH_SET}</gs-color-picker
-        ><gs-color-picker label="B"></gs-color-picker>`,
+      html`<sta-color-picker label="A" inline alpha eyedropper>${SWATCH_SET}</sta-color-picker
+        ><sta-color-picker label="B"></sta-color-picker>`,
     );
-    const [inline, popup] = [...wrap.querySelectorAll('gs-color-picker')];
+    const [inline, popup] = [...wrap.querySelectorAll('sta-color-picker')];
     await expect(size(part(inline, 'area')!)).to.equal('240x160');
     await expect(size(part(inline, 'hue')!)).to.equal('240x24');
     await expect(size(part(inline, 'alpha')!)).to.equal('240x24');
@@ -1114,14 +1125,14 @@ describe('gs-color-picker styling (Stage 6)', () => {
   it('component and Input tokens theme it', async () => {
     const wrap = await page(
       'light',
-      html`<gs-color-picker
+      html`<sta-color-picker
         label="A"
         inline
-        style="--gs-color-picker-area-block-size: 100px; --gs-color-picker-swatch-size: 24px; --gs-input-radius: 2px"
-        >${SWATCH_SET}</gs-color-picker
+        style="--sta-color-picker-area-block-size: 100px; --sta-color-picker-swatch-size: 24px; --sta-input-radius: 2px"
+        >${SWATCH_SET}</sta-color-picker
       >`,
     );
-    const el = wrap.querySelector('gs-color-picker')!;
+    const el = wrap.querySelector('sta-color-picker')!;
     await expect(Math.round(part(el, 'area')!.getBoundingClientRect().height)).to.equal(100);
     await expect(size(part(el, 'swatch')!)).to.equal('24x24');
     await expect(getComputedStyle(part(el, 'field')!).borderTopLeftRadius).to.equal('2px');
@@ -1131,9 +1142,9 @@ describe('gs-color-picker styling (Stage 6)', () => {
     it(`contrast: text 4.5:1, edges and rings 3:1 on the page and the panel (${theme})`, async () => {
       const wrap = await page(
         theme,
-        html`<gs-color-picker label="A" alpha>${SWATCH_SET}</gs-color-picker>`,
+        html`<sta-color-picker label="A" alpha>${SWATCH_SET}</sta-color-picker>`,
       );
-      const el = wrap.querySelector('gs-color-picker')!;
+      const el = wrap.querySelector('sta-color-picker')!;
       const pageBg = getComputedStyle(wrap).backgroundColor;
       const field = getComputedStyle(part(el, 'field')!);
       await expect(contrast(field.color, pageBg) >= 4.5).to.equal(true);
@@ -1158,10 +1169,10 @@ describe('gs-color-picker styling (Stage 6)', () => {
   }
 
   it('the check mark is dark on a light swatch', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#f5c542"
-        ><gs-option value="#f5c542">Sun</gs-option
-        ><gs-option value="#ffffff00">Clear</gs-option></gs-color-picker
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#f5c542"
+        ><sta-option value="#f5c542">Sun</sta-option
+        ><sta-option value="#ffffff00">Clear</sta-option></sta-color-picker
       >`,
     );
     const marks = [...el.shadowRoot!.querySelectorAll<HTMLElement>('[part="swatch"]')];
@@ -1173,11 +1184,11 @@ describe('gs-color-picker styling (Stage 6)', () => {
   it('focus rings: the area on its thumb, the sliders, a swatch outside its checked ring', async () => {
     const wrap = await page(
       'light',
-      html`<input aria-label="before" /><gs-color-picker label="A" inline value="#1e40af"
-          >${SWATCH_SET}</gs-color-picker
+      html`<input aria-label="before" /><sta-color-picker label="A" inline value="#1e40af"
+          >${SWATCH_SET}</sta-color-picker
         >`,
     );
-    const el = wrap.querySelector('gs-color-picker')!;
+    const el = wrap.querySelector('sta-color-picker')!;
     wrap.querySelector('input')!.focus();
     await press('Tab');
     // With Safari's defaults WebKit leaves ranges out of the Tab order, as a native range
@@ -1212,7 +1223,7 @@ describe('gs-color-picker styling (Stage 6)', () => {
   });
 
   it('the popup field draws the ring on its box; the open trigger is drawn pressed', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker label="A"></sta-color-picker>`);
     part(el, 'field')!.focus();
     await expect(getComputedStyle(part(el, 'field-box')!).outlineStyle).to.equal('solid');
     await expect(getComputedStyle(part(el, 'field')!).outlineStyle).to.equal('none');
@@ -1223,7 +1234,7 @@ describe('gs-color-picker styling (Stage 6)', () => {
   });
 
   it('the panel lines up with the field box, below it', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker label="A"></sta-color-picker>`);
     el.show();
     await el.updateComplete;
     await frames();
@@ -1237,13 +1248,13 @@ describe('gs-color-picker styling (Stage 6)', () => {
   it('states: invalid, read-only, and disabled edges and fills', async () => {
     const wrap = await page(
       'light',
-      html`<gs-color-picker label="A" error="Bad"></gs-color-picker
-        ><gs-color-picker label="B" readonly></gs-color-picker
-        ><gs-color-picker label="C" disabled inline value="#1e40af"
-          >${SWATCH_SET}</gs-color-picker
+      html`<sta-color-picker label="A" error="Bad"></sta-color-picker
+        ><sta-color-picker label="B" readonly></sta-color-picker
+        ><sta-color-picker label="C" disabled inline value="#1e40af"
+          >${SWATCH_SET}</sta-color-picker
         >`,
     );
-    const [bad, ro, off] = [...wrap.querySelectorAll('gs-color-picker')];
+    const [bad, ro, off] = [...wrap.querySelectorAll('sta-color-picker')];
     const probe = document.createElement('div');
     wrap.append(probe);
     const token = (name: string) => {
@@ -1251,26 +1262,26 @@ describe('gs-color-picker styling (Stage 6)', () => {
       return getComputedStyle(probe).color;
     };
     await expect(getComputedStyle(part(bad, 'field-box')!).borderTopColor).to.equal(
-      token('--gs-color-danger-border'),
+      token('--sta-color-danger-border'),
     );
     await expect(getComputedStyle(part(ro, 'field-box')!).backgroundColor).to.equal(
-      token('--gs-color-surface-raised'),
+      token('--sta-color-surface-raised'),
     );
     await expect(getComputedStyle(part(off, 'area')!).backgroundColor).to.equal(
-      token('--gs-color-disabled-bg'),
+      token('--sta-color-disabled-bg'),
     );
     await expect(getComputedStyle(part(off, 'area')!).backgroundImage).to.equal('none');
     await expect(getComputedStyle(part(off, 'swatch')!, '::before').borderTopColor).to.equal(
-      token('--gs-color-disabled-fg'),
+      token('--sta-color-disabled-fg'),
     );
     await expect(getComputedStyle(part(off, 'field')!).color).to.equal(
-      token('--gs-color-disabled-fg'),
+      token('--sta-color-disabled-fg'),
     );
   });
 
   it('right-to-left: saturation and the sliders run from the inline end; the field reads left to right', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker dir="rtl" label="A" inline value="#808080"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker dir="rtl" label="A" inline value="#808080"></sta-color-picker>`,
     );
     // Saturation 0: the thumb sits at the area's inline start, which is the right.
     const area = part(el, 'area')!.getBoundingClientRect();
@@ -1288,12 +1299,12 @@ describe('gs-color-picker styling (Stage 6)', () => {
   it('fits a narrow container and keeps its width in a flex row', async () => {
     const wrap = await fixture<HTMLElement>(
       html`<div>
-        <div style="inline-size: 200px"><gs-color-picker label="A" inline></gs-color-picker></div>
-        <div style="inline-size: 200px"><gs-color-picker label="B"></gs-color-picker></div>
-        <div style="display: flex"><gs-color-picker label="C"></gs-color-picker></div>
+        <div style="inline-size: 200px"><sta-color-picker label="A" inline></sta-color-picker></div>
+        <div style="inline-size: 200px"><sta-color-picker label="B"></sta-color-picker></div>
+        <div style="display: flex"><sta-color-picker label="C"></sta-color-picker></div>
       </div>`,
     );
-    const [a, b, c] = [...wrap.querySelectorAll('gs-color-picker')];
+    const [a, b, c] = [...wrap.querySelectorAll('sta-color-picker')];
     await expect(Math.round(part(a, 'area')!.getBoundingClientRect().width)).to.equal(200);
     await expect(Math.ceil(b.scrollWidth) <= 200).to.equal(true);
     await expect(Math.round(part(b, 'field-box')!.getBoundingClientRect().width)).to.equal(200);
@@ -1304,14 +1315,16 @@ describe('gs-color-picker styling (Stage 6)', () => {
     document.getElementById('still')!.textContent = '';
     try {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+      const el = await fixture<StaColorPicker>(
+        html`<sta-color-picker label="A"></sta-color-picker>`,
+      );
       el.show();
       await el.updateComplete;
       await expect(getComputedStyle(part(el, 'panel')!).transitionDuration.split(', ')[0]).to.equal(
         '0s',
       );
     } finally {
-      document.getElementById('still')!.textContent = ':root { --gs-motion-duration-short: 0s; }';
+      document.getElementById('still')!.textContent = ':root { --sta-motion-duration-short: 0s; }';
     }
   });
 
@@ -1321,8 +1334,8 @@ describe('gs-color-picker styling (Stage 6)', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" value="#1e40af">${SWATCH_SET}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" value="#1e40af">${SWATCH_SET}</sta-color-picker>`,
     );
     el.show();
     await el.updateComplete;
@@ -1342,12 +1355,12 @@ describe('gs-color-picker styling (Stage 6)', () => {
     // (pre-review finding 5): a dark theme's CanvasText would be white on a yellow swatch.
     if (CSS.supports('forced-color-adjust', 'none')) {
       el.value = '#ffff00';
-      el.append(Object.assign(document.createElement('gs-option'), { textContent: 'Yellow' }));
+      el.append(Object.assign(document.createElement('sta-option'), { textContent: 'Yellow' }));
       el.lastElementChild!.setAttribute('value', '#ffff00');
       await new Promise((r) => setTimeout(r));
       await el.updateComplete;
       const yellow = [...el.shadowRoot!.querySelectorAll('[part="swatch"]')].at(-1)!;
-      probe.style.color = 'var(--gs-color-gray-950)';
+      probe.style.color = 'var(--sta-color-gray-950)';
       probe.style.forcedColorAdjust = 'none';
       document.body.append(probe);
       const dark = getComputedStyle(probe).color;
@@ -1363,10 +1376,11 @@ describe('gs-color-picker styling (Stage 6)', () => {
     for (const theme of ['light', 'dark']) {
       const wrap = await page(
         theme,
-        html`<gs-color-picker label="A" alpha eyedropper error="Bad">${SWATCH_SET}</gs-color-picker
-          ><gs-color-picker label="B" inline alpha eyedropper>${SWATCH_SET}</gs-color-picker>`,
+        html`<sta-color-picker label="A" alpha eyedropper error="Bad"
+            >${SWATCH_SET}</sta-color-picker
+          ><sta-color-picker label="B" inline alpha eyedropper>${SWATCH_SET}</sta-color-picker>`,
       );
-      const el = wrap.querySelector('gs-color-picker')!;
+      const el = wrap.querySelector('sta-color-picker')!;
       el.show();
       await el.updateComplete;
       await expect(wrap).to.be.accessible();
@@ -1377,12 +1391,12 @@ describe('gs-color-picker styling (Stage 6)', () => {
 // Stage 7: every property, method, and event in the API table, the form behavior, and round
 // trips (color-picker.spec.md, API and Form behavior; Flagged risks, round trips).
 
-describe('gs-color-picker properties (Stage 7)', () => {
+describe('sta-color-picker properties (Stage 7)', () => {
   const make = (attrs = '') => {
     const host = document.createElement('div');
-    host.innerHTML = `<gs-color-picker label="A" ${attrs}></gs-color-picker>`;
+    host.innerHTML = `<sta-color-picker label="A" ${attrs}></sta-color-picker>`;
     return fixture<HTMLElement>(host).then(async (wrap) => {
-      const el = wrap.querySelector('gs-color-picker')!;
+      const el = wrap.querySelector('sta-color-picker')!;
       await el.updateComplete;
       return el;
     });
@@ -1391,7 +1405,7 @@ describe('gs-color-picker properties (Stage 7)', () => {
   it('format: each format serializes the same color, with alpha only when set and not 1', async () => {
     const el = await make('value="#1e40af80"');
     const read = async (format: string, alpha: boolean) => {
-      el.format = format as GsColorPicker['format'];
+      el.format = format as StaColorPicker['format'];
       el.alpha = alpha;
       await el.updateComplete;
       return el.value;
@@ -1502,39 +1516,40 @@ describe('gs-color-picker properties (Stage 7)', () => {
   });
 
   it('swatches: a disabled option or one that is not a color cannot be picked; option text changes rename it', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline
-        ><gs-option value="#1e40af" disabled>Blue</gs-option><gs-option value="nope">Bad</gs-option
-        ><gs-option value="#047857">Green</gs-option></gs-color-picker
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline
+        ><sta-option value="#1e40af" disabled>Blue</sta-option
+        ><sta-option value="nope">Bad</sta-option
+        ><sta-option value="#047857">Green</sta-option></sta-color-picker
       >`,
     );
     const radios = [
       ...el.shadowRoot!.querySelectorAll<HTMLInputElement>('[part="swatches"] input'),
     ];
     await expect(radios.map((r) => r.disabled).join()).to.equal('true,true,false');
-    el.querySelectorAll('gs-option')[2].textContent = 'Forest';
+    el.querySelectorAll('sta-option')[2].textContent = 'Forest';
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     const names = [...el.shadowRoot!.querySelectorAll('[part="swatch"] .visually-hidden')].map(
       (n) => n.textContent,
     );
     await expect(names.join()).to.equal('Blue,Bad,Forest');
-    el.querySelectorAll('gs-option')[0].remove();
+    el.querySelectorAll('sta-option')[0].remove();
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(el.shadowRoot!.querySelectorAll('[part="swatch"]').length).to.equal(2);
   });
 });
 
-describe('gs-color-picker methods and events (Stage 7)', () => {
+describe('sta-color-picker methods and events (Stage 7)', () => {
   it('show(), hide(), and toggle(force) change open and fire nothing', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker label="A"></sta-color-picker>`);
     const fired: string[] = [];
     for (const type of [
-      'gs-before-open',
-      'gs-open',
-      'gs-before-close',
-      'gs-close',
+      'sta-before-open',
+      'sta-open',
+      'sta-before-close',
+      'sta-close',
       'input',
       'change',
     ])
@@ -1554,8 +1569,8 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
   });
 
   it('show() and toggle() do nothing while inline or disabled', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline></sta-color-picker>`,
     );
     el.show();
     await el.updateComplete;
@@ -1573,10 +1588,10 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
     await expect(el.open).to.equal(false);
   });
 
-  it('open events: bubble, composed, detail { open }; gs-before-close canceled keeps it open', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+  it('open events: bubble, composed, detail { open }; sta-before-close canceled keeps it open', async () => {
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker label="A"></sta-color-picker>`);
     const seen: string[] = [];
-    for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
+    for (const type of ['sta-before-open', 'sta-open', 'sta-before-close', 'sta-close']) {
       el.addEventListener(type, (e) => {
         const ev = e as CustomEvent<{ open: boolean }>;
         seen.push(`${type}:${ev.detail.open}:${ev.bubbles}:${ev.composed}:${ev.cancelable}`);
@@ -1584,7 +1599,7 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
     }
     part(el, 'trigger')!.click();
     await el.updateComplete;
-    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('sta-before-close', (e) => e.preventDefault(), { once: true });
     await press('Escape');
     await el.updateComplete;
     await expect(el.open).to.equal(true);
@@ -1593,20 +1608,20 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
     await expect(el.open).to.equal(false);
     await expect(seen.join(' ')).to.equal(
       [
-        'gs-before-open:true:true:true:true',
-        'gs-open:true:true:true:false',
-        'gs-before-close:false:true:true:true',
-        'gs-before-close:false:true:true:true',
-        'gs-close:false:true:true:false',
+        'sta-before-open:true:true:true:true',
+        'sta-open:true:true:true:false',
+        'sta-before-close:false:true:true:true',
+        'sta-before-close:false:true:true:true',
+        'sta-close:false:true:true:false',
       ].join(' '),
     );
   });
 
   it("input is composed and change is not; the inner controls' own events stop at the shadow root", async () => {
     const wrap = await fixture<HTMLElement>(
-      html`<div><gs-color-picker label="A" inline value="#1e40af"></gs-color-picker></div>`,
+      html`<div><sta-color-picker label="A" inline value="#1e40af"></sta-color-picker></div>`,
     );
-    const el = wrap.querySelector('gs-color-picker')!;
+    const el = wrap.querySelector('sta-color-picker')!;
     const seen: string[] = [];
     for (const type of ['input', 'change'])
       wrap.addEventListener(type, (e) =>
@@ -1623,8 +1638,8 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
   });
 
   it('change follows input only: a key at the end of a range fires neither', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#ff0000"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#ff0000"></sta-color-picker>`,
     );
     const seen = count(el);
     range(el, 'hue').focus();
@@ -1635,8 +1650,8 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
   });
 
   it('picking the swatch already checked fires nothing', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af">${SWATCHES}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af">${SWATCHES}</sta-color-picker>`,
     );
     const seen = count(el);
     el.shadowRoot!.querySelector<HTMLInputElement>('[part="swatch"] input')!.click();
@@ -1645,8 +1660,8 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
   });
 
   it('focus() and blur() reach the field', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline></sta-color-picker>`,
     );
     el.focus();
     await expect(active(el)).to.equal('field');
@@ -1667,8 +1682,8 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
       }
     };
     try {
-      const el = await fixture<GsColorPicker>(
-        html`<gs-color-picker label="A" inline eyedropper value="#1e40af"></gs-color-picker>`,
+      const el = await fixture<StaColorPicker>(
+        html`<sta-color-picker label="A" inline eyedropper value="#1e40af"></sta-color-picker>`,
       );
       const seen = count(el);
       part(el, 'eyedropper')!.click();
@@ -1689,11 +1704,11 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
     const wrap = await fixture<HTMLElement>(
       html`<div>
         <section></section>
-        <gs-color-picker label="A"></gs-color-picker>
+        <sta-color-picker label="A"></sta-color-picker>
         <p>Out</p>
       </div>`,
     );
-    const el = wrap.querySelector('gs-color-picker')!;
+    const el = wrap.querySelector('sta-color-picker')!;
     el.show();
     await el.updateComplete;
     wrap.querySelector('section')!.append(el);
@@ -1707,16 +1722,16 @@ describe('gs-color-picker methods and events (Stage 7)', () => {
   });
 });
 
-describe('gs-color-picker form (Stage 7)', () => {
+describe('sta-color-picker form (Stage 7)', () => {
   const form = (inner: unknown) => fixture<HTMLFormElement>(html`<form>${inner}</form>`);
 
   it('submits nothing while disabled or without a name; read-only is submitted', async () => {
     const f = await form(
-      html`<gs-color-picker label="A" name="a" value="#1e40af" disabled></gs-color-picker
-        ><gs-color-picker label="B" value="#1e40af"></gs-color-picker
-        ><gs-color-picker label="C" name="c" value="#047857" readonly></gs-color-picker>`,
+      html`<sta-color-picker label="A" name="a" value="#1e40af" disabled></sta-color-picker
+        ><sta-color-picker label="B" value="#1e40af"></sta-color-picker
+        ><sta-color-picker label="C" name="c" value="#047857" readonly></sta-color-picker>`,
     );
-    await Promise.all([...f.querySelectorAll('gs-color-picker')].map((e) => e.updateComplete));
+    await Promise.all([...f.querySelectorAll('sta-color-picker')].map((e) => e.updateComplete));
     await expect(
       [...new FormData(f).entries()].map(([k, v]) => `${k}=${v as string}`).join(),
     ).to.equal('c=#047857');
@@ -1724,15 +1739,15 @@ describe('gs-color-picker form (Stage 7)', () => {
 
   it('submits in its format, and a user change is what is submitted', async () => {
     const f = await form(
-      html`<gs-color-picker
+      html`<sta-color-picker
         label="A"
         name="a"
         value="#1e40af"
         format="oklch"
         inline
-      ></gs-color-picker>`,
+      ></sta-color-picker>`,
     );
-    const el = f.querySelector('gs-color-picker')!;
+    const el = f.querySelector('sta-color-picker')!;
     await el.updateComplete;
     await expect((new FormData(f).get('a') as string).startsWith('oklch(')).to.equal(true);
     el.format = 'hex';
@@ -1745,9 +1760,9 @@ describe('gs-color-picker form (Stage 7)', () => {
 
   it('reset restores the default, clears typed text and the error state, and fires nothing', async () => {
     const f = await form(
-      html`<gs-color-picker label="A" name="a" value="#1e40af"></gs-color-picker>`,
+      html`<sta-color-picker label="A" name="a" value="#1e40af"></sta-color-picker>`,
     );
-    const el = f.querySelector('gs-color-picker')!;
+    const el = f.querySelector('sta-color-picker')!;
     await el.updateComplete;
     const field = part(el, 'field') as HTMLInputElement;
     field.value = 'nope';
@@ -1765,8 +1780,8 @@ describe('gs-color-picker form (Stage 7)', () => {
   });
 
   it('restores a saved state that is a color, and ignores one that is not', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" value="#1e40af"></sta-color-picker>`,
     );
     el.formStateRestoreCallback('#047857');
     await expect(el.value).to.equal('#047857');
@@ -1776,8 +1791,8 @@ describe('gs-color-picker form (Stage 7)', () => {
   });
 
   it('validity: valid by itself; error and setCustomValidity block it; read-only is barred', async () => {
-    const f = await form(html`<gs-color-picker label="A" name="a"></gs-color-picker>`);
-    const el = f.querySelector('gs-color-picker')!;
+    const f = await form(html`<sta-color-picker label="A" name="a"></sta-color-picker>`);
+    const el = f.querySelector('sta-color-picker')!;
     await el.updateComplete;
     await expect(`${el.willValidate} ${el.checkValidity()}`).to.equal('true true');
     el.error = 'Too light.';
@@ -1804,8 +1819,8 @@ describe('gs-color-picker form (Stage 7)', () => {
   });
 
   it('invalid-message overrides the colorInvalid text', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" invalid-message="Not a color"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" invalid-message="Not a color"></sta-color-picker>`,
     );
     const field = part(el, 'field') as HTMLInputElement;
     field.value = 'nope';
@@ -1815,53 +1830,53 @@ describe('gs-color-picker form (Stage 7)', () => {
   });
 
   it('aria-invalid waits for the user: an unparsable typed value shows only after commit', async () => {
-    const el = await fixture<GsColorPicker>(html`<gs-color-picker label="A"></gs-color-picker>`);
+    const el = await fixture<StaColorPicker>(html`<sta-color-picker label="A"></sta-color-picker>`);
     const field = part(el, 'field') as HTMLInputElement;
     await expect(field.getAttribute('aria-invalid')).to.equal('false');
     await expect(el.matches(':state(user-invalid)')).to.equal(false);
   });
 });
 
-describe('gs-color-picker axe, every state (Stage 7)', () => {
+describe('sta-color-picker axe, every state (Stage 7)', () => {
   const states: Record<string, unknown> = {
-    'popup open with alpha, swatches, and eyedropper': html`<gs-color-picker
+    'popup open with alpha, swatches, and eyedropper': html`<sta-color-picker
       label="A"
       alpha
       eyedropper
       open
-      >${SWATCHES}</gs-color-picker
+      >${SWATCHES}</sta-color-picker
     >`,
-    'popup disabled': html`<gs-color-picker label="A" disabled hint="Hint"></gs-color-picker>`,
-    'popup typed invalid': html`<gs-color-picker
+    'popup disabled': html`<sta-color-picker label="A" disabled hint="Hint"></sta-color-picker>`,
+    'popup typed invalid': html`<sta-color-picker
       label="A"
       error="Bad"
       hint="Hint"
-    ></gs-color-picker>`,
-    'inline read-only with swatches': html`<gs-color-picker label="A" inline readonly alpha
-      >${SWATCHES}</gs-color-picker
+    ></sta-color-picker>`,
+    'inline read-only with swatches': html`<sta-color-picker label="A" inline readonly alpha
+      >${SWATCHES}</sta-color-picker
     >`,
-    'inline right-to-left': html`<gs-color-picker dir="rtl" label="A" inline alpha
-      >${SWATCHES}</gs-color-picker
+    'inline right-to-left': html`<sta-color-picker dir="rtl" label="A" inline alpha
+      >${SWATCHES}</sta-color-picker
     >`,
-    'label slot and hint slot': html`<gs-color-picker
+    'label slot and hint slot': html`<sta-color-picker
       ><span slot="label">Accent <em>color</em></span
-      ><span slot="hint">Links</span></gs-color-picker
+      ><span slot="hint">Links</span></sta-color-picker
     >`,
     'every format': html`${COLOR_PICKER_FORMATS.map(
       (f) =>
-        html`<gs-color-picker
+        html`<sta-color-picker
           label=${`In ${f}`}
           format=${f}
           alpha
           value="#1e40af80"
-        ></gs-color-picker>`,
+        ></sta-color-picker>`,
     )}`,
   };
   for (const [name, template] of Object.entries(states)) {
     it(`passes: ${name}`, async () => {
       const wrapper = await fixture<HTMLElement>(html`<div>${template}</div>`);
       await Promise.all(
-        [...wrapper.querySelectorAll('gs-color-picker')].map((e) => e.updateComplete),
+        [...wrapper.querySelectorAll('sta-color-picker')].map((e) => e.updateComplete),
       );
       await expect(wrapper).to.be.accessible();
     });
@@ -1869,15 +1884,15 @@ describe('gs-color-picker axe, every state (Stage 7)', () => {
 });
 
 // Pre-review (Stage 10, 2026-12-17): regression tests for the independent review's findings.
-describe('gs-color-picker pre-review fixes', () => {
+describe('sta-color-picker pre-review fixes', () => {
   it('reconnected while open, the panel is shown again', async () => {
     const wrap = await fixture<HTMLElement>(
       html`<div>
         <section></section>
-        <gs-color-picker label="A"></gs-color-picker>
+        <sta-color-picker label="A"></sta-color-picker>
       </div>`,
     );
-    const el = wrap.querySelector('gs-color-picker')!;
+    const el = wrap.querySelector('sta-color-picker')!;
     el.show();
     await el.updateComplete;
     wrap.querySelector('section')!.append(el);
@@ -1887,12 +1902,12 @@ describe('gs-color-picker pre-review fixes', () => {
 
   it('a swatch with no text is named by its value, with one warning', async () => {
     resetColorPickerWarnings();
-    let el!: GsColorPicker;
+    let el!: StaColorPicker;
     const seen = await warnings(async () => {
-      el = await fixture<GsColorPicker>(
-        html`<gs-color-picker label="A" inline
-          ><gs-option value="#ff0000"></gs-option><gs-option value="#00ff00"></gs-option
-        ></gs-color-picker>`,
+      el = await fixture<StaColorPicker>(
+        html`<sta-color-picker label="A" inline
+          ><sta-option value="#ff0000"></sta-option><sta-option value="#00ff00"></sta-option
+        ></sta-color-picker>`,
       );
     });
     const names = [...el.shadowRoot!.querySelectorAll('[part="swatch"] .visually-hidden')].map(
@@ -1903,8 +1918,8 @@ describe('gs-color-picker pre-review fixes', () => {
   });
 
   it('each area range covers half the square, saturation above brightness', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline></sta-color-picker>`,
     );
     const area = part(el, 'area')!.getBoundingClientRect();
     const s = range(el, 'saturation').getBoundingClientRect();
@@ -1916,8 +1931,8 @@ describe('gs-color-picker pre-review fixes', () => {
   });
 
   it('changing the opacity at brightness 0 keeps the saturation', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline alpha value="#000000"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline alpha value="#000000"></sta-color-picker>`,
     );
     range(el, 'saturation').focus();
     for (let i = 0; i < 3; i++) await press('PageUp');
@@ -1930,8 +1945,8 @@ describe('gs-color-picker pre-review fixes', () => {
   });
 
   it("alpha off drops a set value's opacity for good; the value attribute stays as written", async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" alpha></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" alpha></sta-color-picker>`,
     );
     el.value = '#ff000080';
     el.alpha = false;
@@ -1942,8 +1957,8 @@ describe('gs-color-picker pre-review fixes', () => {
   });
 
   it('read-only: an arrow that changes axis moves focus without canceling the key', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline readonly value="#1e40af"></gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline readonly value="#1e40af"></sta-color-picker>`,
     );
     range(el, 'saturation').focus();
     let canceled: boolean | null = null;
@@ -1957,8 +1972,8 @@ describe('gs-color-picker pre-review fixes', () => {
   });
 
   it('focus moves to the field when the layout changes or the swatches are removed', async () => {
-    const el = await fixture<GsColorPicker>(
-      html`<gs-color-picker label="A" inline value="#1e40af">${SWATCHES}</gs-color-picker>`,
+    const el = await fixture<StaColorPicker>(
+      html`<sta-color-picker label="A" inline value="#1e40af">${SWATCHES}</sta-color-picker>`,
     );
     el.shadowRoot!.querySelector<HTMLInputElement>('[part="swatch"] input')!.focus();
     el.replaceChildren();
