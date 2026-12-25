@@ -416,11 +416,11 @@ describe('gs-card', () => {
         b.rowGap,
         b.boxShadow,
       ]).to.deep.equal([
-        'rgb(255, 253, 248)',
-        'rgb(38, 35, 56)',
-        'rgb(222, 220, 219)',
+        'rgb(255, 255, 255)',
+        'rgb(28, 29, 32)',
+        'rgb(220, 221, 224)',
         '1px',
-        '14px',
+        '8px',
         '24px',
         '12px',
         'none',
@@ -464,7 +464,7 @@ describe('gs-card', () => {
         Math.round(media.left - base.left),
         Math.round(base.right - media.right),
       ]).to.deep.equal([1, 1, 1]);
-      await expect(getComputedStyle(part(el, 'media')!).borderTopLeftRadius).to.equal('13px');
+      await expect(getComputedStyle(part(el, 'media')!).borderTopLeftRadius).to.equal('7px');
     });
 
     it('keeps actions at the bottom of a tall card, so cards in a row line up', async () => {

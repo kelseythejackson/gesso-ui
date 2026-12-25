@@ -1,5 +1,5 @@
 /*
- * Eight example themes for Gesso, built only from its public tokens and shadow parts.
+ * The built-in look and seven example themes for Gesso, built only from its public tokens and shadow parts.
  * Load after tokens.css, then set data-theme="default | hairline | concrete | playground |
  * broadsheet | voltage | meridian | loam" on <body> or any element inside it. Not on <html>:
  * Broadsheet and Loam set a font size there that would rescale every rem.
@@ -7,6 +7,10 @@
  * Don't combine with data-gs-theme on the same element: both set the color tokens.
  */
 
+/*
+ * Default is the library's built-in look (src/tokens/tokens.css), so it sets only the page: no
+ * Gesso token is overridden.
+ */
 [data-theme='default'] {
   color-scheme: light;
   --page: #f7f7f8;
@@ -16,123 +20,6 @@
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.5;
-  --gs-color-surface: #ffffff;
-  --gs-color-surface-raised: #f1f1f3;
-  --gs-color-surface-hover: #e9e9ec;
-  --gs-color-surface-inverse: #24262a;
-  --gs-color-surface-key: #ffffff;
-  --gs-color-text: #1c1d20;
-  --gs-color-text-subtle: #5a5d64;
-  --gs-color-text-inverse: #ffffff;
-  --gs-color-border: #85888f;
-  --gs-color-border-subtle: #dcdde0;
-  --gs-color-action-bg: #1f5fbf;
-  --gs-color-action-bg-hover: #194e9d;
-  --gs-color-action-bg-pressed: #143f80;
-  --gs-color-action-fg: #ffffff;
-  --gs-color-selected-bg: #e3ecf9;
-  --gs-color-selected-fg: #143f80;
-  --gs-color-disabled-bg: #ececee;
-  --gs-color-disabled-fg: #686b72;
-  --gs-color-neutral-solid-bg: #2b2d31;
-  --gs-color-neutral-solid-bg-hover: #43464c;
-  --gs-color-neutral-solid-bg-pressed: #5a5d64;
-  --gs-color-neutral-solid-fg: #ffffff;
-  --gs-color-link: #1f5fbf;
-  --gs-color-link-visited: #6a3fa0;
-  --gs-color-info-bg: #edf3fc;
-  --gs-color-info-fg: #143f80;
-  --gs-color-info-border: #1f5fbf;
-  --gs-color-info-icon: #1f5fbf;
-  --gs-color-success-bg: #ebf6ef;
-  --gs-color-success-fg: #12552f;
-  --gs-color-success-border: #1a7a45;
-  --gs-color-success-icon: #1a7a45;
-  --gs-color-warning-bg: #fdf4e2;
-  --gs-color-warning-fg: #6b4500;
-  --gs-color-warning-border: #946000;
-  --gs-color-warning-icon: #946000;
-  --gs-color-danger-bg: #fdefee;
-  --gs-color-danger-fg: #942019;
-  --gs-color-danger-border: #c2322b;
-  --gs-color-danger-icon: #c2322b;
-  --gs-color-success-solid-bg: #1a7a45;
-  --gs-color-success-solid-bg-hover: #16663a;
-  --gs-color-success-solid-bg-pressed: #12532f;
-  --gs-color-success-solid-fg: #ffffff;
-  --gs-color-warning-solid-bg: #946000;
-  --gs-color-warning-solid-bg-hover: #7c5100;
-  --gs-color-warning-solid-bg-pressed: #654100;
-  --gs-color-warning-solid-fg: #ffffff;
-  --gs-color-danger-solid-bg: #c2322b;
-  --gs-color-danger-solid-bg-hover: #a32a24;
-  --gs-color-danger-solid-bg-pressed: #84221d;
-  --gs-color-danger-solid-fg: #ffffff;
-  --gs-focus-ring-color: #1f5fbf;
-  --gs-color-backdrop: rgb(28 29 32 / 0.4);
-  --gs-space-1: 0.25rem;
-  --gs-space-2: 0.5rem;
-  --gs-space-3: 0.75rem;
-  --gs-space-4: 1rem;
-  --gs-space-6: 1.5rem;
-  --gs-radius-box: 0.25rem;
-  --gs-radius-button: 0.375rem;
-  --gs-radius-control: 0.375rem;
-  --gs-radius-popup: 0.5rem;
-  --gs-radius-panel: 0.5rem;
-  --gs-radius-tab: 0.25rem;
-  --gs-size-control-min: 2.5rem;
-  --gs-size-check: 1.125rem;
-  --gs-font-size-md: 1rem;
-  --gs-border-width: 1px;
-  --gs-focus-ring-width: 2px;
-  --gs-focus-ring-offset: 2px;
-  --gs-font-weight-normal: 400;
-  --gs-font-weight-medium: 500;
-  --gs-font-weight-strong: 600;
-  --gs-shadow-raised: 0 8px 24px rgb(28 29 32 / 0.16);
-  --gs-shadow-control: 0 1px 2px rgb(28 29 32 / 0.16);
-  --gs-button-border-width: 1px;
-  --gs-checkbox-border-width: 1px;
-  --gs-switch-border-width: 1px;
-  --gs-slider-thumb-border-width: 2px;
-  --gs-accordion-border-width: 1px;
-  --gs-button-padding-inline: 1rem;
-  --gs-switch-track-inline-size: 2.5rem;
-  --gs-switch-track-block-size: 1.375rem;
-  --gs-switch-thumb-size: 1rem;
-  --gs-switch-radius: 9999px;
-  --gs-slider-track-size: 0.375rem;
-  --gs-slider-thumb-size: 1.125rem;
-  --gs-tabs-gap: 0.25rem;
-  --gs-tabs-padding: 0.25rem;
-  --gs-tabs-radius: 0.5rem;
-  --gs-tab-padding-inline: 0.75rem;
-  --gs-tab-min-size: 1.875rem;
-  --gs-accordion-radius: 0.5rem;
-  --gs-card-padding: 1.5rem;
-  --gs-card-gap: 0.75rem;
-  --gs-dialog-padding: 1.5rem;
-  --gs-button-border-color: transparent;
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
-  --gs-input-border-color-hover: var(--gs-color-action-bg);
-  --gs-select-border-color-hover: var(--gs-color-action-bg);
-  --gs-slider-track-bg: var(--gs-color-surface-hover);
-  --gs-slider-track-border-color: var(--gs-color-border);
-  --gs-slider-thumb-bg: var(--gs-color-surface);
-  --gs-slider-thumb-border-color: var(--gs-color-action-bg);
-  --gs-tabs-bg: var(--gs-color-surface-raised);
-  --gs-tabs-border-color: var(--gs-color-border-subtle);
-  --gs-tab-bg-selected: var(--gs-color-surface-key);
-  --gs-tab-fg-selected: var(--gs-color-text);
-  --gs-tab-indicator-color: var(--gs-color-border);
-  --gs-accordion-border-color: var(--gs-color-border-subtle);
-  --gs-card-border-color: var(--gs-color-border-subtle);
-  --gs-dialog-border-color: transparent;
-  --gs-switch-thumb-bg: var(--gs-color-border);
-  --gs-tab-shadow-selected: 0 1px 2px rgb(28 29 32 / 0.16);
-  --gs-card-shadow: none;
 }
 [data-theme='default'] :is(h2, h3) {
   font-family: inherit;
@@ -140,13 +27,6 @@
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0;
-}
-[data-theme='default'] gs-button[variant='primary'] {
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
-}
-[data-theme='default'] gs-button[disabled] {
-  --gs-button-border-color: transparent;
 }
 
 [data-theme='hairline'] {

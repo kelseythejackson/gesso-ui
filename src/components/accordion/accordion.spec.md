@@ -229,7 +229,7 @@ Items keep Disclosure's parts (`base`, `heading`, `button`, `icon`, `summary`, `
 | ----------------------------- | -------------------------- | ------------------------------------------------ |
 | `--gs-accordion-border-width` | `--gs-border-width`        | Edge and dividers                                |
 | `--gs-accordion-border-color` | `--gs-color-border-subtle` | Edge and dividers; `CanvasText` in forced colors |
-| `--gs-accordion-radius`       | `--gs-radius-box`          | Outer corners                                    |
+| `--gs-accordion-radius`       | `--gs-radius-panel`        | Outer corners                                    |
 | `--gs-accordion-bg`           | `--gs-color-surface`       | Background                                       |
 
 The headers and panels use Disclosure's tokens. The accordion sets defaults on its slotted

@@ -986,7 +986,7 @@ describe('gs-switch', () => {
       const track = part(el, 'track').getBoundingClientRect();
       const thumb = part(el, 'thumb').getBoundingClientRect();
       await expect([track.width, track.height]).to.deep.equal([40, 22]);
-      await expect([thumb.width, thumb.height]).to.deep.equal([18, 18]);
+      await expect([thumb.width, thumb.height]).to.deep.equal([16, 16]);
       el.style.setProperty('--gs-switch-track-bg', 'rgb(1, 2, 3)');
       await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(1, 2, 3)');
     });
@@ -1006,7 +1006,7 @@ describe('gs-switch', () => {
       const el = await fixture<GsSwitch>(html`<gs-switch checked>Notifications</gs-switch>`);
       await expect(thumbSide(el)).to.equal('inline-end');
       const track = styleOf(el, 'track');
-      await expect(track.backgroundColor).to.equal('rgb(176, 38, 111)');
+      await expect(track.backgroundColor).to.equal('rgb(31, 95, 191)');
       await expect(contrast(track.backgroundColor, surface()) >= 3).to.equal(true);
       await expect(
         contrast(styleOf(el, 'thumb').backgroundColor, track.backgroundColor) >= 3,
@@ -1048,9 +1048,9 @@ describe('gs-switch', () => {
       const off = wrapper.querySelector<GsSwitch>('#off')!;
       const on = wrapper.querySelector<GsSwitch>('#on')!;
       await hover(off);
-      await expect(styleOf(off, 'track').borderTopColor).to.equal('rgb(176, 38, 111)');
+      await expect(styleOf(off, 'track').borderTopColor).to.equal('rgb(31, 95, 191)');
       await hover(on);
-      await expect(styleOf(on, 'track').backgroundColor).to.equal('rgb(151, 33, 95)');
+      await expect(styleOf(on, 'track').backgroundColor).to.equal('rgb(25, 78, 157)');
     });
 
     it('disabled uses the disabled tokens, directly or via a fieldset, on or off', async () => {
@@ -1064,10 +1064,10 @@ describe('gs-switch', () => {
       const all = [...form.querySelectorAll('gs-switch')];
       await Promise.all(all.map((el) => el.updateComplete));
       for (const el of all) {
-        await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(237, 234, 232)');
-        await expect(styleOf(el, 'track').borderTopColor).to.equal('rgb(102, 99, 113)');
-        await expect(styleOf(el, 'thumb').backgroundColor).to.equal('rgb(102, 99, 113)');
-        await expect(styleOf(el, 'base').color).to.equal('rgb(102, 99, 113)');
+        await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(233, 233, 236)');
+        await expect(styleOf(el, 'track').borderTopColor).to.equal('rgb(98, 101, 108)');
+        await expect(styleOf(el, 'thumb').backgroundColor).to.equal('rgb(98, 101, 108)');
+        await expect(styleOf(el, 'base').color).to.equal('rgb(98, 101, 108)');
         await expect(styleOf(el, 'base').cursor).to.equal('not-allowed');
       }
       await expect(thumbSide(all[1])).to.equal('inline-end'); // state still shown by position

@@ -3,8 +3,8 @@
 This guide expands CLAUDE.md section 4. It does not override it. If anything here seems to
 conflict with CLAUDE.md, CLAUDE.md wins: flag the conflict instead of picking a side.
 
-Token values below are the "Loft" palette: green-tinted neutrals with an emerald accent. They may still change
-when a real token source is adopted (see `docs/decisions.md`, decision 6); the names and the
+The built-in look is neutral on purpose: plain grays, a blue accent, and small radii, meant to be
+legible anywhere and easy to theme. Token values below may still change when a real token source is adopted (see `docs/decisions.md`, decision 6); the names and the
 structure are what matter. Browser support statements marked **verify** were not confirmed
 when this guide was written (2026-11-11).
 
@@ -28,22 +28,22 @@ names components read as fallbacks.
 :root {
   /* Global */
   --gs-color-gray-0: #ffffff;
-  --gs-color-gray-950: #141716;
-  --gs-color-green-600: #047857;
-  --gs-color-green-700: #05684c;
+  --gs-color-gray-925: #1c1d20;
+  --gs-color-blue-600: #1f5fbf;
+  --gs-color-blue-700: #194e9d;
   --gs-scale-space-8: 0.5rem;
-  --gs-scale-radius-10: 0.625rem;
+  --gs-scale-radius-6: 0.375rem;
   --gs-scale-outline-width-2: 2px;
   --gs-scale-border-width-1: 1px;
   --gs-scale-size-24: 1.5rem;
 
   /* Semantic */
-  --gs-color-action-bg: var(--gs-color-green-600);
-  --gs-color-action-bg-hover: var(--gs-color-green-700);
+  --gs-color-action-bg: var(--gs-color-blue-600);
+  --gs-color-action-bg-hover: var(--gs-color-blue-700);
   --gs-color-action-fg: var(--gs-color-gray-0);
   --gs-color-text: var(--gs-color-gray-925);
   --gs-space-2: var(--gs-scale-space-8);
-  --gs-radius-control: var(--gs-scale-radius-10);
+  --gs-radius-control: var(--gs-scale-radius-6);
   --gs-focus-ring-width: var(--gs-scale-outline-width-2);
   --gs-border-width: var(--gs-scale-border-width-1);
   --gs-target-size-min: var(--gs-scale-size-24);
@@ -65,12 +65,12 @@ The names are stable. Color roles have a light and a dark value (section 2, "Dar
 | Backdrop       | `--gs-color-backdrop`: the dimmed page behind a modal dialog                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Sizes          | `--gs-size-dialog`: the default width of a modal dialog; `--gs-size-meter`: the shortest a meter's bar gets when nothing sizes it; `--gs-size-spinbutton`: the default width of a spinbutton's field; `--gs-size-check`: a checkbox's and a radio's box; `--gs-size-control-min` (40px) and `--gs-size-control-{xs,sm,lg,xl}` (24, 32, 48, 56px): button sizes; `--gs-size-switch-{inline,block,thumb}`: a switch's track and thumb; `--gs-size-grid-min`: the narrowest column `gs-grid--fit` / `--fill` make; `--gs-width-{xs,sm,md,lg,xl}`: 16, 20, 24, 32, 36rem, the widths of `gs-width--*` and `gs-max-width--*` |
 | Spacing        | `--gs-space-0`, `-1`, `-2`, `-3`, `-4`, `-5`, `-6`, `-8`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Radius         | By size: `--gs-radius-none`, `-sm`, `-md`, `-lg`, `-full`. By role: `--gs-radius-box` (checkbox, tooltip), `-button` (buttons, and the buttons inside fields), `-control` (fields), `-popup`, `-panel` (Alert, Card), `-tab`                                                                                                                                                                                                                                                                                                                                                                                            |
+| Radius         | By size: `--gs-radius-none`, `-sm`, `-md`, `-lg`, `-full`. By role: `--gs-radius-box` (checkbox, tooltip), `-button` (buttons, and the buttons inside fields), `-control` (fields), `-popup`, `-panel` (Accordion, Alert, Card, Toast), `-tab`                                                                                                                                                                                                                                                                                                                                                                          |
 | Type           | `--gs-font-weight-normal`, `--gs-font-weight-medium` (buttons, field labels, tabs), `--gs-font-weight-strong`; components inherit the page font. For utilities and prose: `--gs-font-size-{xs,sm,md,lg,xl,2xl,3xl}`, `--gs-line-height-{tight,normal,loose}`, `--gs-letter-spacing-{tight,normal,wide}`, `--gs-measure`, `--gs-font-family-code`                                                                                                                                                                                                                                                                        |
 | Type roles     | `--gs-type-<role>-{font-size,line-height,font-weight,letter-spacing}` for `display-{lg,md}`, `headline-{lg,md,sm}`, `title-{md,sm}`, `body-{lg,md,sm}`, `label-{md,sm}`, `caption` (section 8). Display and headline sizes are fluid                                                                                                                                                                                                                                                                                                                                                                                    |
 | Links          | `--gs-color-link`, `--gs-color-link-visited` (prose links, underlined)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Motion         | `--gs-motion-duration-short`, `--gs-motion-duration-medium`, `--gs-motion-easing`, `--gs-motion-overlay-scale`, `--gs-motion-duration-loop` (section 5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Elevation      | `--gs-shadow-raised` (popups, dialogs); `--gs-shadow-control` and `--gs-shadow-control-pressed` (keys: buttons and a selected tab, the edge collapsing while pressed); `--gs-popup-max-inline-size`, `--gs-popup-max-block-size`                                                                                                                                                                                                                                                                                                                                                                                        |
+| Elevation      | `--gs-shadow-raised` (popups, dialogs); `--gs-shadow-control` and `--gs-shadow-control-pressed` (keys: a selected tab; the edge collapses while pressed); `--gs-popup-max-inline-size`, `--gs-popup-max-block-size`                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Borders        | `--gs-border-width`: default width for control borders, including transparent borders that only become visible in forced colors (section 6); `--gs-border-width-strong` (2px) for a boundary drawn on one side only (an underlined field)                                                                                                                                                                                                                                                                                                                                                                               |
 | Target size    | `--gs-target-size-min`: minimum inline and block size of any pointer target, 24×24 CSS px (WCAG 2.2 SC 2.5.8, CLAUDE.md 3.6); `--gs-size-control-min`: minimum block size of buttons, text fields, and select and combobox triggers, 40px; see "Target size" below                                                                                                                                                                                                                                                                                                                                                      |
 | Focus ring     | `--gs-focus-ring-width`, `--gs-focus-ring-offset`, `--gs-focus-ring-color`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |

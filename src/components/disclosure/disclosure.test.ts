@@ -874,7 +874,7 @@ describe('gs-disclosure', () => {
         html`<gs-disclosure><span slot="summary">Details</span>Content</gs-disclosure>`,
       );
       const s = styleOf(el, 'button');
-      await expect(s.color).to.equal('rgb(38, 35, 56)');
+      await expect(s.color).to.equal('rgb(28, 29, 32)');
       await expect(contrast(s.color, surface()) >= 4.5).to.equal(true);
       el.style.setProperty('--gs-disclosure-fg', 'rgb(1, 2, 3)');
       await expect(styleOf(el, 'button').color).to.equal('rgb(1, 2, 3)');
@@ -932,7 +932,7 @@ describe('gs-disclosure', () => {
         type: 'move',
         position: [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)],
       });
-      await expect(styleOf(el, 'button').backgroundColor).to.equal('rgb(237, 234, 232)');
+      await expect(styleOf(el, 'button').backgroundColor).to.equal('rgb(233, 233, 236)');
     });
 
     it('draws a focus-visible outline on the button with at least 3:1 against the page', async () => {

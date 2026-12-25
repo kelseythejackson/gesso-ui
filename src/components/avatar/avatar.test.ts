@@ -618,12 +618,12 @@ describe('gs-avatar', () => {
       await expect(part(el, 'icon')!.getBoundingClientRect().width).to.equal(24);
     });
 
-    it('circle by default; square uses --gs-radius-box (6px)', async () => {
+    it('circle by default; square uses --gs-radius-box (4px)', async () => {
       const [circle, square] = await avatars(
         '<gs-avatar></gs-avatar><gs-avatar shape="square"></gs-avatar>',
       );
       await expect(styleOf(circle).borderTopLeftRadius).to.equal('9999px');
-      await expect(styleOf(square).borderTopLeftRadius).to.equal('6px');
+      await expect(styleOf(square).borderTopLeftRadius).to.equal('4px');
     });
 
     for (const theme of ['light', 'dark']) {
@@ -674,7 +674,7 @@ describe('gs-avatar', () => {
       );
       const [rtl] = await avatars(`<gs-avatar label="A">${DOT}</gs-avatar>`, 'dir="rtl"');
       await expect(badgeCenter(circle)).to.equal('34,34');
-      await expect(badgeCenter(square)).to.equal('38,38');
+      await expect(badgeCenter(square)).to.equal('39,39');
       await expect(badgeCenter(rtl)).to.equal('6,34');
     });
 

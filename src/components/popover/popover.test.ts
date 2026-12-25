@@ -1144,11 +1144,11 @@ describe('gs-popover styling (Stage 6)', () => {
   it('light theme: token colors, border, radius, and shadow; text and border contrast', async () => {
     const { el, wrapper } = await openAt();
     const cs = getComputedStyle(part(el, 'base'));
-    await expect(cs.backgroundColor).to.equal('rgb(246, 243, 240)');
-    await expect(cs.color).to.equal('rgb(38, 35, 56)');
+    await expect(cs.backgroundColor).to.equal('rgb(241, 241, 243)');
+    await expect(cs.color).to.equal('rgb(28, 29, 32)');
     await expect(cs.borderTopWidth).to.equal('1px');
-    await expect(cs.borderTopColor).to.equal('rgb(139, 136, 145)');
-    await expect(cs.borderTopLeftRadius).to.equal('12px');
+    await expect(cs.borderTopColor).to.equal('rgb(133, 136, 143)');
+    await expect(cs.borderTopLeftRadius).to.equal('8px');
     await expect(cs.boxShadow).to.not.equal('none');
     const page = getComputedStyle(wrapper).backgroundColor;
     await expect(contrast(cs.color, cs.backgroundColor) >= 4.5).to.equal(true);
@@ -1158,8 +1158,8 @@ describe('gs-popover styling (Stage 6)', () => {
   it('dark theme: token colors; text and border contrast; axe passes', async () => {
     const { el, wrapper } = await openAt({ theme: 'dark' });
     const cs = getComputedStyle(part(el, 'base'));
-    await expect(cs.backgroundColor).to.equal('rgb(32, 29, 49)');
-    await expect(cs.color).to.equal('rgb(237, 234, 232)');
+    await expect(cs.backgroundColor).to.equal('rgb(31, 33, 37)');
+    await expect(cs.color).to.equal('rgb(233, 233, 236)');
     const page = getComputedStyle(wrapper).backgroundColor;
     await expect(contrast(cs.color, cs.backgroundColor) >= 4.5).to.equal(true);
     await expect(contrast(cs.borderTopColor, page) >= 3).to.equal(true);
@@ -1298,7 +1298,7 @@ describe('gs-popover styling (Stage 6)', () => {
       '2px',
       '2px',
     ]);
-    await expect(cs.outlineColor).to.equal('rgb(176, 38, 111)');
+    await expect(cs.outlineColor).to.equal('rgb(31, 95, 191)');
   });
 
   it('fades: opacity is transitioned over the motion token', async () => {

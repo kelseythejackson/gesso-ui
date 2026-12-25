@@ -1103,11 +1103,11 @@ describe('gs-color-picker styling (Stage 6)', () => {
     await expect(size(part(inline, 'eyedropper')!)).to.equal('32x32');
     await expect(size(part(popup, 'trigger')!)).to.equal('32x32');
     await expect(size(part(popup, 'trigger-swatch')!)).to.equal('24x24');
-    // The field is Input's: 40px tall, a 10px radius, 16px text.
+    // The field is Input's: 40px tall, a 6px radius, 16px text.
     const box = getComputedStyle(part(popup, 'field-box')!);
     await expect(
       `${Math.round(part(popup, 'field-box')!.getBoundingClientRect().height)} ${box.borderTopLeftRadius}`,
-    ).to.equal('40 10px');
+    ).to.equal('40 6px');
     await expect(getComputedStyle(part(popup, 'field')!).fontSize).to.equal('16px');
   });
 
