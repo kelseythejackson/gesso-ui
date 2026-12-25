@@ -497,7 +497,9 @@ describe('sta-toast axe', () => {
         <sta-toast-region style="--sta-toast-motion-duration: 0s"
           ><sta-toast open>Saved</sta-toast></sta-toast-region
         >
-        <sta-dialog label="Settings"><p>Body</p></sta-dialog>
+        <sta-dialog label="Settings" style="--sta-dialog-motion-duration: 0s"
+          ><p>Body</p></sta-dialog
+        >
       </div>`,
     );
     const dialog = wrapper.querySelector<StaDialog>('sta-dialog')!;

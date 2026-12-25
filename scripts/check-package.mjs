@@ -42,10 +42,11 @@ const indent = (text) =>
 
 const work = mkdtempSync(join(tmpdir(), 'sta-package-'));
 try {
-  // npm pack without scripts: the caller has built dist/ already.
-  const packed = JSON.parse(
-    run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', work]).out,
-  )[0];
+  // npm pack without scripts: the caller has built dist/ already. npm 12 prints an object keyed by
+  // package name, earlier versions an array.
+  const [packed] = Object.values(
+    JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', work]).out),
+  );
   const tarball = join(work, packed.filename);
   const files = packed.files.map((f) => f.path);
   console.log(`== ${packed.filename}: ${files.length} files, ${Math.round(packed.size / 1024)} KB`);

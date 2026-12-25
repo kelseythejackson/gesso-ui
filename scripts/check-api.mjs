@@ -210,7 +210,8 @@ function pack(extra, cwd) {
       encoding: 'utf8',
       stdio: 'pipe',
     });
-    return join(work, JSON.parse(out)[0].filename);
+    // npm 12 prints an object keyed by package name, earlier versions an array.
+    return join(work, Object.values(JSON.parse(out))[0].filename);
   } catch (error) {
     throw new Error(`npm pack ${extra.join(' ')} failed:\n${error.stderr ?? error.message}`, {
       cause: error,
